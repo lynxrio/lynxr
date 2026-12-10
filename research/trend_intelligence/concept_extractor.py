@@ -107,6 +107,9 @@ def extract_concept(
         source_text = caption
     elif mode == "transcript":
         source_text = transcript if transcript else caption
+    elif mode == "visual":
+        parts = [p for p in (on_screen, visual_tags_str) if p]
+        source_text = " | ".join(parts)
     elif mode == "multimodal":
         parts = [p for p in (transcript, on_screen, visual_tags_str, caption) if p]
         source_text = " | ".join(parts)
@@ -138,8 +141,8 @@ def extract_concept(
             matched_label.replace("_", " "),
             hook_phrase,
             " ".join(key_terms),
-            on_screen if mode == "multimodal" else "",
-            visual_tags_str if mode == "multimodal" else "",
+            on_screen if mode in ("visual", "multimodal") else "",
+            visual_tags_str if mode in ("visual", "multimodal") else "",
         ]
         if part
     )

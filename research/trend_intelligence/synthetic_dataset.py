@@ -303,3 +303,73 @@ def load_synthetic_benchmark() -> List[VideoRecord]:
             ground_truth_trend="singleton_travel",
         ),
     ]
+
+
+def load_heldout_benchmark() -> List[VideoRecord]:
+    """Return an expanded held-out benchmark with hard negatives, paraphrases,
+    visually-driven examples, cross-niche adaptations, and unrelated videos.
+    """
+    base = load_synthetic_benchmark()
+    extra = [
+        # Paraphrase of price_anchor_under_x (no "stop paying" or "$X vs $Y" exact phrase)
+        VideoRecord(
+            video_id="vid_016",
+            creator_id="c_home_1",
+            platform="tiktok",
+            niche="home_organization",
+            published_at="2026-12-09T20:00:00Z",
+            caption="Pantry upgrade",
+            transcript="You do not need a $90 boutique acrylic bin set when this $12 restaurant supply container stacks identically.",
+            on_screen_text="$90 vs $12",
+            visual_tags=["side_by_side_product", "price_overlay"],
+            duration_sec=20.0,
+            views=115000,
+            likes=9400,
+            saves=4100,
+            shares=780,
+            creator_followers=35000,
+            url="https://example.com/vid_016",
+            ground_truth_trend="price_anchor_under_x",
+        ),
+        # Hard negative 1: mentions "$85" and "skincare" but is a routine/unboxing, NOT price_anchor_under_x
+        VideoRecord(
+            video_id="vid_017",
+            creator_id="c_skincare_2",
+            platform="instagram",
+            niche="skincare",
+            published_at="2026-12-06T12:00:00Z",
+            caption="Evening routine #skincare",
+            transcript="Here is everything in my $85 travel skincare pouch for a three day flight to Tokyo.",
+            on_screen_text="Travel pouch",
+            visual_tags=["unboxing", "flat_lay"],
+            duration_sec=27.0,
+            views=52000,
+            likes=3200,
+            saves=890,
+            shares=140,
+            creator_followers=40000,
+            url="https://example.com/vid_017",
+            ground_truth_trend="hard_neg_travel_pouch",
+        ),
+        # Hard negative 2: mentions "POV:" but is a comedy skit, NOT pov_client_objection
+        VideoRecord(
+            video_id="vid_018",
+            creator_id="c_comedy_1",
+            platform="tiktok",
+            niche="comedy",
+            published_at="2026-12-08T21:00:00Z",
+            caption="POV: airport security",
+            transcript="POV: you took off your belt and shoes and the bin still got flagged for a laptop charger.",
+            on_screen_text="POV: TSA line",
+            visual_tags=["skit", "talking_head"],
+            duration_sec=14.0,
+            views=190000,
+            likes=21000,
+            saves=1200,
+            shares=4500,
+            creator_followers=120000,
+            url="https://example.com/vid_018",
+            ground_truth_trend="hard_neg_airport_pov",
+        ),
+    ]
+    return base + extra

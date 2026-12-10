@@ -104,3 +104,5 @@ class ModalityEvalResult:
     estimated_cost_usd: float
     cost_per_useful_discovery_usd: float
     discovered_trends: int
+    peak_memory_kb: float = 0.0
+    measured_local_cost_usd: float = 0.0

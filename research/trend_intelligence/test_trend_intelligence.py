@@ -60,3 +60,50 @@ class TestTrendIntelligenceV2(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTrendIntelligenceV2Audit(unittest.TestCase):
+    def test_embedding_cache_versioning_on_refit(self) -> None:
+        embedder = LocalTfidfCharNgramEmbedder()
+        embedder.fit(["stop paying $85 for serum"])
+        v1_key = embedder._cache_key("stop paying $85")
+        v1_ver = embedder.corpus_version
+
+        embedder.fit(["stop paying $85 for serum", "unpopular opinion receipts"])
+        v2_key = embedder._cache_key("stop paying $85")
+        v2_ver = embedder.corpus_version
+
+        self.assertNotEqual(v1_ver, v2_ver)
+        self.assertNotEqual(v1_key, v2_key)
+
+    def test_ranking_prevents_publication_time_leakage(self) -> None:
+        from research.trend_intelligence.synthetic_dataset import load_heldout_benchmark
+
+        videos = load_heldout_benchmark()
+        videos_by_id = {v.video_id: v for v in videos}
+        _, clusters = run_modality_evaluation(videos, mode="multimodal")
+        multi = [c for c in clusters if len(c.members) >= 2]
+
+        full_ranked = TrendPerformanceRanker(
+            reference_now=datetime(2026, 12, 10, 12, 0, 0, tzinfo=timezone.utc)
+        ).rank(multi, videos_by_id)
+        full_price = next(r for r in full_ranked if r.concept_label == "price_anchor_under_x")
+
+        # Set reference_now before vid_003/vid_004/vid_016
+        early_now = datetime(2026, 12, 5, 0, 0, 0, tzinfo=timezone.utc)
+        ranked = TrendPerformanceRanker(reference_now=early_now).rank(multi, videos_by_id)
+        price_rank = next(r for r in ranked if r.concept_label == "price_anchor_under_x")
+        self.assertLess(price_rank.member_count, full_price.member_count)
+
+    def test_four_modalities_on_heldout_benchmark(self) -> None:
+        from research.trend_intelligence.synthetic_dataset import load_heldout_benchmark
+
+        videos = load_heldout_benchmark()
+        cap, _ = run_modality_evaluation(videos, mode="caption")
+        tx, _ = run_modality_evaluation(videos, mode="transcript")
+        vis, _ = run_modality_evaluation(videos, mode="visual")
+        mm, _ = run_modality_evaluation(videos, mode="multimodal")
+
+        self.assertGreater(tx.pairwise_f1, cap.pairwise_f1)
+        self.assertGreater(vis.pairwise_f1, cap.pairwise_f1)
+        self.assertGreaterEqual(mm.pairwise_f1, tx.pairwise_f1)

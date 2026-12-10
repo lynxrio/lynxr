@@ -45,7 +45,12 @@ class TrendPerformanceRanker:
         """Compute evidence-based scores for each cluster and sort descending."""
         ranked: List[RankedTrend] = []
         for cluster in clusters:
-            members = cluster.members
+            # Prevent publication-time leakage: only include members published <= reference_now
+            members = [
+                m
+                for m in cluster.members
+                if _parse_date(m.published_at) <= self.reference_now
+            ]
             n = len(members)
             if n == 0:
                 continue
@@ -117,10 +122,16 @@ class TrendPerformanceRanker:
                 limitations.append(f"small_sample_size (n={n})")
             if unique_creators < 2:
                 limitations.append("single_creator_only")
+            if len({m.platform for m in members}) < 2:
+                limitations.append("single_platform_sample")
+            if recent_count <= 1 and prior_count == 0:
+                limitations.append("unreliable_momentum_low_volume")
             if missing_metrics > 0:
                 limitations.append(f"missing_engagement_metrics ({missing_metrics}/{n})")
 
             confidence = round(min(1.0, (n / 6.0) * 0.6 + (unique_creators / 4.0) * 0.4), 4)
+            if unique_creators < 2:
+                confidence = min(confidence, 0.35)
 
             overall = (
                 0.30 * acceleration_score

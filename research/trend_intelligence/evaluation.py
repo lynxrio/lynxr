@@ -1,11 +1,12 @@
 """Offline evaluation harness comparing baselines and modalities."""
 
 import time
-from typing import Dict, List, Tuple
+import tracemalloc
+from typing import Dict, List, Optional, Tuple
 
 from .clustering import IncrementalTrendClusterer
 from .concept_extractor import extract_concept
-from .embeddings import LocalTfidfCharNgramEmbedder
+from .embeddings import EmbeddingProvider, LocalTfidfCharNgramEmbedder
 from .models import ModalityEvalResult, TrendCluster, VideoRecord
 
 
@@ -60,30 +61,42 @@ def run_modality_evaluation(
     videos: List[VideoRecord],
     mode: str,
     similarity_threshold: float = 0.24,
+    embedder: Optional[EmbeddingProvider] = None,
 ) -> Tuple[ModalityEvalResult, List[TrendCluster]]:
     """Run concept extraction + incremental clustering in a given mode and evaluate."""
+    tracemalloc.start()
     t0 = time.perf_counter()
     concepts = [extract_concept(v, mode=mode) for v in videos]
-    embedder = LocalTfidfCharNgramEmbedder()
-    embedder.fit([c.concept_text for c in concepts])
+    active_embedder = embedder or LocalTfidfCharNgramEmbedder()
+    active_embedder.fit([c.concept_text for c in concepts])
 
     clusterer = IncrementalTrendClusterer(similarity_threshold=similarity_threshold)
     for v, c in zip(videos, concepts):
-        vec = embedder.embed(c.concept_text)
+        vec = active_embedder.embed(c.concept_text)
         clusterer.add_video(v, c, vec)
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    peak_memory_kb = round(peak_bytes / 1024.0, 2)
+
     clusters = clusterer.get_clusters(min_members=1)
     multi_clusters = [c for c in clusters if len(c.members) >= 2]
 
     gt = {v.video_id: v.ground_truth_trend or v.video_id for v in videos}
     prec, rec, f1, purity = _pairwise_metrics(clusters, gt)
 
-    # Cost model (per 1,000 videos scaled to len(videos)):
+    # Hypothetical external provider cost model (per video):
     # - caption: ~$0.0001/video (metadata only)
-    # - transcript: ~$0.0015/video (Whisper + local embedding)
+    # - transcript: ~$0.0015/video (Whisper + embedding)
+    # - visual: ~$0.0070/video (frame extraction + vision)
     # - multimodal: ~$0.0085/video (Whisper + frame extraction + vision)
-    per_video_cost = {"caption": 0.0001, "transcript": 0.0015, "multimodal": 0.0085}[mode]
+    per_video_cost = {
+        "caption": 0.0001,
+        "transcript": 0.0015,
+        "visual": 0.0070,
+        "multimodal": 0.0085,
+    }[mode]
     total_cost = round(per_video_cost * len(videos), 5)
     useful = max(1, len(multi_clusters))
     cost_per_discovery = round(total_cost / useful, 5)
@@ -99,6 +112,8 @@ def run_modality_evaluation(
             estimated_cost_usd=total_cost,
             cost_per_useful_discovery_usd=cost_per_discovery,
             discovered_trends=len(multi_clusters),
+            peak_memory_kb=peak_memory_kb,
+            measured_local_cost_usd=0.0,
         ),
         clusters,
     )

@@ -4,22 +4,37 @@ import json
 from dataclasses import asdict
 from datetime import datetime, timezone
 
+from .embeddings import OllamaEmbedder
 from .evaluation import run_modality_evaluation
 from .ranking import TrendPerformanceRanker
-from .synthetic_dataset import load_synthetic_benchmark
+from .synthetic_dataset import load_heldout_benchmark
 
 
 def main() -> None:
-    videos = load_synthetic_benchmark()
+    videos = load_heldout_benchmark()
     videos_by_id = {v.video_id: v for v in videos}
 
     eval_results = []
     multimodal_clusters = []
-    for mode in ("caption", "transcript", "multimodal"):
+    for mode in ("caption", "transcript", "visual", "multimodal"):
         res, clusters = run_modality_evaluation(videos, mode=mode)
         eval_results.append(asdict(res))
         if mode == "multimodal":
             multimodal_clusters = [c for c in clusters if len(c.members) >= 2]
+
+    # Compare local pretrained Ollama embedder on transcript mode if available
+    try:
+        ollama_res, _ = run_modality_evaluation(
+            videos,
+            mode="transcript",
+            similarity_threshold=0.55,
+            embedder=OllamaEmbedder(model="gemma3:270m"),
+        )
+        ollama_dict = asdict(ollama_res)
+        ollama_dict["name"] = "transcript_ollama_gemma3_270m"
+        eval_results.append(ollama_dict)
+    except Exception:
+        pass
 
     ranker = TrendPerformanceRanker(
         reference_now=datetime(2026, 12, 10, 12, 0, 0, tzinfo=timezone.utc)
