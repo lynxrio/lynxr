@@ -137,6 +137,16 @@ class EngineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 w.save("owner-b", req, c, [])
 
+    def test_low_absolute_views_are_browsable_without_relative_failure_claim(self):
+        c = Catalog(
+            [SOURCE], [row("a", views=100), row("b", views=0), row("c", views=None)]
+        )
+        r = c.query(order="weakest")
+        self.assertEqual([v["views"] for v in r["videos"]], [0, 100, None])
+        self.assertTrue(
+            all(v["reference"]["descriptive_ratio"] is None for v in r["videos"])
+        )
+
     def test_alias_post_urls_and_unsafe_links_rejected(self):
         a = {**row("one"), "url": "https://www.instagram.com/reel/Original/"}
         with self.assertRaises(ValueError):

@@ -39,7 +39,7 @@ The diagram describes implementation order, not today's moving branch tips: #17'
 
 Upstream #13–17 reported MERGEABLE on this audit; this is a conflict signal, not approval. No required review decision was present. #13–16 have no current upstream check receipts; absence is not a green run. #17's current upstream stamp and scan checks passed, but its earlier mobile workflow was not equivalent to a completed fresh integration run. Fork CI is not treated as upstream maintainer approval.
 
-The consolidated app was initially 23 commits ahead / 18 behind updated main. A temporary `git merge-tree` of `568aef8d` and `ce9e4d7d` produced a clean tree (`9fb9c6e7…`). Refreshing it must preserve all founders' current web files; the new research work is based directly on updated main. The bridge is a small branch based on the upstream consolidated mobile branch, not an unrelated repository.
+The consolidated app was initially 23 commits ahead / 18 behind updated main. A temporary `git merge-tree` of `568aef8d` and `ce9e4d7d` produced a clean tree (`9fb9c6e7…`). The refreshed mobile suite exposed its old full-stylesheet hash guard: main now intentionally uses a December night web theme, while the owner explicitly retained November light for native. The original rendered receipt is kept; native-token tests now check the pinned approved reference instead of claiming current website parity. Refreshing it preserves all founders' current web files; the new research work is based directly on updated main. The bridge is a small branch based on the upstream consolidated mobile branch, not an unrelated repository.
 
 ## Completed #10 merge
 

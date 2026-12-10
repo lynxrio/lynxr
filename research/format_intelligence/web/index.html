@@ -1,10 +1,163 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lynxr · Format Intelligence</title><link rel="stylesheet" href="/style.css"><script src="/app.js?v=20261209g" defer></script></head><body>
-<header><a class="logo" href="/">lynxr<span>×</span></a><span class="workspace">Private research preview</span><button id="logout" hidden>Sign out</button></header>
-<main><section id="login"><p class="eyebrow">Format Intelligence</p><h1>Better starting points.<br>Real historical evidence.</h1><p class="intro">Sign in to explore permitted research records and prepare your own script. This workspace uses isolated example accounts.</p><form id="signin"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button type="submit" class="primary">Open workspace ↗</button></form></section>
-<section id="explore" hidden><nav><button id="explore-tab" class="active">Explore formats</button><button id="prepared-tab">Prepared scripts</button></nav><div id="catalog"><div class="hero"><div><p class="eyebrow">Format Intelligence / Historical</p><h1>Find a format.<br>Make it yours.</h1><p class="intro">Explore what happened, who it happened for, and what we actually know.</p></div><div id="coverage" class="coverage"></div></div>
-<div class="toolbar"><label>Evidence source<select id="source"><option value="educational-reels">Published human annotations</option><option value="brightdata-reels">Bright Data · metadata sample</option></select></label><label>Your brand<select id="brand"></select></label><label>Order by<select id="order"><option value="evidence">Historical reference ratio</option><option value="breadth">Creator breadth</option><option value="brand">Topic overlap with brand</option><option value="weakest">Lower reference ratios</option></select></label></div>
-<div class="filters"><label>Topic<select id="topic"></select></label><label>Hook<select id="hook_type"></select></label><label>Delivery<select id="delivery_style"></select></label><label>Pacing<select id="editing_pace"></select></label><label>Creator<select id="creator"></select></label><label>Posted after<input id="from" type="date"></label><label>Before<input id="to" type="date"></label><button id="reset">Reset filters</button></div>
-<div class="viewbar"><h2 id="results-title">Historical format candidates</h2><button id="view">View videos</button><button id="export">Export evidence</button></div><p class="note">Selected-sample comparisons, not predictions. Exact observation times and complete exposure histories are unavailable. Similar labels do not establish a repeatable winning format.</p><div id="results" class="grid"></div><details><summary>Source, rights and comparison limits</summary><div id="provenance"></div></details></div>
-<div id="prepared" hidden><p class="eyebrow">Your workspace</p><h1>Ready for your words.</h1><p class="intro">These are your manually authored preparations. Open Prepared Formats in the internal Lynxr app to edit and continue into Creator Studio.</p><div id="drafts" class="grid"></div></div></section>
-<p id="error" role="alert"></p></main>
-<dialog id="detail"><div class="dialog-head"><p class="eyebrow">Inspect the evidence</p><button id="close">Close ×</button></div><h2 id="detail-title"></h2><div id="detail-evidence"></div><details><summary>What this source does not tell us</summary><p>No ordered narrative beats, transcript, cut frequency, product-entry timing or reveal timing are supplied. Global labels come from one published coder. No media has been downloaded or analyzed here.</p></details><h3>Make it yours</h3><p>Write an original script for your selected brand. Targets below are your proposed timings, not measurements of the source. Model generation is not connected.</p><form id="prepare"><label>Hook<textarea id="hook" required maxlength="3000"></textarea></label><div id="beats"></div><label>Call to action<textarea id="cta" required maxlength="3000"></textarea></label><label class="check"><input id="ack" type="checkbox" required>I’m writing my own words and proposed timings for this brand. This is a research preparation, not a generated or commercially cleared source adaptation.</label><button type="submit" class="primary">Save for Creator Studio ↗</button></form><p id="saved" role="status"></p></dialog><footer>Historical observations. Clear provenance. Your next idea.<span>Research access only · no media copied</span></footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lynxr · Format Intelligence</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js?v=20261209g" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/">lynxr<span>×</span></a
+      ><span class="workspace">Private research preview</span
+      ><button id="logout" hidden>Sign out</button>
+    </header>
+    <main>
+      <section id="login">
+        <p class="eyebrow">Format Intelligence</p>
+        <h1>Better starting points.<br />Real historical evidence.</h1>
+        <p class="intro">
+          Sign in to explore permitted research records and prepare your own
+          script. This workspace uses isolated example accounts.
+        </p>
+        <form id="signin">
+          <label
+            >Email<input
+              id="email"
+              type="email"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Password<input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              required /></label
+          ><button type="submit" class="primary">Open workspace ↗</button>
+        </form>
+      </section>
+      <section id="explore" hidden>
+        <nav>
+          <button id="explore-tab" class="active">Explore formats</button
+          ><button id="prepared-tab">Prepared scripts</button>
+        </nav>
+        <div id="catalog">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">Format Intelligence / Historical</p>
+              <h1>Find a format.<br />Make it yours.</h1>
+              <p class="intro">
+                Explore what happened, who it happened for, and what we actually
+                know.
+              </p>
+            </div>
+            <div id="coverage" class="coverage"></div>
+          </div>
+          <div class="toolbar">
+            <label
+              >Evidence source<select id="source">
+                <option value="educational-reels">
+                  Published human annotations
+                </option>
+                <option value="brightdata-reels">
+                  Bright Data · metadata sample
+                </option>
+              </select></label
+            ><label>Your brand<select id="brand"></select></label
+            ><label
+              >Order by<select id="order">
+                <option value="evidence">Historical reference ratio</option>
+                <option value="breadth">Creator breadth</option>
+                <option value="brand">Topic overlap with brand</option>
+                <option value="weakest">Lower ratios / observed counts</option>
+              </select></label
+            >
+          </div>
+          <div class="filters">
+            <label>Topic<select id="topic"></select></label
+            ><label>Hook<select id="hook_type"></select></label
+            ><label>Delivery<select id="delivery_style"></select></label
+            ><label>Pacing<select id="editing_pace"></select></label
+            ><label>Creator<select id="creator"></select></label
+            ><label>Posted after<input id="from" type="date" /></label
+            ><label>Before<input id="to" type="date" /></label
+            ><button id="reset">Reset filters</button>
+          </div>
+          <div class="viewbar">
+            <h2 id="results-title">Historical format candidates</h2>
+            <button id="view">View videos</button
+            ><button id="export">Export evidence</button>
+          </div>
+          <p class="note">
+            Selected-sample comparisons, not predictions. Exact observation
+            times and complete exposure histories are unavailable. Similar
+            labels do not establish a repeatable winning format.
+          </p>
+          <div id="results" class="grid"></div>
+          <details>
+            <summary>Source, rights and comparison limits</summary>
+            <div id="provenance"></div>
+          </details>
+        </div>
+        <div id="prepared" hidden>
+          <p class="eyebrow">Your workspace</p>
+          <h1>Ready for your words.</h1>
+          <p class="intro">
+            These are your manually authored preparations. Open Prepared Formats
+            in the internal Lynxr app to edit and continue into Creator Studio.
+          </p>
+          <div id="drafts" class="grid"></div>
+        </div>
+      </section>
+      <p id="error" role="alert"></p>
+    </main>
+    <dialog id="detail">
+      <div class="dialog-head">
+        <p class="eyebrow">Inspect the evidence</p>
+        <button id="close">Close ×</button>
+      </div>
+      <h2 id="detail-title"></h2>
+      <div id="detail-evidence"></div>
+      <details>
+        <summary>What this source does not tell us</summary>
+        <p>
+          No ordered narrative beats, transcript, cut frequency, product-entry
+          timing or reveal timing are supplied. Global labels come from one
+          published coder. No media has been downloaded or analyzed here.
+        </p>
+      </details>
+      <h3>Make it yours</h3>
+      <p>
+        Write an original script for your selected brand. Targets below are your
+        proposed timings, not measurements of the source. Model generation is
+        not connected.
+      </p>
+      <form id="prepare">
+        <label
+          >Hook<textarea id="hook" required maxlength="3000"></textarea>
+        </label>
+        <div id="beats"></div>
+        <label
+          >Call to action<textarea
+            id="cta"
+            required
+            maxlength="3000"
+          ></textarea></label
+        ><label class="check"
+          ><input id="ack" type="checkbox" required />I’m writing my own words
+          and proposed timings for this brand. This is a research preparation,
+          not a generated or commercially cleared source adaptation.</label
+        ><button type="submit" class="primary">
+          Save for Creator Studio ↗
+        </button>
+      </form>
+      <p id="saved" role="status"></p>
+    </dialog>
+    <footer>
+      Historical observations. Clear provenance. Your next idea.<span
+        >Research access only · no media copied</span
+      >
+    </footer>
+  </body>
+</html>

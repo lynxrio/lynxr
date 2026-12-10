@@ -327,7 +327,8 @@ class Catalog:
                 r["reference"]["descriptive_ratio"] is None,
                 (1 if order == "weakest" else -1)
                 * (r["reference"]["descriptive_ratio"] or 0),
-                -(r["views"] or 0),
+                r["views"] is None,
+                (1 if order == "weakest" else -1) * (r["views"] or 0),
                 r["id"],
             )
         )
@@ -341,7 +342,7 @@ class Catalog:
             "source": provenance,
             "filters": filters,
             "order": order,
-            "ranking_rule": "Eligible first; chosen evidence / creator breadth / literal topic overlap, then creator-balanced median reference, breadth, completeness, stable ID. No blended viral score.",
+            "ranking_rule": "Eligible first; chosen evidence / creator breadth / literal topic overlap, then creator-balanced median reference, breadth, completeness, stable ID. No blended viral score. Videos use available reference ratios first, then raw observed views in the same direction; missing counters last. Raw low views do not imply relative failure.",
             "coverage": {
                 "source_reels": len(all_rows),
                 "filtered_reels": len(rows),
