@@ -107,3 +107,100 @@ class TestTrendIntelligenceV2Audit(unittest.TestCase):
         self.assertGreater(tx.pairwise_f1, cap.pairwise_f1)
         self.assertGreater(vis.pairwise_f1, cap.pairwise_f1)
         self.assertGreaterEqual(mm.pairwise_f1, tx.pairwise_f1)
+
+
+class TestTrendIntelligenceV2Robustness(unittest.TestCase):
+    def test_incremental_clustering_idempotent_on_duplicate_video(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+
+        v1 = VideoRecord(
+            video_id="dup_1",
+            creator_id="c1",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-01T00:00:00Z",
+            transcript="Stop paying $85 for serum when this $11 bottle works.",
+        )
+        c1 = extract_concept(v1, mode="transcript")
+        emb = LocalTfidfCharNgramEmbedder()
+        emb.fit([c1.concept_text])
+        vec = emb.embed(c1.concept_text)
+
+        cl = IncrementalTrendClusterer(similarity_threshold=0.24)
+        cl.add_video(v1, c1, vec)
+        cl.add_video(v1, c1, vec)
+        self.assertEqual(len(cl.clusters["trend_0001"].members), 1)
+
+    def test_chronological_seed_promotion_demotes_old_seed(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+
+        v_later = VideoRecord(
+            video_id="v_later",
+            creator_id="c1",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-05T00:00:00Z",
+            transcript="Stop paying $85 for serum when this $11 bottle works.",
+        )
+        v_earlier = VideoRecord(
+            video_id="v_earlier",
+            creator_id="c2",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-01T00:00:00Z",
+            transcript="Stop paying $85 for serum when this $11 bottle works.",
+        )
+        emb = LocalTfidfCharNgramEmbedder()
+        c_later = extract_concept(v_later, mode="transcript")
+        c_earlier = extract_concept(v_earlier, mode="transcript")
+        emb.fit([c_later.concept_text, c_earlier.concept_text])
+
+        cl = IncrementalTrendClusterer(similarity_threshold=0.24)
+        cl.add_video(v_later, c_later, emb.embed(c_later.concept_text))
+        cl.add_video(v_earlier, c_earlier, emb.embed(c_earlier.concept_text))
+
+        members = cl.clusters["trend_0001"].members
+        self.assertEqual(cl.clusters["trend_0001"].seed_video_id, "v_earlier")
+        self.assertEqual(members[0].role, "seed")
+        self.assertEqual(members[1].role, "direct_derivative")
+
+    def test_two_stage_returns_uncertain_for_borderline_candidate(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+        from research.trend_intelligence.two_stage import evaluate_two_stage
+
+        v_seed = VideoRecord(
+            video_id="s1",
+            creator_id="c1",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-01T00:00:00Z",
+            transcript="Stop paying $85 for serum when this $11 bottle works.",
+        )
+        v_cand = VideoRecord(
+            video_id="c1",
+            creator_id="c2",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-02T00:00:00Z",
+            transcript="Here is everything in my $85 travel skincare pouch.",
+        )
+        emb = LocalTfidfCharNgramEmbedder()
+        c_seed = extract_concept(v_seed, mode="transcript")
+        c_cand = extract_concept(v_cand, mode="transcript")
+        emb.fit([c_seed.concept_text, c_cand.concept_text])
+
+        cl = IncrementalTrendClusterer(similarity_threshold=0.24)
+        v_seed_vec = emb.embed(c_seed.concept_text)
+        cl.add_video(v_seed, c_seed, v_seed_vec)
+
+        decision = evaluate_two_stage(
+            v_cand,
+            c_cand,
+            emb.embed(c_cand.concept_text),
+            cl.clusters,
+            {"s1": c_seed},
+            {"s1": v_seed_vec},
+            retrieval_threshold=0.0,
+            verify_threshold=0.75,
+        )
+        self.assertEqual(decision.outcome, "uncertain")

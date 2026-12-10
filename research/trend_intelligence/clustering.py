@@ -41,14 +41,22 @@ class IncrementalTrendClusterer:
         concept: ConceptExtraction,
         vector: SparseVector,
     ) -> TrendCluster:
-        """Assign a single video to an existing cluster or create a new one."""
+        """Assign a single video to an existing cluster or create a new one.
+
+        Idempotent on video_id: re-ingesting an existing video returns its
+        current cluster without duplicating members or drifting the centroid.
+        """
+        if video.video_id in self._video_vectors:
+            for cluster in self.clusters.values():
+                if any(m.video_id == video.video_id for m in cluster.members):
+                    return cluster
+
         self._video_vectors[video.video_id] = vector
 
         best_cluster: Optional[TrendCluster] = None
         best_sim = -1.0
         for cluster in self.clusters.values():
             sim = cosine_similarity(vector, cluster.centroid)
-            # Small boost when both share a specific named concept pattern
             if (
                 concept.concept_label != "emerging_specific_concept"
                 and cluster.concept_label == concept.concept_label
@@ -93,7 +101,14 @@ class IncrementalTrendClusterer:
         else:
             seed_niche = cluster.members[0].niche
             if video.published_at < cluster.members[0].published_at:
-                # Earlier video discovered later: promote to seed
+                # Earlier video discovered later: promote to seed and demote previous seed
+                for existing in cluster.members:
+                    if existing.role == "seed":
+                        existing.role = (
+                            "cross_niche_adaptation"
+                            if existing.niche != video.niche
+                            else "direct_derivative"
+                        )
                 cluster.seed_video_id = video.video_id
                 role = "seed"
             elif video.niche != seed_niche:
