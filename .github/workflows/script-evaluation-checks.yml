@@ -1,0 +1,33 @@
+name: synthetic script evaluation
+permissions:
+  contents: read
+on:
+  pull_request:
+    paths:
+      - 'pipeline/eval_scripts.py'
+      - 'pipeline/script_checks.py'
+      - 'pipeline/synthetic_eval.py'
+      - 'pipeline/test_synthetic_eval.py'
+      - 'pipeline/fixtures/script_quality_synthetic.json'
+      - 'docs/evaluation/**'
+      - '.github/workflows/script-evaluation-checks.yml'
+  push:
+    branches: ['codex/script-evaluation']
+    paths:
+      - 'pipeline/eval_scripts.py'
+      - 'pipeline/script_checks.py'
+      - 'pipeline/synthetic_eval.py'
+      - 'pipeline/test_synthetic_eval.py'
+      - 'pipeline/fixtures/script_quality_synthetic.json'
+      - 'docs/evaluation/**'
+      - '.github/workflows/script-evaluation-checks.yml'
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Deterministic detector, report and production-isolation tests
+        run: python3 -I pipeline/test_synthetic_eval.py
