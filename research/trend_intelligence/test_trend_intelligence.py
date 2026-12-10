@@ -204,3 +204,72 @@ class TestTrendIntelligenceV2Robustness(unittest.TestCase):
             verify_threshold=0.75,
         )
         self.assertEqual(decision.outcome, "uncertain")
+
+
+class TestMultimodalArchitectureAndContamination(unittest.TestCase):
+    def test_lyrics_excluded_from_narrative_clustering(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+        from research.trend_intelligence.narrative_intelligence import NarrativeIntelligence
+
+        v_lyric = VideoRecord(
+            video_id="lyr_1",
+            creator_id="c1",
+            platform="tiktok",
+            niche="music",
+            published_at="2026-12-01T00:00:00Z",
+            transcript="Oh because my head is full of poison and my heart is full of doubt",
+        )
+        res = NarrativeIntelligence().analyze(v_lyric)
+        self.assertEqual(res.speech_kind, "song_lyrics_suspected")
+        self.assertFalse(res.is_narrative_eligible)
+        self.assertEqual(res.narrative_trend_id, "nar_unassigned")
+
+    def test_music_intelligence_standalone_and_generic_filtering(self) -> None:
+        from research.trend_intelligence.music_intelligence import MusicIntelligence, normalize_audio_identity
+
+        m = MusicIntelligence()
+        m.add(normalize_audio_identity("v1", "Original Audio"), "c1", "skincare", "tiktok", "2026-12-01")
+        m.add(normalize_audio_identity("v2", "Voiceover"), "c2", "fitness", "tiktok", "2026-12-01")
+        for i, c in enumerate(["c1", "c2", "c3"]):
+            m.add(
+                normalize_audio_identity(f"s{i}", "Chopin Nocturne No. 2 Piano Mono"),
+                c,
+                f"niche_{i}",
+                "tiktok",
+                f"2026-12-0{i+1}",
+            )
+        trends = m.get_audio_trends(min_videos=3)
+        self.assertEqual(len(trends), 1)
+        self.assertEqual(trends[0].track_title, "Chopin Nocturne No. 2 Piano Mono")
+        self.assertEqual(trends[0].unique_creators, 3)
+        self.assertEqual(trends[0].commercial_use_status, "unknown")
+
+    def test_fusion_supports_partial_modalities_and_substitutions(self) -> None:
+        from research.trend_intelligence.fusion_engine import MultimodalFusionEngine
+        from research.trend_intelligence.models import VideoRecord
+
+        v1 = VideoRecord(
+            video_id="f1",
+            creator_id="c1",
+            platform="tiktok",
+            niche="skincare",
+            published_at="2026-12-01T00:00:00Z",
+            transcript="Stop paying $85 for serum when this $11 bottle works.",
+            on_screen_text="side by side comparison",
+        )
+        v2 = VideoRecord(
+            video_id="f2",
+            creator_id="c2",
+            platform="instagram",
+            niche="coffee",
+            published_at="2026-12-02T00:00:00Z",
+            transcript="Stop paying $7 for matcha when this $19 tin works.",
+            on_screen_text="side by side comparison",
+        )
+        engine = MultimodalFusionEngine()
+        engine.process_video(v1, audio_trend="Yacht Club")
+        engine.process_video(v2, audio_trend="Yacht Club")
+        combos = engine.summarize_combinations({"f1": v1, "f2": v2}, min_videos=2)
+        self.assertEqual(len(combos), 1)
+        self.assertEqual(combos[0].modality_mode, "tri_modal")
+        self.assertIn("swappable", combos[0].substitutable_recommendation)
