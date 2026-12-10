@@ -1,0 +1,237 @@
+{
+  "question_id": "q065",
+  "slug": "get-transcript-of-tiktok-video",
+  "theme": "creator-transcripts",
+  "title": "How do you get the transcript of a TikTok video?",
+  "description": "How to get a TikTok transcript from any video you can watch: copy its captions, type it out between pauses, or use a transcription tool, then check every line.",
+  "short_answer": "You get a TikTok transcript by copying the video's own captions, typing the words out while you pause, or running the audio through a transcription tool. Whichever route you take, watch the video once more with the transcript beside it and fix every line that does not match what is actually said.",
+  "sections": [
+    {
+      "heading": "Which way of getting a transcript should you try first?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Try the video's own captions first, because the words are already written and only need checking.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If there are no captions, the length of the video decides the rest. A short clip with one speaker is quicker to type out by hand than to set up anything else. A long talking video with fast speech is where a tool earns its place. All three routes end at the same check, so the [transcript](/glossary/#transcript) you keep is only as good as the last pass you give it. If you want the words so you can work out why a video worked and make your own version, [how to turn a viral video into a script](/turn-a-video-into-a-script/) picks up where this answer stops.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Route",
+            "When it suits",
+            "What to watch for"
+          ],
+          "table_rows": [
+            [
+              "The video's own captions",
+              "The captions are switched on and the speech is clear.",
+              "Misheard names, slang and words spoken over music."
+            ],
+            [
+              "Typing it out yourself",
+              "The video is short, or it has no captions at all.",
+              "Skipped filler words and lines you think you heard."
+            ],
+            [
+              "A transcription tool",
+              "The video is long or the speaker talks fast.",
+              "Run-on sentences, wrong speakers and invented words in noisy parts."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you get the words from the video's own captions?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Switch the captions on, play the video, and copy each caption line into a document as it appears.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Open a blank document before you press play, so you are not switching screens mid-sentence.",
+            "Pause on every new caption line and type it exactly as shown, mistakes included. You fix errors in the check, not now.",
+            "Keep spoken words and on-screen text apart. Text the creator typed onto the video is not part of what they said, so put it on its own line marked on screen.",
+            "Start a new line each time the picture cuts. Those breaks are useful later when you split the words into parts."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Automatic captions guess. They are good at plain speech and weak at accents, made-up words, jokes, and anything said while music plays. Treat each caption as a suggestion you will confirm by ear.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you type out a transcript by pausing the video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Play one short phrase, pause, type it, then play the next, because a few words at a time are easier to hold in your head accurately.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use headphones even in a quiet room. Small words like so, and, but and just carry a lot of the rhythm, and they are the first thing your ears drop. Type the filler too, because the ums and the restarts show you where the speaker was thinking out loud, and that natural feel may be part of why the video landed.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you cannot make a word out after two replays, put a question mark after your best guess and move on. Stopping to solve it breaks your pace, and on the check pass the context around it often makes the word obvious.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you use a transcription tool without trusting it blindly?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Give the tool the clearest audio you can, then treat whatever comes back as a rough first draft.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Read the output once without the video and underline anything that does not make sense as a sentence. Those are the spots the tool guessed.",
+            "Check who is speaking. If two people talk, split their lines yourself, because a merged block hides the back and forth that makes a duet or a skit work.",
+            "Break long run-on blocks into one sentence per line, so you can line each sentence up with the shot it belongs to.",
+            "Delete any words the tool heard in the music or background noise. They were never said."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check a transcript against the video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Watch the video once more with the transcript open, and read each line out loud at the same pace as the speaker.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reading aloud is the fastest way to catch a gap: if you finish a line before the speaker does, you are missing words, and if they finish first, you added some. Fix the question marks from earlier now. Then add a mark wherever the speaker pauses or the picture changes, because those marks show you where one [beat](/glossary/#beat) ends and the next begins.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Every spoken word is there, filler included.",
+            "On-screen text sits on its own lines, marked as on screen.",
+            "Each line belongs to one speaker.",
+            "There is a break wherever the shot cuts.",
+            "No word survives that you could not hear on the last pass."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you do with the transcript once it is right?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Split it into parts and note what the camera shows beside each line, so the words become a plan you can film.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Mark the first line as the [hook](/glossary/#hook), then label the rest using [the parts of a short-form script](/short-form-script-structure/). Next to each line, write one short note on what you saw, such as close-up of hands or walks into kitchen. That turns the transcript into a [two-column script](/blog/two-column-script/), with what is said on one side and what is shown on the other. From there you can keep the shape and write your own words for your own idea, the way [remaking a video without copying it](/remake-a-viral-video/) lays out, instead of reading someone else's lines back to camera.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-09",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

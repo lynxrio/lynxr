@@ -8879,9 +8879,9 @@ function paintSideNews() {
 }
 
 /* ================================================================================================================
-   DEV ONLY — localhost ?obtest=1 onboarding preview; inert in production.
+   DEV ONLY — localhost (and Cloudflare Pages preview, *.pages.dev) ?obtest=1 onboarding preview; inert in production.
    Owner, 2026-10-01: see the full-screen onboarding without an account. Hard gate: the hostname is exactly "localhost" or
-   "127.0.0.1" AND the URL carries ?obtest=1; anywhere else (lynxr.io) nothing below runs and sign-in is untouched. With it:
+   "127.0.0.1", or a Cloudflare Pages preview (ends in ".pages.dev"), AND the URL carries ?obtest=1; anywhere else (lynxr.io) nothing below runs and sign-in is untouched. With it:
    typing any email and pressing "continue with email" on the landing card (or submitting the sign-in / create form) skips
    Supabase entirely and opens the first run, greeting by that email. No network call is made: sbFetch and save are
    replaced by logs to the console, and the profile RPCs are answered from memory. DELETE THIS BLOCK BEFORE SHIPPING it
@@ -8918,7 +8918,9 @@ function paintSideNews() {
      ...&gifts=3|1|0|off|open|err  what my_gifts() answers (Invite friends: the account menu item, its chip and the rail
                                    callout); ?obtest=1&view=invite&gifts=3 opens the Invite friends view itself
    ================================================================================================================ */
-const OBTEST = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+// here and on Cloudflare Pages preview links (*.pages.dev, owner 2026-12-08: preview a phone session's branch with the app's
+// sample data); never on lynxr.io. Nothing in it reads or writes a database, so a public preview link risks nothing.
+const OBTEST = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".pages.dev"))
   && new URLSearchParams(location.search).get("obtest") === "1";
 if (OBTEST) {
   const log = (...a) => console.log("[obtest]", ...a);
@@ -15106,7 +15108,7 @@ function startLiveSync() {
    Do not treat a bump here as consent re-taken. The policy's own "changes to
    this policy" section promises an email for a material change, and that email
    is the mechanism; this is only the label on it. */
-const PRIVACY_VERSION = "2026-11-23";
+const PRIVACY_VERSION = "2026-12-08";
 /* The terms' version, from terms/index.html's "last updated" line. The sign-in card's agreement line
    names the terms too since 2026-09-25, so the record says which terms. Bump with that page's date. */
 const TERMS_VERSION = "2026-11-20";

@@ -6,7 +6,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lynxr.io/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
   </url>
   <!-- The one page written for a stranger or a model asking a question rather
@@ -24,17 +24,6 @@
     <loc>https://lynxr.io/pricing/</loc>
     <lastmod>2026-10-11</lastmod>
     <priority>0.8</priority>
-  </url>
-  <!-- How it works: how scripts are made, and the coach (not built yet). -->
-  <url>
-    <loc>https://lynxr.io/how-it-works/</loc>
-    <lastmod>2026-10-08</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://lynxr.io/how-it-works/coach/</loc>
-    <lastmod>2026-10-08</lastmod>
-    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://lynxr.io/about/</loc>
@@ -76,6 +65,11 @@
     <loc>https://lynxr.io/glossary/</loc>
     <lastmod>2026-10-07</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/what-does-caret-mean/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.6</priority>
   </url>
   <!-- The blog hub and its posts, added in batches. -->
   <url>
@@ -160,6 +154,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/brand-says-maybe-later-ugc/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/brief-asks-for-too-much/</loc>
     <lastmod>2026-11-13</lastmod>
     <priority>0.6</priority>
@@ -167,6 +166,11 @@
   <url>
     <loc>https://lynxr.io/blog/check-ugc-footage-before-wrapping/</loc>
     <lastmod>2026-11-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/choose-products-for-first-samples/</loc>
+    <lastmod>2026-12-08</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -197,6 +201,11 @@
   <url>
     <loc>https://lynxr.io/blog/cut-a-ugc-script-that-runs-long/</loc>
     <lastmod>2026-11-13</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/decide-what-video-to-make-next/</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -300,6 +309,21 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/get-transcript-of-tiktok-video/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/hook-around-everyday-annoyance/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/hook-first-word-you-or-i/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/hook-for-a-familiar-product/</loc>
     <lastmod>2026-11-21</lastmod>
     <priority>0.6</priority>
@@ -317,6 +341,11 @@
   <url>
     <loc>https://lynxr.io/blog/how-to-set-ugc-rates/</loc>
     <lastmod>2026-10-13</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/how-to-write-a-tiktok-script/</loc>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -357,6 +386,11 @@
   <url>
     <loc>https://lynxr.io/blog/pitch-brand-that-already-uses-ugc/</loc>
     <lastmod>2026-11-29</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/point-out-mistake-in-ugc-brief/</loc>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -402,6 +436,11 @@
   <url>
     <loc>https://lynxr.io/blog/read-ugc-script-aloud/</loc>
     <lastmod>2026-11-27</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/remake-viral-tiktok-for-your-niche/</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -615,6 +654,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/ugc-pitch-in-a-direct-message/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/ugc-problem-solution-video/</loc>
     <lastmod>2026-10-31</lastmod>
     <priority>0.6</priority>
@@ -710,6 +754,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/what-i-ordered-ugc-video/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/what-is-a-ugc-creator/</loc>
     <lastmod>2026-10-13</lastmod>
     <priority>0.6</priority>
@@ -730,18 +779,38 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/why-a-tiktok-did-not-land/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/why-brands-pick-a-ugc-creator/</loc>
     <lastmod>2026-11-03</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/faq/creator-coaching/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/faq/creator-scripts/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/faq/creator-transcripts/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/faq/ugc-brand-deals/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-briefs/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -751,17 +820,17 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-formats/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-getting-started/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-hooks/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.6</priority>
   </url>
   <url>

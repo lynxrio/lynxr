@@ -12,7 +12,7 @@ if [ ! -s "$manifest" ]; then
 fi
 
 # 1. Every manifest line must be an allowlisted path; an article page needs its article JSON.
-allow='^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/ugc-[a-z-]+/index\.html|sitemap\.xml|llms\.txt|tools/ugc_agent/(articles/[a-z0-9-]+\.json|attempts\.json|questions-auto\.json))$'
+allow='^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/(ugc|creator)-[a-z-]+/index\.html|sitemap\.xml|llms\.txt|tools/ugc_agent/(articles/[a-z0-9-]+\.json|attempts\.json|questions-auto\.json))$'
 page='^blog/([a-z0-9-]+)/index\.html$'
 while IFS= read -r p || [ -n "$p" ]; do
   [ -z "$p" ] && continue

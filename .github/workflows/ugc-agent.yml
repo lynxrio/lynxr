@@ -57,7 +57,7 @@ jobs:
       - name: List the pages this push changed
         run: |
           if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then range="$AFTER^!"; else range="$BEFORE..$AFTER"; fi
-          git diff --name-only "$range" | grep -E '^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/ugc-[a-z-]+/index\.html|tools/ugc_agent/articles/[a-z0-9-]+\.json)$' > "$RUNNER_TEMP/manifest.txt" || true
+          git diff --name-only "$range" | grep -E '^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/(ugc|creator)-[a-z-]+/index\.html|tools/ugc_agent/articles/[a-z0-9-]+\.json)$' > "$RUNNER_TEMP/manifest.txt" || true
           echo "changed:"; cat "$RUNNER_TEMP/manifest.txt"
 
       - name: Wait for the deploy, then IndexNow

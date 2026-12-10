@@ -18,7 +18,7 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 PARTS = {"hook", "setup", "beat 1", "beat 2", "beat 3", "beat 4", "turn", "close"}
 GUIDES = {"/what-is-a-video-format/", "/turn-a-video-into-a-script/", "/short-form-script-structure/",
           "/how-to-write-a-hook/", "/ugc-script-template/", "/remake-a-viral-video/"}
-SCRIPT_TOPICS = {"ugc-scripts", "ugc-hooks", "ugc-formats"}
+SCRIPT_TOPICS = {"ugc-scripts", "ugc-hooks", "ugc-formats", "creator-scripts"}
 
 BANNED_CHARS = ["%", "$", "€", "£", "!", "<", ">"]
 # Multi-word phrases and phrases with punctuation match as exact substrings (case-insensitive).
@@ -494,7 +494,7 @@ def resolve_link(root, target, arts, self_slug):
     if am and am.group(1) in arts and am.group(1) != self_slug:
         ok_ids = R.section_ids(arts[am.group(1)]["sections"]) + ["do-it-with-lynxr", "more-questions", "keep-reading"]
         return None if (not frag or frag in ok_ids) else "missing anchor %s" % target
-    tm = re.fullmatch(r"/faq/(ugc-[a-z-]+)/", path)
+    tm = re.fullmatch(r"/faq/((?:ugc|creator)-[a-z-]+)/", path)
     if tm and not frag and any(a["theme"] == tm.group(1) and a["slug"] != self_slug for a in arts.values()):
         return None
     return m

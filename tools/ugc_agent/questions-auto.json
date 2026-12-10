@@ -727,5 +727,140 @@
     "slug": "choose-products-for-first-samples",
     "target_query": "what products to use for ugc samples",
     "angle": "Picking things you already own that show range and fit the kind of brands you want. No income claims."
+  },
+  {
+    "id": "a082",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "How do you script a 'mistakes I made' UGC video for a brand?",
+    "slug": "mistakes-i-made-ugc-video",
+    "target_query": "mistakes i made ugc video script",
+    "angle": "Structuring a confession-style video where the product is the fix the creator found, honestly. No result claims, no named brands."
+  },
+  {
+    "id": "a083",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "When does a voiceover UGC video work better than talking to camera?",
+    "slug": "voiceover-ugc-video",
+    "target_query": "voiceover ugc video",
+    "angle": "Choosing voiceover for a brief, and scripting words to match the footage. No named apps or tools."
+  },
+  {
+    "id": "a084",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "How do you script a slow, calm UGC video that still holds attention?",
+    "slug": "calm-asmr-style-ugc-video",
+    "target_query": "calm ugc video script",
+    "angle": "Pacing, sound and visual change in a quiet, satisfying-style video. No claims about how platforms treat it."
+  },
+  {
+    "id": "a085",
+    "theme": "ugc-formats",
+    "priority": 3,
+    "question": "What is a list-style UGC video and how do you script one?",
+    "slug": "list-style-ugc-video",
+    "target_query": "list style ugc video",
+    "angle": "Ranking or counting reasons within one product video, keeping every item filmable. No figures about performance."
+  },
+  {
+    "id": "a086",
+    "theme": "ugc-scripts",
+    "priority": 3,
+    "question": "Why does a UGC script need a reason to keep watching after the hook?",
+    "slug": "reason-to-keep-watching-ugc",
+    "target_query": "ugc script after the hook",
+    "angle": "Building an open question or promise into the setup that the close pays off. No platform ranking claims."
+  },
+  {
+    "id": "a087",
+    "theme": "ugc-scripts",
+    "priority": 3,
+    "question": "What should you leave out of a UGC script on purpose?",
+    "slug": "what-to-leave-out-of-ugc-script",
+    "target_query": "what to leave out of a ugc script",
+    "angle": "Cutting feature lists, repeated points and claims you cannot show, so the script stays short. No legal advice."
+  },
+  {
+    "id": "a088",
+    "theme": "ugc-scripts",
+    "priority": 3,
+    "question": "Can one UGC script work for both TikTok and Instagram Reels?",
+    "slug": "one-ugc-script-tiktok-and-reels",
+    "target_query": "same ugc script tiktok and reels",
+    "angle": "What to keep the same and what to adjust, such as on-screen text and framing. No claims about algorithms."
+  },
+  {
+    "id": "a089",
+    "theme": "ugc-hooks",
+    "priority": 3,
+    "question": "Why does a hook that works out loud fall flat on screen?",
+    "slug": "hook-sounds-good-reads-flat",
+    "target_query": "ugc hook falls flat",
+    "angle": "Matching what is said to what is seen in the first moment, with examples for a described product. No figures."
+  },
+  {
+    "id": "a090",
+    "theme": "ugc-hooks",
+    "priority": 3,
+    "question": "Can a UGC hook be a quiet moment instead of a line?",
+    "slug": "silent-moment-as-a-ugc-hook",
+    "target_query": "ugc hook without talking",
+    "angle": "Using a reaction, a sound or a small action as the opening, and when to add text. Must include an example script."
+  },
+  {
+    "id": "a091",
+    "theme": "ugc-filming",
+    "priority": 3,
+    "question": "What do you do when the product breaks or runs out mid-shoot?",
+    "slug": "product-breaks-mid-ugc-shoot",
+    "target_query": "product runs out during ugc shoot",
+    "angle": "Saving the footage you have, telling the brand early and planning spares next time. No faking product use."
+  },
+  {
+    "id": "a092",
+    "theme": "ugc-filming",
+    "priority": 3,
+    "question": "Why does your UGC footage look different on another phone?",
+    "slug": "ugc-footage-looks-different-on-phones",
+    "target_query": "ugc video looks different on other phones",
+    "angle": "Checking brightness, colour and sound on more than one screen before delivery. No named devices or apps."
+  },
+  {
+    "id": "a093",
+    "theme": "ugc-briefs",
+    "priority": 3,
+    "question": "When should you ask a brand to approve the shot list first?",
+    "slug": "approve-ugc-shot-list-first",
+    "target_query": "ugc shot list approval",
+    "angle": "When a shot list saves a reshoot and how to send it with the script. No legal advice."
+  },
+  {
+    "id": "a094",
+    "theme": "ugc-briefs",
+    "priority": 3,
+    "question": "Should you deliver early when a UGC job is finished ahead of time?",
+    "slug": "deliver-ugc-early",
+    "target_query": "deliver ugc early",
+    "angle": "Weighing an early send against using the time for a final check, and how to word it. No claims about what brands prefer."
+  },
+  {
+    "id": "a095",
+    "theme": "ugc-brand-deals",
+    "priority": 3,
+    "question": "What do you say when a brand asks for a quick call?",
+    "slug": "brand-asks-for-a-call-ugc",
+    "target_query": "ugc brand call what to say",
+    "angle": "Preparing for a short call, the questions to ask and how to confirm it in writing after. No rates or figures."
+  },
+  {
+    "id": "a096",
+    "theme": "ugc-brand-deals",
+    "priority": 3,
+    "question": "Why is it worth keeping notes on every brand you pitch?",
+    "slug": "keep-notes-on-brands-you-pitch",
+    "target_query": "track ugc pitches",
+    "angle": "A simple record of who, when and what was sent, so follow-ups stay timely. No named tools."
   }
 ]

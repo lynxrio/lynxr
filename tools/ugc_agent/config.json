@@ -1,39 +1,151 @@
 {
-  "per_day_default": 3, "min_publish_default": 1,
-  "topic_cap": 60, "replenish_below": 15,
+  "per_day_default": 5,
+  "min_publish_default": 1,
+  "topic_cap": 60,
+  "replenish_below": 15,
   "model_page": "blog/question-hooks/index.html",
   "topics": [
-    {"slug": "ugc-getting-started", "title": "Getting started as a UGC creator", "short": "getting started",
-     "desc": "Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs and what you need to start.",
-     "lede": "Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs, and what you need to start. Each answer links to the full version.",
-     "blurb": "what UGC work is and how to start", "pillars": ["/ugc-script-template/", "/what-is-a-video-format/"]},
-    {"slug": "ugc-rates-and-pay", "title": "UGC rates, pay and usage rights", "short": "rates and pay",
-     "desc": "How UGC creators get paid, how to work out a rate, and what usage rights, raw footage and whitelisting mean for the price.",
-     "lede": "How UGC creators get paid, how to work out a rate, and what usage rights, raw footage and whitelisting mean for the price. There are no rate tables here: what you charge is yours to set.",
-     "blurb": "getting paid and pricing your work", "pillars": ["/blog/brief-to-script/", "/ugc-script-template/"]},
-    {"slug": "ugc-brand-deals", "title": "Finding UGC brand deals", "short": "brand deals",
-     "desc": "How to find brands that hire UGC creators, how to pitch them, what to send, how to follow up and how to get booked again.",
-     "lede": "How to find brands that hire UGC creators, how to pitch them, and how to get booked again.",
-     "blurb": "finding brands and pitching them", "pillars": ["/blog/find-a-video-worth-remaking/", "/ugc-script-template/"]},
-    {"slug": "ugc-briefs", "title": "UGC briefs, revisions and delivery", "short": "briefs and revisions",
-     "desc": "What goes in a UGC brief, how to handle vague briefs, feedback and revisions, and what to hand over when a UGC job is done.",
-     "lede": "What goes in a UGC brief, how to handle feedback and revisions, and what to hand over when the job is done.",
-     "blurb": "briefs, feedback and handing over", "pillars": ["/blog/brief-to-script/", "/turn-a-video-into-a-script/"]},
-    {"slug": "ugc-scripts", "title": "Writing UGC scripts", "short": "UGC scripts",
-     "desc": "How to write UGC scripts for different kinds of product, from skincare to apps, with an example script in every answer.",
-     "lede": "How to write UGC scripts for different kinds of product, with an example script written for each answer.",
-     "blurb": "scripts for every kind of product", "pillars": ["/ugc-script-template/", "/short-form-script-structure/"]},
-    {"slug": "ugc-hooks", "title": "UGC hooks", "short": "hooks",
-     "desc": "How to write the first seconds of a UGC video: hooks for ads, visual hooks, on-screen text and hook variations a brand can test.",
-     "lede": "How to write the first seconds of a UGC video so the viewer stays long enough to meet the product.",
-     "blurb": "the first seconds of a UGC video", "pillars": ["/how-to-write-a-hook/", "/blog/question-hooks/"]},
-    {"slug": "ugc-filming", "title": "Filming and editing UGC", "short": "filming and editing",
-     "desc": "How to film and edit UGC on a phone: light, sound, B-roll, product demos, captions and the shots a brand needs.",
-     "lede": "How to film and edit UGC on a phone: light, sound, B-roll and the shots a brand needs.",
-     "blurb": "light, sound and the shots to film", "pillars": ["/blog/two-column-script/", "/short-form-script-structure/"]},
-    {"slug": "ugc-formats", "title": "UGC video formats", "short": "formats",
-     "desc": "One UGC format at a time: unboxing, GRWM, testimonial, problem-solution, before-and-after and more, each with its beats and an example script.",
-     "lede": "One UGC format at a time: what it is, its beats, where the product goes, and an example script.",
-     "blurb": "one format at a time", "pillars": ["/what-is-a-video-format/", "/blog/storytime-script/"]}
-  ]
+    {
+      "slug": "ugc-getting-started",
+      "title": "Getting started as a UGC creator",
+      "short": "getting started",
+      "desc": "Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs and what you need to start.",
+      "lede": "Short answers to the questions people ask before their first paid UGC job: what the work is, what a portfolio needs, and what you need to start. Each answer links to the full version.",
+      "blurb": "what UGC work is and how to start",
+      "pillars": [
+        "/ugc-script-template/",
+        "/what-is-a-video-format/"
+      ]
+    },
+    {
+      "slug": "ugc-rates-and-pay",
+      "title": "UGC rates, pay and usage rights",
+      "short": "rates and pay",
+      "desc": "How UGC creators get paid, how to work out a rate, and what usage rights, raw footage and whitelisting mean for the price.",
+      "lede": "How UGC creators get paid, how to work out a rate, and what usage rights, raw footage and whitelisting mean for the price. There are no rate tables here: what you charge is yours to set.",
+      "blurb": "getting paid and pricing your work",
+      "pillars": [
+        "/blog/brief-to-script/",
+        "/ugc-script-template/"
+      ]
+    },
+    {
+      "slug": "ugc-brand-deals",
+      "title": "Finding UGC brand deals",
+      "short": "brand deals",
+      "desc": "How to find brands that hire UGC creators, how to pitch them, what to send, how to follow up and how to get booked again.",
+      "lede": "How to find brands that hire UGC creators, how to pitch them, and how to get booked again.",
+      "blurb": "finding brands and pitching them",
+      "pillars": [
+        "/blog/find-a-video-worth-remaking/",
+        "/ugc-script-template/"
+      ]
+    },
+    {
+      "slug": "ugc-briefs",
+      "title": "UGC briefs, revisions and delivery",
+      "short": "briefs and revisions",
+      "desc": "What goes in a UGC brief, how to handle vague briefs, feedback and revisions, and what to hand over when a UGC job is done.",
+      "lede": "What goes in a UGC brief, how to handle feedback and revisions, and what to hand over when the job is done.",
+      "blurb": "briefs, feedback and handing over",
+      "pillars": [
+        "/blog/brief-to-script/",
+        "/turn-a-video-into-a-script/"
+      ]
+    },
+    {
+      "slug": "ugc-scripts",
+      "title": "Writing UGC scripts",
+      "short": "UGC scripts",
+      "desc": "How to write UGC scripts for different kinds of product, from skincare to apps, with an example script in every answer.",
+      "lede": "How to write UGC scripts for different kinds of product, with an example script written for each answer.",
+      "blurb": "scripts for every kind of product",
+      "pillars": [
+        "/ugc-script-template/",
+        "/short-form-script-structure/"
+      ]
+    },
+    {
+      "slug": "ugc-hooks",
+      "title": "UGC hooks",
+      "short": "hooks",
+      "desc": "How to write the first seconds of a UGC video: hooks for ads, visual hooks, on-screen text and hook variations a brand can test.",
+      "lede": "How to write the first seconds of a UGC video so the viewer stays long enough to meet the product.",
+      "blurb": "the first seconds of a UGC video",
+      "pillars": [
+        "/how-to-write-a-hook/",
+        "/blog/question-hooks/"
+      ]
+    },
+    {
+      "slug": "ugc-filming",
+      "title": "Filming and editing UGC",
+      "short": "filming and editing",
+      "desc": "How to film and edit UGC on a phone: light, sound, B-roll, product demos, captions and the shots a brand needs.",
+      "lede": "How to film and edit UGC on a phone: light, sound, B-roll and the shots a brand needs.",
+      "blurb": "light, sound and the shots to film",
+      "pillars": [
+        "/blog/two-column-script/",
+        "/short-form-script-structure/"
+      ]
+    },
+    {
+      "slug": "ugc-formats",
+      "title": "UGC video formats",
+      "short": "formats",
+      "desc": "One UGC format at a time: unboxing, GRWM, testimonial, problem-solution, before-and-after and more, each with its beats and an example script.",
+      "lede": "One UGC format at a time: what it is, its beats, where the product goes, and an example script.",
+      "blurb": "one format at a time",
+      "pillars": [
+        "/what-is-a-video-format/",
+        "/blog/storytime-script/"
+      ]
+    },
+    {
+      "slug": "creator-transcripts",
+      "title": "Transcripts of short-form videos",
+      "short": "transcripts",
+      "audience": "creator",
+      "desc": "How to get the transcript of a TikTok or Instagram video, what a transcript leaves out, and how to turn one into captions or your own script.",
+      "lede": "How to get the words out of a TikTok or Instagram video, what a transcript leaves out, and how to use it for captions or your own script.",
+      "blurb": "getting and using a video's transcript",
+      "pillars": [
+        "/turn-a-video-into-a-script/",
+        "/what-is-a-video-format/"
+      ],
+      "cta_h2": "Get the transcript and the script with lynxr",
+      "cta": "<p class=\"lp-p\">Paste a public TikTok or Instagram link on <a href=\"/\">the homepage</a> and lynxr transcribes what is said, reads the video shot by shot, and shows the transcript and the shot list next to a new script written in the same format. Free to start: <a href=\"/faq/#what-it-costs\">3 scripts a week, no card</a>.</p>"
+    },
+    {
+      "slug": "creator-scripts",
+      "title": "Scripts for your own videos",
+      "short": "scripts",
+      "audience": "creator",
+      "desc": "How to script TikToks and Reels for your own account: when to script, how to remake a video that worked, and how to make a script easy to film.",
+      "lede": "How to script TikToks and Reels for your own account, with an example script in every answer.",
+      "blurb": "scripting videos for your own account",
+      "pillars": [
+        "/short-form-script-structure/",
+        "/remake-a-viral-video/"
+      ],
+      "cta_h2": "See the format under any video with lynxr",
+      "cta": "<p class=\"lp-p\">Paste a public TikTok or Instagram link on <a href=\"/\">the homepage</a> and lynxr breaks the video into its format — hook, beats, turn, close — with the transcript and shot list beside it, then writes that format as a script for the brand you name. Free to start: <a href=\"/faq/#what-it-costs\">3 scripts a week, no card</a>.</p>"
+    },
+    {
+      "slug": "creator-coaching",
+      "title": "Reviewing your videos and deciding what to make next",
+      "short": "what to make next",
+      "audience": "creator",
+      "desc": "How to review your own TikToks and Reels, work out why one landed and another did not, and decide what to make next.",
+      "lede": "How to review your own TikToks and Reels honestly, learn from the ones that landed, and decide what to make next.",
+      "blurb": "reviewing your videos and planning the next",
+      "pillars": [
+        "/what-is-a-video-format/",
+        "/how-to-write-a-hook/"
+      ],
+      "cta_h2": "Track your posts with lynxr",
+      "cta": "<p class=\"lp-p\">lynxr tracks the posts on your public TikTok and Instagram accounts on every plan, and breaks any video you paste into its hook, beats, turn and close. The lynxr coach is coming: it will match each tracked post to its script and tell you what to make next. Free to start: <a href=\"/faq/#what-it-costs\">3 scripts a week, no card</a>.</p>"
+    }
+  ],
+  "publish_cap": 3
 }

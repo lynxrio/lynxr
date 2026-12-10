@@ -471,18 +471,18 @@
     "published": "2026-11-28"
   },
   "a057": {
-    "fails": 3,
-    "last_fail": "2026-12-03",
-    "last_error": "shape: first sentence of short_answer is 36 words (max 30)"
+    "fails": 4,
+    "last_fail": "2026-12-05",
+    "last_error": "proper noun: section 5 block 2 text has Great"
   },
   "a061": {
     "fails": 0,
     "published": "2026-11-29"
   },
   "a062": {
-    "fails": 3,
-    "last_fail": "2026-12-03",
-    "last_error": "originality: shared 12-word run with blog/film-ugc-on-a-phone/index.html from breadcrumb+title 'lynxr questions filming and editing how do you film ugc on a'"
+    "fails": 4,
+    "last_fail": "2026-12-05",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-on-a-phone/index.html (breadcrumb + question title, not fixable in the candidate)"
   },
   "a063": {
     "fails": 0,
@@ -511,5 +511,73 @@
   "a068": {
     "fails": 0,
     "published": "2026-12-03"
+  },
+  "a069": {
+    "fails": 0,
+    "published": "2026-12-04"
+  },
+  "a071": {
+    "fails": 0,
+    "published": "2026-12-04"
+  },
+  "a074": {
+    "fails": 4,
+    "last_fail": "2026-12-10",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html, e.g. 'lynxr questions briefs and revisions what do you do when a brief'"
+  },
+  "a072": {
+    "fails": 3,
+    "last_fail": "2026-12-10",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-for-a-familiar-product/index.html, e.g. 'lynxr questions hooks how do you write a hook for a product'"
+  },
+  "a073": {
+    "fails": 0,
+    "published": "2026-12-06"
+  },
+  "a076": {
+    "fails": 0,
+    "published": "2026-12-06"
+  },
+  "a075": {
+    "fails": 0,
+    "published": "2026-12-07"
+  },
+  "a077": {
+    "fails": 0,
+    "published": "2026-12-07"
+  },
+  "a078": {
+    "fails": 1,
+    "last_fail": "2026-12-08",
+    "last_error": "originality: 1 shared 12-word run with blog/film-ugc-in-one-take/index.html (breadcrumb + question title 'lynxr questions filming and editing how do you film a ugc video'; not fixable in article conte"
+  },
+  "a081": {
+    "fails": 0,
+    "published": "2026-12-08"
+  },
+  "q065": {
+    "fails": 0,
+    "published": "2026-12-09"
+  },
+  "q072": {
+    "fails": 0,
+    "published": "2026-12-09"
+  },
+  "q079": {
+    "fails": 0,
+    "published": "2026-12-09"
+  },
+  "q066": {
+    "fails": 1,
+    "last_fail": "2026-12-10",
+    "last_error": "banned: section 2 block 2 item 1 has a digit"
+  },
+  "q073": {
+    "fails": 0,
+    "published": "2026-12-10"
+  },
+  "q080": {
+    "fails": 0,
+    "published": "2026-12-10"
   }
 }

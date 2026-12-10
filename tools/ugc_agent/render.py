@@ -20,7 +20,7 @@ SITE = "https://lynxr.io"
 ORG = SITE + "/#organization"
 WEBSITE = SITE + "/#website"
 LYNXR = SITE + "/#lynxr"
-OG_IMAGE = SITE + "/og-v5.png"
+OG_IMAGE = SITE + "/og-v6.png"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
           "September", "October", "November", "December"]
 RESERVED_IDS = {"do-it-with-lynxr", "more-questions", "keep-reading", "questions"}
@@ -31,8 +31,18 @@ SENTENCE_RE = re.compile(r"(.+?[.?!])(?:\s|$)", re.S)
 
 CTA = ('<p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out '
        'the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. '
-       '<a href="/how-it-works/">How lynxr writes scripts</a> shows each step. Free to start: '
+       'Free to start: '
        '<a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>')
+
+
+# Per-topic call to action (owner, 2026-12-08): a topic may set "cta_h2" (plain text) and "cta" (HTML written by hand in
+# config.json, true to what lynxr does today). Topics without them keep the UGC script ones.
+CTA_H2 = 'Write your next <span class="acr">UGC</span> script with lynxr'
+
+
+def topic_cta(t):
+    h2 = t.get("cta_h2")
+    return (UGC_RE.sub('<span class="acr">UGC</span>', h2) if h2 else CTA_H2), t.get("cta", CTA)
 
 
 # ---------------------------------------------------------------- loading
@@ -280,7 +290,7 @@ def render_article_page(root, cfg, ch, art, arts):
 
   <section class="lp-band post-end">
     <div class="lp-in">
-      <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
+      <h2 class="lp-h2" id="do-it-with-lynxr">%(cta_h2)s</h2>
       %(cta)s
       <h2 class="lp-h2" id="more-questions">More questions about %(topic_title)s</h2>
       <ul class="lp-list">%(rel)s
@@ -295,7 +305,8 @@ def render_article_page(root, cfg, ch, art, arts):
 
 </main>
 """ % {"topic": t["slug"], "short": to_html(t["short"]), "title": to_html(title), "lede": to_html(art["short_answer"]),
-       "date": date, "date_long": date_long(date), "sections": "\n\n".join(secs), "cta": CTA,
+       "date": date, "date_long": date_long(date), "sections": "\n\n".join(secs),
+       "cta": topic_cta(t)[1], "cta_h2": topic_cta(t)[0],
        "topic_title": to_html(t["title"]), "rel": rel_li, "blurb": to_html(t["blurb"]), "pillars": pillars}
     return "\n".join([
         "<!doctype html>", '<html lang="en">', "<head>", ch["HEAD_TOP"],
@@ -346,12 +357,12 @@ def render_topic_page(root, cfg, ch, topic, arts):
 
   <section class="lp-sec">
     <div class="lp-in">
-      <h2 class="lp-h2" id="more">More for <span class="acr">UGC</span> creators</h2>
+      <h2 class="lp-h2" id="more">%(more_h2)s</h2>
       <ul class="lp-list">%(pillars)s
         <li><b><a href="/faq/">All questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
         <li><b><a href="/blog/">The lynxr blog</a></b> — longer guides to <span class="acr">UGC</span> scripts, hooks and formats.</li>
       </ul>
-      <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
+      <h2 class="lp-h2" id="do-it-with-lynxr">%(cta_h2)s</h2>
       %(cta)s
     </div>
   </section>
@@ -359,7 +370,9 @@ def render_topic_page(root, cfg, ch, topic, arts):
 </main>
 """ % {"title": to_html(topic["title"]), "lede": to_html(topic["lede"]),
        "count": "%d answer%s so far." % (n, "" if n == 1 else "s"),
-       "dets": "\n".join(dets), "pillars": pillars, "cta": CTA}
+       "dets": "\n".join(dets), "pillars": pillars, "cta": topic_cta(topic)[1],
+       "cta_h2": topic_cta(topic)[0],
+       "more_h2": "More for creators" if topic.get("audience") == "creator" else 'More for <span class="acr">UGC</span> creators'}
     return "\n".join([
         "<!doctype html>", '<html lang="en">', "<head>", ch["HEAD_TOP"],
         head_metas(title, topic["desc"], url, "website"), ch["CHROME_HEAD"],

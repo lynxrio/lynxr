@@ -19,11 +19,9 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
 
 ## Pages
 
-- [lynxr](https://lynxr.io/): What lynxr is: the launch video, then what it does and how it works in five short cards.
+- [lynxr](https://lynxr.io/): The front door: the lynxr guy, "Turn a viral video into your script" and the waitlist email field, then the footer's links to how it works, pricing, the FAQ and the guides.
 - [Questions and answers](https://lynxr.io/faq/): Straight answers about what lynxr does with a link, which platforms it reads, what it costs, who owns the scripts, and how access works.
 - [Pricing](https://lynxr.io/pricing/): What lynxr costs. Free to start: 3 scripts in any rolling 7 days; no card required. lynxr pro is $24.99 a month for up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours; tax is added where it applies. Post tracking of the TikTok and Instagram accounts you link is live on every plan. Coaching tips are coming soon: basic tips on free, advanced tips on pro, and the full coaching and advice on lynxr max ($74.99 a month), which is not on sale yet.
-- [How scripts work](https://lynxr.io/how-it-works/): How lynxr gets from a public TikTok or Instagram link to a script: it transcribes the video, reads the frames shot by shot, and maps the format (the hook, the beats, the turn, the close), then writes it for your brand. Includes a before-and-after example.
-- [The coach](https://lynxr.io/how-it-works/coach/): The content coach planned for every plan (basic tips on free, advanced tips on pro, the full coaching and advice on lynxr max). It is not built yet and lynxr max is not on sale; there is no date. Post tracking, which it will read, is already live on every plan; when the coach arrives it will match each tracked post to its script and tell you what to make next.
 - [About lynxr](https://lynxr.io/about/): Who makes lynxr — lynxr LLC, a partner company of Lynx Media Group, the UGC agency.
 
 ## Guides
@@ -35,6 +33,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
 - [A UGC script template that holds up](https://lynxr.io/ugc-script-template/): The four-part template with a worked example, and the mistakes that make UGC read like an ad.
 - [Remake a viral video without copying it](https://lynxr.io/remake-a-viral-video/): What to keep, what to replace, and the line between a remake and a copy.
 - [UGC and short-form video glossary](https://lynxr.io/glossary/): Plain definitions of the terms lynxr uses.
+- [What does ^^ mean?](https://lynxr.io/what-does-caret-mean/): ^^ is a smiling face (two closed, happy eyes, from Japanese and Korean emoticons); alone under a message, ^ or ^^ points up and means "this". The lynxr logo, the lynxr guy, is a circle with ^^ eyes.
 
 ## Blog
 
@@ -69,6 +68,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you review your own UGC samples before sharing them?](https://lynxr.io/blog/review-your-own-ugc-samples/): A self-check to review your UGC samples before you share them: watch as a stranger, then test the hook, clarity, sound and framing one pass at a time.
   - [How do you set up a simple folder system for UGC work?](https://lynxr.io/blog/folder-system-for-ugc-work/): Set up a UGC folder system with one folder per job and the same five folders inside, so briefs, footage, edits and delivery files are always easy to find.
   - [How do you set working hours as a new UGC creator?](https://lynxr.io/blog/set-working-hours-ugc-creator/): How a new UGC creator can plan working hours: fixed blocks for pitching, writing, filming and admin, set slots for replies, and room for rush jobs.
+  - [How do you choose your first products to make samples with?](https://lynxr.io/blog/choose-products-for-first-samples/): How to choose products for your first UGC samples from what you already own, so the set shows your range and fits the kind of brands you want to work with.
 - [UGC rates, pay and usage rights](https://lynxr.io/faq/ugc-rates-and-pay/): How UGC creators get paid, how to work out a rate, and what usage rights, raw footage and whitelisting mean for the price.
   - [How do UGC creators get paid?](https://lynxr.io/blog/how-do-ugc-creators-get-paid/): How UGC creators get paid: flat fees per video, usage and raw footage add-ons, bundles, retainers, deposits, invoices and what to do when payment runs late.
   - [What are usage rights in UGC?](https://lynxr.io/blog/what-are-ugc-usage-rights/): UGC usage rights explained: organic versus paid use, how long and where a brand may run your video, and how to agree each term in writing first.
@@ -100,6 +100,8 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you reply when a brand asks for your rates first?](https://lynxr.io/blog/reply-when-brand-asks-for-rates/): How to reply when a brand asks for your UGC rates first: wording that asks about scope before you quote and keeps the conversation moving.
   - [How do you reply when a brand says your samples aren't a fit?](https://lynxr.io/blog/reply-when-samples-arent-a-fit/): How to reply when a brand says your UGC samples are not a fit: a short gracious answer, one useful question, and what to change before your next pitch.
   - [How do you pitch a brand that already uses UGC?](https://lynxr.io/blog/pitch-brand-that-already-uses-ugc/): How to pitch a brand already using UGC: watch its current videos closely, find an angle nobody has filmed yet, and offer it without knocking its creators.
+  - [How do you write a UGC pitch in a direct message?](https://lynxr.io/blog/ugc-pitch-in-a-direct-message/): How to write a UGC pitch as a direct message: a short opener, one specific video idea, a single sample link and wording you can copy and adapt.
+  - [What do you do after a brand says maybe later?](https://lynxr.io/blog/brand-says-maybe-later-ugc/): What to do when a brand says maybe later to your UGC pitch: a short reply to send, how to pick a check-back date, and what to bring when you return.
 - [UGC briefs, revisions and delivery](https://lynxr.io/faq/ugc-briefs/): What goes in a UGC brief, how to handle vague briefs, feedback and revisions, and what to hand over when a UGC job is done.
   - [What goes in a UGC brief?](https://lynxr.io/blog/what-goes-in-a-ugc-brief/): What goes in a UGC brief: the parts to look for, how to read a brief before you script, and the questions to send a brand when something is unclear.
   - [What do you do when a UGC brief is vague?](https://lynxr.io/blog/vague-ugc-brief/): What to do with an unclear UGC brief: the questions to send back, how to propose two directions, and how to write your assumptions down before you film.
@@ -116,6 +118,7 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you ask a brand for an extension on a UGC deadline?](https://lynxr.io/blog/ask-for-a-ugc-deadline-extension/): How to ask for a UGC deadline extension early and clearly: when to send it, what to offer alongside a new date, and short wording you can copy.
   - [How do you write a short delivery note to send with your files?](https://lynxr.io/blog/ugc-delivery-note/): How to write a UGC delivery message that lists every file, flags what needs a decision, and makes the brand's next step obvious in a few short lines.
   - [How do you ask a brand to clarify one line in the brief?](https://lynxr.io/blog/clarify-a-line-in-a-ugc-brief/): How to clarify one unclear line in a UGC brief: quote the line, offer two readings, suggest a default and a reply-by date, all in one short message.
+  - [How do you point out a mistake in a brand's brief?](https://lynxr.io/blog/point-out-mistake-in-ugc-brief/): How to point out a mistake in a UGC brief before you film: check it, quote the line, offer a fix, and use copy-ready wording that keeps the brand on side.
 - [Writing UGC scripts](https://lynxr.io/faq/ugc-scripts/): How to write UGC scripts for different kinds of product, from skincare to apps, with an example script in every answer.
   - [What goes in a UGC script for a skincare brand?](https://lynxr.io/blog/ugc-script-for-skincare/): What a UGC script for a skincare brand needs: a hook built on a skin situation, the routine, texture on camera, an honest timeline, and the claims to leave out.
   - [How do you write a UGC script for an app?](https://lynxr.io/blog/ugc-script-for-an-app/): How to write a UGC script for an app: build it around one moment on the screen, pair every spoken line with a phone shot, and skip the feature tour.
@@ -147,6 +150,8 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you write a hook that works with the sound off?](https://lynxr.io/blog/ugc-hook-with-sound-off/): How to write a UGC hook that works with the sound off: let the first frame show the problem happening and add a few words of text to name it.
   - [How do you test your own hooks before sending them to a brand?](https://lynxr.io/blog/test-ugc-hooks-before-sending/): Test UGC hooks yourself before a brand sees them: read each one aloud, cut every spare word, and check the video pays off exactly what the hook promises.
   - [How do you write a hook that starts mid-action?](https://lynxr.io/blog/hook-that-starts-mid-action/): How to write a mid action UGC hook: which movements to open on, what to say over them, how to film the first frame, and a full example script.
+  - [How do you write a hook around a small everyday annoyance?](https://lynxr.io/blog/hook-around-everyday-annoyance/): How to write a UGC hook around an everyday problem: name a small annoyance the viewer knows, film it as it happens, and pay it off without promising results.
+  - [Should the first word of a UGC hook be you or I?](https://lynxr.io/blog/hook-first-word-you-or-i/): How to choose between a you hook and an I hook in UGC: match the opener to the brief, the product and your proof, with an example script to copy.
 - [Filming and editing UGC](https://lynxr.io/faq/ugc-filming/): How to film and edit UGC on a phone: light, sound, B-roll, product demos, captions and the shots a brand needs.
   - [How do you film UGC on a phone so it looks good?](https://lynxr.io/blog/film-ugc-on-a-phone/): How to film UGC on your phone so it looks good: clean the lens, choose the right camera, face the light, frame vertically, steady the phone, film extra takes.
   - [How do you light a UGC video at home?](https://lynxr.io/blog/light-ugc-at-home/): UGC lighting at home without a kit: face a window, switch off the room lights, keep one colour of light, and add a lamp only when daylight runs out.
@@ -177,6 +182,15 @@ the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
   - [How do you script a UGC video that answers a viewer question?](https://lynxr.io/blog/ugc-video-answering-a-question/): How to script a reply to comment UGC video: pick a real question, open on it, answer with the product in hand, and close on one clear next step.
   - [How do you script a 'three ways to use it' UGC video?](https://lynxr.io/blog/three-ways-to-use-it-ugc/): How to script a three ways to use it UGC video for a product: pick uses that build, link them with one thread, and end on the use that matters most.
   - [What is a reaction-style UGC video and when does it suit a brand?](https://lynxr.io/blog/reaction-style-ugc-video/): What a reaction-style UGC video is, which briefs it fits, how to script around a real first reaction, and how to keep that reaction honest on camera.
+  - [How do you script a 'what I ordered versus what came' video?](https://lynxr.io/blog/what-i-ordered-ugc-video/): How to script a what I ordered versus what came UGC video: open on the product photo, unpack on camera, and compare the real item honestly for the brand.
+- [Transcripts of short-form videos](https://lynxr.io/faq/creator-transcripts/): How to get the transcript of a TikTok or Instagram video, what a transcript leaves out, and how to turn one into captions or your own script.
+  - [How do you get the transcript of a TikTok video?](https://lynxr.io/blog/get-transcript-of-tiktok-video/): How to get a TikTok transcript from any video you can watch: copy its captions, type it out between pauses, or use a transcription tool, then check every line.
+- [Scripts for your own videos](https://lynxr.io/faq/creator-scripts/): How to script TikToks and Reels for your own account: when to script, how to remake a video that worked, and how to make a script easy to film.
+  - [How do you write a script for a TikTok?](https://lynxr.io/blog/how-to-write-a-tiktok-script/): How to write a TikTok script for your own account, step by step: pick one point, write the hook, plan the beats and ending, then read it aloud and trim.
+  - [How do you remake a viral TikTok for your own niche?](https://lynxr.io/blog/remake-viral-tiktok-for-your-niche/): How to remake a viral TikTok for your niche: name its format in one sentence, keep that shape, and swap in your own subject, words and footage.
+- [Reviewing your videos and deciding what to make next](https://lynxr.io/faq/creator-coaching/): How to review your own TikToks and Reels, work out why one landed and another did not, and decide what to make next.
+  - [How do you work out why a TikTok did not land?](https://lynxr.io/blog/why-a-tiktok-did-not-land/): Why did my TikTok flop? A self-review you can run on any video: check the hook, the promise, the pacing and the ending against your own better videos.
+  - [How do you decide what video to make next?](https://lynxr.io/blog/decide-what-video-to-make-next/): How to decide what video to make next from your own past posts: sort them, then repeat a winner, fix one weak part of a miss, or test one new idea.
 
 <!-- END UGC AGENT -->
 

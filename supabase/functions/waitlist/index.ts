@@ -202,6 +202,9 @@ const GIFT_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;                          // the invi
 
 type Settings = { batch_size: number; places: number; discord: string | null };
 
+/** The "count" action's answer, kept for a minute per function instance (n -1 = not read yet). */
+let liveCount = { n: -1, at: 0 };
+
 /** The numbers the page quotes ("100 at a time", "10 places") and the Discord link, read from the one-row settings
     table. A column that does not exist yet (the SQL has not been re-run) makes the request fail, which falls back to the
     defaults below: no Discord link, the table's own defaults for the rest. */
@@ -613,6 +616,19 @@ Deno.serve(async (req: Request) => {
       const r = await rpc("waitlist_set_name", { p_token: body.token, p_name: name });
       if (r && typeof r === "object" && r.ok === true) return json(goodName(r.name) ? { ok: true, name: r.name } : { ok: true }, 200, origin);
       return json(r && typeof r === "object" && r.reason === "bad_name" ? { ok: false, reason: "bad_name" } : { ok: false }, 200, origin);
+    }
+
+    // -- the public count (owner, 2026-12-08: the landing's "waitlist: N creators" pill). Everyone who joined and has
+    // not left. Only the number leaves; it is cached in this instance for a minute so a busy page costs one query.
+    if (action === "count") {
+      const now = Date.now();
+      if (liveCount.n < 0 || now - liveCount.at > 60_000) {
+        const r = await fetch(`${SB_URL}/rest/v1/lynxr_waitlist?select=created_at&unsubscribed_at=is.null`,
+          { headers: { ...sbHeaders(), Prefer: "count=exact", "Range-Unit": "items", Range: "0-0" }, signal: io() });
+        const total = Number((r.headers.get("content-range") || "").split("/")[1]);
+        if (r.ok && Number.isFinite(total)) liveCount = { n: total, at: now };
+      }
+      return json(liveCount.n >= 0 ? { count: liveCount.n } : { status: "error" }, 200, origin);
     }
 
     if (action === "ref_peek") {

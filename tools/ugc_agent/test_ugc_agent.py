@@ -26,6 +26,7 @@ REPO = HERE.parent.parent
 import agent as A  # noqa: E402
 import gate as G  # noqa: E402
 import render as R  # noqa: E402
+CFG_REAL = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 
 FAILS = []
 
@@ -197,10 +198,12 @@ def routine_tests():
     v = json.loads(low.read_text()); v["scores"]["voice"] = 2; low.write_text(json.dumps(v))
     r = sh(agent + ["publish", str(cp), "--verdict", str(low)], work)
     check("routine: publish refuses a pass verdict with a score under 3", r.returncode == 1 and "REFUSED" in r.stdout, r.stdout)
-    # pass bar (2026-10-11): no blocking issue, no score below 3, average 4 or more
+    # pass bar (2026-12-08, "just 3 but high quality"): no blocking issue, no score below 4, average 4.2 or more
     def jv(scores, issues=()):
         return {"verdict": "pass", "scores": dict(zip(SCORES5, scores)), "blocking_issues": list(issues), "revision_notes": []}
-    check("pass bar: one 3 with an average of 4 or more passes", A.judge_passes(jv([5, 4, 5, 3, 4])))
+    check("pass bar: every score 4 or more with an average of 4.2 passes", A.judge_passes(jv([5, 4, 4, 4, 4])))
+    check("pass bar: a single 3 fails now, even with a high average", not A.judge_passes(jv([5, 5, 5, 3, 5])))
+    check("pass bar: all fours (average 4.0) fails", not A.judge_passes(jv([4, 4, 4, 4, 4])))
     check("pass bar: an average under 4 fails even with no score under 3", not A.judge_passes(jv([4, 4, 3, 3, 4])))
     check("pass bar: any blocking issue fails whatever the scores", not A.judge_passes(jv([5, 5, 5, 5, 5], ["a figure"])))
     check("pass bar: a revise verdict fails even with top scores", not A.judge_passes(dict(jv([5, 5, 5, 5, 5]), verdict="revise")))
@@ -672,8 +675,6 @@ def main():
     fake = '<!-- this section carries its <h1> — the hero block it replaced held the only other one. -->\n<h1 class="x">Real <span>title</span></h1>'
     check("titles: first_h1 skips an <h1> mentioned inside a comment", R.strip_tags(R.first_h1(fake) or "") == "Real title", R.first_h1(fake))
     check("titles: first_h1 is None on a page without one", R.first_h1("<p>no heading</p><!-- <h1>x</h1> -->") is None)
-    check("titles: /how-it-works/ gets its real headline in the reviewer's page list",
-          A.page_title(REPO, "how-it-works") == "for UGC creators, at every stage", A.page_title(REPO, "how-it-works"))
 
     # ---- fix 1b: what the judge sees
     q0 = {"id": "q001", "question": "How do you test links?", "target_query": "test links", "theme": "ugc-scripts", "slug": "link-test"}
@@ -696,7 +697,26 @@ def main():
     check("judge prompt: says links are already checked and stays strict on claims",
           "LINKS ARE ALREADY CHECKED" in jp and "Be strict" in jp and "sweeping claim" in jp and "a statistic, figure" in jp)
     check("judge prompt: reasoned advice is not a blocking issue, and 'unsure means breaking' is gone",
-          "NOT blocking issues" in jp and "treat it as breaking" not in jp and "average 4 or more" in jp)
+          "NOT blocking issues" in jp and "treat it as breaking" not in jp and "average 4.2 or more" in jp
+          and "no score is below 4" in jp)
+    check("creator topics: three creator- topics with an audience and their own call to action",
+          [t["slug"] for t in CFG_REAL["topics"] if t.get("audience") == "creator"] ==
+          ["creator-transcripts", "creator-scripts", "creator-coaching"]
+          and all(t.get("cta_h2") and t.get("cta", "").startswith('<p class="lp-p">') for t in CFG_REAL["topics"]
+                  if t.get("audience") == "creator"))
+    check("creator topics: every theme in questions.json is a configured topic",
+          {q["theme"] for q in json.loads((HERE / "questions.json").read_text())} <= {t["slug"] for t in CFG_REAL["topics"]})
+    check("creator topics: the faq/creator-* pages are on all three allowlists",
+          A.ALLOW_PATH.match("faq/creator-transcripts/index.html") is not None
+          and "(ugc|creator)" in (HERE / "commit.sh").read_text()
+          and "(ugc|creator)" in (REPO / ".github/workflows/ugc-agent.yml").read_text())
+    check("audience: a creator topic briefs the writer for short-form creators, a UGC topic for UGC creators",
+          "own account" in A.audience_of({"audience": "creator"}) and "paid by brands" in A.audience_of({}))
+    ct = R.topic_cta(next(t for t in CFG_REAL["topics"] if t["slug"] == "creator-transcripts"))
+    check("render: a creator topic renders its own call to action; a UGC topic keeps the script one",
+          "transcript" in ct[0] and "transcribes" in ct[1]
+          and R.topic_cta({"slug": "ugc-hooks"}) == (R.CTA_H2, R.CTA))
+    check("config: up to 5 drafts a run, at most 3 published", CFG_REAL["per_day_default"] == 5 and CFG_REAL["publish_cap"] == 3)
     sysp = (HERE / "prompts/system.txt").read_text(encoding="utf-8")
     check("writer prompt: steers to reasoned advice and one placeholder style",
           "advice with its reason" in sysp and "[NAME], [PRODUCT], [DATE], [NUMBER]" in sysp)

@@ -83,6 +83,11 @@ the database, not the interface — verified live, see HANDOFF.md.
 
 ## Two agents: plan on Opus, execute on Sonnet
 
+**SUPERSEDED (owner, 2026-12-08: "get rid of the planner and just work with opus 5.5 now").** Work directly in the
+main session on Opus 5.5: no `planner` / `executor` round-trip. Everything else here still binds: say what you
+are about to change before live-site work and wait for the owner's go-ahead where the rules ask for one, and keep
+plans or notes outside the repo. Use the pair again only if the owner asks for it. The section below is history.
+
 Non-trivial work is split across two subagents defined in `~/.claude/agents/`
 (user-level, so they exist in every project, not just this one):
 
@@ -145,6 +150,26 @@ These apply to every screen of the creator app, the agency app and the public
 pages, not only onboarding. Check new UI against them before calling it done.
 They come from three reference posts the owner sent: the laws of UX,
 onboarding rules 6–15, and "never a static grey CTA".
+
+**Three design skills, on every change (owner, 2026-12-01: "add all these
+skills for all changes i make in the lynxr folder").**
+- **The skills:** `.claude/skills/` holds `better-ui` (exact polish values: radii,
+  shadows, icons, hover), `impeccable` (critique / audit / polish / distill and
+  more) and `ui-ux-pro-max` (UX rules plus a local search tool,
+  `scripts/search.py`). All three are installed with `npx skills add … -a
+  claude-code --copy` and gitignored with `skills-lock.json`, because they are
+  third-party tooling, not site code. Restore them with `npx skills
+  experimental_install`.
+- **When they apply:** any change to what someone sees, mine or an agent's.
+  Load the skills; every UI brief names them alongside this section and
+  `~/.claude/ui-ux-principles.md`. For pipeline or data work they don't apply.
+- **This file wins** where a skill disagrees: strict CSP, no `#000`/`#fff`
+  (better-ui's black/white image outlines become the ink token at 10%), one
+  orange, lowercase from CSS, the guy's rules, and the owner's brief over any
+  skill's taste (impeccable says the same: "the brief wins").
+- **impeccable's launcher** fetches a binary from GitHub on first run. Don't run
+  it unless the owner says so; use the skill's own fallback and read the
+  project context (this file, BRAND.md) directly.
 
 **Laws of UX**
 - **Hick's law:** one decision per screen, about four visible choices at most.

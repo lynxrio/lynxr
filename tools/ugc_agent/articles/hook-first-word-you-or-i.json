@@ -1,0 +1,238 @@
+{
+  "question_id": "a073",
+  "slug": "hook-first-word-you-or-i",
+  "theme": "ugc-hooks",
+  "title": "Should the first word of a UGC hook be you or I?",
+  "description": "How to choose between a you hook and an I hook in UGC: match the opener to the brief, the product and your proof, with an example script to copy.",
+  "short_answer": "Start with you when the hook names a situation the viewer is in, and start with I when the hook is something you did or noticed. Read the brief first, because the brief decides whose story the video tells. Then write both versions of the opening line and keep the one that sounds like a real person talking.",
+  "sections": [
+    {
+      "heading": "What changes when a hook starts with you instead of I?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A you opener puts the viewer inside the problem, while an I opener asks the viewer to watch something happen to you.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Both are a [hook](/glossary/#hook), and both can work. The difference is the promise they make. A line that starts with you says this is about your life, so the rest of the video has to stay useful to the person watching. A line that starts with I says here is what happened to me, so the rest of the video has to show it happening. If the beats after the hook don't keep that promise, the opener feels like a trick. Every hook shape in [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/) can be written either way, so the choice is about the video you are making, not the shape you picked.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you tell which opener the brief is asking for?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Look at how the brief describes the video, because the wording around the product tells you whose point of view it wants.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [brief](/glossary/#brief) that talks about your routine, your experience or a story points to I. A brief that lists the customer's problem, a question to answer or a tip to share points to you. If it says neither, ask the brand which it prefers before you film, since swapping the opener later can change every line that follows. [How to turn a brand brief into a script](/blog/brief-to-script/) walks through marking up a brief before you write.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What the brief says",
+            "Opener to try first",
+            "Why it fits"
+          ],
+          "table_rows": [
+            [
+              "Show how it fits into your day",
+              "I",
+              "The brand wants your routine on camera, so the story is yours."
+            ],
+            [
+              "Speak to people who struggle with [PRODUCT] mess",
+              "You",
+              "The brief names the viewer's problem, so the hook can name it too."
+            ],
+            [
+              "Share an honest first impression",
+              "I",
+              "A first impression only belongs to the person having it."
+            ],
+            [
+              "Answer the question customers keep asking",
+              "You",
+              "The viewer has the question, so the hook should hand it back to them."
+            ],
+            [
+              "No direction on point of view",
+              "Both, then ask",
+              "Send the two lines and let the brand pick before you film."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "When does a you hook work better for UGC?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A you hook works when you can name a small, specific situation the viewer will recognise straight away, without needing your story first.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Use it when the problem is shared and easy to picture, such as a drawer that won't close, because the viewer fills in the rest from their own life.",
+            "Use it when the video is a tip or a fix, because the value is for the viewer, not a record of your week.",
+            "Keep it concrete, because a vague you line sounds like an advert talking at people rather than a person talking to them.",
+            "Avoid telling the viewer how they feel, because a wrong guess makes them leave. Describe the situation and let them decide it's theirs.",
+            "Pair it with a [question hook](/blog/question-hooks/) only when the question has a real answer later in the video."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "When does an I hook work better for UGC?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "An I hook works when you have something real to show: a moment you filmed, a mistake you made, or a change in how you do something.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "It suits a storytime, a first try or a before and after of your own habit, because the viewer stays to see how your story ends. It also keeps you honest. Saying I noticed or I tried is a claim only about you, which is easier to stand behind than a line about everyone. The risk is starting with a long sentence about yourself before anything happens, so put the action in the first few words. [How do you write a hook that starts mid-action?](/blog/hook-that-starts-mid-action/) covers that, and it pairs well with an I opener.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a stackable set of shoe shelves",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I tripped over my own trainers twice before I'd even found my keys this morning.",
+              "do": "Handheld shot from chest height, stepping over a pile of shoes by the front door."
+            },
+            {
+              "part": "setup",
+              "say": "Every pair we own lives in this one corner, on top of each other.",
+              "do": "Tilt down slowly to show the full heap against the wall."
+            },
+            {
+              "part": "beat 1",
+              "say": "So I emptied the whole corner and built these. It took one evening, no tools.",
+              "do": "Time-lapse style cuts of the shelves clicking together on the hallway floor."
+            },
+            {
+              "part": "beat 2",
+              "say": "Each shelf just stacks on the one below, so I added a third when it filled up.",
+              "do": "Close-up of one shelf being lifted and set on top of another."
+            },
+            {
+              "part": "turn",
+              "say": "The part I didn't expect is that I can see every pair now, so I grab one and go.",
+              "do": "Hand reaches in and pulls out a single pair without moving anything else."
+            },
+            {
+              "part": "close",
+              "say": "These are the ones I got, linked below, if your doorway looks like mine did.",
+              "do": "Wide shot of the tidy corner, then point down towards the caption area."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "To turn this into a you version, keep every beat and change only the hook: if your front door has a shoe pile you step over every morning, this is for you. Film both lines if the brand hasn't said which it wants.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Should you film both versions of the opening line?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Film both when the brief leaves it open, because a second opener costs one extra take and gives the brand a real choice.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write the two lines side by side in your [script](/glossary/#script) and read each one aloud. Keep the version that sounds like something you'd say to a friend, and drop the one that sounds read. If both sound natural, send both and label them clearly so nobody has to guess which is which. [How many hooks should you film for one UGC video?](/blog/ugc-hook-variations/) explains how to plan extra openers without reshooting the whole video. Whatever you choose, keep the first word short and the situation specific, since the word itself matters less than what comes straight after it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-06",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I tripped over my own trainers twice before I'd even found my keys this morning."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

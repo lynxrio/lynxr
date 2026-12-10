@@ -1,0 +1,196 @@
+{
+  "question_id": "a076",
+  "slug": "ugc-pitch-in-a-direct-message",
+  "theme": "ugc-brand-deals",
+  "title": "How do you write a UGC pitch in a direct message?",
+  "description": "How to write a UGC pitch as a direct message: a short opener, one specific video idea, a single sample link and wording you can copy and adapt.",
+  "short_answer": "A UGC pitch in a direct message is a few short lines: who you are, one video idea, one link to your work, and an easy question. Leave the full details for later, because a chat window rewards a message someone can read and reply to in one go.",
+  "sections": [
+    {
+      "heading": "How is a direct message pitch different from a pitch email?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A direct message pitch is shorter and more conversational, because it lands in a chat window where long blocks of text are hard to read.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "An email can carry a subject line, a few paragraphs and a list of what you offer. A message can't, so it does one job: start a conversation. You are not trying to close the deal in the first message. You are trying to get a reply that lets you send more. If you want the longer inbox version, the answer on [writing a pitch email](/blog/ugc-pitch-email/) walks through it, and you can reuse the same idea in both.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Part",
+            "In a pitch email",
+            "In a direct message"
+          ],
+          "table_rows": [
+            [
+              "Opening",
+              "A subject line and a greeting",
+              "A greeting and your name in the same line"
+            ],
+            [
+              "Who you are",
+              "A short paragraph about your work",
+              "Half a sentence: what kind of videos you make"
+            ],
+            [
+              "The idea",
+              "One or two ideas with some detail",
+              "One idea, described in a single sentence"
+            ],
+            [
+              "Proof",
+              "A portfolio link plus a few samples",
+              "One link to the sample that fits best"
+            ],
+            [
+              "The ask",
+              "A call or a rate conversation",
+              "A yes or no question that is easy to answer"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should the first line of the message say?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The first line should say who you are and why you're writing to this brand, so the reader knows it isn't a copy-and-paste message.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Mention something real about the [brand](/glossary/#brand): a product you've used, a recent post, or the kind of customer it speaks to. Keep it to one clause, because the preview in an inbox shows only the start of the message. Then name the idea. An idea is easier to say yes to when it's a shape rather than a vague offer, and the [video format](/what-is-a-video-format/) guide shows how to describe one in a few words, such as a morning routine built around the product or a quick fix for a small daily problem.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What wording can you copy for a direct message pitch?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Use the template below as a starting point, then change every bracket and at least one sentence so it sounds like you.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Hi [NAME], I'm a [UGC](/glossary/#ugc) creator and I've been using your [PRODUCT] in my morning routine. I had an idea for a short video showing how it fits into a rushed school run, filmed in my own kitchen. Here's a recent sample in a similar style: [LINK]. Would it be useful if I sent over the idea in a bit more detail?",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice what the template leaves out: rates, a list of packages, and a request for a call. Each of those is a bigger ask, so save them for when the brand replies. The closing question is soft on purpose, because a yes costs the reader nothing and moves you to the next message.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which sample should you link in a direct message?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Link the one sample that is closest to the idea you just pitched, because a single matching video is easier to judge than a whole portfolio.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Pick a sample in the same product category or the same style as your idea, so the brand can picture its own product in it.",
+            "Check the link opens on a phone without a sign-in, because a broken or locked link ends the conversation.",
+            "Put the link on its own near the end, so it doesn't break up the sentences around it.",
+            "Keep your full portfolio for the follow-up, when the brand has shown interest.",
+            "If you don't have a matching sample yet, make one first, using [how do you make UGC samples before any brand hires you?](/blog/ugc-samples-without-a-brand/) as a guide."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do after you send the message?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Note the date you sent it, then leave it alone for about a week before following up once, so you stay polite and easy to say yes to later.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Avoid sending a second message the same day or reacting to their posts to get attention, because it can read as pressure. When you do follow up, add something new, like a second idea or a fresh sample, instead of asking whether they saw the first message. The answer on [following up after silence](/blog/follow-up-ugc-pitch/) has wording for that. If the brand replies and asks for more, move to whatever channel it prefers, and send the fuller details from [what should you send a brand with a UGC pitch?](/blog/what-to-send-with-a-ugc-pitch/) there.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-06",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

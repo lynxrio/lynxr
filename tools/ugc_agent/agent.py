@@ -45,11 +45,25 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 Q_START = re.compile(r"^(How|What|Why|When|Should|Can|Do|Does|Is|Are)\b")
 Q_BANNED = re.compile(r"\d|\$|%|tax|legal|lawyer|\blaw\b|copyright|trademark|ftc|disclos|visa|llc|insurance|medical|"
                       r"doctor|cure|acne|weight|salary|income|how much|earn|make money", re.I)
-ALLOW_PATH = re.compile(r"^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/ugc-[a-z-]+/index\.html|"
+ALLOW_PATH = re.compile(r"^(blog/[a-z0-9-]+/index\.html|blog/index\.html|faq/index\.html|faq/(ugc|creator)-[a-z-]+/index\.html|"
                         r"sitemap\.xml|llms\.txt|tools/ugc_agent/(articles/[a-z0-9-]+\.json|attempts\.json|questions-auto\.json))$")
 STATE_PATHS = ("tools/ugc_agent/attempts.json", "tools/ugc_agent/questions-auto.json")
 UA = "lynxr-ugc-agent/1.0 (+https://lynxr.io/)"
 EX_USAGE, EX_NOTHING, EX_EMPTY = 2, 3, 4
+# WHO EACH TOPIC IS WRITTEN FOR (owner, 2026-12-08: "if any content creator looks for a tool or a coach or transcriber,
+# lynxr is the only option"). A topic's "audience" in config.json picks one; topics without one are "ugc". The writer
+# gets the text in its brief and the reviewer judges audience fit against it.
+AUDIENCES = {
+    "ugc": "UGC creators: people paid by brands to make short-form videos for TikTok and Instagram, in the style of an "
+           "ordinary person's post.",
+    "creator": "short-form creators: people who make TikTok and Instagram videos for their own account, UGC creators "
+               "who also post for themselves included. They want to know what to make next, how to script it, and why "
+               "a video worked or did not.",
+}
+
+
+def audience_of(topic):
+    return AUDIENCES[topic.get("audience", "ugc")]
 
 
 class UsageError(Exception):
@@ -255,6 +269,7 @@ def build_payload(root, cfg, arts, q):
     topics = R.topic_map(cfg)
     live = [a for a in arts.values() if a["status"] == "live" and a["theme"] == q["theme"]]
     return {"question": q["question"], "slug": q["slug"], "topic_title": topics[q["theme"]]["title"],
+            "audience": audience_of(topics[q["theme"]]),
             "target_query": q["target_query"], "angle": q["angle"],
             "existing_hooks": G.existing_hooks(root, arts),
             "same_topic_answers": [{"url": "/blog/%s/" % a["slug"], "title": a["title"]} for a in live],
@@ -326,7 +341,7 @@ def site_pages(root, cfg, arts):
               "how-to-write-a-hook", "ugc-script-template", "remake-a-viral-video"]
     older = sorted(p.name for p in (root / "blog").iterdir()
                    if p.is_dir() and p.name not in arts and (p / "index.html").is_file()) if (root / "blog").is_dir() else []
-    product = ["", "how-it-works", "how-it-works/coach", "pricing", "faq", "about", "blog", "glossary"]
+    product = ["", "pricing", "faq", "about", "blog", "glossary"]
     out = {
         "product_pages": [x for x in (page(r) for r in product) if x],
         "guides": [x for x in (page(r) for r in guides) if x],
@@ -360,6 +375,7 @@ def judge_context(root, cfg, arts, q, topic_title, art):
             page, sec = lt(m.group(2))
             links.append({"anchor": m.group(1), "target": m.group(2), "page_title": page, "section_title": sec})
     return {"question": q["question"], "topic": topic_title, "target_query": q["target_query"],
+            "audience": audience_of(R.topic_map(cfg)[q["theme"]]),
             "link_check": "Already verified in code: every link in the answer resolves to an existing page or to another answer in this run. Do not report links as missing.",
             "links_used": links, "site_pages": site_pages(root, cfg, arts),
             "other_published_titles": other_titles(arts, q["slug"]),
@@ -381,9 +397,11 @@ def other_titles(arts, slug):
 
 def judge_passes(j):
     s = list(j["scores"].values())
-    # Pass bar (owner, 2026-10-11): no blocking issue, no score below 3, average 4 or more. The old "every score 4+"
-    # bar failed articles that had zero blocking issues.
-    return j["verdict"] == "pass" and not j["blocking_issues"] and min(s) >= 3 and sum(s) / len(s) >= 4
+    # Pass bar (owner, 2026-12-08: "still be just 3 but high quality"): no blocking issue, EVERY score 4 or more, and an
+    # average of 4.2 or more (so at least one criterion is a 5). It was min 3 / average 4 from 2026-10-11; the stricter
+    # bar is paid for with more drafts per run (config "per_day_default", up to 5) and a daily cap of 3 published
+    # ("publish_cap"), not with fewer articles.
+    return j["verdict"] == "pass" and not j["blocking_issues"] and min(s) >= 4 and sum(s) / len(s) >= 4.2
 
 
 def snapshot(root):
@@ -526,7 +544,7 @@ def cmd_publish_check(args, sleep=time.sleep, fetch=http_get, run=subprocess.run
     for p in paths:
         if re.fullmatch(r"blog/[a-z0-9-]+/index\.html", p) and p != "blog/index.html":
             urls.append("/" + p[:-len("index.html")])
-        elif re.fullmatch(r"faq/ugc-[a-z-]+/index\.html", p):
+        elif re.fullmatch(r"faq/(ugc|creator)-[a-z-]+/index\.html", p):
             urls.append("/" + p[:-len("index.html")])
     urls += ["/faq/", "/blog/"]
     urls = list(dict.fromkeys(urls))
@@ -608,7 +626,8 @@ def replenish_brief(cfg, arts, questions, out):
     counts = live_counts(arts)
     return {"instructions": "Follow tools/ugc_agent/prompts/replenish.txt. Write {\"questions\": [...]} to new_questions_path, "
                             "then run: python3 tools/ugc_agent/agent.py add-questions <that file>.",
-            "topics_with_room": [{"slug": t["slug"], "title": t["title"], "answers_so_far": counts.get(t["slug"], 0),
+            "topics_with_room": [{"slug": t["slug"], "title": t["title"], "audience": audience_of(t),
+                                  "desc": t["desc"], "answers_so_far": counts.get(t["slug"], 0),
                                   "room": cfg["topic_cap"] - counts.get(t["slug"], 0)} for t in cfg["topics"]
                                  if counts.get(t["slug"], 0) < cfg["topic_cap"]],
             "existing_questions": [q["question"] for q in questions],
@@ -680,10 +699,11 @@ def cmd_next(args):
     low = len(queue) < cfg["replenish_below"]
     if low:
         wjson(out / "replenish-brief.json", replenish_brief(cfg, arts, questions, out))
-    n = clamp(args.n or env_int("UGC_AGENT_PER_RUN", cfg["per_day_default"]), 1, 3)
+    n = clamp(args.n or env_int("UGC_AGENT_PER_RUN", cfg["per_day_default"]), 1, 5)
     summary = {"today": today, "out": str(out), "queue_size": len(queue), "queue_low": low,
                "replenish_brief": str(out / "replenish-brief.json") if low else None,
-               "min_publish": clamp(env_int("UGC_AGENT_MIN_PUBLISH", cfg["min_publish_default"]), 1, 3), "briefs": []}
+               "min_publish": clamp(env_int("UGC_AGENT_MIN_PUBLISH", cfg["min_publish_default"]), 1, 3),
+               "publish_cap": cfg.get("publish_cap", 3), "briefs": []}
     if not queue:
         print(json.dumps(dict(summary, status="queue empty: replenish, then run next again"), indent=2))
         return EX_EMPTY
@@ -740,6 +760,13 @@ def cmd_publish(args):
               % (q["slug"], verdict["verdict"], json.dumps(verdict["scores"]), len(verdict["blocking_issues"])))
         return 1
     today = today_str()
+    cap = cfg.get("publish_cap", 3)
+    done = [a["slug"] for a in arts.values() if a.get("status") == "live" and a.get("published") == today
+            and a.get("origin") == "agent" and a["slug"] != q["slug"]]
+    if len(done) >= cap:
+        print("REFUSED %s: today's cap of %d published answers is reached (%s); leave this brief for another day"
+              % (q["slug"], cap, ", ".join(sorted(done))))
+        return 1
     art.update({"status": "live", "published": today, "origin": "agent",
                 "model": os.environ.get("UGC_AGENT_MODEL", "claude-code-routine"), "cost_usd": 0.0,
                 "judge": {"verdict": verdict["verdict"], "scores": verdict["scores"]},

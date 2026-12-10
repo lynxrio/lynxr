@@ -1,0 +1,214 @@
+{
+  "question_id": "a075",
+  "slug": "point-out-mistake-in-ugc-brief",
+  "theme": "ugc-briefs",
+  "title": "How do you point out a mistake in a brand's brief?",
+  "description": "How to point out a mistake in a UGC brief before you film: check it, quote the line, offer a fix, and use copy-ready wording that keeps the brand on side.",
+  "short_answer": "Point out a mistake in a brief by quoting the exact line, saying what looks wrong in one sentence, and offering the fix you would use. Send it before you film, keep it to one short message, and ask the brand to confirm which version it wants so you both work from the same plan.",
+  "sections": [
+    {
+      "heading": "How do you know it is a mistake and not a choice?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Check the line against the rest of the brief and the brand's own pages first, because something that looks wrong can be a deliberate decision.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [brief](/glossary/#brief) can be put together quickly, so it can carry a wrong colour name, an old offer, a size that does not exist, or two instructions that cannot both be true. Before you write anything, read the whole brief once more and mark every line that touches the one you doubt. Then look at the product page and the packaging you were sent. If the brief says the cap is blue and the product in your hand has a white cap, that is worth raising. If the brief asks for a tone you would not pick, that is a choice, and the brief wins.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "This check is the same habit as the mark-up step in [how to turn a brand brief into a script](/blog/brief-to-script/). Doing it early means you catch the problem while it is still a sentence in a document, not a reshoot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which kinds of brief mistakes are worth raising?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Raise anything that would make the video wrong, unfilmable or contradictory, and let small wording quirks go.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What you spot",
+            "Why it matters",
+            "What to send"
+          ],
+          "table_rows": [
+            [
+              "A product detail that does not match what you were sent",
+              "The video would show one thing while the voiceover says another.",
+              "A photo of the product next to the quoted line."
+            ],
+            [
+              "Two instructions that clash",
+              "You cannot follow both, so one of them will be broken.",
+              "Both lines quoted, and the one you would keep."
+            ],
+            [
+              "A required line that no longer fits the product",
+              "Saying it on camera would be wrong, and you would be the face saying it.",
+              "The line, what you see instead, and a suggested rewrite."
+            ],
+            [
+              "A deadline or file spec that looks off",
+              "You plan your filming around it, so a wrong one costs you days.",
+              "The detail and the date or size you expected."
+            ],
+            [
+              "A typo or odd phrasing that changes nothing",
+              "It does not affect the video.",
+              "Nothing, or a single line at the end of another message."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the brief is simply unclear rather than wrong, that is a different message, and [how to ask a brand to clarify one line in the brief](/blog/clarify-a-line-in-a-ugc-brief/) covers it. A mistake message says this looks wrong; a clarify message says I am not sure what this means.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should the message to the brand say?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Quote the line, say what you noticed, offer your fix, and ask one yes-or-no question, so the brand can answer in a single reply.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hi [NAME], quick check before I film the [PRODUCT] video on [DATE].",
+            "The brief says the [PRODUCT] has a blue cap.",
+            "The one I was sent has a white cap, and I have attached a photo.",
+            "I would suggest saying white cap in the voiceover, so it matches what is on screen.",
+            "Can you confirm that works, or let me know which version you would like me to use?"
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Swap in your own details and the exact line you are quoting, and send it as one message. Notice that it never says you made a mistake or this is wrong. It says what the brief says and what you see, and leaves the call with the brand. That keeps the tone friendly and makes it easy for the person who wrote the brief to fix it without feeling caught out.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What if you find more than one mistake?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Put every issue in one numbered message, most important first, because a string of separate messages can read like a complaint.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Give each point the same three parts: the quoted line, what you noticed, and your suggested fix. Then ask the brand to reply with the numbers it agrees with. If the list grows past three or four points, the brief may be asking for more than one video can hold, and [what to do when a brief asks for too much in one video](/blog/brief-asks-for-too-much/) helps you decide what to say next. A tidy list also works as your own record of what was agreed, which helps later if feedback on the video contradicts the brief.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do while you wait for an answer?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Prepare everything the mistake does not touch, and hold off on filming the part it does.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "You can still write the [hook](/glossary/#hook), plan the [shot list](/glossary/#shot-list) and set up the scenes that do not depend on the disputed line. If the deadline is close and the brand is quiet, send one short follow-up that names the date you need an answer by, such as: Hi [NAME], just checking on the point above, as I am filming on [DATE]. If you get no reply in time, film the version you suggested and, as long as the line is not wrong about the product in your hand, a second take of it exactly as the brief has it. Explain what you filmed in your note with the files. That way the brand can pick without asking for a reshoot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Once the brand answers, write the agreed version back in one line and keep it with the brief. The steps in [how to confirm a brief before you start filming](/blog/confirm-a-ugc-brief-before-filming/) show how to wrap the fix into a short confirmation, so the change is on record before the camera is on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-07",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

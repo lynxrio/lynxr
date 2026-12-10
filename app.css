@@ -14413,6 +14413,14 @@
   body.wl-page #gate .wl-num.is-longer { font-size: clamp(48px, 15vw, 84px); }
   body.wl-page #gate .wl-num.is-word { margin-bottom: 14px; font-size: clamp(52px, 16vw, 80px); }
   body.wl-page #gate .wl-num-lbl { margin: 0 0 18px; font-size: var(--fs-14); max-width: 30ch; }
+  /* smaller on a phone (owner, 2026-12-08: "make the +10 for mobile and the queue number smaller"): about 30% down,
+     75px at 393 (was 106px), which also leaves room for the meme beside it */
+  @media (max-width: 640px) {
+    body.wl-page #gate { --wl-num-fs: clamp(60px, 19vw, 84px); }
+    body.wl-page #gate .wl-num { font-size: var(--wl-num-fs); }
+    body.wl-page #gate .wl-num.is-long { font-size: clamp(48px, 14vw, 64px); }
+    body.wl-page #gate .wl-num.is-longer { font-size: clamp(40px, 11vw, 52px); }
+  }
   body.wl-page #gate .wl-line { max-width: 34ch; font-size: 15px; }
   body.wl-page #gate .wl-batch { margin-top: 2px; }
   body.wl-page #gate .wl-friends { margin: 8px 0 0; }
@@ -14453,6 +14461,72 @@
   #gate .wl-name-hint { margin: 0; min-height: 1.4em; font-size: 13px; line-height: 1.4; color: var(--text-3); }
   #gate .wl-name-hint.is-bad { color: var(--bad); }
   #gate .wl-name-set { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+  /* THE JOIN POP-UP (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of a new page",
+     the guy "move the left or right so that the reation is there but below the popup", then mockup A, "this good";
+     ~/Lynxr-redesign/directions-1201/popup-1208/). On the landing the queue card (body.wl-page) is a pop-up over the page
+     instead of a page of its own: a 440px card centred on a computer, a sheet from the bottom on a phone. The landing
+     stays on screen behind it with its words stepped back, so only the bar, the live pill and the guy show; he moves
+     out from under the card and stays the meme (home.js landingFirst, THE JOIN POP-UP). No scrim: the night is the
+     backdrop, and the guy stays bright. #gate is the pop-up's layer (fixed, above the bar's 30): a click on it outside
+     the card, the x, Escape and Back close it (home.js popClose). The card's own content is the queue page's, plus the
+     +10 line (.wl-nudge) over its one button. */
+  body.home.gate-on.wl-page #lp-main, body.home.gate-on.wl-page .lp-bar { display: block; }
+  body.home.gate-on.wl-page :is(.lp-one-word, .lp-fill, .lp-first-go, #lp-join-note) { visibility: hidden; }
+  body.home.gate-on.wl-page .lp-bar { opacity: .5; pointer-events: none; }
+  body.home.gate-on.wl-page #gate {
+    position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; min-height: 0; padding: 24px;
+    overflow-y: auto; overscroll-behavior: contain; background: transparent;
+  }
+  body.home.gate-on.wl-page #gate > .gate-card {
+    position: relative; width: 440px; max-width: 100%; min-height: 0; margin: 0; padding: 40px 40px 26px;
+    background: #232429; border: 1px solid var(--line); border-radius: 28px;
+    box-shadow: 0 2px 6px rgba(20, 20, 20, .5), 0 30px 80px -24px rgba(20, 20, 20, .9);
+    animation: wl-pop-in .26s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes wl-pop-in { from { opacity: 0; scale: .96; } }
+  body.home.gate-on.wl-page #gate .gate-card > .wordmark { display: none; }          /* the landing's own bar is right there */
+  body.home.gate-on.wl-page #gate :is(.gate-refer, .gate-spot):not([hidden]) { flex: none; }
+  body.home.gate-on.wl-page #gate .wl-num { font-size: 120px; }
+  body.home.gate-on.wl-page #gate .wl-num.is-long { font-size: 92px; }
+  body.home.gate-on.wl-page #gate .wl-num.is-longer { font-size: 68px; }
+  body.home.gate-on.wl-page #gate .wl-num-lbl { margin-bottom: 0; }
+  body.home.gate-on.wl-page #gate .wl-acts { margin-top: 24px; }
+  /* the +10 line, under a hairline, over the button (the refer screen's promise, in one line) */
+  #gate .wl-nudge {
+    margin: 0 0 8px; padding: 20px 0 0; border-top: 1px solid var(--line);
+    font-size: 16px; line-height: 1.45; color: var(--text-2); text-wrap: balance;
+  }
+  #gate .wl-nudge b { color: #ff9f2e; font-weight: 700; }
+  /* the x: only in the pop-up */
+  #gate .wl-pop-x { display: none; }
+  body.home.gate-on.wl-page #gate .wl-pop-x {
+    position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px;
+    margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-3); cursor: pointer;
+  }
+  body.home.gate-on.wl-page #gate .wl-pop-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body.home.gate-on.wl-page #gate .wl-pop-x:hover { color: var(--text); background: var(--hover); }
+  body.home.gate-on.wl-page #gate .wl-pop-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  /* phone: a sheet from the bottom with a grab handle; the guy stands above it */
+  @media (max-width: 640px) {
+    body.home.gate-on.wl-page #gate { place-items: end stretch; padding: 0; overflow: hidden; }
+    body.home.gate-on.wl-page #gate > .gate-card {
+      width: auto; max-height: calc(100svh - 120px); overflow-y: auto; padding: 14px 24px calc(24px + env(safe-area-inset-bottom));
+      border-bottom: 0; border-radius: 28px 28px 0 0; animation-name: wl-sheet-in;
+    }
+    body.home.gate-on.wl-page #gate > .gate-card::before {
+      content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: var(--line-2);
+    }
+    body.home.gate-on.wl-page #gate .wl-pop-x { top: 6px; right: 8px; }
+    body.home.gate-on.wl-page #gate .wl-num { font-size: var(--wl-num-fs, 80px); }
+    body.home.gate-on.wl-page #gate .wl-acts { margin-top: 20px; }
+    body.home.gate-on.wl-page #gate .gate-spot .wl-main { margin: 0; padding: 0; }
+  }
+  @keyframes wl-sheet-in { from { translate: 0 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    body.home.gate-on.wl-page #gate > .gate-card { animation: none; }
+  }
+  /* any meme fills the guy's 5:4 frame without stretching: GIPHY's picks and IShowSpeed's square come in other shapes */
+  html body.lp.home #lp-meme-g { object-fit: cover; }
   body.wl-page #gate .wl-discord-row { margin-top: 10px; }
   body.wl-page #gate #err:empty { display: none; }
   body.wl-page #gate #err { margin-top: 14px; }
@@ -14476,8 +14550,7 @@
      height (--lpf-go is the button's slot in the first screen's height math), so the group still fits one screen.
      The x (2026-11-23, "really cute with the x"): the live glass x, unrestyled, in its giggle face at 72px (64px on a
      phone), in the old mark's slot; its one wave is avatar.js's "hello" gesture, started by home.js and never under
-     reduced motion (the gesture block's own reduced-motion rule stops it too). While the name is being asked
-     (.is-pending) the words keep their space but are not drawn, so nothing changes size when they arrive. */
+     reduced motion (the gesture block's own reduced-motion rule stops it too). */
   html body.home .lp-invite[hidden] { display: none; }
   html body.home.wl-invited { --lpf-go: 185px; }   /* the card's painted height, measured 2026-11-23: 185 at 390x844, 178 at 1440x900 */
   html body.home .lp-first-go.is-invited {
@@ -14490,7 +14563,6 @@
   }
   html body.home .lp-invite-x { grid-row: 1 / span 2; display: block; width: 72px; height: 72px; --gw: 72px; }
   html body.home .lp-invite-x .lx { display: block; width: 100%; height: 100%; }
-  html body.home .lp-invite.is-pending :is(.lp-invite-t, .lp-invite-s) { visibility: hidden; }
   html body.home .lp-invite-t { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--text); }
   html body.home .lp-invite-s { margin: 3px 0 0; font-size: var(--fs-14); line-height: 1.4; color: var(--text-2); }
   html body.home .lp-first-go.is-invited .lp-first-cta { width: 100%; min-width: 0; }
@@ -14612,8 +14684,14 @@ html:not([data-look="v1"]), html:not([data-look="v1"]) body, html:not([data-look
      The probe will flag the join buttons; that is expected. The pink above is superseded. */
   /* "make this orange more vibrant" (owner, same day): #e29a2e -> #f58a14; then "vibrant but lighter": #ff9f2e, white on
      it is 2.02:1. */
+  /* THE EXCEPTION IS CLOSED (owner, 2026-12-02: "fix the button contrast"): the label on the orange is the soft black
+     #141414 (the guy's eyes), 9.0:1 on #ff9f2e and higher on the #ffaa45 hover, so every primary button passes 4.5:1. The
+     orange itself is unchanged. */
+  /* WHITE AGAIN (owner, 2026-12-08: "have this text inside of the oragne pills be white"): the label is the logo's soft
+     white #f2f2f0, never #fff. That reopens the accepted exception: about 2:1 on #ff9f2e, under 4.5:1, the owner's call.
+     Only .btn reads --on-act; the landing's round arrow button keeps its own #141414 arrow. */
   --act: #ff9f2e; --act-hov: #ffaa45; --act-glow: rgba(255, 159, 46, .45);
-  --on-act: #fefdff; --off-bg: #ebe9ef; --off-t: #77738a;
+  --on-act: #f2f2f0; --off-bg: #ebe9ef; --off-t: #77738a;
 }
 /* SUPERSEDED 2026-11-25 (the press colour is ochre with white text now, see the tokens). History: A KNOWN, ACCEPTED CONTRAST EXCEPTION: white on #ff7eb8 measures 2.32:1, under the 4.5:1 line for 16px text.
    The owner saw readable versions (ink text 7.76:1; deeper #cf2e7e with white 4.77:1) and chose this one
@@ -14703,13 +14781,13 @@ html:not([data-look="v1"]) body.home #site-footer { background: #fefdff; border:
    SCOPE: the signed-out landing only (body.lp.home; enterApp() drops .home on sign-in, so the creator app keeps the light
    page). Other pages follow one by one after the owner's review. Cards, the video and the footer stay near-white
    surfaces with dark text; only what sits directly on the night is turned light. The white guy now reads in full. */
-html:not([data-look="v1"]) body.lp.home { background: #212227; --night: #212227; --on-night: #eeedf5; --on-night-2: #b9b7c9; }
+html:not([data-look="v1"]) body.lp.home { background: #141414; --night: #141414; --on-night: #eeedf5; --on-night-2: #b9b7c9; }
 /* the page colour is really painted by the fixed body::before layer (var(--bg)), so it is set there too. --bg itself is
    left alone: inputs and wells inside the cards use it and must stay light. */
 html:not([data-look="v1"]) body.lp.home::before {
   /* the stars (owner, 2026-11-25: "add stars and things (essentially just dots. keep it superrrr simple)"): five static
      layers of one tiny dot each, tiled at odd sizes so they never line up. No motion, no glow, no shapes. */
-  background-color: #212227;   /* "make the background slightly darker" (owner, 2026-11-26): was #27282e */
+  background-color: #141414;   /* owner, 2026-11-30: "#141414" (claude.com's black and the logo's black), was #212227 ("make the background slightly darker", 2026-11-26), before that #27282e */
   background-image:
     radial-gradient(circle at 17% 23%, rgba(238, 237, 245, .55) 0 1px, transparent 1.6px),
     radial-gradient(circle at 71% 64%, rgba(238, 237, 245, .4) 0 1px, transparent 1.6px),
@@ -14792,7 +14870,7 @@ html:not([data-look="v1"]) body.lp.home::before { animation: lp-stars-drift 180s
    a dark card with a small play mark, a circle is a soft disc. They sit behind the words and above the stars. */
 html body.home #lp-main > .lp-first { position: relative; overflow-x: clip; }
 html body.home #lp-main > .lp-first > .lp-in { position: relative; z-index: 2; }
-html body.home .lp-float { position: absolute; inset: 0; pointer-events: none; }   /* no z-index: no stacking context, so .lpf-10 can sit over the card */
+html body.home .lp-float { position: absolute; inset: 0; pointer-events: none; }   /* its z-index is in THE HERO LOOKS AROUND; .lpf-10 lives outside it now, with the card */
 html body.home .lpf { position: absolute; z-index: 1; display: block; box-sizing: border-box; background: #33343b; border: 1px solid #ffffff1a; }
 html body.home .lpf-v, html body.home .lpf-h { border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6); }
 html body.home .lpf-v { aspect-ratio: 9 / 16; }
@@ -15286,6 +15364,36 @@ html body.home .lp-rush { cursor: default; pointer-events: none; }
   html body.home .lp-ring, html body.home .lp-ring:hover, html body.home .lp-ring:active { transform: rotate(76deg); }
   html body.home .lp-ring:active img { transform: none; }
 }
+/* THE PERSONALITY PIECES, A QUARTER SMALLER (owner, 2026-11-30: "lets make all the flaoting things that show some lynxr
+   personality smaller"): the memes, the cat, the pigeon, the Rangers, the camcorder, the 📚 and the ring light. Done with
+   the `scale` property, so every placement rule above still holds and it composes with their tilts. The video-tile
+   placeholders keep their size. Each piece shrinks toward whatever it touches, so nothing comes unstuck:
+   - the ring light shrinks about its feet, still standing on the launch card (desktop) or clamped to the Rangers (phone);
+   - the cat behind the left tile shrinks toward the tile, and the camcorder and the 📚 shrink toward the tile beside them;
+   - the pigeon keeps its corner over the right tile, and the Rangers keep their gap to the tall right tile;
+   - the hold-to-play meme keeps its top, and on a phone the cat peeking over it scales about the same point, so it still peeks;
+   - the shocked meme keeps its right edge on the launch card's corner (tilted -18deg, so a translate makes up the difference).
+   The three small buttons (ring light, camcorder, 📚) get a transparent ring of extra hit area, so they stay easy to press. */
+html body.home :is(.lpf-img.lpf-hamster, .lpf-img.lpf-cat2, .lp-hold, .lp-chad, .lpf-img.lpf-8, .lpf-img.lpf-10, .lpf-cam, .lp-rush, .lp-ring) { scale: .75; }
+html body.home .lpf-img.lpf-hamster { transform-origin: 100% 50%; }
+html body.home .lp-hold { transform-origin: 50% 0; }
+html body.home .lp-chad { transform-origin: 100% 0; }
+html body.home .lp-ring { transform-origin: 46.4% 100%; }
+html body.home :is(.lp-ring, .lpf-cam, .lp-rush)::after { content: ""; position: absolute; inset: -12px; }
+@media (min-width: 641px) {
+  html body.home .lpf-img.lpf-8 { transform-origin: 0 50%; }
+  html body.home .lpf-cam { transform-origin: 0 50%; }
+  html body.home .lp-rush { transform-origin: 0 100%; }
+  html body.home .lpf-img.lpf-10 { translate: 1.55vw -.5vw; }
+}
+@media (max-width: 640px) {
+  /* the cat under the meme's corner scales about the meme's own top-centre (55.5vw + 38vw / 2 = 74.5vw across, 6.2vh
+     down; the cat's box starts at 86vw, 6.2vh + 24vw), so the two shrink as one piece and the cat stays on the corner */
+  html body.home .lpf-img.lpf-cat2 { transform-origin: -11.5vw -24vw; }
+  /* the Rangers (26vw wide, tilted -14deg) shrink about their centre, so the middle of their right edge moves 3.15vw left
+     and .79vw down; the ring light follows it to stay clamped on */
+  html body.home .lp-ring { translate: -3.15vw .79vw; }
+}
 /* HOVER GETS LIGHTER (owner, 2026-11-26: "when i hover, have it get lighter"): --act-hov went #f5901c (a darker orange)
    -> #ffb65e, then "just slight and add a fade in out": #ffaa45, fading .3s both ways. White on it is about 1.9:1, the same
    accepted exception as the resting button. */
@@ -15297,13 +15405,18 @@ html:not([data-look="v1"]) .btn { transition: transform .12s var(--ease, ease), 
    how it works, pricing, the legal pages, 404, waitlist and join). The landing keeps its own rules; the creator app
    (body.lp without .home) and the agency app never get .night, so they stay light. tools/ugc_agent/render.py copies
    the model page's <body> tag, so new articles inherit it.
-   Same look as the landing's body: the #212227 night with the drifting star dots, soft-white words, no white bubbles.
+   Same look as the landing's body: the #141414 night with the drifting star dots, soft-white words, no white bubbles.
    The sections become full-width bands divided by a hairline, the bar is the dark page with light words, and the
    tokens flip so links, lines, tables and fields follow. The orange join button is unchanged. */
-html:not([data-look="v1"]) body.night {
-  color-scheme: dark; background: #212227; color: #eeedf5;
-  --bg: #212227; --surface: #2a2b31; --surface-flat: #2a2b31; --surface-2: #303138;
-  --glass: #2a2b31; --glass-solid: #212227; --hover: #ffffff0f;
+/* THE NIGHT IN BOTH APPS TOO (owner, 2026-12-08: "for all pages make it the background color that we have for the main
+   landing page", then "both apps", "full night look"). The signed-in creator app (body.lp once enterApp() drops .home)
+   the first-run setup, which opens over the landing (body.lp.home.setup-full-on), and the agency app (body.agency) take the
+   same tokens and the same stars as the subpages; the subpages' type, bar and
+   section rules below stay on body.night alone. What the apps use beyond these is in the APPS block after the stars. */
+html:not([data-look="v1"]) body:is(.night, .lp:not(.home), .lp.setup-full-on, .agency) {
+  color-scheme: dark; background: #141414; color: #eeedf5;
+  --bg: #141414; --surface: #2a2b31; --surface-flat: #2a2b31; --surface-2: #303138;
+  --glass: #2a2b31; --glass-solid: #141414; --hover: #ffffff0f;
   --line: #ffffff14; --line-2: #ffffff33; --field-edge: #6e6c7c;
   --text: #eeedf5; --text-2: #c9c7d6; --text-3: #a9a7b9;
   --accent: #b9a0ff; --focus-ring: #b9a0ff; --info: #b9a0ff; --info-t: #2f2a45;
@@ -15317,8 +15430,8 @@ html:not([data-look="v1"]) body.night {
   --lpc-white: #2a2b31; --off-bg: #3a3b42; --off-t: #9c9aae;
   --lx-body: #f2f2f0; --lx-eye: #141414;
 }
-html:not([data-look="v1"]) body.night::before {
-  background-color: #212227;
+html:not([data-look="v1"]) body:is(.night, .lp:not(.home), .lp.setup-full-on, .agency)::before {
+  background-color: #141414;
   background-image:
     radial-gradient(circle at 17% 23%, rgba(238, 237, 245, .55) 0 1px, transparent 1.6px),
     radial-gradient(circle at 71% 64%, rgba(238, 237, 245, .4) 0 1px, transparent 1.6px),
@@ -15328,10 +15441,33 @@ html:not([data-look="v1"]) body.night::before {
   background-size: 211px 197px, 263px 241px, 151px 163px, 331px 307px, 419px 389px;
   animation: lp-stars-drift 180s linear infinite;
 }
-@media (prefers-reduced-motion: reduce) { html:not([data-look="v1"]) body.night::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-look="v1"]) body:is(.night, .lp:not(.home), .lp.setup-full-on, .agency)::before { animation: none; } }
+/* THE APPS' OWN TOKENS on the night: the selected tab and the ink pill turn light with soft-black words, fields are the
+   landing's (#1c1c21 with a #6b6979 edge), warnings, armed deletes and table heads get dark tints of their colours, and
+   the app's soft shadows go (on a dark page depth comes from the lighter cards, not from shadows). */
+html:not([data-look="v1"]) body:is(.lp:not(.home):not(.night), .lp.setup-full-on, .agency) {
+  --fill: #eeedf5; --on-fill: #141414;
+  --field-input: #1c1c21; --field-input-edge: #6b6979; --field-input-inset: rgba(20, 20, 20, .5);
+  --app-soft: none; --app-lift: none;
+  --good-line: #2f5a43; --bad-line: #6b3533; --even-line: #5d4d2a; --beat-wash: #6fe0a01a;
+  --armed-fg: #ff8f8a; --armed-line: #6b3533; --armed-bg: #3a2322;
+  --th-bg: #2a2b31; --row-alt: #ffffff06; --filter-on: #8f8da0; --selection: #b9a0ff40;
+  --bar-fill: #ffffff38; --bar-fill-hov: #ffffff80; --warm-t: #e8b866; --warm-bar: #c99a45;
+  --toggle-bg: #2a2b31; --toggle-line: var(--line-2); --toggle-icon: #b9a0ff; --toggle-knob: #eeedf5;
+  /* :root captures these from the light theme (--ink: var(--text) resolves on <html>), so they are set again here: the
+     tile chips, the player bar and the frosted panels read them */
+  --ink: #eeedf5; --ink-2: #c9c7d6; --ink-line: #ffffff14; --ink-line-2: #ffffff33; --ink-focus: #b9a0ff;
+  --st-good: #6fe0a0; --st-bad: #ff8f8a;
+  --gl-fill-frost: #2a2b31; --gl-fill-scrim: #2a2b31; --gl-well-shadow: none;
+}
+/* the brief's PDF prints on white: the night's body colour outranks the print block's body.cb-printing rule, so it is
+   set back here (the sheet itself, #cb-print, is black on white already) */
+@media print {
+  html:not([data-look="v1"]) body.cb-printing:is(.lp, .agency) { background: #fff; color: #000; color-scheme: light; }
+}
 /* the bar: the dark page itself, light words, a hairline under it */
 html:not([data-look="v1"]) body.night .lp-bar,
-html:not([data-look="v1"]) body.night .lp-bar.is-scrolled { background: #212227; border-bottom: 1px solid #ffffff14; color: #eeedf5; }
+html:not([data-look="v1"]) body.night .lp-bar.is-scrolled { background: #141414; border-bottom: 1px solid #ffffff14; color: #eeedf5; }
 html:not([data-look="v1"]) body.night .lp-bar-in { background: transparent; border-color: transparent; box-shadow: none; }
 html:not([data-look="v1"]) body.night .lp-bar .wordmark { color: #f2f2f0; }
 html:not([data-look="v1"]) body.night .lp-nav a:not(.btn), html:not([data-look="v1"]) body.night .lp-menu > a:not(.btn) { color: #c9c7d6; }
@@ -15577,3 +15713,592 @@ html body.home .lp-close-gif, html body.home .lp-close-gif img { border-radius: 
   html:not([data-look="v1"]) body.lp.home.gate-wl #gate > .gate-card:has(> .gate-wait:not([hidden])) #err:empty { display: none; }
   #gate .wl-mad-line { font-size: 28px; }
 }
+/* THE PLACEHOLDERS ARE PLAIN AGAIN (owner, 2026-11-30: "make all these placeholders back to just a white box and say
+   placeholder"; the title-card thumbnails from earlier that day are retired, their files left in assets/landing/thumbs/).
+   Every placeholder frame (the four collage tiles, the launch card, the five how-it-works videos) is filled edge to edge
+   by a soft white box that says "video demo" in the middle (owner: "instead of placeholder make it video demo"), in the
+   frame's own corners. No play mark: nothing there plays yet. */
+html body.home .lp-ph-box {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box;
+  background: #f2f2f0; color: #141414; border-radius: inherit; font-size: 15px; font-weight: 600; letter-spacing: .02em;
+}
+html body.home .lpf:has(> .lp-ph-box) { overflow: hidden; background: #f2f2f0; border-color: #f2f2f0; }
+html body.home .lpf:has(> .lp-ph-box)::after { display: none; }
+html body.home .lp-intro-ph:has(> .lp-ph-box) { display: block; padding: 0; }
+html body.home .lp-intro-card--ph:has(.lp-ph-box) { overflow: hidden; background: #f2f2f0; }
+html body.home .lp-intro-ph > .lp-ph-box { font-size: clamp(18px, 2vw, 26px); }
+html body.home .lp-how-vid-ph:has(> .lp-ph-box) { display: block; overflow: hidden; }
+html body.home .lp-how-vid-ph > .lp-ph-box { font-size: clamp(16px, 1.5vw, 20px); }
+
+/* THE HERO'S TWO LAYERS. .lp-float holds the tiles and GIFs under the words (z 1), .lp-pan-front the meme buttons, the 📚
+   and the camcorder over them (z 3); a phone paints with this stacking. They carried the 2026-11-29 pan (one offset
+   for every piece), RETIRED 2026-11-30 for direction B v2: each piece now floats and drags on its own (THE HERO PLAYS,
+   at the end of this file; home.js heroPlay). */
+html body.home .lp-float { z-index: 1; }
+html body.home .lp-pan-front { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+html body.home .lp-pan-front > :is(.lp-hold, .lp-chad, .lp-camb) { pointer-events: auto; }
+/* THE QUEUE PAGE IN THE NIGHT (owner, 2026-11-30: "for the waitlist queue thing, make the text white i can barely see
+   it"). body.wl-page (the queue page and the refer screen) drops the card onto the landing's dark night, but its words
+   still drew with the light card's ink tokens: a near-black #33 and grey lines on #141414. The card takes the night's
+   text tokens, so the number, the lines, the address, the links and the word beside the guy are soft white and its
+   tints (never #fff). The orange button keeps its own colours. */
+html:not([data-look="v1"]) body.lp.home.wl-page #gate > .gate-card {
+  color: #eeedf5;
+  --text: #eeedf5; --text-2: #d6d4e2; --text-3: #b9b7c9; --ink: #eeedf5;
+  --line: #ffffff14; --line-2: #ffffff33;
+}
+html:not([data-look="v1"]) body.lp.home.wl-page #gate > .gate-card .wordmark { color: #f2f2f0; }
+
+/* THE HERO PLAYS (owner, 2026-11-30: direction B v2, "yes, build it"; mockup ~/Lynxr-redesign/directions-1130/fun/).
+   home.js heroPlay moves the pieces; this places them. Everything that changes the first screen's LOOK sits inside
+   (min-width: 641px), so a phone paints the layout it had. Phone-wide rules here are only the memes' square corners and
+   the words layer above the pieces; a phone cannot drag (home.js), so the grab rules only ever apply on a desktop. */
+
+/* the memes never round (owner: "dont round the memes"); the title-card tiles keep their corners */
+html body.home #lp-intro :is(.lp-hold, .lp-hold img, .lpf-10, .lpf-8, .lpf-hamster, .lpf-cat2, .lp-chad, .lp-chad img) { border-radius: 0; }
+
+/* THE WORDS LAYER: on a phone (which cannot drag) it sits above every piece. On a desktop every piece goes over it (the
+   order is in the desktop block below). Only the button (and the friend's banner) take the pointer, so a drag anywhere
+   else reaches the piece. The launch card keeps its level (2) by itself. */
+html body.home #lp-main > .lp-first > .lp-in { z-index: auto; }
+html body.home #lp-intro .lp-intro-card { position: relative; z-index: 2; }
+html body.home #lp-intro .lp-hero-top { position: relative; z-index: 6; pointer-events: none; }
+html body.home #lp-intro .lp-hero-top * { pointer-events: none; }
+html body.home #lp-intro .lp-hero-top :is(#lp-first-cta, .lp-invite) { pointer-events: auto; }
+
+/* the host guy: desktop only */
+html body.home .lp-host { display: none; }
+html body.home .lp-word-box { position: relative; }
+
+/* every piece can be picked up: no native image drag, no long-press menu or text selection */
+html body.home .lp-piece { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html body.home .lp-piece img { -webkit-user-drag: none; }
+html.lp-grabbing, html.lp-grabbing * { cursor: grabbing !important; }
+/* NOTHING RESIZES (owner: "when i move an object dont have it resize or anything"): a piece looks the same at rest,
+   hovered, pressed and in hand; the grabbing cursor is the only feedback. The ring light's press shrink and the hold
+   meme's held scale are undone (its sound is the feedback). */
+html body.home #lp-intro .lp-ring:active img { transform: none; }
+html body.home #lp-intro .lp-hold.is-held { transform: none; }
+
+@media (min-width: 641px) {
+  /* one stacking order on a desktop: the launch card (0) < the ring's cone (1) < the words layer: the big word, the guy,
+     the line and the join button (2) < the corner logo's bar (30) < the pieces (31; the last dropped: 32; the one in hand:
+     33). A PIECE GOES OVER EVERYTHING (owner, 2026-11-30: "allow this to cover the lynxr logo", then "have it go over
+     everyhitng essentially"), the join button and the corner logo included: a piece dropped on the button covers it
+     until it is moved off. Only the popups (dialogs, in the browser's top layer) and the x's flight (39, 40) are higher. */
+  html body.home #lp-intro :is(.lp-float, .lp-pan-front) { transform: none !important; z-index: auto; will-change: auto; }
+  html body.home #lp-intro .lp-intro-card { z-index: 0; }
+  html body.home #lp-intro .lp-hero-top { z-index: 2; }
+
+  /* the anchor: the centre of the words, in the hero's own geometry (.lp-hero-top's min-height) */
+  html body.home #lp-intro { --lp-wc: calc(var(--lpf-top) + (100svh - var(--lpf-top) - min(100vw - 2 * var(--lpc-edge), 1040px) * 9 / 32 - clamp(16px, 3vh, 32px)) / 2); }
+
+  /* every piece: placed from the words' centre (x in vw, y in px), its tilt in transform; home.js writes translate (the
+     float, the nudge, a drop) and rotate (the float's rock) */
+  html body.home #lp-intro .lp-piece {
+    position: absolute; display: block; margin: 0; height: auto; z-index: 31; pointer-events: auto; cursor: grab;
+    left: calc(50% + var(--x)); top: calc(var(--lp-wc) + var(--y)); width: var(--w); min-width: 0;
+    transform: rotate(var(--tilt, 0deg)); translate: none; scale: none; rotate: none; transition: none;
+  }
+  html body.home #lp-intro .lp-piece.is-top { z-index: 32; }
+  html body.home #lp-intro :is(#lp-ring, #lp-chad, #lp-hold).lp-piece { cursor: pointer; }
+  html body.home #lp-intro :is(#lp-cam, .lpf-8, .lp-rush, .lpf-cat2) { display: none; }
+
+  html body.home #lp-intro .lpf-1 { --x: -39.6vw; --y: -232px; --w: 150px; --tilt: -6deg; aspect-ratio: 9 / 16; }
+  html body.home #lp-intro .lpf-2 { --x: -34vw;   --y: 96px;   --w: 228px; --tilt: 4deg;  aspect-ratio: 16 / 9; }
+  html body.home #lp-intro .lpf-4 { --x: 29.9vw;  --y: -218px; --w: 150px; --tilt: 5deg;  aspect-ratio: 9 / 16; }
+  html body.home #lp-intro .lpf-3 { --x: 18.9vw;  --y: 104px;  --w: 228px; --tilt: -3deg; aspect-ratio: 16 / 9; }
+  /* the ring light at half its v1 size (owner, twice: "make this smaller"): 56 x 90px, its glow scaled to match; the
+     button stays 56px wide, over the 44px minimum. Slightly further left (owner, 2026-11-30: "move this slightly more to
+     the left as a default"): 35px at 1440px wide, growing with the screen to at most 60px and shrinking to nothing by
+     1000px, where the left tile is only ~19px away (measured: gap to the tile 58px at 1440, 43 at 1280, 113 at 1920). */
+  html body.home #lp-intro #lp-ring { --x: calc(-22.9vw + 22px - clamp(0px, 7.3vw - 70px, 60px)); --y: -121px; --w: 56px; --tilt: -4deg; }
+  html body.home #lp-intro.lp-first[data-ring="1"] .lp-ring img { filter: brightness(1.12) drop-shadow(0 0 5.6px rgba(255, 232, 190, .55)); }
+  html body.home #lp-intro.lp-first[data-ring="2"] .lp-ring img { filter: brightness(1.25) drop-shadow(0 0 12.3px rgba(255, 226, 170, .85)); }
+  /* the pigeon in the camcorder's place (it opens the team photo), the cat in the old sticker's, the distracted
+     boyfriend (hold to play) over the word */
+  html body.home #lp-intro #lp-chad { --x: calc(19.4vw + 10px); --y: -213px; --w: 100px; --tilt: 6deg; aspect-ratio: 360 / 354; }
+  html body.home #lp-intro .lpf-hamster { --x: -45.1vw; --y: 110px; --w: 104px; --tilt: -6deg; aspect-ratio: 240 / 238; display: block; }
+  html body.home #lp-intro #lp-hold { --x: -4.9vw; --y: -264px; --w: 144px; --tilt: 4deg; aspect-ratio: 4 / 3; }
+  html body.home #lp-intro #lp-hold.is-held { transform: rotate(var(--tilt)); }
+  html body.home #lp-intro #lp-hold img { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6); }
+  /* the shocked guy in the owner's dead space (right of the lower-right tile): only from 1300px, where the space exists */
+  html body.home #lp-intro .lpf-10 { --x: calc(18.9vw + 244px); --y: 96px; --w: 140px; --tilt: 5deg; aspect-ratio: 480 / 264; display: none; }
+  /* under 1200px the distracted boyfriend a size smaller, and two tiles a few px off their spots, so their corners stay
+     more than 18px (the most a piece floats) from the corner logo and the join button */
+  @media (max-width: 1199px) {
+    html body.home #lp-intro #lp-hold { --w: 120px; --y: -220px; }
+    html body.home #lp-intro .lpf-2 { --y: 128px; }
+  }
+  @media (max-width: 1299px) { html body.home #lp-intro .lpf-1 { --y: -195px; } }
+
+  /* the host guy beside the word, on its baseline: his ^^ follow the cursor (home.js) and blink */
+  html body.home .lp-host { display: block; position: absolute; left: calc(100% + .14em); bottom: .38em; width: .7em; font-size: clamp(60px, 8.6vw, 132px); line-height: 0; pointer-events: none; }
+  html body.home .lp-host svg { display: block; width: 100%; height: auto; overflow: visible; }
+  html body.home .lp-host-blink { transform-box: view-box; transform-origin: 200px 205px; transition: transform .07s ease; }
+  html body.home .lp-host.is-blink .lp-host-blink { transform: scaleY(.08); }
+}
+@media (min-width: 1300px) { html body.home #lp-intro .lpf-10 { display: block; } }
+
+/* ============== THE TWO-SCREEN LANDING (owner, 2026-12-08) ==============
+   Mockup 11: "i want it so that its just the main screen and then as soon as i scroll its just the footer"; the footer:
+   "you can get rid of this" (its big word, guy and end line), "just say lynxr small on the top right of the footer with
+   the logo with following eyes", "top left on the footer"; "make the accent colors the oragne we have"; "also make the
+   scroll back to normal scroll". Then mockup main-21 for the first screen: "lets make this the real site now".
+   Mockups ~/Lynxr-redesign/directions-1201/landing/main-21-combo/ and 11-screen-then-footer/; plan
+   ~/.claude/plans/lynxr-two-screen-landing.md. index.html no longer has the collage, the launch card, the five cards or
+   the closing band, so their rules above match nothing.
+   - TWO SCREENS, NORMAL SCROLL: the first screen (#lp-one) is at least one screen tall, the footer at least the second.
+     No scroll snap and no wheel assist (the owner tried both and chose normal scroll).
+   - THE ORANGE: the submit is the one filled-orange thing; the blank's underline, the footer labels, the focus rings
+     (not on the orange submit) and text selection are the accent. #ff9f2e on #141414 is 8.99:1.
+   - THE GUYS are circles with ^^, never a mouth (BRAND.md). home.js landingFirst moves the ^^ (CSSOM) and blinks them. */
+
+/* the first screen, centred; the bar (absolute) sits over its top */
+html body.lp.home #lp-main > .lp-one {
+  position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: center; justify-content: center; padding: 64px 20px 32px;
+}
+html body.lp.home .lp-one-in { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
+html body.lp.home .lp-one-guy { display: block; width: 112px; margin: 0 0 20px; line-height: 0; }
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy) svg { display: block; width: 100%; height: auto; overflow: visible; }
+html body.lp.home .lp-one-word {
+  margin: 0; font-size: clamp(64px, 19vw, 96px); font-weight: 800; line-height: .9; letter-spacing: -.04em;
+  color: #f2f2f0; text-align: center;
+}
+html body.lp.home #lp-one :is(.lp-first-cta, .lp-join-row, .lp-join-done)[hidden] { display: none; }
+html body.lp.home #lp-one .lp-first-go { margin-top: 0; }
+html body.lp.home #lp-one .lp-first-go:not(.is-invited) { width: 100%; }
+html:not([data-look="v1"]) body.lp.home #lp-one .lp-first-go .btn:focus-visible { outline: 2px solid #f2f2f0; outline-offset: 3px; }
+
+/* the line, "Turn ___ into your script" (the h1): frame words #b9b7c9 (9.4:1), the word orange #ff9f2e at 600 (9.0:1)
+   with no line under it (owner, 2026-12-08, type mockup 14: "i like this"). It never wraps, so nothing below moves when the word changes; the blank's width glides with
+   the word's crossfade (home.js). The button laid over the line holds the word while hovered or keyboard-focused; there is no pinned state. */
+html body.lp.home .lp-fill { position: relative; margin: 20px 0; }
+html body.lp.home .lp-fill-h {
+  margin: 0; font-size: 20px; font-weight: 400; line-height: 26px; letter-spacing: .01em; color: #b9b7c9;
+  text-align: center; white-space: nowrap;
+}
+html body.lp.home .lp-slot {
+  position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
+  vertical-align: baseline; overflow: hidden; padding: 0 3px 4px; transition: width .46s cubic-bezier(.16, 1, .3, 1);
+}
+html body.lp.home .lp-w { grid-area: 1 / 1; white-space: nowrap; color: #ff9f2e; font-weight: 600; }
+/* "viral script" in the sentence (owner, 2026-12-08: "for this script have it say viral script and make the orange
+   accent"): the changing word's orange and weight, on the h1's tail and on the phone's second line */
+html body.lp.home .lp-vs { color: #ff9f2e; font-weight: 600; }
+html body.lp.home .lp-w:not(.is-on) { opacity: 0; }
+html body.lp.home .lp-fill-ctl {
+  position: absolute; left: -8px; right: -8px; top: -9px; bottom: -9px; margin: 0; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; cursor: default; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html:not([data-look="v1"]) body.lp.home .lp-fill-ctl:focus-visible { outline: 2px solid #ff9f2e; outline-offset: 0; }
+@media (max-width: 419px) { html body.lp.home .lp-fill-h { font-size: 18px; line-height: 24px; } }
+
+/* the email field (owner, 2026-12-08: "change this to just the email input"): one 56px pill with the orange round
+   submit inside its right end. Edge #6b6979 (3.4:1 on the night), text 16px (no iOS zoom), placeholder #8f8d9e. Focus
+   brightens the field's own edge to #b9b7c9 (9.4:1) and draws no ring (owner: "get rid of the ouline of the orange"). */
+html body.lp.home .lp-join-row { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
+html body.lp.home .lp-join {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; height: 56px; margin: 0;
+  padding: 0 5px 0 20px; border: 1px solid #6b6979; border-radius: 999px; background: #1c1c21;
+  scroll-margin: 96px 0 96px; transition: border-color .15s ease;
+}
+@media (hover: hover) { html body.lp.home .lp-join:not(.is-done):hover { border-color: #8f8d9e; } }
+html body.lp.home .lp-join:has(.lp-join-in:focus), html body.lp.home .lp-join:has(.lp-join-in:focus):hover { border-color: #b9b7c9; }
+html body.lp.home .lp-join.is-bad, html body.lp.home .lp-join.is-bad:not(.is-done):hover { border-color: #ff8f8f; }
+html body.lp.home #lp-join .lp-join-in {
+  flex: 1; min-width: 0; width: auto; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; outline: none; -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 16px; font-weight: 500; letter-spacing: .01em; color: #eeedf5; text-transform: none; caret-color: #ff9f2e;
+}
+html:not([data-look="v1"]) body.lp.home #lp-join .lp-join-in:focus-visible { outline: none; }
+html body.lp.home #lp-join .lp-join-in::placeholder { color: #8f8d9e; font-weight: 400; text-transform: lowercase; opacity: 1; }
+/* browser autofill (owner: a saved email painted the field light blue with black text, "i hate that"): an inset shadow in
+   the field's own colour covers the fill, the text stays soft white, and the long transition keeps the blue away */
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:hover,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:focus,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:active {
+  -webkit-text-fill-color: #eeedf5; caret-color: #ff9f2e;
+  -webkit-box-shadow: 0 0 0 1000px #1c1c21 inset; box-shadow: 0 0 0 1000px #1c1c21 inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+html body.lp.home #lp-join .lp-join-in:autofill { box-shadow: 0 0 0 1000px #1c1c21 inset; -webkit-text-fill-color: #eeedf5; caret-color: #ff9f2e; }
+html body.lp.home #lp-join .lp-join-go {
+  position: relative; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px;
+  min-height: 0; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: #ff9f2e; color: #f2f2f0;   /* soft-white arrow (owner, 2026-12-08: "make this arrow white"; about 2:1 on the orange, the owner's call, like the .btn labels) */
+  cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 236, 214, .45), 0 2px 8px -2px rgba(255, 159, 46, .45);
+  transition: background-color .15s ease, transform .12s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+@media (hover: hover) {
+  html body.lp.home #lp-join .lp-join-go:hover { background: #ffaa45; box-shadow: inset 0 1px 0 rgba(255, 236, 214, .45), 0 4px 14px -2px rgba(255, 159, 46, .6); }
+}
+html body.lp.home #lp-join .lp-join-go:active { transform: scale(.94); }
+html:not([data-look="v1"]) body.lp.home #lp-join .lp-join-go:focus-visible { outline: 2px solid #f2f2f0; outline-offset: 2px; }   /* an orange ring on orange would vanish */
+html body.lp.home #lp-join :is(.lp-join-arrow, .lp-join-spin) { pointer-events: none; }
+html body.lp.home #lp-join .lp-join-arrow { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html body.lp.home #lp-join .lp-join-spin { position: absolute; inset: 12px; border: 2px solid rgba(242, 242, 240, .35); border-top-color: #f2f2f0; border-radius: 50%; opacity: 0; }
+html body.lp.home #lp-join.is-busy .lp-join-go { cursor: progress; }
+html body.lp.home #lp-join.is-busy .lp-join-arrow { opacity: 0; }
+html body.lp.home #lp-join.is-busy .lp-join-spin { opacity: 1; animation: lp-join-spin .6s linear infinite; }
+@keyframes lp-join-spin { to { transform: rotate(1turn); } }
+html body.lp.home #lp-join.is-done { padding: 0 20px 0 16px; border-color: #6b6979; }
+html body.lp.home #lp-join.is-done :is(.lp-join-in, .lp-join-go) { display: none; }
+html body.lp.home #lp-join .lp-join-done {
+  display: flex; align-items: center; gap: 10px; margin: 0; text-align: left; font-size: 14px; font-weight: 500;
+  line-height: 18px; color: #eeedf5; outline: none; text-wrap: balance;
+}
+html body.lp.home #lp-join .lp-join-check { flex: none; width: 20px; height: 20px; fill: none; stroke: #ff9f2e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  html body.lp.home #lp-join .lp-join-done:not([hidden]) { animation: lp-join-in .24s cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes lp-join-in { from { opacity: 0; transform: translateY(4px); } }
+/* the line under the field: the join card's own promise, or the field's message in its place (one slot, nothing moves) */
+html body.lp.home #lp-join-note { display: grid; width: 100%; min-height: 36px; margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 18px; }
+html body.lp.home #lp-join-note > p { grid-area: 1 / 1; margin: 0; text-wrap: balance; }
+html body.lp.home #lp-join-note .lp-join-consent { color: #b9b7c9; }
+html body.lp.home #lp-join-note .lp-join-consent a {
+  padding: 15px 2px; margin: 0 -2px; border: 0; border-radius: 6px; color: #eeedf5;
+  text-decoration: underline; text-decoration-color: #6b6979; text-underline-offset: 3px;
+}
+@media (hover: hover) { html body.lp.home #lp-join-note .lp-join-consent a:hover { text-decoration-color: #eeedf5; } }
+html:not([data-look="v1"]) body.lp.home #lp-join-note .lp-join-consent a:focus-visible { outline: 2px solid #ff9f2e; outline-offset: -8px; }
+html body.lp.home #lp-join-note .lp-join-msg { color: #b9b7c9; }
+/* A FRIEND'S LINK: A STICKY NOTE BESIDE HIM (owner, 2026-12-09: "lets go with 13-sticky-note", mockup 13 of
+   ~/Lynxr-redesign/directions-1201/invited; then, with a phone shot of it: "have the sticker thing still be this
+   orientation and placement"). The landing as it is, with a note taped on at his upper right, tilted 7deg, its left edge
+   8px over his: "psst. a friend invited you". Soft white on the night, ink text, a grey tape strip; it pops on once,
+   0.2 s after it shows (none under reduced motion), and then he morphs into the invite clip. The same spot at every size: it lives in the word (so it rides
+   above the GIF and hides with the word under the join pop-up, body.wl-page), and the word shares his centre line, so
+   "50% + half his width" is his right edge. His width: 128px (92 on phones under 620px tall, 152 from 1280px), with
+   8px under him on a phone and 16px from 900px; `top` is minus (his width + that gap) plus 14% of his width. On the
+   GIF it covers only the top of its right edge, never the bottom corner where a clip's watermark sits. */
+html body.lp.home.wl-invite-join .lp-one-word { position: relative; z-index: 4; }
+html body.lp.home .lp-sticky[hidden] { display: none; }
+html body.lp.home .lp-sticky {
+  position: absolute; left: calc(50% + 56px); top: -118px; box-sizing: border-box; display: grid; gap: 2px;
+  width: max-content; max-width: min(112px, calc(50vw - 66px));
+  padding: 8px 10px 9px; border-radius: 3px; background: #f2f2f0; color: #141414; box-shadow: 0 10px 24px rgba(20, 20, 20, .5);
+  font-size: 13px; font-weight: 600; line-height: 16px; letter-spacing: 0; text-align: left; rotate: 7deg;
+  transform-origin: 50% 0; animation: lp-sticky-in .5s cubic-bezier(.34, 1.45, .64, 1) .2s both;
+}
+html body.lp.home .lp-sticky > span:first-child { font-weight: 800; }
+html body.lp.home .lp-sticky::before {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 40px; height: 14px; translate: -50% 0; rotate: -5deg;
+  background: rgba(185, 183, 201, .6);
+}
+@media (max-width: 899px) and (max-height: 620px) {   /* him at 92px: a note in proportion, so it stays off the GIF's bottom corner */
+  html body.lp.home .lp-sticky { left: calc(50% + 38px); top: -87px; max-width: min(100px, calc(50vw - 48px)); padding: 6px 8px 7px; font-size: 12px; line-height: 14px; }
+  html body.lp.home .lp-sticky::before { width: 32px; height: 12px; top: -6px; }
+}
+@media (min-width: 900px) { html body.lp.home .lp-sticky { top: -126px; } }
+@media (min-width: 1280px) {
+  html body.lp.home .lp-sticky { left: calc(50% + 68px); top: -147px; max-width: 132px; padding: 10px 12px 11px; font-size: 15px; line-height: 18px; }
+  html body.lp.home .lp-sticky::before { width: 46px; height: 16px; top: -8px; }
+}
+/* the pop (owner, 2026-12-09: "a smooth invit sticker pops up and then it morphs into michael scott"): slapped on at its
+   tape, from small and straight to full size at its 7deg tilt on a springy ease (a touch past, then settles); the guy's
+   morph waits for it to finish (home.js THE INVITE MORPH, ONCE) */
+@keyframes lp-sticky-in { from { opacity: 0; scale: .55; rotate: 0deg; } 35% { opacity: 1; } to { opacity: 1; scale: 1; rotate: 7deg; } }
+@media (prefers-reduced-motion: reduce) { html body.lp.home .lp-sticky { animation: none; } }
+/* "This email already has an account. Sign in" (owner, 2026-12-08: the join card is gone, so the landing's line carries
+   the way in): drawn like the consent line's links above, soft white and underlined, with a 44px tall press area. */
+html body.lp.home #lp-join-note .lp-join-signin {
+  padding: 13px 2px; margin: -13px -2px; border: 0; border-radius: 6px; background: none; color: #eeedf5;
+  font: inherit; text-transform: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: #6b6979; text-underline-offset: 3px;
+}
+@media (hover: hover) { html body.lp.home #lp-join-note .lp-join-signin:hover { text-decoration-color: #eeedf5; } }
+html body.lp.home #lp-join-note .lp-join-signin:focus-visible { outline: 2px solid #ff9f2e; outline-offset: 2px; }
+html body.lp.home #lp-join-note.has-msg .lp-join-consent { visibility: hidden; }
+html body.lp.home #lp-join-note.is-bad .lp-join-msg { color: #ff8f8f; }
+
+/* the meme (reaction-luffy.webp): square corners, a hairline outline, never in the pointer's way. Desktop (900px+): at the
+   field's left, on hover of the field or its submit or focus inside it; Escape sends it away (body.lp-meme-x) until the
+   pointer and focus leave. Touch: once per load (home.js), beside him on a phone, by the field on a wide touch screen. */
+html body.lp.home .lp-meme {
+  position: absolute; z-index: 3; display: block; width: 120px; height: auto; aspect-ratio: 5 / 4; border-radius: 0;
+  outline: 1px solid rgba(242, 242, 240, .1); outline-offset: -1px; pointer-events: none; user-select: none; -webkit-user-select: none;
+  opacity: 0; visibility: hidden; transform: translateX(10px);
+  transition: opacity .14s ease-in, transform .14s ease-in, visibility 0s linear .14s;
+}
+html body.lp.home .lp-meme.is-on {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+}
+html body.lp.home #lp-meme { right: calc(100% + 24px); top: -20px; }
+html body.lp.home #lp-meme-g { left: calc(50% + 56px + 16px); top: 15px; width: 104px; transform: translateX(-8px); }
+html body.lp.home #lp-meme-g.is-on { transform: none; }
+@media (hover: hover) and (min-width: 900px) {
+  html body.lp.home #lp-join:not(.is-done):hover + #lp-meme {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+  }
+}
+@media (min-width: 900px) {
+  html body.lp.home #lp-join:not(.is-done):focus-within + #lp-meme {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .22s cubic-bezier(.16, 1, .3, 1) .06s, transform .22s cubic-bezier(.16, 1, .3, 1) .06s, visibility 0s linear .06s;
+  }
+  html body.lp.home.lp-meme-x #lp-join + #lp-meme:not(.is-on) { opacity: 0; visibility: hidden; transition: opacity .14s ease-in, visibility 0s linear .14s; }
+  html body.lp.home .lp-fill { margin: 20px 0 28px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 56px + 20px); top: 8px; }
+}
+/* short phone screens (375x667): him a little smaller, so the field and its line stay on the first screen */
+@media (max-width: 899px) and (max-height: 700px) {
+  html body.lp.home #lp-main > .lp-one { padding-top: 64px; padding-bottom: 24px; }
+  html body.lp.home .lp-one-guy { width: 96px; margin-bottom: 16px; }
+  html body.lp.home .lp-fill { margin: 16px 0 28px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 48px + 14px); top: 7px; }
+}
+@media (min-width: 1280px) {
+  html body.lp.home .lp-one-in { max-width: none; }
+  html body.lp.home .lp-one-guy { width: 152px; margin-bottom: 28px; }
+  html body.lp.home .lp-one-word { font-size: clamp(96px, 8.6vw, 132px); }
+  html body.lp.home .lp-fill { margin: 24px 0 32px; }
+  html body.lp.home #lp-meme-g { left: calc(50% + 76px + 24px); top: 28px; }
+}
+
+/* the guys' blink: the ^^ squash flat into -- for 130ms (home.js adds .is-blink) */
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy) .lp-guy-blink { transform-box: view-box; transform-origin: 200px 205px; transition: transform .07s ease; }
+html body.lp.home :is(.lp-one-guy, .lp-foot-guy).is-blink .lp-guy-blink { transform: scaleY(.08); }
+
+/* the orange accents on the bar, and the selection colour. The bar's old lilac ring rule carries an id inside its :is()
+   (1,5,2); :has(> #lp-main > #lp-one) outranks it and only matches this landing. */
+html:not([data-look="v1"]) body.lp.home:has(> #lp-main > #lp-one) .lp-bar :focus-visible { outline: 2px solid #ff9f2e; outline-offset: 3px; }
+html:not([data-look="v1"]) body.lp.home :is(#lp-main, .lp-bar) ::selection { background: #ff9f2e; color: #141414; }
+
+/* the footer: as tall as its links, no longer the whole second screen (owner, 2026-12-09: "get rid of this ridiculus
+   space" — the empty band between the link columns and the legal line). The mark at the top left of a 960px column. */
+html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot {
+  box-sizing: border-box; display: flex; flex-direction: column;
+  width: 100%; max-width: none; margin: 0; padding: 20px 20px 32px;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-top {
+  width: 100%; max-width: 960px; margin: 0 auto; display: flex; justify-content: flex-start;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 10px;
+  font-family: var(--logo); font-size: 18px; font-weight: var(--logo-weight); letter-spacing: var(--logo-tracking);
+  color: #f2f2f0; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-guy { display: block; flex: none; width: 28px; line-height: 0; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols {
+  width: 100%; max-width: 960px; margin: auto; padding: 0; border: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-col { gap: 0; align-items: flex-start; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-label {
+  margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: #ff9f2e;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0;
+  font-size: 14px; color: #b9b7c9; text-decoration: none;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot :is(.lp-foot-mark, .foot-link):focus-visible {
+  outline: 2px solid #ff9f2e; outline-offset: 2px; border-radius: 6px;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark:focus-visible { outline-offset: 4px; border-radius: 10px; }
+@media (hover: hover) {
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot :is(.lp-foot-mark, .foot-link):hover { color: #eeedf5; }
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-legal {
+  width: 100%; max-width: 960px; margin: 32px auto 0; padding: 20px 0 0; border-top: 1px solid #2c2b34;
+  font-size: 14px; color: #b9b7c9;
+}
+@media (min-width: 760px) {
+  html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot { padding: 24px 32px 40px; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) and (pointer: fine) {
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link { min-height: 36px; }
+}
+
+/* reduced motion: nothing glides, slides or spins (home.js also keeps the word and the ^^ still) */
+@media (prefers-reduced-motion: reduce) {
+  html body.lp.home .lp-slot, html body.lp.home .lp-join, html body.lp.home #lp-join .lp-join-go { transition: none; }
+  html body.lp.home :is(.lp-one-guy, .lp-foot-guy) .lp-guy-blink { transition: none; }
+  html body.lp.home .lp-meme, html body.lp.home .lp-meme.is-on, html body.lp.home #lp-meme-g,
+  html body.lp.home #lp-join:not(.is-done):is(:hover, :focus-within) + #lp-meme { transform: none; transition: none; }
+  html body.lp.home #lp-join.is-busy .lp-join-spin { animation: none; border-color: #141414; opacity: .6; }
+}
+
+/* THE MORPH (owner, 2026-12-08: "have the lynxr logo become the meme, like it morphs into it"). He turns into Luffy in
+   place (home.js landingFirst sets the meme's size and spot over him and runs the clip-path morph). The meme beside the
+   field is retired; the copy over him is the only one. It stays painted (visibility) so the animation's opacity rules it;
+   at rest the animation holds it at opacity 0. Reduced motion: no shape change, a 150ms crossfade. */
+html body.lp.home #lp-meme { display: none; }
+html body.lp.home #lp-meme-g { left: 0; top: 0; z-index: 4; height: auto; visibility: visible; transform: none; transition: none; }
+/* A DIFFERENT ONE EVERY VISIT (owner, 2026-12-08, "Go with (a) Giphy"): GIPHY picks come in any shape, so the frame stays
+   5:4 and the GIF fills it, centred (the approval page showed the owner this exact crop). The credit sits just above it
+   (home.js places it; below, the big word leaves no room on short phones), shows only with a GIPHY pick, and fades in
+   once the meme has opened and out at once. */
+html body.lp.home #lp-meme-g { object-fit: cover; object-position: 50% 50%; }
+html body.lp.home .lp-meme-by {
+  position: absolute; z-index: 4; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
+  user-select: none; -webkit-user-select: none; font-size: 11px; line-height: 1; letter-spacing: .03em;
+  color: rgba(242, 242, 240, .6); opacity: 0; transition: opacity .1s ease;
+}
+html body.lp.home .lp-meme-by.is-on { opacity: 1; transition: opacity .2s ease .3s; }
+@media (prefers-reduced-motion: reduce) {
+  html body.lp.home .lp-meme-by, html body.lp.home .lp-meme-by.is-on { transition: opacity .15s ease; }
+}
+html body.lp.home .lp-one-guy { position: relative; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  html body.lp.home #lp-meme-g { opacity: 0; transition: opacity .15s ease; }
+  html body.lp.home #lp-meme-g.is-on { opacity: 1; }
+  html body.lp.home .lp-one-guy { transition: opacity .15s ease; }
+  html body.lp.home .lp-one-guy.is-memed { opacity: 0; }
+}
+
+/* ===== THE LANDING, MOCKUP 41 (owner, 2026-12-08: "Yes, build 41"; built in ~/Lynxr-redesign/directions-1201/type/41-blank-arrow-on-line/).
+   Consolidated from the type lab's layered mockups into the final rules. Everything is scoped to body.lp.home.
+   - No corner wordmark; a live-count pill top centre (home.js liveCount, hidden until a real count arrives).
+   - The first screen is a centred stack: him (128px; 92 on short phones; 152 from 1280), the big word, then ONE sentence
+     with two blanks: "turn a ___ into my script, count me in at ___ ->". The article is fixed grey text, only the
+     orange word changes. The email is an underlined blank sized to its text by home.js (--lp-grow), the round orange
+     arrow (soft-white arrow) ends the sentence.
+   - Phones: three lines broken by phrase ("turn a ___" / "into my script, count me in at" / the email and the arrow),
+     placed low in the thumb's reach; the arrow sits 5px past the underline and always travels with it.
+   - Desktop: two lines ("turn a ___ into my script," / "count me in at ___ ->").
+   - The footer: a line where it starts, the full width, the mark in its own column on desktop. */
+
+/* the bar: no wordmark; the pill in its middle */
+html body.lp.home .lp-bar .wordmark { display: none; }
+html body.lp.home .lp-live {
+  position: absolute; z-index: 5; top: 44px; left: 50%; transform: translateX(-50%); box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 14px 0 12px;
+  border: 1px solid #3a3946; border-radius: 999px; background: #1c1c21; pointer-events: none;
+  font-size: 13px; font-weight: 500; letter-spacing: .01em; line-height: 1; color: #d6d4e2; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html body.lp.home .lp-live[hidden] { display: none; }
+html body.lp.home .lp-live-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ff6b6b; }
+@media (prefers-reduced-motion: no-preference) {
+  html body.lp.home .lp-live-dot { animation: lp-live-blink 2.4s ease-in-out infinite; }
+}
+@keyframes lp-live-blink { 0%, 100% { opacity: 1; } 50% { opacity: .22; } }
+@media (min-width: 900px) { html body.lp.home .lp-live { top: 56px; height: 34px; font-size: 14px; } }
+
+/* the first screen */
+html body.lp.home .lp-one-in { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "g" "w" "l" "f"; justify-items: center; }
+html body.lp.home .lp-one-guy { grid-area: g; width: 128px; }
+html body.lp.home .lp-one-word { grid-area: w; }
+html body.lp.home .lp-fill { grid-area: l; }
+html body.lp.home #lp-one .lp-first-go { grid-area: f; }
+html body.lp.home .lp-fill-h { white-space: nowrap; text-align: center; }
+html body.lp.home .lp-slot { justify-items: center; }
+html body.lp.home #lp-one .lp-first-go, html body.lp.home .lp-join-row { align-items: center; }
+html body.lp.home .lp-join-row { max-width: none; }
+html body.lp.home #lp-join-note, html body.lp.home .lp-join-msg { text-align: center; }
+
+/* the sentence's second half: the words, the blank, the arrow, one wrapping row */
+html body.lp.home #lp-join.lp-join {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: .32em; row-gap: 2px;
+  height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-weight: 400; color: #b9b7c9;
+}
+html body.lp.home .lp-sj-lead { white-space: nowrap; }
+html body.lp.home .lp-sj-phone { display: none; }
+html body.lp.home #lp-join .lp-join-in {
+  --lp-grow: 1; flex: none; field-sizing: fixed; box-sizing: border-box; min-width: 0; height: auto;
+  font-weight: 500; line-height: 1.3; text-align: left; border-bottom: 2px solid #6b6979; transition: border-color .15s ease;
+}
+/* app.css has a global focused-input rule (border-color: var(--line-2) !important, made for light cards), so the blank's
+   own underline colours are !important too */
+html body.lp.home #lp-join .lp-join-in:not(:focus) { border-bottom-color: #6b6979 !important; }
+@media (hover: hover) { html body.lp.home #lp-join.lp-join:not(.is-done):hover .lp-join-in:not(:focus) { border-bottom-color: #8f8d9e !important; } }
+html body.lp.home #lp-join .lp-join-in:focus { border-bottom-color: #eeedf5 !important; }
+html body.lp.home #lp-join.lp-join.is-bad .lp-join-in { border-bottom-color: #ff8f8f !important; }
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:hover,
+html body.lp.home #lp-join .lp-join-in:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #141414 inset; box-shadow: 0 0 0 1000px #141414 inset; animation: lp-autofill 1ms; }
+html body.lp.home #lp-join .lp-join-in:autofill { box-shadow: 0 0 0 1000px #141414 inset; animation: lp-autofill 1ms; }
+@keyframes lp-autofill { from { opacity: 1; } to { opacity: 1; } }   /* gives home.js an event when the browser fills it */
+html body.lp.home #lp-join .lp-join-go { align-self: center; }
+html body.lp.home #lp-join.lp-join.is-done { display: flex; padding: 0; }
+html body.lp.home #lp-join.lp-join.is-done .lp-sj-lead { display: none; }
+@media (prefers-reduced-motion: reduce) { html body.lp.home #lp-join .lp-join-in { transition: none; } }
+
+/* phones: low in the thumb's reach, three phrase lines */
+@media (max-width: 899px) {
+  html body.lp.home #lp-main > .lp-one { align-items: stretch; padding: 108px 20px 44px; }
+  html body.lp.home .lp-one-in {
+    max-width: 360px; grid-template-rows: 1fr auto auto minmax(28px, .9fr) auto auto 9svh;
+    grid-template-areas: "." "g" "w" "." "l" "f" ".";
+  }
+  html body.lp.home .lp-one-guy { margin: 0 0 8px; }
+  html body.lp.home .lp-fill { margin: 0; }
+  /* /16.4, was /14.8: "into my viral script, count me in at" is the longest phrase line now (2026-12-08), and it keeps
+     about 20px of air each side from 320px up */
+  html body.lp.home .lp-fill-h, html body.lp.home #lp-join.lp-join { font-size: clamp(16px, calc((100vw - 40px) / 16.4), 24px); line-height: 1.35; }
+  html body.lp.home .lp-fill-h { margin: 0; }
+  /* "into" ends the first line (owner, 2026-12-08: "make the 'into' the first line"): only the tail's rest moves down */
+  html body.lp.home .lp-tail-rest { display: none; }
+  html body.lp.home .lp-sj-phone { display: inline; }
+  html body.lp.home .lp-sj-lead { flex-basis: 100%; text-align: center; }
+  html body.lp.home #lp-join.lp-join { row-gap: 6px; }
+  html body.lp.home #lp-one .lp-first-go { justify-self: stretch; margin-top: 0; }
+  html body.lp.home #lp-join-note { margin-top: 8px; }
+  /* the blank keeps a 44px right margin and the arrow sits in it (its circle 5px past the underline); the arrow's
+     negative left margin cancels its own width and the gap, so the pair always wraps as one */
+  html body.lp.home #lp-join .lp-join-in { font-size: 18px; max-width: calc(100% - 44px); padding: 0 .1em .2em; margin-right: 44px; }
+  html body.lp.home #lp-join .lp-join-go {
+    width: 44px; height: 44px; border: 5px solid transparent; background-clip: padding-box;
+    margin: -8px 0 -4px calc(-44px - .32em); box-shadow: none; position: relative; z-index: 1;
+  }
+  html body.lp.home #lp-join .lp-join-arrow { width: 16px; height: 16px; }
+}
+@media (max-width: 899px) and (max-height: 620px) {
+  html body.lp.home .lp-one-guy { width: 92px; }
+  html body.lp.home #lp-main > .lp-one { padding-top: 96px; padding-bottom: 16px; }
+}
+
+/* desktop: two lines */
+@media (min-width: 900px) {
+  html body.lp.home .lp-one-in { align-items: start; width: 100%; max-width: 880px; }
+  html body.lp.home .lp-one-guy { margin: 0 0 16px; }
+  html body.lp.home .lp-fill { margin: 48px 0 0; }
+  html body.lp.home .lp-fill-h, html body.lp.home #lp-join.lp-join { font-size: 34px; line-height: 1.25; }
+  html body.lp.home .lp-fill-h { max-width: 760px; margin-bottom: 4px; }
+  html body.lp.home #lp-one .lp-first-go { width: auto; }
+  html body.lp.home #lp-join.lp-join { flex-wrap: nowrap; }
+  html body.lp.home #lp-join .lp-join-in { flex: 0 1 auto; max-width: none; font-size: .72em; padding: 0 .04em .12em; }
+  html body.lp.home #lp-join .lp-join-go { width: 48px; height: 48px; margin-left: -2px; }
+}
+@media (min-width: 1280px) {
+  html body.lp.home .lp-one-in { max-width: 1000px; }
+  html body.lp.home .lp-one-guy { width: 152px; }
+  html body.lp.home .lp-one-word { font-size: clamp(88px, 7vw, 112px); }
+  html body.lp.home .lp-fill-h, html body.lp.home #lp-join.lp-join { font-size: 40px; }
+  html body.lp.home .lp-fill-h { max-width: 860px; }
+}
+
+/* the footer */
+html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto;
+  grid-template-areas: "line" "mark" "cols" "." "legal"; padding: 0 20px 28px;
+}
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot::before { content: ""; grid-area: line; height: 1px; background: #3a3946; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-top { grid-area: mark; max-width: none; margin: 24px 0 0; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark { font-size: 20px; gap: 10px; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-guy { width: 32px; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols { grid-area: cols; max-width: none; margin: 40px 0 0; gap: 36px 16px; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-label { margin: 0 0 8px; font-size: 17px; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link { font-size: 15px; }
+html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-legal { grid-area: legal; max-width: none; margin: 48px 0 0; }
+@media (min-width: 900px) {
+  html:not([data-look="v1"]) body.lp.home #lp-main > #site-footer.lp-foot {
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "line line" "mark cols" ". ." "legal legal"; column-gap: 48px; padding: 0 48px 40px;
+  }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-top { margin-top: 56px; align-self: start; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-mark { font-size: 24px; gap: 12px; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-guy { width: 40px; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .lp-foot-cols { margin-top: 56px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-label { font-size: 18px; }
+}
+@media (min-width: 900px) and (pointer: fine) { html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link { min-height: 40px; } }
+@media (max-width: 899px) { html body.lp.home #lp-join .lp-join-spin { inset: 7px; } }   /* the spinner fills the smaller 34px circle */

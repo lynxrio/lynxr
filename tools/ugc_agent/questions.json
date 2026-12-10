@@ -574,5 +574,194 @@
     "slug": "ugc-comparison-video",
     "target_query": "comparison ugc video",
     "angle": "Compare methods or categories, state the criteria first, no rigged results; example."
+  },
+  {
+    "id": "q065",
+    "theme": "creator-transcripts",
+    "priority": 1,
+    "question": "How do you get the transcript of a TikTok video?",
+    "slug": "get-transcript-of-tiktok-video",
+    "target_query": "tiktok transcript",
+    "angle": "The ways to get the spoken words out of a TikTok you can watch: its own captions, typing it out while pausing, and a transcription tool, and how to check the result against the video. Name no tools or apps."
+  },
+  {
+    "id": "q066",
+    "theme": "creator-transcripts",
+    "priority": 1,
+    "question": "How do you turn an Instagram reel into text?",
+    "slug": "turn-instagram-reel-into-text",
+    "target_query": "instagram reel to text",
+    "angle": "Getting the words of a reel as text, including on-screen text the voice never says, and tidying it into something readable. Name no tools or apps."
+  },
+  {
+    "id": "q067",
+    "theme": "creator-transcripts",
+    "priority": 2,
+    "question": "How do you check a video transcript for mistakes?",
+    "slug": "check-video-transcript-for-mistakes",
+    "target_query": "transcribe short form video accurately",
+    "angle": "A checking routine: names, slang, overlapping voices, music, words said off camera, and marking what is unclear instead of guessing."
+  },
+  {
+    "id": "q068",
+    "theme": "creator-transcripts",
+    "priority": 1,
+    "question": "How do you turn a video transcript into your own script?",
+    "slug": "turn-video-transcript-into-script",
+    "target_query": "video transcript to script",
+    "angle": "Using a transcript as a map of the format, not as words to copy: mark the hook, beats, turn and close, then write new lines in that shape. Include an example."
+  },
+  {
+    "id": "q069",
+    "theme": "creator-transcripts",
+    "priority": 2,
+    "question": "What does a transcript leave out of a short video?",
+    "slug": "what-a-transcript-leaves-out",
+    "target_query": "transcript vs shot list",
+    "angle": "What the words miss: shots, on-screen text, pacing, cuts and what the camera shows, and how to note them next to the transcript."
+  },
+  {
+    "id": "q070",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "How do you write captions from a transcript?",
+    "slug": "write-captions-from-transcript",
+    "target_query": "captions from transcript",
+    "angle": "Turning a transcript into on-screen captions: line breaks, cutting filler, keeping the speaker's words, and timing them to the speech."
+  },
+  {
+    "id": "q071",
+    "theme": "creator-transcripts",
+    "priority": 2,
+    "question": "How do you study a creator's videos using their transcripts?",
+    "slug": "study-videos-using-transcripts",
+    "target_query": "analyze tiktok transcripts",
+    "angle": "Reading several transcripts side by side to see repeated hooks, structures and endings, and turning that into notes for your own videos. Never copying lines."
+  },
+  {
+    "id": "q072",
+    "theme": "creator-scripts",
+    "priority": 1,
+    "question": "How do you write a script for a TikTok?",
+    "slug": "how-to-write-a-tiktok-script",
+    "target_query": "how to write a tiktok script",
+    "angle": "A step-by-step method for a creator's own TikTok: the one point, the hook, the beats, the ending, read aloud, and trim. Example script for a described video idea."
+  },
+  {
+    "id": "q073",
+    "theme": "creator-scripts",
+    "priority": 1,
+    "question": "How do you remake a viral TikTok for your own niche?",
+    "slug": "remake-viral-tiktok-for-your-niche",
+    "target_query": "remake viral tiktok",
+    "angle": "Keeping the format and changing everything else: name the format, swap in your own subject and voice, and avoid copying lines or footage. Example script."
+  },
+  {
+    "id": "q074",
+    "theme": "creator-scripts",
+    "priority": 2,
+    "question": "Should you script your TikToks or talk off the cuff?",
+    "slug": "script-tiktoks-or-talk-off-the-cuff",
+    "target_query": "should i script my tiktoks",
+    "angle": "When a full script, a bullet outline or no script suits a video and a creator, and how to sound natural with each. Example outline and script."
+  },
+  {
+    "id": "q075",
+    "theme": "creator-scripts",
+    "priority": 2,
+    "question": "How do you write a script for an Instagram reel?",
+    "slug": "write-script-for-instagram-reel",
+    "target_query": "instagram reel script",
+    "angle": "Scripting a reel for your own account: hook, on-screen text, beats and ending, written to be filmed in short takes. Example script. No claims about how Instagram ranks reels."
+  },
+  {
+    "id": "q076",
+    "theme": "creator-scripts",
+    "priority": 2,
+    "question": "How do you turn one idea into several short videos?",
+    "slug": "turn-one-idea-into-several-videos",
+    "target_query": "one idea multiple videos",
+    "angle": "Splitting one idea by angle, format and audience question into a short series, with a mini script for each part."
+  },
+  {
+    "id": "q077",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you write a talking-head script that sounds natural?",
+    "slug": "natural-talking-head-script",
+    "target_query": "natural talking head script",
+    "angle": "Writing for the ear: short sentences, your own phrases, pauses, and a read-aloud test. Example script for a described video idea."
+  },
+  {
+    "id": "q078",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "What makes a short-form script easy to film?",
+    "slug": "short-form-script-easy-to-film",
+    "target_query": "easy to film script",
+    "angle": "Writing scripts that respect one location, few props, short takes and clear shot notes, so filming is quick. Example two-column script."
+  },
+  {
+    "id": "q079",
+    "theme": "creator-coaching",
+    "priority": 1,
+    "question": "How do you work out why a TikTok did not land?",
+    "slug": "why-a-tiktok-did-not-land",
+    "target_query": "why did my tiktok flop",
+    "angle": "A review you can do yourself: the hook, the promise, the pacing, the ending and the fit with your audience, compared against your own better videos. No claims about how TikTok ranks or pushes videos."
+  },
+  {
+    "id": "q080",
+    "theme": "creator-coaching",
+    "priority": 1,
+    "question": "How do you decide what video to make next?",
+    "slug": "decide-what-video-to-make-next",
+    "target_query": "what video to make next",
+    "angle": "A decision routine from your own past posts and saved videos: what to repeat, what to change, and what to test next. No claims about platforms."
+  },
+  {
+    "id": "q081",
+    "theme": "creator-coaching",
+    "priority": 1,
+    "question": "How do you review your own short-form videos?",
+    "slug": "review-your-own-short-form-videos",
+    "target_query": "review your own videos",
+    "angle": "A repeatable self-review: watch as a stranger, check the first seconds, the clarity of the point, the beats and the ending, and write one change for next time."
+  },
+  {
+    "id": "q082",
+    "theme": "creator-coaching",
+    "priority": 2,
+    "question": "How do you find the video formats that suit your niche?",
+    "slug": "find-video-formats-for-your-niche",
+    "target_query": "find formats that work in your niche",
+    "angle": "Collecting videos in your niche, naming their formats, and picking the ones that fit you, without copying anyone. No numbers or platform claims."
+  },
+  {
+    "id": "q083",
+    "theme": "creator-coaching",
+    "priority": 2,
+    "question": "How do you learn from a video that did well for you?",
+    "slug": "learn-from-your-best-video",
+    "target_query": "learn from your best video",
+    "angle": "Taking apart your own strongest video: what the hook promised, how it was paced, what people said in comments, and how to make the next one in the same shape without repeating it."
+  },
+  {
+    "id": "q084",
+    "theme": "creator-coaching",
+    "priority": 2,
+    "question": "How do you set a goal for your short-form videos?",
+    "slug": "set-a-goal-for-short-form-videos",
+    "target_query": "content goals for creators",
+    "angle": "Choosing a goal you control (what you post, how you improve) alongside one you track, and reviewing it on a schedule. No figures or promises about growth."
+  },
+  {
+    "id": "q085",
+    "theme": "creator-coaching",
+    "priority": 3,
+    "question": "How do you get useful feedback on your videos?",
+    "slug": "get-useful-feedback-on-your-videos",
+    "target_query": "feedback on my tiktoks",
+    "angle": "Asking the right people the right questions, reading comments for signals, and turning feedback into one change at a time."
   }
 ]

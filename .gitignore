@@ -20,3 +20,7 @@ data/covers/
 # Fixer agent scratch (CI only; never committed)
 .fixer/
 
+
+# Third-party Claude skills (installed with `npx skills add`, 2026-12-01): local tooling, never committed
+.claude/skills/
+skills-lock.json

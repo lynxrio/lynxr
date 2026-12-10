@@ -116,8 +116,13 @@ const SOURCE = signupSource();
    is sent (privacy/index.html says what v3 promises).
    Still v3 since 2026-11-23 (no confirmation, plan ~/.claude/plans/waitlist-no-confirm.md): the WELCOME email on
    joining replaced the confirm email one for one, so the promise is not broader (one email on joining, one when it's
-   your turn, occasional updates) and the tag does not change. */
-const CONSENT = "waitlist-queue-v3";
+   your turn, occasional updates) and the tag does not change.
+   v4 (2026-12-08) NARROWS the promise: the line under the landing's field is gone (owner: "cant we just get rid of it
+   and the privacy policy is in the footer", then "do the privacy policy thing"), and with it the occasional update.
+   A v4 row gets the waitlist's own emails only (your place on joining, your turn, invites; the leave link stops
+   them), never a product update unless that person asks for one. v3 and older rows keep what they agreed to.
+   privacy/index.html ("the waitlist") says what v4 promises. */
+const CONSENT = "waitlist-queue-v4";
 
 /* Deliberately loose. A regex that "properly" validates an address rejects
    real ones, and the cost of a typo here is one dead row — while the cost of
@@ -514,100 +519,6 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
   });
 })();
 
-/* THE CARDS' PICTURES MOVE WITH THE SCROLL, SLOWLY ENOUGH TO SEE (owner, 2026-11-14: "slight animations ... that relates to
-   the scroll ... all displays possible"; then "have the effects be slower. right now its too quick to even see"; app.css
-   "THE CARDS' PICTURES MOVE WITH THE SCROLL"). This script drives them in EVERY browser: CSS's own scroll-linked
-   animations (the @supports path in app.css) can never move slower than the scroll itself, and a quick flick finished
-   them in a fraction of a second. #lp-how gets .lp-scrub-js, which makes every moving piece a PAUSED 1 s CSS animation;
-   this sets each one's currentTime (Web Animations API, no style attribute: CSP-safe) from its card's progress through
-   the screen (0 = the card's top at the bottom of the screen, 1 = its bottom at the top: CSS's `cover` range), mapped
-   through the piece's own --lpm-a / --lpm-b window. THE DRAWN PROGRESS FOLLOWS THE SCROLL AT A CAPPED SPEED: at most
-   SPEED of the card's progress per second, easing into where the scroll put it over its last stretch (TAU). So a
-   slow scroll moves the pictures with it (a quarter-second behind), while a fast one plays each card's sequence over
-   about 1.5 s instead of in one frame (the stretches where no piece moves, below .10 and above .48, are skipped, so
-   there is no dead wait). Scrolling back up runs it backwards the same way. A rAF loop runs only while a
-   card on screen is still catching up, then stops: nothing runs on a still page once the pictures have settled.
-   Cards off screen are set at once (0 below, 1 above): nothing animates where nobody sees it. A card already on
-   screen when the page loads starts settled. Under reduced motion it stops (app.css gives the pieces no animation
-   then) and starts again if reduced motion is switched back off. Without IntersectionObserver or
-   element.getAnimations it never starts, and app.css's CSS-only path (where supported) or the static design remains. */
-(function cardScrub() {
-  const how = document.getElementById("lp-how");
-  if (!how || !document.body.classList.contains("home")) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!("IntersectionObserver" in window) || typeof how.getAnimations !== "function") return;
-  const SPEED = 0.25;  // card progress per second, at most: a card's pieces (between .10 and .48) take ~1.5 s or more
-  const TAU = 0.25;    // seconds: the ease into the target once it is close
-  const LO = 0.1, HI = 0.48;   // app.css: no piece moves below .10 or above .48, so the drawn progress skips those stretches
-  const cards = [...how.querySelectorAll(".lp-how-card")];
-  const span = new WeakMap();                                     // animation -> [a, b], read once from its piece's CSS
-  const windowOf = (anim) => {
-    let w = span.get(anim);
-    if (!w) {
-      const fx = anim.effect, cs = getComputedStyle(fx.target, fx.pseudoElement || null);
-      w = [parseFloat(cs.getPropertyValue("--lpm-a")) || 0, parseFloat(cs.getPropertyValue("--lpm-b")) || 1];
-      span.set(anim, w);
-    }
-    return w;
-  };
-  const shown = new Map();                                        // card -> the progress drawn now
-  const setCard = (card, p) => {
-    shown.set(card, p);
-    for (const anim of card.getAnimations({ subtree: true })) {
-      const [a, b] = windowOf(anim);
-      anim.currentTime = Math.min(1, Math.max(0, (p - a) / (b - a))) * 1000;
-    }
-  };
-  const live = new Set();
-  let raf = 0, last = 0;
-  const frame = (now) => {
-    raf = 0;
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
-    last = now;
-    const vh = innerHeight;
-    let busy = false;
-    for (const c of live) {
-      const r = c.getBoundingClientRect();
-      const goal = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      if (!shown.has(c)) { setCard(c, goal); continue; }          // on screen at load: start settled
-      let p = shown.get(c);
-      if (goal > p && p < LO) p = Math.min(goal, LO);            // nothing to see down there: no dead wait before it moves
-      else if (goal < p && p > HI) p = Math.max(goal, HI);
-      const d = goal - p;
-      if (Math.abs(d) < 0.0005) { if (p !== shown.get(c) || d) setCard(c, goal); continue; }
-      let step = d * (1 - Math.exp(-dt / TAU));
-      const cap = SPEED * dt;
-      if (Math.abs(step) > cap) step = Math.sign(d) * cap;
-      setCard(c, p + step);
-      busy = true;
-    }
-    if (busy) raf = requestAnimationFrame(frame);
-    else last = 0;
-  };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  const io = new IntersectionObserver((list) => {
-    for (const en of list) {
-      if (en.isIntersecting) live.add(en.target);
-      else { live.delete(en.target); setCard(en.target, en.boundingClientRect.top < 0 ? 1 : 0); }
-    }
-    ask();
-  });
-  const start = () => {                                           // the class first: it creates the paused animations
-    how.classList.add("lp-scrub-js");
-    for (const c of cards) io.observe(c);                         // observing reports every card once, so each gets set
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask, { passive: true });
-  };
-  const stop = () => {
-    io.disconnect(); live.clear(); shown.clear();
-    cancelAnimationFrame(raf); raf = 0; last = 0;
-    removeEventListener("scroll", ask);
-    removeEventListener("resize", ask);
-    how.classList.remove("lp-scrub-js");
-  };
-  calm.addEventListener("change", () => (calm.matches ? stop() : start()));
-  if (!calm.matches) start();
-})();
 
 /* ===========================================================================================================
    THE WAITLIST — client logic (owner, 2026-11-20; plan ~/.claude/plans/waitlist-referral-queue.md, step 7).
@@ -648,22 +559,25 @@ for (const el of document.querySelectorAll("[data-carry-utm]")) {
    FRIEND -> the REFER screen (+10 a friend, their first name asked once, just in time and optional, then Invite a
    friend = Messages on a phone, the share sheet on a computer; copy link; back). Four taps from the landing to
    Messages. A visitor whose device keeps their spot link lands straight on the queue page (wlBoot); a friend's ?join=
-   or ?gift= link shows the friend's banner on the landing instead (WL_UI.banner: "{Name} is inviting you to lynxr",
-   the name looked up for that code by ref_peek, never read from the link), and a ?gift= invite beats a kept spot.
+   link puts a sticky note on the landing ("psst. a friend invited you", never a name) and a ?gift= link shows the
+   invite card (WL_UI.banner), and a ?gift= invite beats a kept spot.
 
-   ?wltest=<scenario> (localhost / 127.0.0.1 ONLY) swaps the network for canned answers so every card can be looked at
+   ?wltest=<scenario> (localhost / 127.0.0.1 and Cloudflare Pages previews, *.pages.dev, ONLY) swaps the network for canned answers so every card can be looked at
    without sending anything: wait, wait-ref (the join card), new, new-guess (the queue page a join opens, joined as
    you@ / maya.lee@example.invalid), new-next, new-nomail, exists, account, limited, error; waiting, unconfirmed (an old
    database's word: paints exactly as waiting), released, left, none, stop (the queue page from a link); crew, founding,
    released-discord (its crew line, title and Discord link); refer (new-guess, then its Invite a friend pressed: the
    name field prefilled "Maya"), refer-named (a spot whose invite name is already "Maya", then the same press); invite,
-   invite-named and gift-invite (the landing with a friend's banner for a ?join= without / with a name, and a ?gift=
-   link); gift, gift-used, gift-none, gift-off, gift-open (the invite card as a friend's link opens it), gift-claimed,
+   invite-named and gift-invite (the landing with a friend's sticky note for a ?join=, the same note for both since it
+   never names anyone, and the invite card for a ?gift= link); gift, gift-used, gift-none, gift-off, gift-open (the invite card as a friend's link opens it), gift-claimed,
    gift-nomail, gift-again, gift-account, gift-busy (the same, then claimed with friend@example.invalid). It never
    touches localStorage, and every body it is handed is kept in window.__wlCalls so a check can read what would have
    been sent. (story is parked with the story image: see the painter.)
    =========================================================================================================== */
 const WL_FN = `${SB_URL}/functions/v1/waitlist`;
+// the landing's live count has its own function, named as the owner deployed it (2026-12-08: "just rename whatever you
+// told me to make right now as waitlist_count to match whats in supabse"); supabase/functions/waitlist_count/index.ts
+const WL_COUNT_FN = `${SB_URL}/functions/v1/waitlist_count`;
 const WL_SPOT_KEY = "lynxr_wl_spot";
 const WL_JOIN_KEY = "lynxr_wl_join";
 const WL_JOIN_TTL = 30 * 24 * 3600 * 1000;
@@ -695,12 +609,13 @@ const WL_UI = {
   loading: null,   // (what: "spot" | "join")            a call is in flight
   wait: null,      // (email)                            the wait card was opened (email prefill, or "")
   joined: null,    // (answer, email)                    the answer to a join: {status: new|exists|account|bad_email|limited|off|error, ...}
+  joinedSays: null, // (answer) -> the join card's line for an answer that is not "new" (the landing's email field shows it too)
   spot: null,      // (answer, {token, confirm, stop})   the answer to a spot load: {state: waiting|released|left|none|limited|off|error, name?, ...}
                    //                                    ("unconfirmed" from a database not yet re-run is painted exactly as waiting)
   gift: null,      // (answer, {code, phase: "peek"|"claim", email})   a gift link: peek {state: ok|used_up|none|off|limited|error},
                    //                                    claim {status: claimed|again|bad_email|used_up|none|off|busy|limited|error, mailed}
-  banner: null,    // (kind: "join" | "join-wait" | "gift" | "used" | "none" | "off", name?)   the friend's banner on the
-                   //                                    landing; "join-wait" holds its place, unread, while the name is asked
+  banner: null,    // (kind: "join" | "gift" | "used" | "none" | "off")   "join": the sticky note on the landing; the
+                   //                                    others: the invite card in place of the email field
 };
 
 /** The five keys read at load: valid values only (anything else is ignored, never stored, never sent). */
@@ -730,7 +645,9 @@ const WL_ARRIVAL = (() => {
 })();
 
 const WLTEST = (() => {
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return null;
+  // here and on Cloudflare Pages preview links (*.pages.dev, owner 2026-12-08: preview a phone session's branch with fake
+  // answers); never on lynxr.io. It only swaps the network for canned answers, so a public preview link risks nothing.
+  if (!/^(localhost|127\.0\.0\.1)$|\.pages\.dev$/.test(location.hostname)) return null;
   let name;
   try { name = new URLSearchParams(location.search).get("wltest"); } catch { return null; }
   if (name === null) return null;
@@ -791,7 +708,6 @@ const WLTEST = (() => {
         const n = typeof body.name === "string" ? body.name : "";
         return n === "" ? { ok: true } : WL_NAME.test(n) ? { ok: true, name: n } : { ok: false, reason: "bad_name" };
       }
-      if (body.action === "ref_peek") return name === "invite-named" ? { name: "Maya" } : {};
       if (body.action === "resend") return { ok: true, mailed: true };
       if (body.action === "stop") return { ok: true };
       if (body.action === "gift_peek") return { state: PEEK[name] || "ok" };
@@ -856,7 +772,7 @@ async function wlCall(body, opts) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
   try {
-    const res = await fetch(WL_FN, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, keepalive: !!(opts && opts.keepalive) });
+    const res = await fetch((opts && opts.url) || WL_FN, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, keepalive: !!(opts && opts.keepalive) });
     const js = await res.json();
     return js && typeof js === "object" ? js : { status: "error" };
   } catch {
@@ -1000,11 +916,6 @@ async function wlSetName(token, name) {
   const n = res && typeof res.name === "string" && WL_NAME.test(res.name) ? res.name : "";
   return { ok: !!(res && res.ok === true), name: n };
 }
-/** The name a share code's owner chose for their invites, or "" (no name, unknown code, trouble: all the same). */
-async function wlRefName(code) {
-  const res = await wlCall({ action: "ref_peek", code });
-  return res && typeof res.name === "string" && WL_NAME.test(res.name) ? res.name : "";
-}
 
 /** "Leave the waitlist". Resolves {ok}; on success the stored private link is dropped. */
 async function wlLeave(token) {
@@ -1013,25 +924,107 @@ async function wlLeave(token) {
   return { ok: false };
 }
 
+/* HAPTICS: A SMALL REWARD FOR MOVING FORWARD (owner, 2026-12-09: "add some tasteful haptics on phone for clicks that
+   push them to the next step. almost like they are getting a haptic feedback as a reward for getting on the waitlist").
+   Touch screens only, never under prefers-reduced-motion (CLAUDE.md "Motion with a job"), and only on steps forward:
+   joining (the email's arrow or the keyboard's Go, once the address looks like one), invite a friend, copy link, claim
+   your invite, a dead end's join the waitlist (HAPTIC_FORWARD). Never back, close, an error, sign in or leave.
+   - Android (navigator.vibrate): a crisp 12ms tick on a forward press. Joining waits for the spot to be real, then gets
+     the reward instead of the tick: a short double, 14ms, a 70ms rest, 28ms.
+   - iPhone: Safari has no vibration API. Since iOS 18, a switch control (<input type="checkbox" switch>) ticks the
+     Taptic Engine when it flips, and clicking its label flips it, but only inside the tap itself. So an iPhone gets the
+     one tick at the press (the join's included) and never the later double. The switch is made here, never displayed
+     and hidden from assistive tech; older iPhones and other browsers feel nothing. */
+const HAPTIC = (() => {
+  const touch = matchMedia("(pointer: coarse)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const buzz = typeof navigator.vibrate === "function";
+  let sw = null, lastAt = -1e9;
+  const on = () => touch.matches && !calm.matches;
+  const tick = () => {
+    const now = performance.now();
+    if (now - lastAt < 250) return;                                // one press, one tick (a click that also submits)
+    lastAt = now;
+    try {
+      if (buzz) { navigator.vibrate(12); return; }
+      if (!sw) {
+        sw = document.createElement("label");
+        sw.setAttribute("aria-hidden", "true");
+        sw.style.display = "none";                                 // CSSOM, so the CSP keeps it
+        const box = document.createElement("input");
+        box.type = "checkbox"; box.tabIndex = -1; box.setAttribute("switch", "");
+        sw.append(box);
+        document.body.append(sw);
+      }
+      sw.click();
+    } catch { /* no haptics here: fine */ }
+  };
+  return {
+    tap() { if (on()) tick(); },                                   // a forward press, from inside the click itself
+    joinPress() { if (on() && !buzz) tick(); },                    // the join's press: iPhones tick now (they can't later)
+    win() { if (on() && buzz) { try { navigator.vibrate([14, 70, 28]); } catch { /* fine */ } } },   // the spot is real
+  };
+})();
+const HAPTIC_FORWARD = ".wl-act-go, #wlr-text, #wlr-share, #wlr-copy, #lp-first-cta, #wlg-go";
+document.addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest(HAPTIC_FORWARD) : null;
+  if (b && !b.disabled && b.getAttribute("aria-disabled") !== "true") HAPTIC.tap();
+}, true);
+
+/** THE LANDING IS THE ONLY JOIN SCREEN (owner, 2026-12-08, of the "Hi lynxr, save my spot" join card: "i dont want this
+    screen to even be an option", and of the join pop-up: "this is the only other page for the waitlist"). Every way that
+    used to open that card (a "join the waitlist" link, the sign-in card's switch, "use a different email", the join
+    button of a dead invite or a left entry, ?signup=1) closes whatever card is up, the way Back does, and puts the person
+    in the landing's own email field, with `email` in it when one came along. The card's markup stays (creator.js still
+    names its mode) but nothing shows it. */
+function wlToLanding(email) {
+  const field = $("lp-email");
+  if (!field) return;
+  const ready = () => {
+    $("lp-join")?.classList.remove("is-done");
+    if ($("lp-join-done")) $("lp-join-done").hidden = true;
+    if (email) { field.value = email; field.dispatchEvent(new Event("input", { bubbles: true })); }
+    $("lp-one")?.scrollIntoView({ block: "start" });
+    try { field.focus({ preventScroll: true }); } catch { /* fine */ }
+  };
+  if (!document.body.classList.contains("gate-on")) { ready(); return; }
+  $("gate-back")?.click();                                        // ONE click: a second Back would leave the site
+  let n = 0;
+  const wait = () => (!document.body.classList.contains("gate-on") || ++n > 90 ? ready() : requestAnimationFrame(wait));
+  requestAnimationFrame(wait);
+}
 /** THE BRIDGE creator.js calls (window.lynxrWaitlist.open). With no email: a friend's invite kept on this device opens
     that invite first (it skips the line, so it beats a place in line), else a stored private link opens the queue page;
-    otherwise the wait card, with `email` put in the field (so a person who typed it on the sign-in card does not retype
-    it). A dead invite was dropped when its banner asked, so it never comes back here. */
+    otherwise the landing's email field (wlToLanding), with `email` in it (so a person who typed it on the sign-in card
+    does not retype it). A dead invite was dropped when its banner asked, so it never comes back here. */
 function wlOpen(email) {
   const addr = typeof email === "string" ? email.trim() : "";
   const gift = addr || (WLTEST && WLTEST.banner !== "gift") ? "" : wlGift();
   if (gift) { wlGiftOpen(gift); return; }
   const stored = addr ? "" : wlStoredSpot();
   if (stored) { wlOpenSpot(stored, {}); return; }
-  if (typeof showGate === "function") showGate("wait");
-  const field = $("wl-email");
-  if (field && addr) {
-    field.value = addr;
-    field.dispatchEvent(new Event("input", { bubbles: true }));   // the painter enables the button from this
-  }
-  if (WL_UI.wait) WL_UI.wait(addr);
+  wlToLanding(addr);
 }
-window.lynxrWaitlist = { open: wlOpen };
+/** THE LANDING'S EMAIL FIELD (owner, 2026-12-08, landing mockup main-21: "change this to just the email input"). It joins
+    through wlSubmit, the join card's own path: the same address check (a bad one sends nothing), the same request with
+    the same consent tag, source and friend's code, the same private link kept on this device and the same "account"
+    handling. Then the person lands where the card would have taken them:
+    - a brand-new entry: THE QUEUE PAGE (wlSubmit's painter has already drawn it; this shows it, and Back returns);
+    - this email already has an account: the landing says so, with a Sign in link that opens the sign-in card with the
+      email in it (no join card since 2026-12-08; the bar's own sign in is hidden in this look);
+    - anything else (already on the list, limited, paused, offline, trouble): the landing says the card's own line in
+      place (WL_UI.joinedSays). Nothing else moves.
+    Resolves {out, say}: the join answer, and the line for the landing to show ("" when a card took over or the address
+    was refused, which the landing words itself). */
+async function wlJoinInline(raw) {
+  const email = String(raw || "").trim().toLowerCase();
+  const out = await wlSubmit(email);
+  if (out.status === "new") { if (typeof showGate === "function") showGate("spot"); return { out, say: "" }; }
+  if (out.status === "bad_email") return { out, say: "" };
+  return { out, say: WL_UI.joinedSays ? WL_UI.joinedSays(out) : "" };
+}
+window.lynxrWaitlist = { open: wlOpen, joinInline: wlJoinInline, count: () => wlCall({ action: "count" }, { url: WL_COUNT_FN }),   // count: the landing's live pill (landingFirst 3c), from waitlist_count
+  // landingFirst lives outside this wrapper: it gets the join's words and the haptics through here, never by name
+  says: (out) => (WL_UI.joinedSays ? WL_UI.joinedSays(out) : ""), haptic: HAPTIC };
 
 /* ===========================================================================================================
    THE WAITLIST SCREENS — the painters (plan ~/.claude/plans/waitlist-referral-queue.md, step 10; the crew line, title,
@@ -1083,7 +1076,7 @@ window.lynxrWaitlist = { open: wlOpen };
 
   const SAYS = {
     bad: "Check your email address — it should look like name@example.com.",                          // C12
-    access: "This email already has access to lynxr. Sign in below.",                                  // C120
+    access: "This email already has an account.",                                                     // + the landing's Sign in                                  // C120
     limited: "Too many tries from this connection. Wait a few minutes and try again.",
     off: "The waitlist is paused for a moment. Try again later.",
     offline: "That didn't send. Check your connection and try again.",
@@ -1092,7 +1085,6 @@ window.lynxrWaitlist = { open: wlOpen };
     loading: "Loading your place in line…",
     label: "your place in line",                                                                       // C14
     sent: "lynxr sent you an email", onList: "you're on the list",                                     // C126 / C127
-    sentTo: ["It's on its way to ", ", with a link back to this page any time."],                       // C126, around the address
     nextBatch: (n) => `You're in the next batch of ${n}.`,                                              // C17
     invite: (k) => `Invite ${k} ${k === 1 ? "friend" : "friends"} to reach the next batch.`,
     inviteFriend: "Invite a friend",                                                                   // C129 / C132
@@ -1100,6 +1092,8 @@ window.lynxrWaitlist = { open: wlOpen };
     moveUpTag: "move up the line",                                                                     // C131
     copyLink: "Copy link", copyInvite: "Copy your invite link",                                        // C132
     copied: "Copied", hold: "Press and hold the link to copy it.",
+    nudge: ["+10", " spots per friend who joins"],                                                   // the pop-up's line (owner, 2026-12-08)
+    linkCopied: "Link copied. Paste it to a friend.",
     back: "Back to my place in line",                                                                  // C131
     didntGet: "Didn't get it? ",                                                                       // C130
     // the invite name, asked once, just in time (C133 / C134)
@@ -1231,7 +1225,7 @@ window.lynxrWaitlist = { open: wlOpen };
     const pos = Number(a.position), size = Number(a.batch_size), places = Number(a.places);
     let text = "";
     if (pos > 0 && size > 0) {
-      if (pos <= size) text = SAYS.nextBatch(size);
+      if (pos <= size) text = "";                                // no "You're in the next batch of 100." (owner, 2026-12-08: "remove this")
       else if (places > 0) {
         const k = Math.ceil((pos - size) / places);
         if (k <= 20) text = SAYS.invite(k);                       // far back, "invite 12,336 friends" helps nobody: the button says it
@@ -1266,13 +1260,13 @@ window.lynxrWaitlist = { open: wlOpen };
   /* "Use a different email": forget this device's link and friend's code, back to the join card, the address selected. */
   const otherEmail = () => {
     wlForget();
-    mode("wait");
-    paintWait();
-    field.focus();
-    field.select();
+    // the pop-up just closes and the landing's own field takes the new address (owner, 2026-12-08: "have it just go back
+    // to the main landing, no need for this" join card); landingFirst empties the field and focuses it once it is closed
+    document.dispatchEvent(new CustomEvent("lynxr:rejoin"));
+    wlToLanding("");
   };
   /* In-page moves: no second history entry (showGate pushes one each time it opens the card, and it is open). */
-  const toWait = () => { mode("wait"); paintWait(); field.focus(); };
+  const toWait = () => wlToLanding("");                           // the landing is the only join screen (wlToLanding)
   const reload = async (token, ctx) => {
     WL_UI.loading("spot");
     const out = await wlSpot(token, ctx);
@@ -1328,19 +1322,15 @@ window.lynxrWaitlist = { open: wlOpen };
     } else if (st === "waiting" || st === "unconfirmed") {         // "unconfirmed": an old database's word, the same page
       if (c.join) eyebrow(spotCard, c.mailed ? SAYS.sent : SAYS.onList);
       setNum(a.position);
-      if (c.join && c.mailed) {                                   // the address in <strong>, built with DOM calls (C126)
-        line.replaceChildren(document.createTextNode(SAYS.sentTo[0]), el("strong", "", String(c.email || "")),
-          document.createTextNode(SAYS.sentTo[1]));
-        line.hidden = false;
-      } else if (c.join) setLine(SAYS.noMail);
+      // no "it's on its way to <address>" line under the number (owner, 2026-12-08: "remove this"); the eyebrow over it
+      // still says the email went. A join whose email did not go still says so.
+      if (c.join && !c.mailed) setLine(SAYS.noMail);
       setTitle(a);
       setBatch(a);
       setCrew(a);
       setDiscord(a);
       const code = codeOf(a);
-      if (code && referOk) {
-        acts.append(primary(SAYS.inviteFriend, () => paintRefer(code, { token: c.token || "", name: a.name || "", email: c.email || "" })));
-      }
+      if (code && referOk) acts.append(nudge(), inviteNow(code));
       if (c.join) acts.append(row(document.createTextNode(SAYS.didntGet), againBtn(c)));
       acts.append(row(linkBtn(SAYS.other, otherEmail)));
     } else if (st === "released") {
@@ -1410,6 +1400,56 @@ window.lynxrWaitlist = { open: wlOpen };
     try { getSelection().selectAllChildren(rLink); } catch { /* nothing to select */ }
     say(SAYS.hold);
   };
+  /* ONE POP-UP, ONE TAP TO INVITE (owner, 2026-12-08: "how can we combine both the immediate thank you page and the refer
+     a friend nudge in one popup", then mockup A, "this good"). The queue card carries the refer screen's promise as one
+     line under the number (+10 in the orange) and its button invites straight away, with no second screen: Messages on
+     a phone (the sms: link itself, never preventDefault), the share sheet on a computer that has one, and on one that
+     does not, the link copied (or shown to press and hold where copying is refused). The tap also tells the landing
+     (lynxr:invited) so the guy's reaction changes (landingFirst, THE JOIN POP-UP). */
+  const nudge = () => {
+    const p = el("p", "wl-nudge");
+    p.append(el("b", "", SAYS.nudge[0]), document.createTextNode(SAYS.nudge[1]));
+    return p;
+  };
+  const inviteNow = (code) => {
+    shareUrl = wlShareUrl(code);
+    const told = () => document.dispatchEvent(new CustomEvent("lynxr:invited"));
+    if (PLATFORM) {
+      const a = el("a", "btn onb-shim wl-act-go", SAYS.inviteFriend);
+      a.href = smsHref(shareText());
+      a.addEventListener("click", told);
+      return a;
+    }
+    const b = primary(SAYS.inviteFriend, async () => {
+      told();
+      if (typeof navigator.share === "function") {
+        try { await navigator.share({ title: "lynxr", text: WL_SHARE_MSG, url: shareUrl }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }   // closed the sheet: nothing to do; any other failure copies
+      }
+      let ok = false;
+      try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareUrl); ok = true; } } catch { /* refused */ }
+      if (ok) {
+        b.textContent = SAYS.copied;
+        say(SAYS.linkCopied);
+        clearTimeout(b._wlC);
+        b._wlC = setTimeout(() => { b.textContent = SAYS.inviteFriend; }, 1500);
+        return;
+      }
+      line.textContent = shareUrl;                                // copy refused: the link itself, to press and hold
+      line.hidden = false;
+      try { getSelection().selectAllChildren(line); } catch { /* nothing to select */ }
+      say(SAYS.hold);
+    });
+    return b;
+  };
+  /* ...and it closes like a pop-up: its x, Escape, or a click outside the card all do what gate-back does (creator.js:
+     Back when the gate pushed a history entry, else hideGate). */
+  const popUp = () => document.body.classList.contains("home") && document.body.classList.contains("gate-on")
+    && document.body.classList.contains("wl-page");
+  const popClose = () => $("gate-back")?.click();
+  $("wl-pop-x")?.addEventListener("click", popClose);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && popUp()) { e.preventDefault(); popClose(); } });
+  $("gate")?.addEventListener("click", (e) => { if (popUp() && e.target === e.currentTarget) popClose(); });
   const nForm = $("wlr-name-form"), nField = $("wlr-name"), nHint = $("wlr-name-hint");
   const nSet = $("wlr-name-set"), nSays = $("wlr-name-says"), nChange = $("wlr-name-change");
   const nameOk = !!(nForm && nField && nHint && nSet && nSays && nChange);
@@ -1465,6 +1505,9 @@ window.lynxrWaitlist = { open: wlOpen };
     const copyFirst = !phone && !sheet;                           // a computer with no share sheet: copying IS the invite
     rCopy.className = copyFirst ? "btn onb-shim wl-r-go" : "ghost wl-r-alt";
     rCopy.textContent = rCopy.dataset.label = copyFirst ? SAYS.copyInvite : SAYS.copyLink;
+    // no second "copy link" button (owner, 2026-12-08: "remove this"): it shows only where copying IS the invite (a
+    // computer with no share sheet); a share sheet that fails still falls back to copying, and then it appears
+    rCopy.hidden = !copyFirst;
     rSkip.textContent = SAYS.back;
     paintName();
     focusOn(rBig);
@@ -1475,7 +1518,7 @@ window.lynxrWaitlist = { open: wlOpen };
     rShare?.addEventListener("click", async () => {
       saveName();
       try { await navigator.share({ title: "lynxr", text: WL_SHARE_MSG, url: shareUrl }); }
-      catch (e) { if (!e || e.name !== "AbortError") copyLink(rCopy, rCopy.dataset.label || SAYS.copyLink); }
+      catch (e) { if (!e || e.name !== "AbortError") { rCopy.hidden = false; copyLink(rCopy, rCopy.dataset.label || SAYS.copyLink); } }
     });
     rSkip.addEventListener("click", () => { if (shown) paintSpot(shown.a, shown.c); });
   }
@@ -1498,21 +1541,16 @@ window.lynxrWaitlist = { open: wlOpen };
     });
   }
 
-  /* ---------------- the friend's banner on the landing ----------------
-     The page's one button (#lp-first-cta) inside a card that says who is inviting them (C136, C111, C112): "{Name} is
-     inviting you to lynxr" with the name the friend chose for their invites (looked up for the code by wlJoinBanner,
-     never read from the link), else "a friend". The video above makes room for it (body.wl-invited in app.css). The x
-     is a live glass x in its happy "giggle" face (avatar.js; no looping mood) and waves ONCE when the words appear:
-     never under reduced motion, never twice in one page load; nothing else on the landing moves for it, and the CTA's
-     own shimmer stays the one loop. "join-wait" shows the card with its words held invisible while the name is asked
-     (at most 1.2 s), so the first screen does not change size when they arrive and "a friend" never turns into a name.
-     The button still runs creator.js's [data-gate="wait"] -> wlOpen: a kept invite opens the invite card, a kept share
-     code rides along on the join. */
+  /* ---------------- a friend's link and the invite card on the landing ----------------
+     A FRIEND'S LINK (?join=, owner 2026-12-09: "lets go with 13-sticky-note") is the landing as it is, plus a sticky
+     note beside him ("psst. a friend invited you", index.html #lp-sticky, app.css) and its line for screen readers.
+     The email field stays; the kept share code rides along on the join (wlSubmit), so joining still moves the friend up.
+     THE INVITE CARD (?gift=, and a used, broken or paused link; C111, C112): the page's one button (#lp-first-cta) inside
+     a card that says what the link is. The video above makes room for it (body.wl-invited in app.css). The x is a live
+     glass x in its happy "giggle" face (avatar.js; no looping mood) and waves ONCE for a working invite: never under
+     reduced motion, never twice in one page load. The button runs creator.js's [data-gate="wait"] -> wlOpen. */
   const inv = $("lp-invite"), invT = $("lp-invite-t"), invS = $("lp-invite-s"), cta = $("lp-first-cta");
   const BANNER = {
-    join: (n) => (n
-      ? [`${n} is inviting you to lynxr`, `Join the waitlist and you'll help ${n} move up 10 places.`, SAYS.join]   // C136
-      : ["A friend is inviting you to lynxr", "Join the waitlist and you'll help them move up 10 places.", SAYS.join]),
     gift: () => ["A friend gave you an invite", "Skip the waitlist and make your account now.", "Claim your invite"],   // C111
     used: () => ["This invite has been used", "You can still join the waitlist.", SAYS.join],                  // C112
     none: () => ["This invite link doesn't work", "You can still join the waitlist.", SAYS.join],
@@ -1527,20 +1565,30 @@ window.lynxrWaitlist = { open: wlOpen };
     x.addEventListener("animationend", () => window.lynxrGesture(x, null), { once: true });
     window.lynxrGesture(x, "hello");
   };
-  WL_UI.banner = (kind, name) => {
-    const pending = kind === "join-wait";
-    const k = pending ? "join" : kind;
-    if (!BANNER[k] || !inv || !invT || !invS || !cta) return;
-    const b = BANNER[k](k === "join" && WL_NAME.test(String(name || "")) ? name : "");
+  WL_UI.banner = (kind) => {
+    // a working invite (not a used, broken or paused one): the guy turns into the Office clip once (THE INVITE MORPH)
+    document.body.classList.toggle("wl-invite-ok", kind === "join" || kind === "gift");
+    if (kind === "join") {
+      const note = $("lp-sticky"), sr = $("lp-sticky-sr");
+      if (note) note.hidden = false;
+      if (sr) sr.hidden = false;
+      document.body.classList.add("wl-invite-join");
+      return;
+    }
+    if (!BANNER[kind] || !inv || !invT || !invS || !cta) return;
+    const b = BANNER[kind]();
     invT.textContent = b[0];
     invS.textContent = b[1];
     cta.textContent = b[2];
-    inv.classList.toggle("is-pending", pending);
     inv.hidden = false;
+    /* the landing's email field steps aside: the invite card keeps its one button */
+    cta.hidden = false;
+    if ($("lp-join-row")) $("lp-join-row").hidden = true;
     inv.parentElement.classList.add("is-invited");
     document.body.classList.add("wl-invited");
-    if (!pending && (k === "join" || k === "gift")) wave();
+    if (kind === "gift") wave();
   };
+
 
   /* ---------------- the story image (B10) — PARKED 2026-11-20 ----------------
      The owner asked for the simplest flow ("no need for fluff"), so the refer screen offers text and copy only and the
@@ -1821,6 +1869,11 @@ window.lynxrWaitlist = { open: wlOpen };
     busy(SAYS.loading);
   };
   WL_UI.wait = () => paintWait();
+  /* THE CARD'S LINE FOR A JOIN ANSWER THAT IS NOT A BRAND-NEW ENTRY. One mapping, used by the card (WL_UI.joined below) and
+     by the landing's email field (wlJoinInline), so the two never say different things. */
+  const joinedSays = (out) => (out.status === "account" ? SAYS.access : out.status === "bad_email" ? SAYS.bad
+    : out.status === "exists" ? (out.mailed ? SAYS.exists : SAYS.existsQuiet) : failSays(out.status));
+  WL_UI.joinedSays = joinedSays;
   /* A new join lands on the queue page itself, its first view saying "lynxr sent you an email" (owner, 2026-11-21; D1):
      one screen, one button, Invite a friend. The refer screen no longer opens by itself. */
   WL_UI.joined = (out, email) => {
@@ -1828,8 +1881,8 @@ window.lynxrWaitlist = { open: wlOpen };
     go.removeAttribute("aria-busy");
     ready();
     const s = out.status;
-    if (s === "account") { say(SAYS.access); return; }             // no password box from the waitlist (owner, 2026-11-20)
-    if (s === "bad_email") { say(SAYS.bad); flag(true); field.focus(); return; }
+    if (s === "account") { say(joinedSays(out)); return; }        // no password box from the waitlist (owner, 2026-11-20)
+    if (s === "bad_email") { say(joinedSays(out)); flag(true); field.focus(); return; }
     if (s === "new") {
       const a = { state: "waiting", position: out.position, ref_code: out.ref_code, referrals: 0,
         batch_size: out.batch_size, places: out.places };
@@ -1838,19 +1891,16 @@ window.lynxrWaitlist = { open: wlOpen };
       paintSpot(a, c);
       return;
     }
-    if (s === "exists") { say(out.mailed ? SAYS.exists : SAYS.existsQuiet); return; }
-    say(failSays(s));
+    say(joinedSays(out));                                         // already on the list, limited, paused, offline, trouble
   };
   WL_UI.spot = (out, ctx) => paintSpot(out, ctx || {});
 })();
 
-/** THE FRIEND'S BANNER for a share code: the card holds its place unread, the name the friend chose is asked once (at
-    most 1.2 s), then the words are painted ONCE: "{Name} is inviting you to lynxr", or "A friend ..." when there is no
-    name, the answer is slow, or anything fails. A name that arrives after the timer is ignored (no flash). */
-async function wlJoinBanner(code) {
-  WL_UI.banner?.("join-wait");
-  const name = await Promise.race([wlRefName(code), new Promise((r) => setTimeout(() => r(""), 1200))]);
-  WL_UI.banner?.("join", name);
+/** A FRIEND'S SHARE CODE: the sticky note on the landing (owner, 2026-12-09: "lets go with 13-sticky-note"). It always
+    says "a friend" (owner, 2026-12-08: "have it just be a friend"), so no name is looked up; the code itself is already
+    kept (wlRef) and rides along on the join. */
+function wlJoinBanner() {
+  WL_UI.banner?.("join");
 }
 
 /** On DOMContentLoaded, which fires AFTER the deferred creator.js has run (it owns showGate and the session).
@@ -1875,8 +1925,13 @@ function wlBoot() {
       wlGiftOpen("ABCDEFGH").then((out) => { if (WLTEST.claimNow && out.state === "ok") wlGiftClaim("ABCDEFGH", "friend@example.invalid"); });
       return;
     }
-    wlOpen("");
-    if (WLTEST.name !== "wait" && WLTEST.name !== "wait-ref") wlSubmit(WLTEST.as).then(press);   // the card the answer opens
+    wlOpen("");                                                   // the landing's field (the only join screen)
+    if (WLTEST.name !== "wait" && WLTEST.name !== "wait-ref") {   // the answer, joined through that field
+      const f = $("lp-join"), i = $("lp-email");
+      if (f && i) { i.value = WLTEST.as; i.dispatchEvent(new Event("input", { bubbles: true })); f.requestSubmit(); }
+      let n = 0; const later = () => ($("wl-acts")?.querySelector(".wl-act-go") || ++n > 40 ? press() : setTimeout(later, 100));
+      later();
+    }
     return;
   }
   let signedIn = false;
@@ -1896,262 +1951,665 @@ if (document.readyState === "complete") wlBoot();
 else document.addEventListener("DOMContentLoaded", wlBoot);
 })();
 
-/* THE RING LIGHT (owner, 2026-11-26). index.html #lp-ring, app.css .lp-ring and .lp-first[data-ring]. Like a real ring
-   light's button: each press steps on -> brighter -> brightest -> off -> on. The hero section carries the level, so the
-   light and the warm glow on the big word follow it. A short tap of haptics where the browser has it. */
-(function ringLight() {
-  const btn = document.getElementById("lp-ring"), hero = btn && btn.closest(".lp-first");
-  if (!btn || !hero) return;
-  const SAY = ["on. Tap to brighten.", "brighter. Tap to brighten more.", "brightest. Tap to turn off.", "off. Tap to turn on."];
-  let level = 0;
-  /* the cone: from the middle of the lit ring to past the far side of the big word, as wide there as the word. Measured
-     live (resize, fonts), so the angle is right on any screen. Positions go through CSSOM (the CSP drops style attributes). */
-  const beam = document.getElementById("lp-ring-beam"), word = hero.querySelector(".lp-hero-word");
-  const aim = () => {
-    if (!beam || !word || !btn.offsetWidth) return;
-    /* first turn the lit head to face the word (owner, phone: "the ring light and the shine dont match"): the head pivots on
-       its mount (the top of the stand, 46.4% across); its face points right when unturned, so its turn is the angle from the
-       mount to the word, kept between straight right (0) and straight up (-80deg). Then the cone starts at the turned head. */
-    const head = btn.querySelector(".lp-ring-head"), stand = btn.querySelector(".lp-ring-stand");
-    const w0 = word.getBoundingClientRect();
-    if (head && stand) {
-      /* the whole light may be turned (on a phone it is mounted sideways on the Power Rangers' right edge): read that turn
-         from the button's own transform, and aim from the head's centre in screen space */
-      const m = new DOMMatrix(getComputedStyle(btn).transform === "none" ? undefined : getComputedStyle(btn).transform);
-      const turn = Math.atan2(m.b, m.a) * 180 / Math.PI;
-      const hb = head.getBoundingClientRect(), s = stand.getBoundingClientRect();
-      const px = turn ? hb.left + hb.width / 2 : s.left + s.width * 0.464, py = turn ? hb.top + hb.height / 2 : s.top;
-      /* about half the angle to the word, never past 40deg ("this is angled back too far"): it reads as aimed up at the
-         word without lying on its back; the cone still runs from the ring to the word. */
-      const full = Math.atan2(w0.top + w0.height * 0.48 - py, w0.left + w0.width / 2 - px) * 180 / Math.PI;
-      // upright (desktop): about half the angle to the word, never past 40deg; turned (phone): the face points at the word
-      const deg = turn ? Math.max(-150, Math.min(60, full - turn)) : Math.max(-40, Math.min(0, full * 0.5));
-      head.style.transform = `rotate(${deg.toFixed(1)}deg)`;
-    }
-    const h = hero.getBoundingClientRect(), r = (head || btn).getBoundingClientRect(), w = word.getBoundingClientRect();
-    const x0 = r.left + r.width * 0.5 - h.left, y0 = r.top + r.height * 0.5 - h.top;            // the lit ring's centre (the tilted head)
-    const x1 = w.left + w.width / 2 - h.left, y1 = w.top + w.height * 0.48 - h.top;              // the word's centre
-    const len = Math.hypot(x1 - x0, y1 - y0) + w.width * 0.42, ang = Math.atan2(y1 - y0, x1 - x0);
-    beam.style.left = x0 + "px"; beam.style.top = y0 + "px";
-    beam.style.width = len + "px"; beam.style.height = Math.max(w.width * 1.05, 260) + "px";
-    beam.style.transform = `translateY(-50%) rotate(${ang}rad)`;
-  };
-  aim();
-  addEventListener("resize", aim);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(aim);
-  btn.addEventListener("click", () => {
-    aim();
-    level = (level + 1) % 4;
-    hero.dataset.ring = String(level);
-    btn.setAttribute("aria-label", "Ring light: " + SAY[level]);
-    if (navigator.vibrate) navigator.vibrate(8);
-  });
-})();
 
-/* THE RICKROLL (owner, 2026-11-26). index.html #lp-chad opens #lp-rick, a native <dialog> (focus trap, Esc to close). The
-   official video is embedded from YouTube's privacy-enhanced player, created only when opened (so nothing loads for
-   visitors who never click) and removed on close, which stops the sound. Click outside the video closes it too. */
-(function rickPopup() {
-  const open = document.getElementById("lp-cam"), dlg = document.getElementById("lp-rick");   // the camcorder (was the portrait)
-  const frame = document.getElementById("lp-rick-frame"), x = document.getElementById("lp-rick-x");
-  if (!open || !dlg || !frame || typeof dlg.showModal !== "function") return;
-  open.addEventListener("click", () => {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&playsinline=1";
-    f.title = "Rick Astley - Never Gonna Give You Up (official video)";
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.replaceChildren(f);
-    dlg.showModal();
-  });
-  const shut = () => { if (dlg.open) dlg.close(); };
-  x.addEventListener("click", shut);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) shut(); });
-  dlg.addEventListener("close", () => { frame.replaceChildren(); open.focus(); });
-})();
-
-/* HOLD TO PLAY (owner, 2026-11-26). index.html #lp-hold + #lp-hold-sound (assets/landing/hold-sound.mp3, cleared by the
-   owner's legal team). Press and hold (mouse, touch, pen, or Space / Enter): it plays from the start; let go, leave or
-   cancel and it FADES OUT over 0.8 s ("for the mp3 have it fade out"), then pauses. The fade runs through Web Audio (a
-   gain node), because iOS Safari ignores <audio>.volume. The file (5 MB) only starts loading when a pointer comes over the
-   meme or it takes focus, so visitors who never touch it never download it. */
-(function holdSound() {
-  const btn = document.getElementById("lp-hold"), snd = document.getElementById("lp-hold-sound");
-  if (!btn || !snd) return;
-  let on = false, ctx = null, gain = null, fadeT = 0;
-  const warm = () => { if (snd.preload !== "auto") { snd.preload = "auto"; snd.load(); } };
-  btn.addEventListener("pointerenter", warm);
-  btn.addEventListener("focus", warm);
-  const graph = () => {
-    if (ctx || !window.AudioContext && !window.webkitAudioContext) return;
-    try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      gain = ctx.createGain();
-      ctx.createMediaElementSource(snd).connect(gain).connect(ctx.destination);
-    } catch (e) { ctx = null; gain = null; }
-  };
-  const start = () => {
-    if (on) return; on = true; btn.classList.add("is-held");
-    clearTimeout(fadeT); graph();
-    if (ctx && ctx.state === "suspended") ctx.resume();
-    if (gain) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(1, ctx.currentTime); }
-    snd.currentTime = 0;
-    const p = snd.play(); if (p && p.catch) p.catch(() => {});
-  };
-  const stop = () => {
-    if (!on) return; on = false; btn.classList.remove("is-held");
-    if (gain) {
-      const t = ctx.currentTime;
-      gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.8);
-      fadeT = setTimeout(() => { if (!on) snd.pause(); }, 820);
-    } else snd.pause();
-  };
-  btn.addEventListener("pointerdown", (e) => { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); start(); });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => btn.addEventListener(t, stop));
-  btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
-  btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
-  btn.addEventListener("blur", stop);
-  btn.addEventListener("contextmenu", (e) => e.preventDefault());   // a long press must not open the phone's menu
-  addEventListener("pagehide", () => { on = true; stop(); });
-})();
-
-/* THE CORNER GUY FOLLOWS THE MOUSE (owner, 2026-11-26: "when i move my mouse around it it moves with it the shapeshifting
-   thing"). On the landing, with a mouse, the awake guy in the corner, when the mouse is on him or very close, leans a few pixels toward the cursor and his blob
-   stretches a little along that line (the stretch is oriented, not a turn: rotate, scale, rotate back), easing as it goes.
-   The eyes ride along unchanged. Off for touch, and off under reduced motion. */
-(function guyFollows() {
-  const svg = document.querySelector("body.home .lp-bar .wordmark svg.mark");
-  if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
-  let raf = 0, mx = 0, my = 0;
-  const paint = () => {
-    raf = 0;
-    const r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const dx = mx - cx, dy = my - cy, d = Math.hypot(dx, dy) || 1;
-    /* only when the mouse is on him or very close (owner: "only when i like on it or superrrr close to it"): within
-       NEAR px of his centre he leans, strongest at the edge of that ring; farther away he rests. */
-    const NEAR = Math.max(70, r.width * 1.6);
-    if (d > NEAR) { svg.style.transform = ""; return; }
-    const m = Math.min(1, d / (r.width * 0.9));
-    const ux = dx / d, uy = dy / d, a = Math.atan2(dy, dx) * 180 / Math.PI;
-    svg.style.transform = `translate(${(ux * 4 * m).toFixed(2)}px, ${(uy * 4 * m).toFixed(2)}px) rotate(${a.toFixed(1)}deg) scale(${(1 + 0.09 * m).toFixed(3)}, ${(1 - 0.06 * m).toFixed(3)}) rotate(${(-a).toFixed(1)}deg)`;
-  };
-  addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => { svg.style.transform = ""; });
-})();
-
-/* MOUNT RUSHMORE -> THE TEAM (owner, 2026-11-26). index.html #lp-rush (the 📚) opens #lp-team, a native <dialog>. It GROWS
-   OUT OF THE 📚 ("have it be like it comes from this emoji"): the photo starts as a tiny copy sitting on the emoji and
-   scales up to the middle of the screen; closing shrinks it back into the emoji. Then the two iMessage bubbles pop in. Close
-   button, a click outside the photo, or Esc. Reduced motion: it simply appears and disappears. */
-(function teamPopup() {
-  const triggers = [document.getElementById("lp-chad")].filter(Boolean);   // the pigeon (the 📚 does nothing for now)
-  const dlg = document.getElementById("lp-team"), x = document.getElementById("lp-team-x");
-  if (!triggers.length || !dlg || typeof dlg.showModal !== "function") return;
-  let open = triggers[0];   // the one that was pressed: the photo grows out of it and shrinks back into it
+/* THE LANDING'S FIRST SCREEN AND FOOTER, ALIVE (owner, 2026-12-08: landing mockups 11 and main-21, "lets make this the
+   real site now"; plan ~/.claude/plans/lynxr-two-screen-landing.md). It replaces THE HERO PLAYS and the easter eggs, whose
+   markup left the landing the same day. Four parts, one loop:
+   1. THE TWO GUYS, always the circle with ^^ and never a mouth (BRAND.md); only the ^^ move.
+      - THE HOST (index.html #lp-guy): his ^^ follow a mouse. With no mouse in the last 3 s he glances in turn at the email
+        field (the friend's button when a banner shows), at you, at the big word and at you, 2.4 s each. While the field
+        is hovered or has focus he looks at it and his ^^ lift (BRAND.md: he "comes alive on hover, focus"). When the
+        meme appears he looks at it for 0.9 s.
+      - THE FOOTER'S GUY (#lp-foot-guy): his ^^ follow a mouse; otherwise he glances at you, at the links, at you and to
+        the left, 2.6 s each.
+      - Both blink every 1.5-3.5 s, sometimes twice (owner, 2026-11-30: "a bit more frequent").
+   2. THE WORD in "Turn ___ into your script" cycles through ten formats, forever, at the owner's request: every 2 s, one
+      460ms crossfade (30% travel, a 2px blur that clears), the blank's width gliding on the same curve. Hover or
+      keyboard focus on the line holds it (no tap-to-pin: owner, 2026-12-08). It stops
+      off screen, in a hidden tab, while the meme shows, while a card covers the page, and under reduced motion (one
+      word, "a storytime").
+   3. THE MEME. Desktop: app.css shows it at the field's left on hover of the field or its submit, or focus inside it;
+      here the word holds and the host glances at it; Escape sends it away until the pointer and focus leave. Touch
+      screens: once per page load, after ~2 s of stillness with the field wholly on screen and not being typed in, it
+      shows beside him (a wide touch screen: beside the field); any scroll, tap or key sends it away.
+   4. THE EMAIL FIELD (owner: "change this to just the email input"). It joins through the join card's own code
+      (window.lynxrWaitlist.joinInline). Empty: "Add your email first."; malformed: "That email doesn't look right.
+      Check it and try again." (nothing is sent; aria-invalid). Valid: "Joining…" while the answer comes; then a
+      brand-new entry is on the queue page (the field shows its success line here, for when they come back), an email
+      that already has access is on the join card, and any other answer is said here in the card's own words.
+   Only what is on screen does anything; the loop pauses in a hidden tab, idles twice a second while a card covers the
+   page, and stops for good once enterApp() (creator.js) has removed #lp-main. Every write is CSSOM, a class, an
+   attribute or the Web Animations API (the CSP drops style attributes). */
+(function landingFirst() {
+  const $ = (id) => document.getElementById(id);
+  const first = $("lp-one");
+  if (!first) return;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const fromEmoji = () => {
-    const d = dlg.getBoundingClientRect(), e = open.getBoundingClientRect();
-    const dx = e.left + e.width / 2 - (d.left + d.width / 2), dy = e.top + e.height / 2 - (d.top + d.height / 2);
-    return `translate(${dx}px, ${dy}px) scale(${Math.max(0.04, e.width / d.width).toFixed(3)})`;
-  };
-  let busy = false, bubbleT = 0;
-  const show = (from) => {
-    if (busy) return;
-    open = from;
-    dlg.classList.remove("is-open");
-    dlg.showModal();
-    if (calm.matches) { dlg.classList.add("is-open"); return; }
-    busy = true;
-    dlg.style.transition = "none"; dlg.style.transform = fromEmoji(); dlg.style.opacity = "0";
-    void dlg.offsetWidth;
-    dlg.style.transition = "transform .42s cubic-bezier(.2, .9, .3, 1.08), opacity .18s ease";
-    dlg.style.transform = ""; dlg.style.opacity = "";
-    clearTimeout(bubbleT); bubbleT = setTimeout(() => { dlg.classList.add("is-open"); busy = false; }, 400);
-  };
-  triggers.forEach((t) => t.addEventListener("click", () => show(t)));
-  const shut = () => {
-    if (!dlg.open || busy) return;
-    clearTimeout(bubbleT); dlg.classList.remove("is-open");
-    if (calm.matches) { dlg.close(); return; }
-    busy = true;
-    dlg.style.transition = "transform .32s cubic-bezier(.5, 0, .7, .4), opacity .32s ease .08s";
-    dlg.style.transform = fromEmoji(); dlg.style.opacity = "0";
-    setTimeout(() => { dlg.close(); dlg.style.transition = ""; dlg.style.transform = ""; dlg.style.opacity = ""; busy = false; }, 340);
-  };
-  x.addEventListener("click", shut);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) shut(); });
-  dlg.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });   // Esc shrinks it back too
-  dlg.addEventListener("close", () => { dlg.classList.remove("is-open"); open.focus(); });
-})();
+  const body = document.body;
+  const MAX_X = 30, MAX_Y = 22, LIFT = 7;   // the ^^ travel, in the svg's own units (its viewBox is 320 wide)
+  const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+  const wholly = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; };
+  const form = $("lp-join"), input = $("lp-email"), go = $("lp-join-go"), done = $("lp-join-done");
+  const note = $("lp-join-note"), msg = $("lp-join-msg"), joinRow = $("lp-join-row"), cta = $("lp-first-cta");
 
-/* PHONE: THE JOIN BUTTON SITS JUST UNDER THE RING LIGHT (owner, 2026-11-26: "close the gap"), on every phone size. CSS
-   places the button from the bottom (a lift above the half-cut launch card); the text above it is sized by width, so no
-   single lift fits every phone. This measures the line "let's go viral" and the ring light and sets --lp-lift so the
-   button's top is the line + 28px. Phones only; re-run on resize and once fonts load. */
-(function phoneLift() {
-  const line = document.querySelector("body.home .lp-hero-top .lp-first-h"), btn = document.getElementById("lp-first-cta");
-  const ring = document.getElementById("lp-ring"), root = document.body;
-  if (!line || !btn) return;
-  const mq = matchMedia("(max-width: 640px)");
-  let raf = 0;
-  const fit = () => {
-    raf = 0;
-    if (!mq.matches) { root.style.removeProperty("--lp-lift"); return; }
-    const cur = parseFloat(getComputedStyle(root).getPropertyValue("--lp-lift")) || 0;
-    /* the ring light moved up beside the Power Rangers (owner, 2026-11-26), so the button now sits just under the line */
-    const want = line.getBoundingClientRect().bottom + 28;
-    const now = btn.getBoundingClientRect().top;
-    const next = Math.round(cur + (now - want));
-    if (Math.abs(next - cur) > 1) root.style.setProperty("--lp-lift", next + "px");
+  /* ---- 1. the guys */
+  const make = (id) => {
+    const el = $(id), face = el && el.querySelector(".lp-guy-face");
+    if (!face) return null;
+    const g = {
+      el, ex: 0, ey: 0, tx: 0, ty: 0, lift: 0, up: 0, blinkAt: 0, lookAt: 0, look: 0, holdEl: null, holdTill: 0,
+      // aim at a point on screen: full deflection once the point is a couple of his own widths away
+      at(x, y) {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const vx = x - cx, vy = y - cy, d = Math.hypot(vx, vy) || 1, k = Math.min(1, d / (r.width * 2.2 + 60));
+        g.tx = (vx / d) * k; g.ty = (vy / d) * k;
+      },
+      aim(dx, dy) { g.tx = dx; g.ty = dy; },   // -1..1 on each axis
+      step(dt) {
+        if (calm.matches) { g.ex = 0; g.ey = 0; g.up = g.lift; }
+        else {
+          const k = 1 - Math.pow(0.5, (dt * 1000) / 90);
+          g.ex += (g.tx - g.ex) * k; g.ey += (g.ty - g.ey) * k; g.up += (g.lift - g.up) * k;
+        }
+        face.style.transform = `translate(${(g.ex * MAX_X).toFixed(2)}px, ${(g.ey * MAX_Y - g.up * LIFT).toFixed(2)}px)`;
+      },
+      blink() { el.classList.add("is-blink"); setTimeout(() => el.classList.remove("is-blink"), 130); },
+      hold(target, ms) { g.holdEl = target; g.holdTill = performance.now() + ms; },   // a short look at something
+    };
+    return g;
   };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); }); };
-  queue();
-  addEventListener("resize", queue);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
-})();
+  const host = make("lp-guy"), foot = make("lp-foot-guy");
+  const word = first.querySelector(".lp-one-word"), cols = document.querySelector("#site-footer .lp-foot-cols");
+  const action = () => (joinRow && !joinRow.hidden ? form : cta);   // a friend's banner shows its button instead of the field
+  const P = { x: 0, y: 0, t: -1e9, mouse: false, in: false };      // the pointer: only a mouse is followed
+  const track = (e) => { P.x = e.clientX; P.y = e.clientY; P.t = performance.now(); P.mouse = e.pointerType === "mouse"; P.in = true; };
+  addEventListener("pointermove", track, { passive: true });
+  addEventListener("pointerdown", track, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { P.in = false; });
+  const mouseLive = (now) => P.in && P.mouse && now - P.t < 3000;
+  // On a computer (owner, 2026-12-08: "for the desktop, have the eyes just start in the middle and then follow the
+  // cursor"): no glances there. Both guys look straight ahead until the mouse moves, then keep looking at the cursor,
+  // even when it stops, and go back to the middle when it leaves the window. Phones keep the glances.
+  const deskEyes = matchMedia("(hover: hover) and (pointer: fine)");
+  const deskLook = (g) => { if (P.in && P.mouse) g.at(P.x, P.y); else g.aim(0, 0); };
+  let actHov = false, actFoc = false;
+  for (const el of [form, cta]) {
+    if (!el) continue;
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") actHov = true; });
+    el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") actHov = false; });
+    el.addEventListener("focusin", () => { actFoc = true; });
+    el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) actFoc = false; });
+  }
+  const blinks = (g, now) => {
+    if (calm.matches) return;
+    if (!g.blinkAt) g.blinkAt = now + 1500 + Math.random() * 2000;
+    else if (now > g.blinkAt) {
+      g.blink();
+      if (Math.random() < 0.3) setTimeout(g.blink, 260);
+      g.blinkAt = now + 1500 + Math.random() * 2000;
+    }
+  };
+  const HOST_LOOKS = ["act", "you", "word", "you"], FOOT_LOOKS = ["you", "cols", "you", "left"];
+  const hostLooks = (now) => {
+    const act = action(), on = actHov || actFoc;
+    host.lift = on ? 1 : 0;
+    if (host.holdEl && now < host.holdTill) host.at(...mid(host.holdEl));
+    else if (on && act) host.at(...mid(act));
+    else if (deskEyes.matches) deskLook(host);
+    else if (mouseLive(now)) host.at(P.x, P.y);
+    else if (now > host.lookAt) {
+      const t = HOST_LOOKS[host.look++ % HOST_LOOKS.length];
+      if (t === "act" && act) host.at(...mid(act));
+      else if (t === "word" && word) { const [x, y] = mid(word); host.at(x - 60, y + 30); }
+      else host.aim(0, 0);
+      host.lookAt = now + 2400;
+    }
+  };
+  const footLooks = (now) => {
+    if (deskEyes.matches) deskLook(foot);
+    else if (mouseLive(now)) foot.at(P.x, P.y);
+    else if (now > foot.lookAt) {
+      const t = FOOT_LOOKS[foot.look++ % FOOT_LOOKS.length];
+      if (t === "cols" && cols) foot.at(...mid(cols));
+      else if (t === "left") foot.aim(-0.8, 0.2);
+      else foot.aim(0, 0);
+      foot.lookAt = now + 2600;
+    }
+  };
 
-/* THE VIDEO IN FOCUS, SMOOTH (owner, 2026-11-26: "once i scroll to a certain threshold that video ... is emphasized",
-   "the sections that are kinda on screen but arent in the threshold have ... the video faded", "make it better", then
-   "remove the screen lock just have the video emphasize and have that emphasis be smoother"). No snapping and no
-   settle: the page scrolls freely. Each card has a target from how far its video's centre is from the middle of the
-   screen: 1 within the middle 10%, easing (smoothstep) to 0 at 75% of a screen away. Its --f glides toward that target
-   (14% of the gap per frame, so a fast scroll eases in instead of jumping) and the loop stops once every card has
-   arrived. CSS turns --f into size, colour and fade (app.css "THE SECTIONS, SMOOTHER"). Under reduced motion every card
-   is fully lit and nothing moves. */
-(function howFocus() {
-  const list = document.querySelector("body.home .lp-how-list");
-  if (!list) return;
-  const cards = [...list.querySelectorAll(".lp-how-card")].filter((c) => c.querySelector(".lp-how-vid"));
-  if (!cards.length) return;
-  list.classList.add("lp-how--focus");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const vids = cards.map((c) => c.querySelector(".lp-how-vid"));
-  const cur = cards.map(() => -1);
-  const target = (v) => {
-    const r = v.getBoundingClientRect();
-    const d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) / innerHeight;
-    const t = 1 - Math.min(1, Math.max(0, d - 0.05) / 0.7);
-    return t * t * (3 - 2 * t);
+  /* ---- 2. the word */
+  const fill = $("lp-fill"), slot = $("lp-slot"), ctl = $("lp-fill-ctl"), tpl = $("lp-fill-words"), art = $("lp-art");
+  const ws = slot ? [...slot.querySelectorAll(".lp-w")] : [];
+  let wi = 0, tick = 0, started = false, wHov = false, wFoc = false, inView = true, memeHold = false;
+  const canRun = () => started && !calm.matches && !wHov && !wFoc && inView && !memeHold && !document.hidden
+    && ws.length > 1 && slot.isConnected && slot.offsetWidth > 0;
+  const fit = (w) => { slot.style.width = (w.getBoundingClientRect().width + 6).toFixed(1) + "px"; };   // 6 = the slot's side padding
+  const swap = () => {
+    const cur = ws[wi]; wi = (wi + 1) % ws.length; const nx = ws[wi];
+    fit(nx);
+    cur.classList.remove("is-on"); nx.classList.add("is-on");
+    // the fixed article (index.html #lp-art) reads "an" only while a word marked data-art="an" shows; it changes at the
+    // crossfade's midpoint, so it never disagrees with the word on screen for more than a blink
+    if (art) { const a = nx.dataset.art || "a"; if (art.textContent !== a) setTimeout(() => { art.textContent = a; }, 170); }
+    cur.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-30%)", filter: "blur(2px)" }],
+      { duration: 340, easing: "cubic-bezier(.4, 0, .6, 1)" });
+    nx.animate([{ opacity: 0, transform: "translateY(30%)", filter: "blur(2px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+      { duration: 460, delay: 60, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
   };
-  let raf = 0;
-  const step = () => {
-    raf = 0;
-    if (still.matches) { cards.forEach((c, i) => { c.style.removeProperty("--f"); cur[i] = -1; }); return; }
-    let moving = false;
-    cards.forEach((c, i) => {
-      const t = target(vids[i]);
-      let f = cur[i] < 0 ? t : cur[i] + (t - cur[i]) * 0.14;
-      if (Math.abs(t - f) < 0.002) f = t; else moving = true;
-      if (f !== cur[i]) { cur[i] = f; c.style.setProperty("--f", f.toFixed(3)); }
+  const schedule = () => {
+    clearTimeout(tick); tick = 0;
+    if (canRun()) tick = setTimeout(() => { tick = 0; if (canRun()) { swap(); schedule(); } }, 2000);
+  };
+  if (fill && slot && ctl && tpl && ws.length) {
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      [...tpl.content.children].slice(1).forEach((src) => {
+        const w = document.createElement("span");
+        w.className = "lp-w";
+        if (src.dataset.art) w.dataset.art = src.dataset.art;
+        src.childNodes.forEach((n) => w.appendChild(n.cloneNode(true)));
+        slot.appendChild(w); ws.push(w);
+      });
+      fit(ws[0]);
+      setTimeout(() => { started = true; schedule(); }, 900);
     });
-    if (moving) raf = requestAnimationFrame(step);
+    ctl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { wHov = true; schedule(); } });
+    ctl.addEventListener("pointerleave", () => { wHov = false; schedule(); });
+    ctl.addEventListener("focus", () => { wFoc = ctl.matches(":focus-visible"); schedule(); });
+    ctl.addEventListener("blur", () => { wFoc = false; schedule(); });
+    // no pinning (owner, 2026-12-08: "dont allow this as an option"): a tap or click no longer pins the word with a dashed
+    // blank. Hover and keyboard focus still hold it, which keeps a way to pause it for keyboard and mouse users.
+    new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; schedule(); }).observe(fill);
+    document.addEventListener("visibilitychange", schedule);
+    calm.addEventListener("change", schedule);
+  }
+
+  /* ---- 3. the meme */
+  const memeF = $("lp-meme"), memeG = $("lp-meme-g"), memeBy = $("lp-meme-by");
+  // it plays (owner, 2026-12-08: "have this gif play"). The HTML loads the still frame, so a reduced-motion visitor never
+  // downloads the moving one; with motion allowed both copies switch to the moving Luffy (same 480x384 frame, 15 frames,
+  // loops). A change of the motion setting swaps it back and forth.
+  const MEME_MOVING = "/assets/landing/reaction-luffy-dance.webp", MEME_STILL = "/assets/landing/reaction-luffy.webp";
+  /* A DIFFERENT ONE EVERY VISIT (owner, 2026-12-08: "have the meme be a different gif from giphy or seomthing so its
+     randomozed but still expresses super happy or thankful the vibe of what we currently have. like yes yes yes yes",
+     then "Go with (a) Giphy"). The owner kept these 49 of 100 on a local approval page (~/Lynxr-redesign/memes/approve/,
+     picks.json): real peak-joy "YES!" moments, no cute anime, no clip art. Each visit draws one at random and asks
+     GIPHY's API for it, because GIPHY's rules forbid caching its URLs or copying its files, so it is a live call each
+     time, its URLs used exactly as returned. Rating pg or lower: 4 of the 49 are pg on GIPHY (Kermit, SpongeBob, Nicki
+     Minaj, City of Bones), and anything GIPHY later re-rates higher drops out. It is decoded off-screen first and
+     swapped in only while he is not memed. Until then, and whenever GIPHY is slow, down, over its rate limit or has
+     dropped that GIF, it is our own Luffy. "powered by GIPHY" (#lp-meme-by) shows with a GIPHY pick, as GIPHY's API
+     terms require. An empty key means Luffy only. The key ("lynxr web", an API beta key: 100 calls an hour) is public
+     by design, like the Supabase publishable key: anyone can copy it from this public repo, and the worst they can do
+     is use up its hourly calls (visitors then get Luffy) or misuse it until GIPHY revokes it. It opens nothing private. */
+  const GIPHY_KEY = "BNUsBKWZ3KSQoSBEyeqA8f9H8wiAWSgN";
+  const GIPHY_IDS = [
+    "4PY2P7jVGwJpNb9TLl", "DffShiJ47fPqM", "JE6xHkcUPtYs0", "aZXRIHxo9saPe", "26tOWWypWdxIQCces", "m745dTCAxerHa",
+    "MNmyTin5qt5LSXirxd", "ynRrAHj5SWAu8RA002", "gr5y9YMn3xmPuiBGrk", "fkD36jhiqzJ9m", "3o6UB3VhArvomJHtdK",
+    "Z6H0qdnXvEBpkSyCoj", "ImbwId9FR3gkg", "9yJFbNYA0NiE6Agh14", "t3sZxY5zS5B0z5zMIz", "DDivDbGelclQjBtQ59",
+    "DA8op0omzFuwe14iyj", "KuKnwS7YWCWOdldjDE", "Ly4lBWq3bDydVbGtzH", "lsJCkIKV6AT28", "PklKBQ4bj7XXRHByqs",
+    "W6Lwg2xvTr6tJpuSTd", "Na33dsU2umStO", "i17zHLTMt1SmJMv6Aw", "a3IWyhkEC0p32", "3osxYdXvsGw6wT5lIY",
+    "HHzBaXsra2MHciRNQr", "zfYpmAfrcVOAE", "3ohzAu2U1tOafteBa0", "inyqrgp9o3NUA", "GS9pfaxQj5hPKFGGp8",
+    "uudzUtVcsLAoo", "WoYwgrfZP4yw8", "KSgXDkMrKU3WE", "C3brYLms1bhv2", "UlexC9HXTiNz2", "mw9ps3ltkWnxSsgV1Q",
+    "K2l8gFcatHmsE", "J93sVmfYBtsRi", "13G7hmmFr9yuxG", "EiQLm3oGy8Jd6", "Cwf3ewACyn4O2eSt4w", "8vnPoQw4plhlfSnV8Y",
+    "BqMe4wpFLkQLWyXqwf", "3o6MbhZORlagRIyHKw", "mFT4P0B17dZvylMet4", "L0O3TQpp0WnSXmxV8p", "Yyk6EkiuHD6zN3JtU9",
+    "KINEZBEHHJxzEYQ4Dv"
+  ];
+  let pick = null;   // { moving, still, id } once a GIPHY pick is decoded; null = Luffy
+  /* WHICH WAY IT FACES (owner, 2026-12-08: "depending where they face, have it be on the left or right ... this one the
+     meme would be at the right cuz the meme is facing left"). In the join pop-up the meme sits on the side of the card it
+     looks toward: one facing left goes to the card's right. Tagged by eye from each GIF's first frame, clear cases only;
+     the rest face the camera and keep the left. Our own Speed faces left. */
+  // facing = where the nose points on screen (owner, of the cheering baby: "the kid in the gif is facing right")
+  const FACE_L = new Set(["J93sVmfYBtsRi", "KINEZBEHHJxzEYQ4Dv"]);                    // Snoopy, Ted Lasso's mower
+  const FACE_R = new Set(["DffShiJ47fPqM", "PklKBQ4bj7XXRHByqs", "HHzBaXsra2MHciRNQr",  // the cheering baby, three cuts
+    "MNmyTin5qt5LSXirxd", "Z6H0qdnXvEBpkSyCoj", "zfYpmAfrcVOAE", "EiQLm3oGy8Jd6"]);     // Jim, the footballer, Kermit, Wiig
+  [memeF, memeG].forEach((m) => { if (m) m.referrerPolicy = "no-referrer"; });
+  // decoded ahead of time (owner, 2026-12-08: "it has a hiccup during the morph"): the first frame of the moving meme is
+  // ready before the morph ever asks for it, so the first morph does not stall on a decode
+  const memeSrc = () => {
+    const moving = pick ? pick.moving : MEME_MOVING, still = pick ? pick.still : MEME_STILL;
+    [memeF, memeG].forEach((m) => { if (!m) return; m.src = calm.matches ? still : moving; if (m.decode) m.decode().catch(() => {}); });
+    if (memeBy) memeBy.hidden = !pick;
   };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(step); };
-  addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
-  still.addEventListener?.("change", queue);
-  queue();
+  memeSrc(); calm.addEventListener("change", memeSrc);
+  // Any width (owner, 2026-12-08: "for mobile, have the lynxr emoji become the meme"): he morphs in place, so the old
+  // 900px floor (from when the meme sat beside the field and needed room) is gone. A mouse hovering the field, or the
+  // field holding focus, morphs him at every width; on a phone that means tapping into the field to type your email.
+  const touchUI = matchMedia("(hover: none)");
+  let memeEl = null, fHov = false, fFoc = false, deskT = 0;
+  let officeStep = 2;   // THE INVITE MORPH, ONCE (below): 0 waiting for its one go, 1 playing it, 2 done or never
+  const popOn = () => body.classList.contains("gate-on") && body.classList.contains("wl-page");   // THE JOIN POP-UP
+  const deskOn = () => popOn() || (!!form && !form.classList.contains("is-done") && (fHov || fFoc) && !body.classList.contains("lp-meme-x"));
+  const holdWord = () => { memeHold = !!memeEl || deskOn(); schedule(); };
+  /* THE MORPH (owner, 2026-12-08: "have the lynxr logo become the meme, like it morphs into it"). The meme no longer
+     appears beside the field or beside him: HE turns into it, in place. Luffy is laid over him at his exact spot (his
+     height, 5:4 wide); he dissolves into a circle of Luffy (the meme clipped to his circle), and the circle opens out into
+     the square-cornered meme (clip-path inset, its round going from his radius to 0) on an exponential ease-out, 560ms.
+     Going back plays the same animation in reverse, 1.5x faster (exits faster than enters), from wherever it is, so a
+     quick in-and-out never jumps. He is a perfect circle at every moment he is visible; the in-between shapes belong to
+     the meme. Reduced motion: no shape change, a 150ms crossfade (app.css .is-memed / .is-on). */
+  const guyEl = $("lp-guy"), oneIn = guyEl && guyEl.parentElement;
+  let mAnim = null, fAnim = null, gAnim = null, morphD = 0;
+  // his spot in .lp-one-in from layout offsets, not his drawn box: the join pop-up moves and scales him (THE JOIN POP-UP)
+  // and that must never feed back into where the meme is laid
+  const guyBox = () => ({ x: guyEl.offsetLeft, y: guyEl.offsetTop, D: guyEl.offsetWidth });
+  const placeMeme = () => {
+    const { x, y, D } = guyBox();
+    const g = { left: x, top: y }, p = { left: 0, top: 0 };
+    memeG.style.width = (D * 1.25).toFixed(1) + "px";
+    memeG.style.left = (g.left - p.left + D / 2 - D * 0.625).toFixed(1) + "px";
+    memeG.style.top = (g.top - p.top).toFixed(1) + "px";
+    // the GIPHY credit, centred just above the meme (below it, the big word leaves only ~8px on short phones)
+    if (memeBy) {
+      memeBy.style.left = (g.left - p.left + D / 2).toFixed(1) + "px";
+      memeBy.style.top = (g.top - p.top - 6).toFixed(1) + "px";
+    }
+    return D;
+  };
+  const morph = (on) => {
+    if (!guyEl || !memeG || !oneIn) return;
+    if (memeBy) memeBy.classList.toggle("is-on", on && !!pick);
+    if (calm.matches) {
+      if (mAnim) { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); mAnim = fAnim = gAnim = null; }
+      if (on) placeMeme();
+      memeG.classList.toggle("is-on", on); guyEl.classList.toggle("is-memed", on); return;
+    }
+    const idle = !mAnim || mAnim.playState !== "running";
+    if (on && idle && (!mAnim || mAnim.currentTime === 0)) {
+      const D = placeMeme();
+      if (!mAnim || Math.abs(D - morphD) > 0.5) {
+        if (mAnim) { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); }
+        morphD = D;
+        const h = (D * 0.125).toFixed(1) + "px", r = (D / 2).toFixed(1) + "px";
+        const circle = `inset(0px ${h} round ${r})`;
+        /* ONE CONTINUOUS MOTION (owner, 2026-12-08: "it has a hiccup during the morph, make it genuinly super smooth").
+           The old version held the shape still for the first 30% while he faded, then started the opening at full
+           speed: a pause, then a jump. Now the shape and the crossfade are separate animations on one clock:
+           - the shape: his circle to the meme's rectangle in ONE ease-in-out (slow start, fast middle, soft landing),
+             starting the moment he starts to fade, so its speed never jumps;
+           - the crossfade: the meme in and him out over the first 40%, on a matching ease, so while they overlap the
+             meme is still almost exactly his circle.
+           Both on their own compositor-friendly layer (will-change), 640ms in, ~430ms back (1.5x, from wherever it is). */
+        const DUR = 640, EASE = "cubic-bezier(.45, 0, .2, 1)";
+        memeG.style.willChange = "opacity, clip-path"; guyEl.style.willChange = "opacity";
+        mAnim = memeG.animate([{ clipPath: circle }, { clipPath: "inset(0px 0px round 0px)" }], { duration: DUR, easing: EASE, fill: "both" });
+        fAnim = memeG.animate([{ opacity: 0, easing: "cubic-bezier(.33, 0, .2, 1)" }, { opacity: 1, offset: 0.4 }, { opacity: 1 }], { duration: DUR, fill: "both" });
+        gAnim = guyEl.animate([{ opacity: 1, easing: "cubic-bezier(.33, 0, .2, 1)" }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: DUR, fill: "both" });
+        [mAnim, fAnim, gAnim].forEach((a) => { a.pause(); a.currentTime = 0; });
+      }
+    }
+    if (!mAnim) return;
+    [mAnim, fAnim, gAnim].forEach((a) => { a.updatePlaybackRate(on ? 1 : -1.5); a.play(); });
+  };
+  addEventListener("resize", () => { if (mAnim && !memeEl && mAnim.playState !== "running") { mAnim.cancel(); fAnim.cancel(); gAnim.cancel(); mAnim = fAnim = gAnim = null; } }, { passive: true });
+  const hideMeme = () => { if (!memeEl) return; morph(false); memeEl = null; holdWord(); };
+  const showMeme = () => {
+    if (memeEl) return;
+    // the visitor got to the invite clip before its one go (a hover, a tap, the pop-up): theirs, moving, and no go after
+    if (officeStep === 0 && pick && memeG) { officeStep = 2; memeG.src = pick.moving; }
+    memeEl = memeG; morph(true); holdWord();
+  };
+  /* THE JOIN POP-UP (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of a new
+     page", "have the lynxr that is the main one ... move the left or right so that the reation is there but below the
+     popup", then mockup A, "this good"). While the queue card is up over the landing (body.gate-on.wl-page; app.css THE
+     JOIN POP-UP), he stays the meme (popOn() in deskOn) and moves out from under the card, on the page, beneath its
+     layer: beside it on a computer, on the side the meme faces (WHICH WAY IT FACES, above; facing the camera, the left),
+     scaled up to as much as the room allows (up to 260px wide); above it, where he stood, on a phone, where the card is
+     a full-width sheet from the bottom with no room beside it; above it too on a window too narrow for the side.
+     Tapping invite a friend (home.js inviteNow sends lynxr:invited) turns him into IShowSpeed's "wow". Closing plays it
+     all back: he moves home, turns back into himself, and the meme returns to this visit's pick. The move is its own
+     animation (translate and scale), separate from the morph's (opacity and clip-path); reduced motion jumps there. */
+  const SPEED_MOVING = "/assets/landing/reaction-speed-wow.webp", SPEED_STILL = "/assets/landing/reaction-speed.webp";
+  let popWas = false, moveA = [], speedOn = false, rejoin = false;
+  const card = () => document.querySelector("#gate > .gate-card");
+  const moveTo = (dx, dy, sc, byDy, dur = 560) => {
+    const old = moveA;
+    moveA = [[guyEl, dx, dy, sc], [memeG, dx, dy, sc], [memeBy, dx, byDy, 1]].filter(([e]) => e).map(([e, x, y, k]) => {
+      const cs = getComputedStyle(e);
+      return e.animate([{ translate: cs.translate === "none" ? "0px 0px" : cs.translate, scale: cs.scale === "none" ? "1" : cs.scale },
+        { translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`, scale: String(k) }],
+        { duration: calm.matches ? 0 : dur, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "forwards" });
+    });
+    old.forEach((a) => a.cancel());
+    return moveA;
+  };
+  const facing = () => (speedOn ? "left" : pick && FACE_L.has(pick.id) ? "left" : pick && FACE_R.has(pick.id) ? "right" : "");
+  let placedRight = false;
+  const popPlace = (dur) => {
+    const c = card();
+    if (!popOn() || !c || !guyEl || !memeG || !oneIn) return;
+    const { x, y, D } = guyBox(), o = oneIn.getBoundingClientRect();
+    const gx = o.left + x + D / 2, gy = o.top + y + D / 2;          // his centre at home
+    const W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight;
+    const sheet = W <= 640;
+    const cl = (W - cw) / 2, ct = sheet ? H - ch : Math.max(24, (H - ch) / 2);   // the card's box once it has settled
+    const room = cl - 24;                                           // beside it, less the page edge
+    const gap = Math.min(64, Math.max(20, room * 0.2)), mw = Math.min(260, room - gap);
+    let tx, ty, sc;
+    placedRight = false;
+    if (!sheet && mw >= 90) {                                       // beside it, on the side it faces
+      sc = mw / (D * 1.25);
+      placedRight = facing() === "left";
+      tx = placedRight ? cl + cw + gap + mw / 2 : cl - gap - mw / 2;
+      ty = ct + ch / 2;
+    } else {
+      const room = ct - 28 - 72;                                    // above the card, under the bar and the live pill
+      sc = Math.max(0.6, Math.min(1.5, room / D));
+      tx = W / 2;
+      ty = ct - 28 - (D * sc) / 2;
+    }
+    moveTo(tx - gx, ty - gy, sc, ty - (D * sc) / 2 - (o.top + y), dur);
+  };
+  const speedSwap = () => {
+    if (!popOn() || speedOn || !memeG) return;
+    speedOn = true;
+    const src = calm.matches ? SPEED_STILL : SPEED_MOVING, pre = new Image();
+    pre.src = src;
+    const swap = () => {
+      if (!popOn()) return;
+      const was = placedRight;
+      memeG.src = src;
+      if (memeBy) memeBy.hidden = true;                             // our own file, not a GIPHY pick: no credit
+      popPlace(0);                                                  // Speed faces left: over to the card's right if not there
+      if (!calm.matches) memeG.animate([{ opacity: was === placedRight ? 0.25 : 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    };
+    (pre.decode ? pre.decode() : Promise.resolve()).then(swap, swap);
+  };
+  const popSync = () => {
+    const up = popOn();
+    if (up === popWas) return;
+    popWas = up;
+    // a pop-up: the page behind it takes no focus or clicks while it is up (its words are hidden, its bar faded)
+    for (const n of [document.querySelector(".lp-bar"), $("lp-main")]) n?.toggleAttribute("inert", up);
+    if (up) {
+      showMeme();
+      requestAnimationFrame(() => popPlace());
+      return;
+    }
+    const back = moveTo(0, 0, 1, 0);
+    hideMeme();
+    if (rejoin) {                                                   // "use a different email": the field, empty and ready
+      rejoin = false;
+      const f = $("lp-join"), i = $("lp-email"), d = $("lp-join-done");
+      f?.classList.remove("is-done");
+      if (d) d.hidden = true;
+      if (i) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); requestAnimationFrame(() => i.focus()); }
+    }
+    Promise.all(back.map((a) => a.finished.catch(() => {}))).then(() => { if (!popOn()) { back.forEach((a) => a.cancel()); } });
+    if (speedOn) { speedOn = false; setTimeout(() => { if (!popOn()) memeSrc(); }, 480); }
+  };
+  if (guyEl && memeG && oneIn) {
+    new MutationObserver(popSync).observe(body, { attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", () => { if (popOn()) popPlace(); }, { passive: true });
+    // the card grows when a line is added (the link to press and hold, a message): he moves with it, never under it
+    if (card() && typeof ResizeObserver === "function") new ResizeObserver(() => { if (popOn()) popPlace(); }).observe(card());
+    document.addEventListener("lynxr:invited", speedSwap);
+    document.addEventListener("lynxr:rejoin", () => { rejoin = true; });
+    popSync();                                                      // a kept spot can open the pop-up before this runs
+  }
+  // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): fetched once the page has loaded, decoded off-screen,
+  // then swapped in while he is himself, never mid-morph. Two tries (a GIF can be removed or re-rated), then Luffy.
+  const swapIn = () => {
+    if (memeEl || (mAnim && mAnim.playState === "running")) { setTimeout(swapIn, 600); return; }
+    memeSrc();
+  };
+  // one GIPHY lookup: { moving, still, id } once decoded, "limit" when over the hourly limit, else null
+  const fetchPick = async (id, withStill = false) => {
+    try {
+      const r = await fetch(`https://api.giphy.com/v1/gifs/${id}?api_key=${encodeURIComponent(GIPHY_KEY)}&rating=pg`,
+        { credentials: "omit", referrerPolicy: "no-referrer" });
+      if (r.status === 429) return "limit";             // over the rate limit: Luffy for this visit
+      if (!r.ok) return null;                          // removed, or re-rated above pg
+      const dat = (await r.json()).data || {}, im = dat.images || {};
+      // 200px tall is enough at 1x; sharp screens get the original when it is small (Luffy is 230KB)
+      const o = im.original || {}, fh = im.fixed_height || {};
+      const big = devicePixelRatio > 1.5 && o.webp && +o.webp_size > 0 && +o.webp_size <= 800000;
+      const moving = big ? o.webp : (fh.webp || fh.url);
+      const still = ((big ? im.original_still : im.fixed_height_still) || {}).url;
+      if (!moving || !still) return null;
+      const load = (src) => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = src; return im.decode(); };
+      // withStill: the first frame too, side by side (the invite's one go starts on it, THE INVITE MORPH, ONCE)
+      await Promise.all([load(calm.matches ? still : moving), withStill && !calm.matches ? load(still) : null]);
+      return { moving, still, id: dat.id || id };   // the id GIPHY sent back (WHICH WAY IT FACES)
+    } catch (_) { return null; }                       // network, CSP or decode failure
+  };
+  /* THE INVITE MORPH, ONCE (owner, 2026-12-08: "the one where the lynxr morphs into the michael scott", "just say its
+     powered by giphy somewhere"; then 2026-12-09: "have the michael scott loop once and then from there have it be like
+     the main landing page where it comes up when someone hovers or clicks"). A friend arriving on a working invite link
+     (body.wl-invite-ok, set by WL_UI.banner) gets The Office's "Happy Season 5" GIF as this visit's pick, live from
+     GIPHY like every other pick and never copied. ON LOAD, ONE SEQUENCE (owner, 2026-12-09: "have the one loop happen
+     as soon as it loads as in its like a smooth invit sticker pops up and then it morphs into michael scott. and then
+     back to normal like the main ladning"): the sticky note pops on (app.css, 0.2 s in, 0.5 s), and the moment it has
+     settled the guy morphs into the clip. The clip is asked for as soon as the invite is known (the class change), not
+     after the page's load event, with its first frame decoded alongside, so it is normally ready before the note
+     settles; if it is late, the morph starts the moment it is ready. The clip PLAYS ONCE (owner, 2026-12-09: "on laod
+     have the michael scott loop happen ONCE"; it is 16 frames, 1.12 s,
+     and the old 2.6 s hold showed it about three times, starting mid-gesture): until then the element holds GIPHY's
+     still (the first frame), because an animated image keeps running while it is on the page, even unseen; he morphs
+     into that still (640ms), the moving clip goes in the moment he is fully open, so it starts from its first frame, and
+     he turns back as it ends (the 427ms morph back covers its last frames). "powered by GIPHY" shows over it (morph
+     above). After that it is the main landing: the clip comes back only when the email field is hovered, clicked or
+     tapped into, or the join pop-up is up (deskSync, popSync), moving and looping as long as it is held. At every width,
+     so phones see it once too. If the visitor gets there first (showMeme), the clip is theirs and the one go is
+     dropped; it waits while the tab is hidden. Off under reduced motion; if GIPHY does not answer, he stays himself. */
+  const OFFICE_ID = "cXblnKXr2BQOaYnTni", OFFICE_PLAY = 1120;     // one play of it: 16 frames, measured 2026-12-09
+  const MORPH_IN = 640, MORPH_BACK = 427;                         // the morph's own timings (640ms in, back at 1.5x)
+  // the clip held at full size, from its first moving frame until he starts turning back (owner, 2026-12-09: "have the
+  // totla gif time be 1.3 seconds", then "still too short" of 1.3 s that counted the turn back too). It plays 1.12 s, so
+  // its first frames start again just before he turns back.
+  const OFFICE_HOLD = 1300;
+  const officeWanted = () => body.classList.contains("wl-invite-ok");
+  const officeOn = () => officeWanted() && !!pick && pick.id === OFFICE_ID && !calm.matches;
+  let officeAsked = false, loopT = 0;
+  const loopFlip = () => {
+    loopT = 0;
+    if (officeStep !== 0 || !officeOn()) return;
+    if (document.hidden || !memeG || memeG.src !== pick.still || !memeG.complete) { loopT = setTimeout(loopFlip, 100); return; }
+    officeStep = 1;
+    showMeme();
+    setTimeout(() => { if (officeStep === 1 && memeEl) memeG.src = pick.moving; }, MORPH_IN);   // fully open: from frame one
+    setTimeout(() => {
+      if (officeStep !== 1) return;
+      officeStep = 2;
+      if (memeG.src !== pick.moving) memeG.src = pick.moving;       // (a hover that ended early sent him back already)
+      if (memeEl && !deskOn()) hideMeme();                           // a visitor on the field keeps it, as on the landing
+    }, MORPH_IN + OFFICE_HOLD);
+  };
+  // the note's pop has settled (or there is no pop: no note, reduced motion, already done)
+  const noteSettled = () => {
+    const n = $("lp-sticky");
+    const a = n && !n.hidden && n.getAnimations ? n.getAnimations().find((x) => x.animationName === "lp-sticky-in") : null;
+    return a ? a.finished.then(() => {}, () => {}) : Promise.resolve();
+  };
+  const loopKick = () => {
+    clearTimeout(loopT); loopT = 0;
+    if (!officeOn()) return;
+    noteSettled().then(() => { if (officeStep === 0) loopT = setTimeout(loopFlip, 80); });   // a breath, then the morph
+  };
+  const loadOffice = async () => {
+    if (officeAsked || !GIPHY_KEY || !memeG) return;
+    officeAsked = true;
+    const p = await fetchPick(OFFICE_ID, true);
+    if (!p || p === "limit") return;
+    pick = p;
+    // its one go plays from the first frame: the still waits in the element until then (THE INVITE MORPH, ONCE, above).
+    // Reduced motion, or a meme already up (the visitor got there first): the usual swap and no go.
+    if (calm.matches || memeEl || (mAnim && mAnim.playState === "running")) { swapIn(); return; }
+    memeG.src = pick.still;
+    if (memeG.decode) memeG.decode().catch(() => {});
+    if (memeBy) memeBy.hidden = false;
+    officeStep = 0;
+    loopKick();
+  };
+  // the random GIPHY pick (A DIFFERENT ONE EVERY VISIT, above): two tries (a GIF can be removed or re-rated), then Luffy
+  const loadPick = async () => {
+    if (!GIPHY_KEY || !memeG || !GIPHY_IDS.length) return;
+    if (officeWanted()) { loadOffice(); return; }
+    const ids = GIPHY_IDS.slice();
+    for (let tries = 0; tries < 2 && ids.length; tries++) {
+      const p = await fetchPick(ids.splice(Math.floor(Math.random() * ids.length), 1)[0]);
+      if (p === "limit") return;
+      if (!p) continue;
+      if (officeWanted()) { loadOffice(); return; }  // the invite banner arrived meanwhile: the Office clip wins
+      pick = p; swapIn(); return;
+    }
+  };
+  // the invite is known (WL_UI.banner sets the class, at DOMContentLoaded): ask for the clip right then, not at load
+  new MutationObserver(() => { if (officeWanted() && !officeAsked) loadOffice(); })
+    .observe(body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") setTimeout(loadPick, 0);
+  else addEventListener("load", () => setTimeout(loadPick, 0), { once: true });
+  if (form && memeF) {
+    const deskSync = () => {
+      if (!fHov && !fFoc) body.classList.remove("lp-meme-x");
+      if (deskOn()) showMeme(); else hideMeme();
+      holdWord();
+    };
+    form.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { const w = deskOn(); fHov = true; deskSync(w); } });
+    form.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { fHov = false; deskSync(true); } });
+    form.addEventListener("focusin", () => { const w = deskOn(); fFoc = true; deskSync(w); });
+    form.addEventListener("focusout", (e) => { if (!form.contains(e.relatedTarget)) { fFoc = false; deskSync(true); } });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || popOn()) return;                   // with the pop-up up, Escape closes it (home.js popClose)
+      if (fHov || fFoc) body.classList.add("lp-meme-x");          // app.css hides the hover / focus meme until both leave
+      hideMeme(); holdWord();
+    });
+  }
+  /* Phones: no meme on its own any more (owner, 2026-12-08: "on mobile, dont show the meme morph untl i cliick on the
+     email input"). The once-after-2s-still morph and its touch/scroll watcher are gone; on a touch screen he turns into
+     the meme only when the email field takes focus (focusin above), and back when it loses it. */
+
+  /* ---- 3b. the growing blank (owner, 2026-12-08, on the fill-in-the-blank mockups: "There's too much dead space in
+     between the email and the right arrow ... When I type it in normally, that's how it should be for even autofill").
+     CSS `field-sizing: content` sized the blank to the browser's autofill PREVIEW and did not always shrink back, and
+     centred text then showed the extra on both sides. This sizes it exactly to what is in it (the address, or the
+     placeholder while empty), on every input, change, focus, blur, autofill and resize. INERT unless the page's CSS
+     opts in with `--lp-grow: 1` on #lp-email (the live pill field never does). */
+  if (input) {
+    const cv = document.createElement("canvas").getContext("2d");
+    const sizeBlank = () => {
+      const cs = getComputedStyle(input);
+      if (cs.getPropertyValue("--lp-grow").trim() !== "1") { if (input.style.width) input.style.width = ""; return; }
+      const empty = !input.value;
+      const pcs = empty ? getComputedStyle(input, "::placeholder") : cs;
+      let t = empty ? (input.placeholder || "") : input.value;
+      if (empty && pcs.textTransform === "lowercase") t = t.toLowerCase();
+      cv.font = `${pcs.fontStyle} ${pcs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const ls = parseFloat(cs.letterSpacing) || 0;
+      const box = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0);
+      input.style.width = Math.ceil(cv.measureText(t).width + ls * t.length + box + 2) + "px";
+    };
+    ["input", "change", "focus", "blur", "animationstart"].forEach((ev) => input.addEventListener(ev, sizeBlank));
+    addEventListener("resize", sizeBlank, { passive: true });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(sizeBlank);
+    sizeBlank();
+  }
+
+  /* ---- 3c. the live count (owner, 2026-12-08: "a pill with a red dot blinking and it saying waitlist: x people" ->
+     "creators", and "have these numbers load up like start from 1 and cout up to 214. this animation should be done in
+     1.2 seconds"). The REAL number, from the waitlist function's "count" action (everyone who joined and has not left,
+     cached there for a minute). Until that answers with a number (an older function says "unknown_action"), the pill
+     stays hidden: it never shows a made-up count. Its width is set for the final number first, so it never grows while
+     it counts; 1 -> n over 1.2s on an ease-out. Reduced motion: the number, no count. LIVE_MIN hides it below a floor
+     (1 = show any real count; raise it to hide a small early number). */
+  const live = $("lp-live"), liveN = $("lp-live-n"), liveW = $("lp-live-w"), liveSr = $("lp-live-sr");
+  const LIVE_MIN = 1;
+  const WLB = window.lynxrWaitlist;
+  if (live && liveN && WLB && typeof WLB.count === "function") {
+    WLB.count().then((r) => {
+      const n = r && typeof r.count === "number" && Number.isFinite(r.count) ? Math.floor(r.count) : NaN;
+      if (!(n >= LIVE_MIN)) return;
+      const word = n === 1 ? "creator" : "creators";
+      if (liveW) liveW.textContent = word;
+      if (liveSr) liveSr.textContent = `${n} ${word} on the waitlist`;
+      liveN.textContent = String(n);
+      live.hidden = false;
+      live.style.width = Math.ceil(live.getBoundingClientRect().width) + "px";
+      if (calm.matches || n < 2) return;
+      const t0 = performance.now(), DUR = 1200;
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / DUR), e = 1 - (1 - p) * (1 - p);   // ease-out (quad): lands on n near the end
+        liveN.textContent = String(Math.max(1, Math.round(1 + (n - 1) * e)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      liveN.textContent = "1";
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---- 4. the email field */
+  if (form && input && go && done && note && msg) {
+    let busy = false;
+    const say = (text, bad) => { msg.textContent = text; note.classList.toggle("has-msg", !!text); note.classList.toggle("is-bad", !!bad); };
+    const setBad = (on) => { form.classList.toggle("is-bad", on); if (on) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); };
+    const setBusy = (on) => {
+      busy = on; form.classList.toggle("is-busy", on); input.readOnly = on;
+      if (on) { form.setAttribute("aria-busy", "true"); go.setAttribute("aria-disabled", "true"); }
+      else { form.removeAttribute("aria-busy"); go.removeAttribute("aria-disabled"); }
+    };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();                                          // never a native submit (the CSP's form-action 'none' blocks one too)
+      if (busy || form.classList.contains("is-done")) return;
+      const v = input.value.trim();
+      if (!v) { setBad(true); say("Add your email first.", true); input.focus(); return; }
+      const W = window.lynxrWaitlist;
+      // the waitlist's words come through the bridge (this code is outside its wrapper); the literal is for no bridge at all
+      const trouble = () => say((W && W.says && W.says({ status: "trouble" })) || "The waitlist is having trouble right now. Try again in a minute.", true);
+      if (!W || typeof W.joinInline !== "function") { trouble(); return; }
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) W.haptic?.joinPress();   // looks like an address: an iPhone's one tick (home.js HAPTICS)
+      setBad(false); setBusy(true); say("Joining…");
+      let r = null;
+      try { r = await W.joinInline(v); } catch { r = null; } finally { setBusy(false); }
+      if (!r || !r.out) { trouble(); return; }                  // the unexpected
+      const s = r.out.status;
+      if (s === "bad_email") { setBad(true); say("That email doesn't look right. Check it and try again.", true); input.focus(); return; }
+      // the queue page is open; this is what Back shows. With the join pop-up up he stays the meme beside it (THE JOIN POP-UP
+      // puts him back when it closes); calling hideMeme() here turned him back into himself the moment it opened.
+      if (s === "new") { W.haptic?.win(); if (!popOn()) hideMeme(); input.value = ""; say(""); form.classList.add("is-done"); done.hidden = false; return; }
+      say(r.say || "");                                            // the card's own line
+      if (s === "account" && typeof showGate === "function") {     // ...and its way in: the sign-in card, this email in it
+        const signIn = document.createElement("button");
+        signIn.type = "button"; signIn.className = "linkish lp-join-signin"; signIn.textContent = "Sign in";
+        signIn.addEventListener("click", () => {
+          showGate("in");
+          const em = $("email"), pw = $("pw");
+          if (em) { em.value = v; em.dispatchEvent(new Event("input", { bubbles: true })); }
+          if (pw) requestAnimationFrame(() => pw.focus());
+        });
+        msg.append(" ", signIn);
+      }
+    });
+    input.addEventListener("input", () => { if (form.classList.contains("is-bad")) { setBad(false); say(""); } });
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => {   // a phone's keyboard: keep the field in view
+      if (document.activeElement !== input) return;
+      const r = form.getBoundingClientRect();
+      if (r.bottom + 48 > visualViewport.height || r.top < 0) form.scrollIntoView({ block: "center" });
+    });
+  }
+
+  /* ---- the loop: one requestAnimationFrame for both guys */
+  let raf = 0, idle = 0, last = 0;
+  const run = () => { if (!raf && !idle) raf = requestAnimationFrame(frame); };
+  function frame(now) {
+    raf = 0;
+    const live = [host, foot].filter((g) => g && g.el.isConnected);
+    if (!live.length) return;                                   // signed in: enterApp() removed #lp-main, so stop for good
+    if (document.hidden) { last = 0; return; }                  // visibilitychange starts it again
+    if (!live.some((g) => g.el.offsetWidth)) {                  // the sign-in or waitlist card covers the page
+      last = 0; idle = setTimeout(() => { idle = 0; run(); }, 500); return;
+    }
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
+    for (const g of live) {
+      if (!onScreen(g.el)) continue;
+      if (g === host) hostLooks(now); else footLooks(now);
+      blinks(g, now);
+      g.step(dt);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; run(); } });
+  if (host || foot) run();
 })();
 
 /* THE BLANK GROWS WITH WHAT'S TYPED (owner, 2026-11-26): 10ch empty, one ch per character after that, capped by CSS at

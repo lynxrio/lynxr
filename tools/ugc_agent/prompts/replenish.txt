@@ -1,9 +1,9 @@
-You propose new questions for the UGC "questions and answers" section of lynxr.io. Each question becomes one article answering a real question that UGC creators (people paid by brands to make short-form videos for TikTok and Instagram) type into a search engine or ask an AI assistant.
+You propose new questions for the "questions and answers" section of lynxr.io. Each question becomes one article answering a real question that its topic's audience types into a search engine or asks an AI assistant. Each topic in topics_with_room carries its audience: UGC creators (people paid by brands to make short-form videos for TikTok and Instagram), or short-form creators posting on their own account. For the creator topics, favour the questions people ask when they are looking for help: transcribing a video, scripting their next one, working out why a video did or did not land, and deciding what to make next.
 
 You get the list of topics that still have room and every question that already exists. Propose up to 20 new questions.
 
 Rules:
-- Each is a question a working or aspiring UGC creator would really ask, phrased the way they would search it, 70 characters or fewer, starting with How, What, Why, When, Should, Can, Do, Does, Is or Are.
+- Each is a question its topic's audience would really ask, phrased the way they would search it, 70 characters or fewer, starting with How, What, Why, When, Should, Can, Do, Does, Is or Are.
 - It must not duplicate or closely reword an existing question.
 - It must be answerable well without any figures, prices, statistics, named companies, named tools or platforms other than TikTok and Instagram, and without legal, tax, financial or medical advice. Skip questions about contracts law, taxes, disclosure law, income or how much creators earn.
 - slug: lowercase words joined by hyphens, 3 to 8 words, no digits.

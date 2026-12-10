@@ -4,9 +4,11 @@
 - A plain white circle with two black `^^` eyes. Full spec and assets: LOGO-HANDOFF.md.
 - **Colours, on every logo from here on (owner, 2026-11-25):** body soft white `#f2f2f0`, eyes near-black `#141414`.
   Black and white, just softened enough not to glare. No tint, no other colours. The wordmark beside him matches.
-- At rest he's still. He comes alive on hover, focus, tap, or while lynxr is working:
-  the circle melts into a soft blob, breathes, and the `^^` blink into `--`.
-- Core idea: **the eyes stay, the shape shifts.** The eyes never change; only the body does.
+- He is always a perfect circle, never a blob (owner, 2026-11-30: "make the logo not become a blob, just have it be
+  a circle"). He comes alive on hover, focus, tap, or while lynxr is working: the `^^` lift a touch and blink into `--`.
+- **Never give him a mouth** (owner, 2026-11-30: "dont add a mouth ever"). Any expression lives in the `^^` alone: they
+  can look toward something, or blink.
+- Core idea: **the circle stays, the eyes come alive.** The body never changes shape.
 - The logo is serious and black and white. The playfulness lives in the motion and the
   small interactions, not in loud colors or a mascot costume.
 

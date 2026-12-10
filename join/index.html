@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- /join/?c=CODE IS THE SHARE LINK (owner, 2026-11-21; plan ~/.claude/plans/waitlist-no-confirm.md, B6). A friend's
      "Invite a friend" text carries this URL, so the link preview in Messages is this page's own Open Graph card
-     ("you're invited to lynxr" + /og-invite-v2.png) instead of the homepage's. forward.js sends the visitor on to
+     ("you're invited to lynxr" + /og-invite-v3.png, the guy bouncing in it in Messages) instead of the homepage's. forward.js sends the visitor on to
      /?join=CODE at once, keeping every other query key and the #fragment; the landing then shows the friend's banner,
      whose name is looked up for the code (never put in this link). A bad or missing code goes to / plain. GitHub Pages
      is static, so the preview cannot carry the friend's name: that needs a server route. The meta refresh is the
@@ -20,17 +20,29 @@
 <meta property="og:title" content="you're invited to lynxr">
 <meta property="og:description" content="Join the waitlist with your friend's link. lynxr helps you make better videos, faster.">
 <meta property="og:url" content="https://lynxr.io/join/">
-<meta property="og:image" content="https://lynxr.io/og-invite-v2.png">
+<meta property="og:image" content="https://lynxr.io/og-invite-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="lynxr: you're invited">
+<!-- THE PREVIEW MOVES IN MESSAGES (owner, 2026-12-08, sending the og-invite-v3 bubble: "for right now make the imessage
+     bubble this but have the lynxr bounce and blink like its alive and excited"). Messages downloads a direct MP4 named by
+     og:video and plays it in the bubble (Apple TN3156); apps that don't keep og:image above, the same frame standing
+     still. og-invite-v6.mp4 is that frame with only the guy moving: three quick hops with a happy wiggle, then he lands
+     and blinks (tools/make_brand_assets.py --invite-video; 9.6 s, 93 KB). A new file name, never an overwrite, each time
+     it changes: Messages keeps a preview per URL. The GIPHY clip (The Office, id cXblnKXr2BQOaYnTni) was the bubble
+     before this and is one og:video swap back; it was only ever linked from GIPHY, never copied. -->
+<meta property="og:video" content="https://lynxr.io/og-invite-v6.mp4">
+<meta property="og:video:secure_url" content="https://lynxr.io/og-invite-v6.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="you're invited to lynxr">
 <meta name="twitter:description" content="Join the waitlist with your friend's link. lynxr helps you make better videos, faster.">
-<meta name="twitter:image" content="https://lynxr.io/og-invite-v2.png">
-<link rel="stylesheet" href="/app.css?v=20261129x">
-<script src="/theme.js?v=20261129x"></script>
-<script src="/join/forward.js?v=20261129x"></script>
+<meta name="twitter:image" content="https://lynxr.io/og-invite-v3.png">
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/join/forward.js?v=20261209g"></script>
 <meta http-equiv="refresh" content="3; url=/">
 </head>
 <body class="night">

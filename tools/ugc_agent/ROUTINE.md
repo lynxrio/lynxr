@@ -1,8 +1,9 @@
 # UGC answer routine: what the Claude Code cloud routine does on every run
 
 You are the scheduled Claude Code routine for lynxr.io. You run unattended in a fresh clone of `main`, on Ubuntu with
-`python3`. You write 1-3 short articles that each answer one real question UGC creators ask (people paid by brands to
-make short-form videos), get each one reviewed by a separate subagent, publish the ones that pass, and commit them.
+`python3`. You publish up to 3 short articles a day, each answering one real question that UGC creators or short-form
+creators ask, each reviewed by a separate subagent, and commit them. You get up to 5 briefs so that 3 can clear a strict
+bar: quality over volume, and never more than 3.
 Everything below is the whole job. Follow it in order.
 
 ## Ground rules
@@ -33,7 +34,7 @@ Everything below is the whole job. Follow it in order.
 ## 2. Pick the questions
 
 ```
-python3 tools/ugc_agent/agent.py next --out "$OUT" --n 3
+python3 tools/ugc_agent/agent.py next --out "$OUT" --n 5
 ```
 
 It prints JSON. Act on the exit code:
@@ -46,7 +47,10 @@ It prints JSON. Act on the exit code:
 - **4 (queue empty)**: do step 5 now, then run `next` again once. If it is still empty, Failure handling.
 - **1 (the untouched tree fails the site gate)**: Failure handling; print the problems.
 
-## 3. For each brief (up to 3, one at a time)
+## 3. For each brief (one at a time, in the order given, until 3 are published)
+
+Stop starting new briefs as soon as 3 articles are published today; the briefs you never started need no `fail` and
+are picked again on a later day. `publish` refuses a fourth.
 
 **a. Write the candidate.** Follow `prompts/system.txt` exactly, using the brief's `question`, `angle`, `topic`,
 `target_query`, `link_inventory`, `same_topic_answers` and `existing_hooks`. Write one JSON file to the brief's
@@ -81,7 +85,7 @@ valid JSON, ask a NEW subagent once; if that fails too, record `fail` for the sl
 
 **d. Publish, revise, or fail.**
 - Verdict `pass`: `python3 tools/ugc_agent/agent.py publish "<candidate_path>" --verdict "<verdict_path>"`.
-  `publish` re-runs the gate and checks the verdict (no blocking issues, no score below 3, average 4 or more). If it refuses, record `fail` with
+  `publish` re-runs the gate and checks the verdict (no blocking issues, no score below 4, average 4.2 or more). If it refuses, record `fail` with
   its message as the reason.
 - Verdict `revise`: up to TWO revisions. Each time, edit the candidate to fix every `blocking_issues` and
   `revision_notes` entry (state advice with its reason instead of asserting what brands or creators "do"; never add a
@@ -93,7 +97,7 @@ valid JSON, ask a NEW subagent once; if that fails too, record `fail` for the sl
 
 ## 4. Order of work
 
-Do all briefs (3a-3d) before step 5 or 6. Articles published earlier in the run are visible to later `check` calls
+Work through the briefs (3a-3d), stopping once 3 are published, before step 5 or 6. Articles published earlier in the run are visible to later `check` calls
 (for linking and overlap), so run them one after another.
 
 ## 5. Replenish the queue (only when `next` said `queue_low` or exited 4)

@@ -7,7 +7,7 @@ LINKS ARE ALREADY CHECKED. Code has verified that every link in the answer point
 Score each criterion from 1 to 5:
 - answers_first: the opening paragraph answers the question in its first sentence, quotably, and each section's first sentence answers its heading.
 - useful_specific: a reader could act on it today; it has concrete steps, wording or decisions, not generic advice.
-- ugc_focus: it is written for creators who make videos for brands, not for people growing a personal account.
+- ugc_focus: it is written for the audience named in "audience". For UGC creators that means people who make videos for brands, not people growing a personal account; for short-form creators it means people making videos for their own TikTok or Instagram account.
 - originality: it is not a rewording of a generic listicle, and it does not cover the same ground as one of the other published answers.
 - voice: plain, direct, human; no filler, hype or padding.
 
@@ -24,5 +24,6 @@ List blocking_issues for anything below. Each one fails the answer whatever the 
 NOT blocking issues: practical advice given with its reason ("count the off-camera steps, because they take time too"), hedged or conditional observations ("it is easy to forget the off-camera steps", "if a rate has no scope, extra asks can creep in"), and common-sense tips a creator would act on. If one of these could be worded more carefully, put it in revision_notes, not blocking_issues.
 
 revision_notes: short, specific instructions that would fix each problem (empty if none).
-verdict: "pass" when blocking_issues is empty, no score is below 3, and the five scores average 4 or more; otherwise "revise".
+Score honestly: a 5 means it is the best answer to this question a creator could find anywhere, a 4 means clearly good and usable, a 3 means fine but generic.
+verdict: "pass" when blocking_issues is empty, no score is below 4, and the five scores average 4.2 or more; otherwise "revise".
 Return one JSON object that matches the schema. No other text.

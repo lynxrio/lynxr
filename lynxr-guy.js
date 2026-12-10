@@ -1,6 +1,8 @@
 /* lynxr-guy.js: the logo kit's web/lynxr-guy.js (owner, 2026-11-23; ~/Lynxr-redesign/logo-kit-v2/lynxr-logo-kit/),
    copied by /Users/junsahwang/Lynxr-redesign/tools/guy_swap.py with the three marked lynxr patches. Do not edit by hand: change the kit or the
-   script. Loaded with defer on every page that has a guy. */
+   script. Loaded with defer on every page that has a guy.
+   EXCEPT patch 4 (2026-11-30, by hand: guy_swap.py is a finished one-off migration): NO BLOB. The guy is always the
+   circle (owner: "make the logo not become a blob, just have it be a circle"). Never paste the kit script over this. */
 /* lynxr guy — smooth circle -> blob morph. No dependencies, ~3 KB.
    Include once (defer). Every .lx-guy on the page wakes up on hover, keyboard focus, press/tap,
    or while it has the .is-active class (add/remove it from your own code, e.g. while a script
@@ -48,20 +50,15 @@
         if (eyes) eyes.setAttribute('transform', 'translate(0 0)');
         el.classList.remove('is-awake'); return;
       }
-      var t = Math.max(0, (now - T0) / 1000), w = wake * wake * (3 - 2 * wake);
-      // lynxr patch 3 of 3: the first frame's timestamp can precede T0 (the script's own load time) when a guy is
-      // bound already awake (patch 2), which made t negative, loopPts() read S.keys[-1] and the loop die with a
-      // TypeError. Found 2026-11-23 on 404.html; a user-woken guy can never hit it.
-      var blob = reduce ? S.keys[0] : loopPts(t);
-      var br = reduce ? 0 : ((1 - Math.cos(2 * Math.PI * t / 4.2)) / 2) * w;
-      var sx = 1 + 0.035 * br, sy = 1 + 0.045 * br;
-      var pts = S.rest.map(function (p, i) {
-        var x = p[0] + (blob[i][0] - p[0]) * w, y = p[1] + (blob[i][1] - p[1]) * w;
-        return [200 + (x - 200) * sx, 216 + (y - 216) * sy];
-      });
-      body.setAttribute('d', toPath(pts));
-      if (eyes) eyes.setAttribute('transform', 'translate(0 ' + (-6 * w - 3 * br).toFixed(2) + ')');
+      var w = wake * wake * (3 - 2 * wake);
+      // lynxr patch 4 (owner, 2026-11-30: "make the logo not become a blob, just have it be a circle"): the outline
+      // never leaves the circle and never breathes. Awake only lifts the eyes a touch and lets them blink (.is-awake,
+      // app.css lx-guy-blink). Patch 3 (a negative t before T0) is moot now that no blob frame is computed; loopPts,
+      // toPath and S stay unused so the kit's data is still here if the owner ever wants the morph back.
+      body.setAttribute('d', REST_D);
+      if (eyes) eyes.setAttribute('transform', 'translate(0 ' + (-6 * w).toFixed(2) + ')');
       el.classList.toggle('is-awake', wake > 0.25);
+      if (wake === target) { raf = 0; return; }   // settled: nothing moves until sync() changes the target
       raf = requestAnimationFrame(frame);
     }
 
