@@ -30,7 +30,7 @@ final class DeviceStudioTests: XCTestCase {
     }
   }
   func tap(_ label: String) {
-    if ["Creator projects", "Format Library", "New script"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
+    if ["Creator projects", "Format Library", "New script", "Prepared Formats"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
     if label.hasPrefix("script-"), !app.buttons[label].exists, app.buttons["All videos"].exists { app.buttons["All videos"].tap() }
     let button = app.buttons[label].firstMatch
     XCTAssertTrue(button.waitForExistence(timeout: 20), label)
@@ -227,7 +227,7 @@ final class InterfaceReviewTests: XCTestCase {
   }
   func tap(_ id: String) {
     dismissPasswordPrompt()
-    if ["Creator projects", "Format Library", "New script"].contains(id), !app.buttons[id].exists, app.buttons["Menu"].exists { tap("Menu") }
+    if ["Creator projects", "Format Library", "New script", "Prepared Formats"].contains(id), !app.buttons[id].exists, app.buttons["Menu"].exists { tap("Menu") }
     let b = app.buttons[id].firstMatch
     XCTAssertTrue(b.waitForExistence(timeout: 20), id)
     // Password sheets and native modal dismissals finish after element existence.
@@ -243,6 +243,27 @@ final class InterfaceReviewTests: XCTestCase {
   func shot(_ name: String) {
     let a = XCTAttachment(screenshot: app.screenshot()); a.name = name
     a.lifetime = .keepAlways; add(a)
+  }
+  func testHistoricalPreparationToStudio() {
+    app.launch()
+    if app.buttons["Account"].waitForExistence(timeout: 3) { tap("Account"); tap("Sign out") }
+    XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 20))
+    app.textFields["Email"].tap(); for c in "ios-local@example.invalid" { app.textFields["Email"].typeText(String(c)) }
+    app.secureTextFields["Password"].tap(); for c in "LynxrLocalOnly42!" { app.secureTextFields["Password"].typeText(String(c)) }; app.secureTextFields["Password"].typeText("\n")
+    XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 30))
+    tap("Prepared Formats")
+    let loaded = app.staticTexts["historical-preparations"].waitForExistence(timeout: 20)
+    shot("01 Research preparations")
+    XCTAssertTrue(loaded)
+    tap("Review your script")
+    XCTAssertTrue(app.textViews["Authored hook"].waitForExistence(timeout: 15))
+    shot("02 Authored research script")
+    tap("Continue to Creator Studio")
+    XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 30))
+    shot("03 Research script in Creator Studio")
+    tap("record-shot")
+    XCTAssertTrue(app.buttons["Record take"].waitForExistence(timeout: 20))
+    shot("04 Research script recorder controls")
   }
   func testInterfaceAndExistingAccountFlow() {
     app.launch()

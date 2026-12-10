@@ -1,3 +1,4 @@
+import { researchEnabled } from '../../src/historical-preparations';
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Image, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -30,7 +31,7 @@ export default function Home() {
     if (Platform.OS === 'ios' && menu) { afterDismiss.current = action || null; setMenu(false); }
     else { setMenu(false); action?.(); }
   }
-  function navigate(path: '/create' | '/projects' | '/formats' | '/settings') { closeMenu(() => router.push(path)); }
+  function navigate(path: '/create' | '/projects' | '/formats' | '/settings' | '/prepared-formats') { closeMenu(() => router.push(path)); }
   function review() {
     try { const canonical = videoUrl(url); setUrlError(null); router.push({ pathname: '/create', params: { url: canonical, brand: selected?.id || '' } }); }
     catch (e) { setUrlError((e as Error).message); }
@@ -101,6 +102,7 @@ export default function Home() {
             {nav('Add a brand', () => closeMenu(() => router.push({ pathname: '/create', params: { addBrand: '1' } })))}
             <View style={[styles.divider, { marginVertical: 14 }]} />
             {nav('Format Library', () => navigate('/formats'))}
+            {researchEnabled(process.env.EXPO_PUBLIC_LOCAL_TEST, process.env.EXPO_PUBLIC_SUPABASE_URL) && nav('Prepared Formats', () => navigate('/prepared-formats'))}
             {nav('Creator projects', () => navigate('/projects'))}
           </ScrollView>
           <View style={{ padding: 12, borderTopWidth: 1, borderColor: color.edge }}>{nav('Settings', () => navigate('/settings'))}</View>
