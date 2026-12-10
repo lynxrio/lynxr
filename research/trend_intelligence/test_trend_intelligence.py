@@ -517,3 +517,79 @@ class TestSourceFidelityAndApifyAdapter(unittest.TestCase):
         yt_row = normalize_youtube({"id": "yt_real_1"})
         self.assertEqual(yt_row["published_at"], "")
         self.assertEqual(yt_row["temporal_confidence"], "unknown")
+
+
+class TestOfficialProviderAdapters(unittest.TestCase):
+    def test_tiktok_instagram_youtube_official_adapters_feed_fusion(self) -> None:
+        from research.trend_intelligence.fusion_engine import MultimodalFusionEngine
+        from research.trend_intelligence.official_providers import (
+            InstagramOfficialAdapter,
+            TikTokOfficialAdapter,
+            YouTubeOfficialAdapter,
+            ingest_official_records,
+        )
+
+        tt_rec = TikTokOfficialAdapter().normalize_video(
+            {
+                "item_id": "tt_off_1",
+                "create_time": 1796119200,
+                "caption": "Official TT video",
+                "video_views": 25000,
+                "likes": 1800,
+                "share_url": "https://www.tiktok.com/@c/video/tt_off_1",
+                "music_info": {
+                    "id": "tt_snd_42",
+                    "title": "Yacht Club",
+                    "author": "Artist Y",
+                    "is_original": False,
+                    "play_url": "https://music.tiktok.com/tt_snd_42.mp3",
+                },
+            },
+            creator_id="creator_tt_1",
+            niche="skincare",
+        )
+        ig_rec = InstagramOfficialAdapter().normalize_media(
+            {
+                "id": "1790001",
+                "shortcode": "IG_SC_1",
+                "timestamp": "2026-12-03T15:00:00+0000",
+                "caption": "Official IG reel",
+                "plays": 14000,
+                "like_count": 900,
+                "permalink": "https://www.instagram.com/reel/IG_SC_1/",
+            },
+            creator_id="creator_ig_1",
+            niche="coffee",
+        )
+        yt_rec = YouTubeOfficialAdapter().normalize_video(
+            {
+                "id": "yt_off_1",
+                "snippet": {
+                    "publishedAt": "2026-12-04T08:30:00Z",
+                    "channelId": "UC_123",
+                    "title": "Official YT Short",
+                },
+                "statistics": {"viewCount": "31000", "likeCount": "2100"},
+            },
+            niche="tech",
+        )
+
+        self.assertEqual(tt_rec.temporal_confidence, "exact_source_timestamp")
+        self.assertEqual(tt_rec.music_id, "tt_snd_42")
+        self.assertEqual(tt_rec.transcript, "")
+
+        self.assertEqual(ig_rec.video_id, "IG_SC_1")
+        self.assertEqual(ig_rec.temporal_confidence, "exact_source_timestamp")
+        self.assertEqual(ig_rec.music_id, "")
+
+        self.assertEqual(yt_rec.video_id, "yt_off_1")
+        self.assertEqual(yt_rec.published_at, "2026-12-04T08:30:00Z")
+        self.assertEqual(yt_rec.views, 31000)
+
+        engine = MultimodalFusionEngine()
+        profiles = ingest_official_records([tt_rec, ig_rec, yt_rec], engine)
+        self.assertEqual(len(profiles), 3)
+        self.assertEqual(profiles[0].audio.identity_tier, "platform_sound_id")
+        self.assertEqual(profiles[0].audio.platform_sound_id, "tiktok:tt_snd_42")
+        self.assertEqual(profiles[1].audio.identity_tier, "unresolved")
+        self.assertEqual(profiles[2].audio.identity_tier, "unresolved")
