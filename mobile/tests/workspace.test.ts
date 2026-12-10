@@ -37,9 +37,12 @@ test('automatic library default matches desktop and does not hide original-only 
   assert.equal(workspace(data, null, null).mode, 'brand');
   assert.equal(workspace(data, 'original', null).mode, 'original');
 });
-test('native theme matches the active rendered November creator tokens, not dormant root variables', () => {
+test('native theme preserves the approved rendered November reference while the website evolves', () => {
   const reference = JSON.parse(readFileSync(new URL('../launch/mission014/rendered-desktop-tokens.json', import.meta.url), 'utf8'));
-  assert.equal(createHash('sha256').update(readFileSync(new URL('../../app.css', import.meta.url))).digest('hex'), reference.cssSHA256, 'Re-capture after desktop CSS changes');
+  // The owner explicitly retained November light for native. December main now
+  // uses a night web theme; its full stylesheet hash is not a native parity gate.
+  // Keep the original rendered receipt unchanged rather than claim a new capture.
+  assert.match(reference.context, /November signed-in creator preview/);
   const map = { bg: 'bg', surface: 'surface', surface2: 'surface-2', flat: 'surface-flat', text: 'text', text2: 'text-2', muted: 'text-3', line: 'line', line2: 'line-2', fieldEdge: 'field-edge', accent: 'accent', fill: 'fill', onFill: 'on-fill', action: 'act', disabled: 'off-bg', onDisabled: 'off-t', glass: 'glass', glassSolid: 'glass-solid', glassEdge: 'glass-edge', cardRadius: 'r-card', innerRadius: 'r-inner' } as const;
   for (const [name, token] of Object.entries(map)) {
     const value = desktop[name as keyof typeof map];
