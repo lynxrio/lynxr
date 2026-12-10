@@ -142,7 +142,7 @@ class OllamaEmbedder:
 
     def __init__(
         self,
-        model: str = "gemma3:270m",
+        model: str = "nomic-embed-text",
         base_url: str = "http://localhost:11434",
         cache_path: Optional[Path] = None,
         timeout_sec: float = 10.0,

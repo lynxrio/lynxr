@@ -27,11 +27,11 @@ def main() -> None:
         ollama_res, _ = run_modality_evaluation(
             videos,
             mode="transcript",
-            similarity_threshold=0.55,
-            embedder=OllamaEmbedder(model="gemma3:270m"),
+            similarity_threshold=0.65,
+            embedder=OllamaEmbedder(model="nomic-embed-text"),
         )
         ollama_dict = asdict(ollama_res)
-        ollama_dict["name"] = "transcript_ollama_gemma3_270m"
+        ollama_dict["name"] = "transcript_ollama_nomic_embed_text"
         eval_results.append(ollama_dict)
     except Exception:
         pass
