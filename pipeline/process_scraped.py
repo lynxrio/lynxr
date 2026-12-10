@@ -15,11 +15,21 @@ import sys
 from datetime import date
 from pathlib import Path
 
-DATA_DIR = Path(__file__).parent.parent / "data"
+ROOT = Path(__file__).parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from research.trend_intelligence.apify_adapter import _parse_source_timestamp
+from research.trend_intelligence.music_intelligence import extract_music_from_apify_item
+
+DATA_DIR = ROOT / "data"
 
 FIELDS = [
     "video_id", "creator", "platform", "title", "views", "likes", "comments",
-    "shares", "engagement_rate", "url", "uploaded_at", "source_hashtag",
+    "shares", "engagement_rate", "url", "uploaded_at",
+    "published_at", "temporal_confidence",
+    "music_id", "music_author", "music_original", "music_url", "platform_sound_id",
+    "source_hashtag",
 ]
 
 
@@ -42,6 +52,9 @@ def normalize_tiktok(item):
     likes = to_int(item.get("diggCount"))
     comments = to_int(item.get("commentCount"))
     shares = to_int(item.get("shareCount"))
+    pub_raw = item.get("createTimeISO") or item.get("createTime") or ""
+    published_at, temporal_confidence = _parse_source_timestamp(pub_raw)
+    music = extract_music_from_apify_item(item)
     return {
         "video_id": str(item.get("id") or ""),
         "creator": author.get("name") or author.get("nickName") or "",
@@ -54,6 +67,13 @@ def normalize_tiktok(item):
         "engagement_rate": engagement(views, likes, comments, shares),
         "url": item.get("webVideoUrl") or "",
         "uploaded_at": item.get("createTimeISO") or "",
+        "published_at": published_at,
+        "temporal_confidence": temporal_confidence,
+        "music_id": music["music_id"],
+        "music_author": music["music_author"],
+        "music_original": music["music_original"],
+        "music_url": music["music_url"],
+        "platform_sound_id": f"tiktok:{music['music_id']}" if music["music_id"] else "",
         "source_hashtag": item.get("_source_hashtag") or "",
     }
 
@@ -72,6 +92,11 @@ def normalize_instagram(item):
     # treat that (and any negative) as 0 so engagement_rate stays sane.
     likes = max(0, to_int(item.get("likesCount")))
     comments = max(0, to_int(item.get("commentsCount")))
+    pub_raw = item.get("timestamp") or item.get("takenAt") or ""
+    published_at, temporal_confidence = _parse_source_timestamp(pub_raw)
+    music_info = item.get("musicInfo") or item.get("audio") or {}
+    music_id = str(music_info.get("audio_id") or music_info.get("musicId") or "").strip()
+    music_author = str(music_info.get("artist_name") or music_info.get("musicAuthor") or "").strip()
     return {
         "video_id": str(item.get("id") or item.get("shortCode") or ""),
         "creator": item.get("ownerUsername") or "",
@@ -84,6 +109,13 @@ def normalize_instagram(item):
         "engagement_rate": engagement(views, likes, comments, 0),
         "url": item.get("url") or "",
         "uploaded_at": item.get("timestamp") or "",
+        "published_at": published_at,
+        "temporal_confidence": temporal_confidence,
+        "music_id": music_id,
+        "music_author": music_author,
+        "music_original": None,
+        "music_url": "",
+        "platform_sound_id": f"instagram:{music_id}" if music_id else "",
         "source_hashtag": item.get("_source_hashtag") or "",
     }
 
@@ -94,6 +126,8 @@ def normalize_youtube(item):
     views = to_int(item.get("viewCount"))
     likes = max(0, to_int(item.get("likes")))
     comments = max(0, to_int(item.get("commentsCount")))
+    pub_raw = item.get("date") or item.get("uploadDate") or ""
+    published_at, temporal_confidence = _parse_source_timestamp(pub_raw)
     return {
         "video_id": str(item.get("id") or ""),
         "creator": item.get("channelUsername") or item.get("channelName") or "",
@@ -106,6 +140,13 @@ def normalize_youtube(item):
         "engagement_rate": engagement(views, likes, comments, 0),
         "url": item.get("url") or "",
         "uploaded_at": item.get("date") or "",
+        "published_at": published_at,
+        "temporal_confidence": temporal_confidence,
+        "music_id": "",
+        "music_author": "",
+        "music_original": None,
+        "music_url": "",
+        "platform_sound_id": "",
         "source_hashtag": item.get("_source_hashtag") or "",
     }
 

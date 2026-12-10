@@ -458,3 +458,62 @@ class TestSourceFidelityAndApifyAdapter(unittest.TestCase):
         self.assertEqual(trends[0].identity_tier, "platform_sound_id")
         self.assertEqual(trends[0].acceleration_state, "accelerating")
         self.assertGreater(trends[0].adoption_rate_per_1k, 0.0)
+
+    def test_real_pipeline_scripts_preserve_music_and_timestamps(self) -> None:
+        import sys
+        from pathlib import Path
+
+        pipeline_dir = str(Path(__file__).resolve().parents[2] / "pipeline")
+        if pipeline_dir not in sys.path:
+            sys.path.insert(0, pipeline_dir)
+
+        from pipeline.export_supabase import SOURCE_FIDELITY_COLS
+        from pipeline.merge_data import MASTER_FIELDS
+        from pipeline.process_scraped import (
+            FIELDS,
+            normalize_instagram,
+            normalize_tiktok,
+            normalize_youtube,
+        )
+
+        for col in (
+            "published_at",
+            "temporal_confidence",
+            "music_id",
+            "music_author",
+            "music_original",
+            "music_url",
+            "platform_sound_id",
+        ):
+            self.assertIn(col, FIELDS)
+            self.assertIn(col, MASTER_FIELDS)
+            self.assertIn(col, SOURCE_FIDELITY_COLS)
+
+        tt_row = normalize_tiktok(
+            {
+                "id": "tt_real_1",
+                "createTimeISO": "2026-12-01T10:00:00.000Z",
+                "playCount": 1000,
+                "diggCount": 100,
+                "authorMeta": {"name": "u1"},
+                "musicMeta": {
+                    "musicId": "555111",
+                    "musicName": "Yacht Club",
+                    "musicAuthor": "Artist X",
+                    "musicOriginal": False,
+                    "playUrl": "https://cdn.example.com/555111.mp3",
+                },
+            }
+        )
+        self.assertEqual(tt_row["published_at"], "2026-12-01T10:00:00Z")
+        self.assertEqual(tt_row["temporal_confidence"], "exact_source_timestamp")
+        self.assertEqual(tt_row["platform_sound_id"], "tiktok:555111")
+        self.assertEqual(tt_row["music_url"], "https://cdn.example.com/555111.mp3")
+
+        ig_row = normalize_instagram({"id": "ig_real_1", "timestamp": "2026-12-02T12:00:00.000Z"})
+        self.assertEqual(ig_row["published_at"], "2026-12-02T12:00:00Z")
+        self.assertEqual(ig_row["music_id"], "")
+
+        yt_row = normalize_youtube({"id": "yt_real_1"})
+        self.assertEqual(yt_row["published_at"], "")
+        self.assertEqual(yt_row["temporal_confidence"], "unknown")
