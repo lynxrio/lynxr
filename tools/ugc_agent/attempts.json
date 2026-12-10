@@ -521,14 +521,14 @@
     "published": "2026-12-04"
   },
   "a074": {
-    "fails": 3,
-    "last_fail": "2026-12-08",
-    "last_error": "originality: 1 shared 12-word run with blog/brief-asks-for-too-much/index.html (breadcrumb + question title 'lynxr questions briefs and revisions what do you do when a brief'; not fixable in article c"
+    "fails": 4,
+    "last_fail": "2026-12-10",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html, e.g. 'lynxr questions briefs and revisions what do you do when a brief'"
   },
   "a072": {
-    "fails": 2,
-    "last_fail": "2026-12-07",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-for-a-familiar-product/index.html, e.g. 'lynxr questions hooks how do you write a hook for a product' (from the question title itself)"
+    "fails": 3,
+    "last_fail": "2026-12-10",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-for-a-familiar-product/index.html, e.g. 'lynxr questions hooks how do you write a hook for a product'"
   },
   "a073": {
     "fails": 0,
@@ -566,5 +566,18 @@
   "q079": {
     "fails": 0,
     "published": "2026-12-09"
+  },
+  "q066": {
+    "fails": 1,
+    "last_fail": "2026-12-10",
+    "last_error": "banned: section 2 block 2 item 1 has a digit"
+  },
+  "q073": {
+    "fails": 0,
+    "published": "2026-12-10"
+  },
+  "q080": {
+    "fails": 0,
+    "published": "2026-12-10"
   }
 }

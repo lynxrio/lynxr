@@ -1,0 +1,249 @@
+{
+  "question_id": "q080",
+  "slug": "decide-what-video-to-make-next",
+  "theme": "creator-coaching",
+  "title": "How do you decide what video to make next?",
+  "description": "How to decide what video to make next from your own past posts: sort them, then repeat a winner, fix one weak part of a miss, or test one new idea.",
+  "short_answer": "To decide what video to make next, sort your recent posts by how well they held viewers, then repeat a winner, fix a miss, or test one new idea. Choose with a fixed rule rather than a mood, and change only one thing per video, so every post you make tells you something about the next one.",
+  "sections": [
+    {
+      "heading": "What do you need in front of you before you decide?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "You need your last ten posts in one list, a handful of saved videos from other creators, and an honest note of which posts you enjoyed making.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "For each of your own posts, write three short things beside it: the [format](/glossary/#format) in one sentence, the [hook](/glossary/#hook) line word for word, and whether it did better than your usual, about the same, or worse. Use whatever your account shows you, such as how far people watched or how many saved it, and judge each post against your own usual rather than against anyone else's account.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Saved videos go on a separate list. Before one earns a place there, run it past the checks in [how to find a video worth remaking in your niche](/blog/find-a-video-worth-remaking/), because a saved video you cannot explain is a guess, not an idea.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you sort past posts into what to repeat and change?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Split them into three piles, better than usual, about the same and worse, then look for what the posts in each pile share.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The better pile is where you look for a repeatable pattern: the same format, the same kind of hook, or the same kind of subject showing up more than once. The worse pile is where you look for a weak part, such as a slow first line or an ending that drifts. [How to work out why a TikTok did not land](/blog/why-a-tiktok-did-not-land/) walks through that check part by part. Leave the middle pile alone for now, because posts that did about the same tell you the least.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "One rule keeps this honest: a pattern needs at least two posts. A single post that did well might have been the format, or it might have been the day, and you cannot tell which from one example.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose between repeating, fixing and testing?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Repeat a format that worked more than once, fix a miss that had one clear weak part, and test something new only when neither applies.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What you see",
+            "Your next move",
+            "What changes",
+            "What stays"
+          ],
+          "table_rows": [
+            [
+              "One format did better than usual more than once",
+              "Repeat it",
+              "The subject",
+              "Format, kind of hook, length"
+            ],
+            [
+              "One post did better than usual, but only once",
+              "Repeat it once to check",
+              "The subject",
+              "Everything else, so you learn whether the format was the reason"
+            ],
+            [
+              "A post did worse and one part was clearly weak",
+              "Fix it",
+              "That one part",
+              "The subject and the rest of the video"
+            ],
+            [
+              "A post did worse and you cannot say why",
+              "Leave it for now",
+              "Nothing yet",
+              "Look again once you have a few more posts"
+            ],
+            [
+              "Nothing stands out either way",
+              "Test something new",
+              "One format from your saved list",
+              "Your usual kind of subject"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "When two moves both fit, pick the one you would enjoy making. That is not a soft choice: a video you want to make gets made this week, and a video you dread waits.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Why should you change only one thing at a time?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Changing one thing tells you what caused the difference, while changing several things at once leaves you guessing again next time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Take a described example: a creator who posts quick dinners finds that both posts in the better pile were leftovers cooked in one pan, opened with a question about what was in the fridge. Both posts in the worse pile were full recipes talked through from the start. The next video keeps the one-pan leftovers format and the question hook and swaps in a new set of leftovers. If it lands, the pattern holds. If it does not, the creator changed only the subject, so the subject is the thing to look at.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you use saved videos from other creators?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Treat saved videos as a test list, and only borrow a format you can describe in one sentence and fill from your own life.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Write the format of each saved video as one sentence with its niche taken out, using the steps in [how to find the format in a video you like](/what-is-a-video-format/#finding-the-format).",
+            "Cross off any you cannot fill with something you have actually done, made or seen, because a format with nothing true inside it is hard to film well.",
+            "Keep the rest in order of how easily you could film them this week.",
+            "When the table above says test, take the top one, and keep your usual kind of subject so the format is the only new thing.",
+            "Rewrite every line in your own words, and follow [how to remake a viral video without copying it](/remake-a-viral-video/) so you keep the shape and not the script."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you turn the decision into a plan you will follow?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write your next three videos down as one line each, naming the move, the one thing that changes and the thing you are checking.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Repeat: one-pan leftovers again, new ingredients, checking whether the format holds.",
+            "Fix: last week's recipe video with the long introduction cut, checking whether the opening was the problem.",
+            "Test: a saved format with your usual subject, checking whether your viewers stay for it.",
+            "After each one is posted, add it to the list from the first step and sort it into a pile.",
+            "Run the same routine again once all three are up, so your next decision starts from fresher evidence."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keeping the list in one place means the decision gets faster each round. Over time the better pile shows you the [beats](/glossary/#beat) and formats that suit your account, and the question of what to make next has an answer before you sit down.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-10",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
