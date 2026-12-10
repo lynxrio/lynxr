@@ -62,9 +62,12 @@ class MultimodalFusionEngine:
         nar = self.narrative_sys.analyze(video)
         aud = normalize_audio_identity(
             video.video_id,
-            audio_trend=audio_trend,
-            music_id=music_id,
-            music_author=music_author,
+            audio_trend=audio_trend or video.audio_trend,
+            platform=video.platform,
+            music_id=music_id or video.music_id,
+            music_author=music_author or video.music_author,
+            music_original=video.music_original,
+            music_url=video.music_url,
             url=video.url,
         )
         self.music_sys.add(

@@ -260,7 +260,7 @@ class TestMultimodalArchitectureAndContamination(unittest.TestCase):
         v2 = VideoRecord(
             video_id="f2",
             creator_id="c2",
-            platform="instagram",
+            platform="tiktok",
             niche="coffee",
             published_at="2026-12-02T00:00:00Z",
             transcript="Stop paying $7 for matcha when this $19 tin works.",
@@ -273,3 +273,90 @@ class TestMultimodalArchitectureAndContamination(unittest.TestCase):
         self.assertEqual(len(combos), 1)
         self.assertEqual(combos[0].modality_mode, "tri_modal")
         self.assertIn("swappable", combos[0].substitutable_recommendation)
+
+
+class TestDataFidelityAndAudioResolution(unittest.TestCase):
+    def test_platform_scoped_sound_id_vs_provisional_title(self) -> None:
+        from research.trend_intelligence.music_intelligence import normalize_audio_identity
+
+        scoped = normalize_audio_identity(
+            "v1", "Yacht Club", platform="tiktok", music_id="7443464289"
+        )
+        prov = normalize_audio_identity(
+            "v2", "Yacht Club", platform="tiktok"
+        )
+        self.assertEqual(scoped.identity_tier, "platform_sound_id")
+        self.assertEqual(scoped.platform_sound_id, "tiktok:7443464289")
+        self.assertEqual(prov.identity_tier, "provisional_title")
+        self.assertNotEqual(scoped.canonical_audio_id, prov.canonical_audio_id)
+        self.assertEqual(scoped.commercial_use_status, "unknown")
+
+    def test_apify_music_meta_extractor_preserves_all_fields(self) -> None:
+        from research.trend_intelligence.music_intelligence import extract_music_from_apify_item
+
+        item = {
+            "id": "123",
+            "musicMeta": {
+                "musicId": "999888",
+                "musicName": "Test Remix (Sped Up)",
+                "musicAuthor": "DJ Test",
+                "musicOriginal": False,
+                "playUrl": "https://example.com/audio.mp3",
+            },
+        }
+        extracted = extract_music_from_apify_item(item)
+        self.assertEqual(extracted["music_id"], "999888")
+        self.assertEqual(extracted["music_author"], "DJ Test")
+        self.assertFalse(extracted["music_original"])
+        self.assertEqual(extracted["music_url"], "https://example.com/audio.mp3")
+
+    def test_music_intelligence_idempotency_and_acceleration_flag(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+        from research.trend_intelligence.music_intelligence import MusicIntelligence
+
+        ms = MusicIntelligence(reference_now=datetime(2026, 12, 11, tzinfo=timezone.utc))
+        for i in range(3):
+            v = VideoRecord(
+                video_id=f"hist_{i}",
+                creator_id=f"c_{i}",
+                platform="tiktok",
+                niche="skincare",
+                published_at="2026-08-07T00:00:00Z",
+                audio_trend="Chopin Nocturne No. 2 Piano Mono",
+            )
+            ms.add_record(v)
+            ms.add_record(v)  # Duplicate ingestion must be idempotent
+
+        trends = ms.get_audio_trends(min_videos=3)
+        self.assertEqual(len(trends), 1)
+        self.assertEqual(trends[0].video_count, 3)
+        self.assertEqual(trends[0].acceleration_score, 0.0)
+        self.assertIn("historical_frequency_not_accelerating", trends[0].uncertainty_notes)
+
+    def test_visual_granularity_distinguishes_broad_vs_specific(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+        from research.trend_intelligence.visual_intelligence import VisualIntelligence
+
+        vi = VisualIntelligence()
+        broad = vi.analyze(
+            VideoRecord(
+                video_id="vb",
+                creator_id="c1",
+                platform="tiktok",
+                niche="fitness",
+                published_at="2026-12-01",
+                on_screen_text="talking head",
+            )
+        )
+        specific = vi.analyze(
+            VideoRecord(
+                video_id="vs",
+                creator_id="c2",
+                platform="tiktok",
+                niche="skincare",
+                published_at="2026-12-01",
+                on_screen_text="before and after transformation",
+            )
+        )
+        self.assertEqual(broad.format_granularity, "broad_category")
+        self.assertEqual(specific.format_granularity, "specific_creative_trend")

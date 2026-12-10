@@ -24,6 +24,11 @@ class VideoRecord:
     shares: int = 0
     creator_followers: int = 0
     url: str = ""
+    audio_trend: str = ""
+    music_id: str = ""
+    music_author: str = ""
+    music_original: Optional[bool] = None
+    music_url: str = ""
     ground_truth_trend: Optional[str] = None  # Used only in offline evaluation
 
 

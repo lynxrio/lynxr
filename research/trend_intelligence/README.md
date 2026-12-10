@@ -28,3 +28,14 @@ Isolated research prototype on `feat/trend-intelligence-v2` (PR #23).
 - **Missing canonical music IDs in Supabase**: `pipeline/tag_extra_dims.py` reads `musicMeta.musicName` and `musicMeta.musicAuthor`, but `lynxr_videos` only persists collapsed `audio_trend` text — dropping `musicId`, `musicAuthor`, `musicOriginal`, and `musicUrl`.
 - **Commercial licensing**: Marked `unknown` (`commercial_license_unverified`) until platform music-library rights metadata is ingested.
 - **Sample bias**: Named audio trends in the current export are predominantly TikTok (`single_platform_sample`).
+
+## Data Fidelity & Audio Identity Resolution Audit
+- **Where `musicMeta` is lost**:
+  - `pipeline/tag_extra_dims.py` (`load_music()`, lines 111–115) drops `musicId`, `musicAuthor`, and `musicUrl` (`playUrl`), keeping only `musicOriginal` and `musicName`, which `audio_trend()` collapses into a single text column.
+  - `pipeline/retag_with_audio.py` (`load_music()`, lines 147–152) drops `musicId` and `musicUrl`.
+  - `pipeline/merge_data.py` and `pipeline/export_supabase.py` only persist `audio_trend`.
+- **Local Backfill Coverage**: `0` cached Apify `data/*_parts*/*.json` files exist in this workspace, so **0 / 1,157** named-audio rows could be backfilled locally; all 1,157 remain `provisional_title` until re-linked.
+- **Chronological Acceleration Reliability**:
+  - `lynxr_videos.updated_at` reflects batch ingestion (`2026-08-07`) rather than original `createTime`/`published_at`. Consequently, all 15 named-audio clusters (e.g. `Chopin Nocturne No. 2 Piano Mono`, `FREAKED OUT`, `Aesthetic`, `Yacht Club`, `Classic classical gymnopedie solo piano`) are flagged `historical_frequency_not_accelerating` (`acceleration_score=0.0`).
+- **Creator Scripting Integration**:
+  - Pass `(narrative_trend_id, audio_trend_id, visual_trend_id)` independently into Lynxr's script generator / Creator Studio so creators can adopt a verified `narrative_trend_id` (e.g. `nar_price_anchor_under_x`) and `visual_trend_id` (e.g. `vis_split_before_after`) while swapping `commercial_license_unverified` audio for an approved track.

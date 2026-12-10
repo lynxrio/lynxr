@@ -46,9 +46,15 @@ class VisualClassification:
 
     video_id: str
     visual_trend_id: str
+    format_granularity: str  # "specific_creative_trend", "broad_category", "unresolved"
     visual_description: str
     has_visual_evidence: bool
     confidence: float
+
+
+_SPECIFIC_VISUAL_IDS = frozenset(
+    {"vis_split_before_after", "vis_product_side_by_side", "vis_screen_receipt_proof"}
+)
 
 
 class VisualIntelligence:
@@ -62,6 +68,7 @@ class VisualIntelligence:
             return VisualClassification(
                 video_id=video.video_id,
                 visual_trend_id="vis_missing",
+                format_granularity="unresolved",
                 visual_description="No visual cues available",
                 has_visual_evidence=False,
                 confidence=0.0,
@@ -69,9 +76,15 @@ class VisualIntelligence:
 
         for vid, desc, pat in _VISUAL_PATTERNS:
             if pat.search(raw):
+                granularity = (
+                    "specific_creative_trend"
+                    if vid in _SPECIFIC_VISUAL_IDS
+                    else "broad_category"
+                )
                 return VisualClassification(
                     video_id=video.video_id,
                     visual_trend_id=vid,
+                    format_granularity=granularity,
                     visual_description=desc,
                     has_visual_evidence=True,
                     confidence=0.82,
@@ -80,6 +93,7 @@ class VisualIntelligence:
         return VisualClassification(
             video_id=video.video_id,
             visual_trend_id="vis_other_observed",
+            format_granularity="unresolved",
             visual_description="Observed visual cues without recurring template match",
             has_visual_evidence=True,
             confidence=0.50,
