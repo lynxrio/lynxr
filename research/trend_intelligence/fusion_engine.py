@@ -76,6 +76,7 @@ class MultimodalFusionEngine:
             niche=video.niche,
             platform=video.platform,
             published_at=video.published_at,
+            temporal_confidence=video.temporal_confidence,
         )
         vis = self.visual_sys.analyze(video)
 

@@ -29,6 +29,8 @@ class VideoRecord:
     music_author: str = ""
     music_original: Optional[bool] = None
     music_url: str = ""
+    temporal_confidence: str = "unknown"  # "exact_source_timestamp", "unknown"
+    ingested_at: str = ""
     ground_truth_trend: Optional[str] = None  # Used only in offline evaluation
 
 

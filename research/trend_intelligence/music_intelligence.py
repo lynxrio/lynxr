@@ -47,7 +47,9 @@ class AudioTrendCandidate:
     creator_independence_ratio: float
     recent_window_count: int
     prior_window_count: int
+    acceleration_state: str  # "unavailable", "insufficient_sample", "declining", "stable", "accelerating"
     acceleration_score: float
+    adoption_rate_per_1k: float
     niche_penetration: float
     niches: Dict[str, int] = field(default_factory=dict)
     platforms: Set[str] = field(default_factory=set)
@@ -177,8 +179,9 @@ class MusicIntelligence:
 
     def __init__(self, reference_now: Optional[datetime] = None) -> None:
         self.reference_now = reference_now or datetime.now(timezone.utc)
-        self._groups: Dict[str, List[tuple[AudioIdentity, str, str, str, str]]] = {}
+        self._groups: Dict[str, List[tuple[AudioIdentity, str, str, str, str, str]]] = {}
         self._seen_videos: Set[str] = set()
+        self._eligible_total = 0
 
     def add_record(self, video: VideoRecord) -> AudioIdentity:
         """Normalize and ingest a VideoRecord idempotently."""
@@ -192,7 +195,14 @@ class MusicIntelligence:
             music_url=video.music_url,
             url=video.url,
         )
-        self.add(ident, video.creator_id, video.niche, video.platform, video.published_at)
+        self.add(
+            ident,
+            video.creator_id,
+            video.niche,
+            video.platform,
+            video.published_at,
+            temporal_confidence=video.temporal_confidence,
+        )
         return ident
 
     def add(
@@ -202,15 +212,23 @@ class MusicIntelligence:
         niche: str,
         platform: str,
         published_at: str,
+        temporal_confidence: str = "exact_source_timestamp",
     ) -> None:
-        """Add an audio observation idempotently."""
+        """Add an audio observation idempotently.
+
+        Allows original_sound and voiceover with platform_sound_id to participate;
+        excludes only unidentifiable generic buckets.
+        """
         if identity.video_id in self._seen_videos:
             return
         self._seen_videos.add(identity.video_id)
-        if identity.audio_kind in {"unknown", "original_sound", "voiceover"}:
+        self._eligible_total += 1
+        if identity.audio_kind == "unknown":
+            return
+        if identity.audio_kind in {"original_sound", "voiceover"} and identity.identity_tier != "platform_sound_id":
             return
         self._groups.setdefault(identity.canonical_audio_id, []).append(
-            (identity, creator_id, niche, platform, published_at)
+            (identity, creator_id, niche, platform, published_at, temporal_confidence)
         )
 
     def get_audio_trends(self, min_videos: int = 3) -> List[AudioTrendCandidate]:
@@ -227,13 +245,14 @@ class MusicIntelligence:
             vids: List[str] = []
             recent_w = 0
             prior_w = 0
-            for ident, _, niche, plat, pub in items:
+            valid_ts_count = 0
+            for ident, _, niche, plat, pub, t_conf in items:
                 niches[niche] = niches.get(niche, 0) + 1
                 platforms.add(plat)
-                if pub:
-                    dates.append(pub)
-                dt = _parse_iso(pub)
+                dt = _parse_iso(pub) if t_conf != "unknown" else None
                 if dt and dt <= self.reference_now:
+                    valid_ts_count += 1
+                    dates.append(pub)
                     age_days = (self.reference_now - dt).total_seconds() / 86400.0
                     if age_days <= 30.0:
                         recent_w += 1
@@ -242,21 +261,37 @@ class MusicIntelligence:
                 vids.append(ident.video_id)
 
             prior_rate = prior_w / 2.0
-            if recent_w == 0:
+            if valid_ts_count == 0:
+                accel_state = "unavailable"
+                accel = 0.0
+            elif valid_ts_count < 3:
+                accel_state = "insufficient_sample"
+                accel = 0.0
+            elif recent_w == 0 and prior_w > 0:
+                accel_state = "declining"
                 accel = 0.0
             elif prior_rate == 0:
                 accel = min(1.0, recent_w / 4.0)
+                accel_state = "accelerating" if recent_w >= 2 else "insufficient_sample"
             else:
-                accel = min(1.0, (recent_w / prior_rate) / 3.0)
+                ratio = recent_w / prior_rate
+                accel = min(1.0, ratio / 3.0)
+                if ratio >= 1.35:
+                    accel_state = "accelerating"
+                elif ratio <= 0.65:
+                    accel_state = "declining"
+                else:
+                    accel_state = "stable"
 
+            adoption_per_1k = round((len(items) / max(1, self._eligible_total)) * 1000.0, 2)
             niche_pen = round(min(1.0, len(niches) / 5.0), 4)
             notes: List[str] = []
             if first.identity_tier == "provisional_title":
                 notes.append("provisional_title_match_only")
             if len(platforms) < 2:
                 notes.append("single_platform_sample")
-            if recent_w <= 1:
-                notes.append("historical_frequency_not_accelerating")
+            if accel_state in {"unavailable", "insufficient_sample", "declining"}:
+                notes.append(f"acceleration_{accel_state}")
             notes.append("commercial_license_unverified")
 
             candidates.append(
@@ -270,7 +305,9 @@ class MusicIntelligence:
                     creator_independence_ratio=round(len(creators) / len(items), 4),
                     recent_window_count=recent_w,
                     prior_window_count=prior_w,
+                    acceleration_state=accel_state,
                     acceleration_score=round(accel, 4),
+                    adoption_rate_per_1k=adoption_per_1k,
                     niche_penetration=niche_pen,
                     niches=niches,
                     platforms=platforms,

@@ -331,7 +331,8 @@ class TestDataFidelityAndAudioResolution(unittest.TestCase):
         self.assertEqual(len(trends), 1)
         self.assertEqual(trends[0].video_count, 3)
         self.assertEqual(trends[0].acceleration_score, 0.0)
-        self.assertIn("historical_frequency_not_accelerating", trends[0].uncertainty_notes)
+        self.assertEqual(trends[0].acceleration_state, "unavailable")
+        self.assertIn("acceleration_unavailable", trends[0].uncertainty_notes)
 
     def test_visual_granularity_distinguishes_broad_vs_specific(self) -> None:
         from research.trend_intelligence.models import VideoRecord
@@ -360,3 +361,100 @@ class TestDataFidelityAndAudioResolution(unittest.TestCase):
         )
         self.assertEqual(broad.format_granularity, "broad_category")
         self.assertEqual(specific.format_granularity, "specific_creative_trend")
+
+
+class TestSourceFidelityAndApifyAdapter(unittest.TestCase):
+    def test_apify_adapter_preserves_music_and_timestamps_for_tt_ig_yt(self) -> None:
+        from research.trend_intelligence.apify_adapter import normalize_apify_item
+        from research.trend_intelligence.fusion_engine import MultimodalFusionEngine
+
+        tt_raw = {
+            "id": "tt_1",
+            "text": "Stop paying $85 for serum",
+            "createTimeISO": "2026-12-01T10:00:00.000Z",
+            "playCount": 50000,
+            "diggCount": 4000,
+            "authorMeta": {"name": "creator_tt", "fans": 12000},
+            "musicMeta": {
+                "musicId": "777111",
+                "musicName": "Yacht Club",
+                "musicAuthor": "Artist A",
+                "musicOriginal": False,
+                "playUrl": "https://cdn.example.com/777111.mp3",
+            },
+        }
+        ig_raw = {
+            "id": "ig_1",
+            "caption": "Morning coffee",
+            "timestamp": "2026-12-02T12:00:00.000Z",
+            "videoPlayCount": 12000,
+            "likesCount": 800,
+            "ownerUsername": "creator_ig",
+        }
+        yt_raw = {
+            "id": "yt_1",
+            "title": "Desk lamp dupe",
+            "channelUsername": "creator_yt",
+            "viewCount": 9000,
+            "likes": 500,
+        }
+
+        tt = normalize_apify_item(tt_raw, "tiktok", niche="skincare", ingested_at="2026-12-10T00:00:00Z")
+        ig = normalize_apify_item(ig_raw, "instagram", niche="coffee", ingested_at="2026-12-10T00:00:00Z")
+        yt = normalize_apify_item(yt_raw, "youtube", niche="tech", ingested_at="2026-12-10T00:00:00Z")
+
+        self.assertEqual(tt.published_at, "2026-12-01T10:00:00Z")
+        self.assertEqual(tt.temporal_confidence, "exact_source_timestamp")
+        self.assertEqual(tt.music_id, "777111")
+        self.assertEqual(tt.music_url, "https://cdn.example.com/777111.mp3")
+
+        self.assertEqual(ig.published_at, "2026-12-02T12:00:00Z")
+        self.assertEqual(ig.music_id, "")  # Unavailable metadata is not fabricated
+
+        self.assertEqual(yt.published_at, "")
+        self.assertEqual(yt.temporal_confidence, "unknown")  # Never substitutes ingested_at
+
+        engine = MultimodalFusionEngine()
+        prof = engine.process_video(tt)
+        self.assertEqual(prof.audio.identity_tier, "platform_sound_id")
+        self.assertEqual(prof.audio.platform_sound_id, "tiktok:777111")
+        self.assertEqual(prof.audio.music_url, "https://cdn.example.com/777111.mp3")
+
+    def test_original_sound_with_platform_id_participates_in_discovery(self) -> None:
+        from research.trend_intelligence.models import VideoRecord
+        from research.trend_intelligence.music_intelligence import MusicIntelligence
+
+        ms = MusicIntelligence(reference_now=datetime(2026, 12, 11, tzinfo=timezone.utc))
+        for i in range(3):
+            ms.add_record(
+                VideoRecord(
+                    video_id=f"orig_{i}",
+                    creator_id=f"c_{i}",
+                    platform="tiktok",
+                    niche="comedy",
+                    published_at=f"2026-12-0{i+5}T00:00:00Z",
+                    temporal_confidence="exact_source_timestamp",
+                    audio_trend="original sound - creator_0",
+                    music_id="orig_999",
+                    music_original=True,
+                )
+            )
+        # Generic bucket without music_id must still be excluded
+        ms.add_record(
+            VideoRecord(
+                video_id="gen_1",
+                creator_id="c_9",
+                platform="tiktok",
+                niche="comedy",
+                published_at="2026-12-08T00:00:00Z",
+                temporal_confidence="exact_source_timestamp",
+                audio_trend="Original Audio",
+            )
+        )
+
+        trends = ms.get_audio_trends(min_videos=3)
+        self.assertEqual(len(trends), 1)
+        self.assertEqual(trends[0].audio_kind, "original_sound")
+        self.assertEqual(trends[0].identity_tier, "platform_sound_id")
+        self.assertEqual(trends[0].acceleration_state, "accelerating")
+        self.assertGreater(trends[0].adoption_rate_per_1k, 0.0)
