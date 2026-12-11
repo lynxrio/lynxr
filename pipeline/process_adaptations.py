@@ -2237,6 +2237,43 @@ def brand_digest(brand, creator, code=""):
     return "\n".join(parts)
 
 
+def trend_experiment_arm(cid):
+    """Return 'A_baseline' or 'B_trend_informed' for creator `cid` under TREND_IN_PROMPT."""
+    raw = str(TREND_IN_PROMPT or "").strip()
+    low = raw.lower()
+    if low in ("", "0", "off", "false", "baseline"):
+        return "A_baseline"
+    if low in ("ab", "50"):
+        digest = hashlib.sha256(str(cid or "").encode("utf-8")).hexdigest()
+        return "B_trend_informed" if int(digest[:2], 16) % 2 == 1 else "A_baseline"
+    return "B_trend_informed" if brain_prompt.enabled_for(raw, cid) else "A_baseline"
+
+
+def trend_context_for_entry(a, brand, creator, *, trend_records=None, reference_now=None):
+    """Build Trend Intelligence context when TREND_IN_PROMPT assigns this creator to Arm B."""
+    cid = (creator or {}).get("id") or (creator or {}).get("creator_id") or ""
+    if trend_experiment_arm(cid) != "B_trend_informed":
+        return None
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from research.trend_intelligence.live_retrieval import BrandContext
+    from research.trend_intelligence.script_gen_bridge import build_generation_context
+
+    b = brand or {}
+    src = (a or {}).get("source") or {}
+    brand_ctx = BrandContext(
+        brand_name=str(b.get("name") or "Unknown brand"),
+        niche=str(b.get("niche") or b.get("what") or ""),
+        audience=str(b.get("audience") or ""),
+        platform=str(src.get("platform") or ""),
+        objective=str(b.get("goal") or b.get("objective") or ""),
+    )
+    records = list(trend_records) if trend_records is not None else []
+    return build_generation_context(
+        brand_ctx, records, mode="trend_informed", reference_now=reference_now
+    )
+
+
 def adapt_prompt(a, brand, creator, brain=None, trend_block=""):
     """The adapt call's USER message, the one place it is built. fill_adaptation, the --dry-prompt
     side task and the eval harness all come through here, so what they show is what production sends.
@@ -3306,7 +3343,7 @@ def thin_script(ad, fmt):
     return nf >= 3 and n * 2 < nf
 
 
-def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=None, *, brain=None):
+def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=None, *, brain=None, trend_records=None, reference_now=None):
     """The per-brand rewrite (or the no-brand "here is your script" finish).
 
     Assumes fill_source() already ran (a["source"] is populated, possibly
@@ -3372,6 +3409,7 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
     if publish and a.get("brandId"):
         publish("writing")
     brain_chars = None      # set only on the path that put the brain block in a prompt (not the fused one)
+    trend_ctx = None
     try:
         if fuse and not a.get("format"):
             # FUSE_FORMAT_ADAPT is untouched by Step 7's guard: this path has
@@ -3383,9 +3421,13 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
                 fmt, ad = fused_format_and_adapt(aclient, a, brand, creator)
             a["format"] = fmt
         else:
+            trend_ctx = trend_context_for_entry(
+                a, brand, creator, trend_records=trend_records, reference_now=reference_now
+            )
+            trend_block = trend_ctx.prompt_block if trend_ctx else ""
             # The creator block from lynxr_creator_brain is appended inside adapt_prompt(), behind
             # BRAIN_IN_PROMPT: see pipeline/brain_prompt.py and ~/.claude/plans/lynxr-writer-reads-brain.md.
-            prompt = adapt_prompt(a, brand, creator, brain)
+            prompt = adapt_prompt(a, brand, creator, brain, trend_block=trend_block)
             brain_chars = len(brain_block(brain)) if brain else None
             # A script with no beats is not a script, and the schema cannot
             # catch it: the model can return a perfectly valid SHELL — a real
@@ -3422,6 +3464,18 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
                               "parts": list(brain_prompt.parse_parts(BRAIN_PROMPT_PARTS))}
         else:
             a.pop("brainUsed", None)        # a rerun without the brain must not keep a trace of one it did not use
+        if trend_ctx is not None:
+            rec_pkg = trend_ctx.recommendation
+            a["trendUsed"] = {
+                "arm": trend_ctx.experiment_arm,
+                "mode": rec_pkg.mode if rec_pkg else "baseline",
+                "isCurrentTrend": rec_pkg.is_current_trend if rec_pkg else False,
+                "citationIds": list(trend_ctx.citation_video_ids),
+                "latencyMs": trend_ctx.latency_ms,
+                "extraTokens": trend_ctx.estimated_extra_tokens,
+            }
+        else:
+            a.pop("trendUsed", None)
         if thin_script(ad, a.get("format")):
             a["thin"] = {"beats": len(ad.get("beats") or []),
                          "formatBeats": len((a.get("format") or {}).get("beats") or []),

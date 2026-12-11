@@ -158,6 +158,124 @@ class TestLiveTrendScriptGeneration(unittest.TestCase):
         self.assertIn('def adapt_prompt(a, brand, creator, brain=None, trend_block=""):', pa_src)
         self.assertIn("trend_block", pa_src)
 
+    def test_end_to_end_fill_adaptation_mocked_model_arm_a_vs_arm_b(self) -> None:
+        import sys
+        import types
+        from pathlib import Path
+
+        pipeline_dir = str(Path(__file__).resolve().parents[2] / "pipeline")
+        if pipeline_dir not in sys.path:
+            sys.path.insert(0, pipeline_dir)
+
+        # Minimal stub for anthropic so process_adaptations imports offline without paid SDK
+        if "anthropic" not in sys.modules:
+            fake_ant = types.ModuleType("anthropic")
+            fake_ant.Anthropic = lambda *a, **kw: None
+            sys.modules["anthropic"] = fake_ant
+
+        import process_adaptations as pa
+
+        captured_prompts = []
+        orig_structured = pa.structured
+        orig_flag = pa.TREND_IN_PROMPT
+
+        def fake_structured(client, system, schema, user_prompt):
+            captured_prompts.append((system, user_prompt))
+            return {
+                "fit": 0.9,
+                "fit_reason": "Strong match",
+                "hook": "Stop paying $85 for serum",
+                "beats": [{"beat": "hook", "say": "Stop paying $85", "do": "Hold bottle", "show": "$85 vs $11"}],
+                "cta": "Link in bio",
+                "caption": "Save your money",
+            }
+
+        pa.structured = fake_structured
+        try:
+            v1 = VideoRecord(
+                video_id="live_1",
+                creator_id="c1",
+                platform="tiktok",
+                niche="skincare",
+                published_at="2026-12-11T12:00:00Z",
+                temporal_confidence="exact_source_timestamp",
+                transcript="Stop paying $85 for serum when this $11 bottle works.",
+                views=80000,
+            )
+            v2 = VideoRecord(
+                video_id="live_2",
+                creator_id="c2",
+                platform="tiktok",
+                niche="skincare",
+                published_at="2026-12-11T06:00:00Z",
+                temporal_confidence="exact_source_timestamp",
+                transcript="Instead of $90 for cream, try this $14 balm.",
+                views=60000,
+            )
+
+            def make_entry():
+                return {
+                    "id": "ad_test_1",
+                    "brandId": "b_1",
+                    "source": {
+                        "url": "https://www.tiktok.com/@c/video/123",
+                        "platform": "tiktok",
+                        "transcript": "Original source transcript",
+                    },
+                    "format": {"beats": [{"beat": "hook", "seconds": "0-3"}]},
+                }
+
+            creator_data = {
+                "id": "creator_uuid_1",
+                "brands": [{"id": "b_1", "name": "Glow", "niche": "skincare", "goal": "conversions"}],
+            }
+
+            # 1. Arm A (baseline)
+            pa.TREND_IN_PROMPT = "0"
+            a_base = make_entry()
+            pa.fill_adaptation(
+                a_base, creator_data, aclient=object(), notes=[], timings={},
+                trend_records=[v1, v2], reference_now=REF_NOW,
+            )
+            self.assertNotIn("=== TREND & FORMAT INTELLIGENCE ===", captured_prompts[-1][1])
+            self.assertNotIn("trendUsed", a_base)
+
+            # 2. Arm B (trend_informed with live <=72h evidence)
+            pa.TREND_IN_PROMPT = "all"
+            a_trend = make_entry()
+            pa.fill_adaptation(
+                a_trend, creator_data, aclient=object(), notes=[], timings={},
+                trend_records=[v1, v2], reference_now=REF_NOW,
+            )
+            self.assertEqual(captured_prompts[0][0], captured_prompts[1][0])  # ADAPT_SYSTEM unchanged
+            self.assertIn("=== TREND & FORMAT INTELLIGENCE ===", captured_prompts[-1][1])
+            self.assertIn("LIVE TREND EVIDENCE (published <= 72h UTC)", captured_prompts[-1][1])
+            self.assertIn("live_1", captured_prompts[-1][1])
+            self.assertEqual(a_trend["trendUsed"]["arm"], "B_trend_informed")
+            self.assertEqual(a_trend["trendUsed"]["mode"], "live_trend")
+            self.assertTrue(a_trend["trendUsed"]["isCurrentTrend"])
+            self.assertIn("live_1", a_trend["trendUsed"]["citationIds"])
+
+            # 3. Arm B with zero live records -> honest historical_fallback
+            a_empty = make_entry()
+            pa.fill_adaptation(
+                a_empty, creator_data, aclient=object(), notes=[], timings={},
+                trend_records=[], reference_now=REF_NOW,
+            )
+            self.assertEqual(a_empty["trendUsed"]["mode"], "historical_fallback")
+            self.assertFalse(a_empty["trendUsed"]["isCurrentTrend"])
+            self.assertEqual(a_empty["trendUsed"]["citationIds"], [])
+
+            # 4. Deterministic AB assignment
+            pa.TREND_IN_PROMPT = "ab"
+            arm1 = pa.trend_experiment_arm("creator_uuid_1")
+            arm2 = pa.trend_experiment_arm("creator_uuid_1")
+            self.assertEqual(arm1, arm2)
+            self.assertIn(arm1, ("A_baseline", "B_trend_informed"))
+        finally:
+            pa.structured = orig_structured
+            pa.TREND_IN_PROMPT = orig_flag
+
 
 if __name__ == "__main__":
     unittest.main()
