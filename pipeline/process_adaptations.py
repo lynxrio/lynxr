@@ -441,6 +441,7 @@ FUSE_FORMAT_ADAPT = envcfg.get("FUSE_FORMAT_ADAPT", "0") not in ("0", "", "false
 # (cofounders first, then widen). Read through the module global at call time so the eval
 # harness's --set and a test can both override it.
 BRAIN_IN_PROMPT = envcfg.get("BRAIN_IN_PROMPT", "0")
+TREND_IN_PROMPT = envcfg.get("TREND_IN_PROMPT", "0")  # "0"|"off" (baseline) or "1"|"all"|<uuids> (trend_informed)
 # WHAT the brain block carries (plan ~/.claude/plans/lynxr-loop-v2.md, Part 4): a comma list of voice, performance, watch, coach. Empty =
 # voice,performance,watch (today's block). "coach" adds the coach's one thing as a writer instruction, only for a creator whose coach note is
 # ready, rests on 3+ videos on each side and has been held 7+ days. Read at call time through the module global so eval --set works.
@@ -2236,7 +2237,7 @@ def brand_digest(brand, creator, code=""):
     return "\n".join(parts)
 
 
-def adapt_prompt(a, brand, creator, brain=None):
+def adapt_prompt(a, brand, creator, brain=None, trend_block=""):
     """The adapt call's USER message, the one place it is built. fill_adaptation, the --dry-prompt
     side task and the eval harness all come through here, so what they show is what production sends.
 
@@ -2261,7 +2262,8 @@ def adapt_prompt(a, brand, creator, brain=None):
               f"=== ORIGINAL VIDEO (for reference — do NOT reuse its topic) ===\n{source_digest(a)}\n\n"
               f"=== BRAND ===\n{brand_digest(brand, creator)}")
     block = brain_block(brain)
-    return prompt + (("\n\n" + block) if block else "")
+    out = prompt + (("\n\n" + block) if block else "")
+    return out + (("\n\n" + trend_block) if trend_block else "")
 
 
 # ------------------------------------------------------------ hook scorer
