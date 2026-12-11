@@ -1,0 +1,286 @@
+{
+  "question_id": "q068",
+  "slug": "turn-video-transcript-into-script",
+  "theme": "creator-transcripts",
+  "title": "How do you turn a video transcript into your own script?",
+  "description": "Turn a video transcript into a script of your own: label the hook, beats, turn and close, then write new lines in the same shape for your idea.",
+  "short_answer": "Turn a transcript into your own script by labelling what each line does, then writing new lines that do the same jobs for your idea. The transcript shows you the shape of the video. Your script keeps that shape and replaces every word, so the result is yours and fits your account.",
+  "sections": [
+    {
+      "heading": "Why shouldn't you just reword the transcript?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Rewording keeps someone else's ideas in a new coat, so the video still belongs to them and rarely fits your voice.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [transcript](/glossary/#transcript) is useful because it slows a video down. You can see where the speaker opens, where they explain, and where the video changes direction. What carries over to your account is that order of moves, which is the [format](/glossary/#format). The words carry their subject, their jokes and their life. [What a UGC video format is](/what-is-a-video-format/) explains why the shape travels when the topic does not.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Treat the transcript as a map. You read it to learn the route, then you walk your own road.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you mark up a transcript before writing?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Mark up a transcript by writing the job of each line in the margin, using five labels: hook, setup, beat, turn and close.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you do not have the text yet, [how do you get the transcript of a TikTok video](/blog/get-transcript-of-tiktok-video/) covers that first. Then print it or paste it into a note and work line by line. The labels come from [the parts of a UGC video script](/short-form-script-structure/), and they apply just as well to your own videos.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hook: the opening line that makes a viewer stay. Write what it does, such as \"names a problem\" or \"admits a mistake\".",
+            "Setup: the line or two that tells the viewer where they are and why it matters.",
+            "Beats: each line where something new happens on screen or in the story. Number them in your margin as words, one, two, three.",
+            "Turn: the moment the video changes direction, such as a surprise, a fix or a reveal.",
+            "Close: the last line, and what it asks the viewer to do or feel."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Then cross out every noun that belongs to the original video. What is left in the margin, a list of jobs in order, is the thing you are keeping.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a marked-up transcript look like in practice?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A marked-up transcript is a two-column list: the original line on the left, its job on the right, with the subject stripped out.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here is an invented transcript of a video about clearing out a fridge, marked up the way you would mark your own.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Original line",
+            "Job in the video"
+          ],
+          "table_rows": [
+            [
+              "I threw away half my fridge this week and I'm annoyed about it.",
+              "Hook: admits a loss the viewer has felt"
+            ],
+            [
+              "I shop on a weekend and by midweek I've forgotten what's in there.",
+              "Setup: explains why it keeps happening"
+            ],
+            [
+              "So I wrote every item on a note on the door.",
+              "Beat one: first attempt at a fix"
+            ],
+            [
+              "I stopped reading the note after two days.",
+              "Turn: the fix fails"
+            ],
+            [
+              "Now the things that go off first sit at the front, at eye level.",
+              "Beat two: the fix that sticks"
+            ],
+            [
+              "Tell me what you always forget is in there.",
+              "Close: invites a comment"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The right-hand column is the format: admit a loss, explain the cause, try a fix, watch it fail, find the one that works, ask the viewer. None of it is about fridges anymore.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you write new lines into that shape?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write new lines by taking each job from the right-hand column and asking what that job looks like in your own life or niche.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pick an idea you can film this week. Keep the same number of beats and the same order, but let your situation supply every word. If a job does not fit, such as a failed fix you never tried, drop that beat rather than inventing one. Here the same shape is reused for a different idea, written fresh.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a video about a desk that keeps filling up with mugs",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I counted the mugs on my desk this morning and there were more than I own plates.",
+              "do": "Slow pan across a desk crowded with mugs, then cut to your face."
+            },
+            {
+              "part": "setup",
+              "say": "I make a drink, I start working, and I never take it back to the kitchen.",
+              "do": "You set a fresh mug down next to an old one without looking."
+            },
+            {
+              "part": "beat 1",
+              "say": "So I set an alarm to clear the desk every afternoon.",
+              "do": "Show the alarm going off and you swiping it away."
+            },
+            {
+              "part": "turn",
+              "say": "I snoozed it every single day, because I was always in the middle of something.",
+              "do": "Quick cuts of you snoozing the alarm, mugs still piling up."
+            },
+            {
+              "part": "beat 2",
+              "say": "Now there is one coaster on the desk, and a mug can only go down if that spot is empty.",
+              "do": "Close shot of a single coaster, then you carrying an old mug out of frame."
+            },
+            {
+              "part": "close",
+              "say": "Tell me what piles up on your desk, because it can't just be me.",
+              "do": "Back to camera, clear desk behind you."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every line is new, but the viewer gets the same ride: a loss, a cause, a failed fix, a fix that holds. For more on keeping a shape while changing the subject, read [how to remake a viral TikTok for your niche](/blog/remake-viral-tiktok-for-your-niche/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check that your script is really yours?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Check your script by reading it next to the transcript and making sure no line, image or punchline could be mistaken for the original.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Read your [hook](/glossary/#hook) aloud next to theirs. If someone who saw both would notice the echo, rewrite it from your own situation.",
+            "Check that your example comes from something you did or saw, because a borrowed story is hard to deliver as if it were yours.",
+            "Look at the [turn](/glossary/#the-turn). It should surprise you a little when you film it, or it will not surprise a viewer.",
+            "Say the whole script out loud once. Any line you stumble on was probably written in someone else's voice."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the script passes those checks, you have used the transcript the way it is meant to be used: as a lesson in structure, not a source of lines.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-11",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I counted the mugs on my desk this morning and there were more than I own plates."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
