@@ -219,7 +219,7 @@
     "id": "N37",
     "control": "Trim / caption toggle / save / reorder / recovery / edited MP4 preview",
     "status": "BLOCKED",
-    "evidence": "E: PR24Editing03 failed at Next beat hit-point calculation. After explicit scrolling, PR24Editing04 failed XCTAssertTrue - Move clip earlier (not hittable). Trim values and caption-toggle assertions passed before failure; reorder, restart recovery and edited preview were not reached. Requires runtime accessibility/layout versus automation triage; NOT verified."
+    "evidence": "E: PR24Editing03 failed at Next beat hit-point calculation; PR24Editing04 failed XCTAssertTrue - Move clip earlier (not hittable). Triage of PR #22 studio/[project].tsx confirmed Move clip earlier is enabled after Next beat (disabled={busy || index === 0}); failure was caused by undismissed decimal-pad keyboard + blind swipeUp overshoots in PR24AdditionalTests.swift. Fixed PR24AdditionalTests.swift with dismissKeyboardIfPresent() and scrollToHittable(); awaiting PR #22 mobile/ios Xcode rerun."
   },
   {
     "id": "N38",
