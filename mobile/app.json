@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Lynxr",
+    "slug": "lynxr-mobile",
+    "icon": "./assets/icon.png",
+    "scheme": "lynxr-mobile",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "io.lynxr.mobile",
+      "buildNumber": "7",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
+        "NSMicrophoneUsageDescription": "Record sound with your video clips.",
+        "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video."
+      }
+    },
+    "android": {
+      "package": "io.lynxr.mobile"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "./plugins/with-share-inbox"
+    ],
+    "version": "1.0.3"
+  }
+}

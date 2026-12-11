@@ -1,0 +1,57 @@
+import ExpoModulesCore
+import AVFoundation
+import UIKit
+
+public final class LynxrStudioModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("LynxrStudio")
+    AsyncFunction("setOwner") { (owner: String?) in
+      StudioMedia.cancelAll()
+      try StudioStore.shared.setOwner(owner)
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
+    }
+    AsyncFunction("list") { (owner: String) in try self.json(StudioStore.shared.list(owner)) }
+    AsyncFunction("load") { (owner: String, id: String) async throws -> String in try self.json(await StudioStore.shared.recover(owner, id)) }
+    AsyncFunction("save") { (owner: String, raw: String, expected: Int) in
+      guard let value = try JSONSerialization.jsonObject(with: Data(raw.utf8)) as? StudioJSON else { throw StudioError("Invalid project.") }
+      return try self.json(StudioStore.shared.save(owner, value, expected: expected))
+    }
+    AsyncFunction("uri") { (owner: String, id: String, file: String) in try StudioStore.shared.mediaURL(owner, id, file).absoluteString }
+    AsyncFunction("exportMovie") { (owner: String, id: String) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id)) }
+    AsyncFunction("shareVideo") { (owner: String, id: String, exportID: String) async throws -> String in
+      try await StudioHandoff.shared.share(owner, id, exportID)
+    }
+    AsyncFunction("saveVideo") { (owner: String, id: String, exportID: String) async throws -> String in
+      try await StudioHandoff.shared.save(owner, id, exportID)
+    }
+    AsyncFunction("cancelExport") { StudioMedia.cancelAll() }
+    AsyncFunction("freeBytes") { StudioStore.shared.availableBytes() }
+    AsyncFunction("permissions") { () async -> Bool in
+      let video = await AVCaptureDevice.requestAccess(for: .video)
+      let audio = await AVCaptureDevice.requestAccess(for: .audio)
+      return video && audio
+    }
+    #if DEBUG
+    // Only fixed locally injected fixtures; no arbitrary filesystem importer in the shipping bridge.
+    AsyncFunction("syntheticTake") { (owner: String, id: String, shot: String, color: String) async throws -> String in
+      guard ["red", "green", "blue"].contains(color) else { throw StudioError("Unknown synthetic fixture.") }
+      let record = try StudioStore.shared.beginCapture(owner, id, shot, kind: "synthetic_fixture")
+      let source = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("StudioSynthetic/\(color).mp4")
+      let target = try StudioStore.shared.mediaURL(owner, id, record["file"] as! String)
+      do {
+        try FileManager.default.copyItem(at: source, to: target)
+        return try self.json(await StudioStore.shared.finishCapture(owner, id, record, kind: "synthetic_fixture", interrupted: false))
+      } catch { StudioStore.shared.setCaptureLive(record["takeId"] as! String, false); throw error }
+    }
+    #endif
+    View(StudioCameraView.self) {
+      Events("onState")
+      Prop("ownerId") { (view, value: String) in view.ownerId = value }
+      Prop("projectId") { (view, value: String) in view.projectId = value }
+      Prop("shotId") { (view, value: String) in view.shotId = value }
+      Prop("facing") { (view, value: String) in view.facing = value }
+      Prop("recording") { (view, value: Bool) in view.wantsRecording = value }
+    }
+  }
+  private func json(_ value: Any) throws -> String { String(data: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), encoding: .utf8)! }
+}
