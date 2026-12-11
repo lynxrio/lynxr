@@ -37,4 +37,6 @@ assert.match(
   "Failed script cards must not render ready statusClass",
 );
 
+await import("./platform_qa/test_controls.mjs");
+
 console.log("ALL PLATFORM SMOKE CHECKS OK");

@@ -15,30 +15,14 @@
 
 ---
 
-## 2. Interaction Inventory (Verified Outcomes)
+## 2. Acceptance status (supersedes preview-only classifications)
 
-| Surface | Control / Element | Intended Action | Verified Outcome |
-| :--- | :--- | :--- | :--- |
-| **Landing `/`** | `#lp-fill-ctl` (changing word) | Pause rotating format word on focus | **WORKING** |
-| **Landing `/`** | `#lp-email` + `#lp-join-go` | Validate email & submit waitlist | **WORKING** (inline validation + `#lp-join-msg`) |
-| **Landing `/`** | `#lp-one-h` (`<h1>`) | Expose accessible heading name | **FIXED** (`aria-label` added in `index.html`) |
-| **Landing `/`** | `.lp-signin` | Hidden on `/` per founder v2 rule | **INTENTIONALLY DISABLED** (`app.css:14727`) |
-| **`/pricing/`** | Mobile `menu` / `close menu` | Toggle mobile nav drawer | **WORKING** |
-| **`/pricing/`** | Plan cards (`free`, `pro`, `max`) | Informational pricing tiers | **WORKING** (no checkout CTA on `/pricing/`) |
-| **`/agencyonly/`** | Show/hide password, empty submit, forgot password | Toggle input type & validate | **WORKING** |
-| **Creator App Home** | `Goal` pill, `Write for` brand chips | Navigate to Settings / toggle brand targets | **WORKING** |
-| **Creator App Home** | `Get the script` (quota available) | Queue script & open Library | **WORKING** |
-| **Creator App Home** | `Get the script` (quota `3/3` full) | Show quota-full error | **FIXED** (`fieldError(input, "composer-note", quotaWallText())` in `creator.js`) |
-| **Creator App Library** | `By brand` / `All videos` / `Original scripts`, `New brand`, `Save`/`Delete` | Manage brands & scripts | **WORKING** |
-| **Creator App Library** | Failed script card (`bp-fail`) | Show `failed` status instead of `ready` | **FIXED** (`effectiveStatus` in `creator.js`) |
-| **Creator App Editor** | `Hook`, `SAY`/`DO` beats, `+ add a beat`, `Revert`, `Copy` | Edit & revert script | **WORKING** |
-| **Creator App Editor** | `The original` video embed | Load TikTok via third-party CORS proxy | **DEGRADED** (falls back to `"Watch it on TikTok"` link) |
-| **Creator App Posts** | `Log a deal`, `Undo last deal`, `Made with a lynxr script?` | Track deals & link scripts | **WORKING** |
-| **Creator App Settings** | Profile/niches/goals, `@handle` verification, `Showcase`, `Deleted scripts` | Persist settings & restore deleted scripts | **WORKING** |
-| **Creator App Settings** | `Connected accounts -> Connect` | Start OAuth via `insights-connect` | **BLOCKED (Backend)** — `insights-connect` not deployed (HTTP 404) & secrets missing |
-| **Creator App Plan** | Plan cards (`max` preview) | Display allowance & upgrade | **WORKING** (`lynxr pro` shows placeholder until live plan loads) |
-| **Mobile Web (`390x844`)** | Slide-over `Menu` drawer & navigation | Navigate views cleanly | **WORKING** |
-| **Native iOS (`mobile/`)** | `studio/[project].tsx`, `formats.tsx`, `create.tsx`, `settings.tsx` | Teleprompter, recording, format prep | **UNVERIFIED LIVE** (no full `Xcode.app` / iOS Simulator runtime on this host; only `CommandLineTools` installed) |
+See [the final control matrix and evidence](platform-audit-pr24-acceptance.md).
+The original pass used development previews for several creator controls; those
+observations did not verify backend services, live generation or OAuth. The
+follow-up uses actual app files with isolated local Auth/persistence and full
+Xcode simulator execution. Physical and provider-dependent controls remain
+explicitly BLOCKED. External URL handoff does not establish platform integration.
 
 ---
 
@@ -60,7 +44,7 @@
 
 ---
 
-## 4. Candidate Revamp Information Architecture & Design System
+## 4. Candidate Revamp Information Architecture & Design System (proposal only; excluded from functional work)
 
 ### Proposed IA (Unifying Web, Mobile, Historical, Trend V2, and Creator Studio)
 1. **Home** — Daily creator brief, active quota/goal, quick URL-to-script composer.
@@ -78,32 +62,11 @@
 
 ---
 
-## 5. Release Readiness Matrix
+## 5. Release readiness and control counts
 
-| Surface | Status | Blocking Issues |
-| :--- | :--- | :--- |
-| **Desktop Web (`lynxr.io`)** | **Ready for QA** | `insights-connect` not deployed; `The original` relies on third-party CORS proxies. |
-| **Mobile Web (`390x844`)** | **Ready for QA** | Same backend blockers as Desktop Web; no horizontal overflow on core views. |
-| **Native iOS (`mobile/` PR #20/#22)** | **Blocked (Verification)** | Host lacks `Xcode.app` / iOS Simulator runtime (`xcode-select -p` = `/Library/Developer/CommandLineTools`); cannot run `xcodebuild` / Simulator here. |
-| **App Store Submission** | **Blocked** | Requires iOS Simulator + device QA, TikTok/Meta OAuth App Review, `insights-connect` deployment, and privacy/recording permission strings audit. |
-
----
-
-## 6. Screen-by-Screen Control Counts (Strict Classification)
-
-> Only controls directly exercised in the live browser are classified as `WORKING` or `BROKEN`. Controls that were not exercised (e.g., destructive account deletion, real Stripe checkout, native iOS Simulator) are classified as `UNTESTED`.
-
-| Screen / Surface | WORKING | BROKEN | DISABLED (Intentional) | UNTESTED | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Landing `/`** (Desktop & Mobile) | 3 | 0 | 1 | 18 | Tested `#lp-fill-ctl`, `#lp-email`, `#lp-join-go`; `.lp-signin` intentionally hidden (`app.css:14727`); 18 footer links untested by click. |
-| **Pricing `/pricing/`** | 2 | 0 | 0 | 22 | Tested mobile `menu` / `close menu`; 22 static header/footer/inline links not clicked individually. |
-| **Agency Login `/agencyonly/`** | 3 | 0 | 0 | 2 | Tested `Show/Hide password`, empty `Enter`, `Forgot your password?`; live credential sign-in untested. |
-| **Creator App — Nav & Chrome** | 6 | 0 | 0 | 1 | Tested `New script`, `Library`, `Posts`, `Maya · Max`, `Plan`, `Feedback`, `Settings`; `Sign out` untested. |
-| **Creator App — Home** | 5 | 0 | 0 | 0 | Tested `Goal` pill, 3 `Write for` chips, `Get the script` (both available quota & `3/3` quota-full inline error). |
-| **Creator App — Library & Brands** | 9 | 0 | 0 | 2 | Tested 3 tabs, `New brand`, `Add manually`, `Save`, `Try again`, `Yes, I use it`, `Also write this for`; `Delete this brand/script` 2nd-click confirmation not completed. |
-| **Creator App — Script Editor** | 9 | 1 | 0 | 0 | Tested `Hook`, beats, `+ add a beat`, `Revert`, `Copy`, `Original script`, `Link TikTok`; `The original` video embed fails third-party CORS proxy (falls back to external link). |
-| **Creator App — Posts & Coach** | 4 | 0 | 0 | 9 | Tested `Change goal`, `Log a deal`, `Undo last deal`, `Made with a lynxr script?`; 9 external post `↗` links not clicked. |
-| **Creator App — Plan** | 1 | 0 | 1 | 2 | Tested view & card rendering; `Upgrade` CTA intentionally disabled/not open in preview; `mailto:hello@lynxr.io` untested. |
-| **Creator App — Feedback** | 2 | 0 | 0 | 2 | Tested category `<select>`, empty `Send it` validation; valid submission untested. |
-| **Creator App — Settings** | 7 | 1 | 0 | 4 | Tested `Save`, `Add`/`Check`/`Remove` profile, `Showcase` toggle, `Continue` setup steps; `Connected accounts -> Connect` fails (`404` on undeployed `insights-connect`); `Sign out`, `Delete account`, `Restore`/`Delete permanently` untested. |
-| **Native iOS (`mobile/`)** | 0 | 0 | 0 | 24+ | Host lacks `Xcode.app` / iOS Simulator runtime; all native screens (`studio`, `formats`, `create`, `projects`, `settings`, `sign-in`) remain `UNTESTED` live. |
+[The acceptance follow-up](platform-audit-pr24-acceptance.md) supersedes the old
+62-unexercised-web/24+-native count table. It inventories every remaining control,
+resolves duplicate Sign out and the pricing-link undercount, records exact runtime
+scope and includes explicit blocker dependencies. Full Xcode is available on the
+verification host; the earlier CommandLineTools-only limitation is stale. No new
+physical-device pass is claimed. Retain draft; do not merge or deploy.
