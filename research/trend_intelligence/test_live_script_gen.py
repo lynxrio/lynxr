@@ -279,3 +279,49 @@ class TestLiveTrendScriptGeneration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_youtube_atom_parser_and_local_trend_store_snapshots(self) -> None:
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from research.trend_intelligence.recent_pipeline import (
+            LocalTrendStore,
+            classify_momentum_evidence,
+            parse_youtube_atom_feed,
+        )
+
+        xml_sample = """<?xml version="1.0" encoding="UTF-8"?>
+        <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+          <entry>
+            <yt:videoId>yt_live_1</yt:videoId>
+            <title>Stop paying $85 for serum</title>
+            <link rel="alternate" href="https://www.youtube.com/watch?v=yt_live_1"/>
+            <author><name>CreatorYT</name></author>
+            <published>2026-12-11T12:00:00+00:00</published>
+          </entry>
+        </feed>"""
+
+        recs = parse_youtube_atom_feed(xml_sample, niche="skincare")
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(recs[0].video_id, "yt_live_1")
+        self.assertEqual(recs[0].temporal_confidence, "exact_source_timestamp")
+        self.assertEqual(recs[0].published_at, "2026-12-11T12:00:00Z")
+
+        with TemporaryDirectory() as tmp:
+            store_path = Path(tmp) / "store.json"
+            store = LocalTrendStore(store_path)
+            recs[0].views = 1000
+            store.upsert(recs[0], source_provider="youtube_atom_feed", observed_at="2026-12-11T13:00:00Z")
+            self.assertEqual(
+                classify_momentum_evidence(recs[0], store.items["youtube:yt_live_1"].snapshots, REF_NOW),
+                "newly_published",
+            )
+            recs[0].views = 5500
+            store.upsert(recs[0], source_provider="youtube_atom_feed", observed_at="2026-12-11T16:00:00Z")
+            self.assertEqual(
+                classify_momentum_evidence(recs[0], store.items["youtube:yt_live_1"].snapshots, REF_NOW),
+                "rapidly_growing",
+            )
+            store.save()
+            reloaded = LocalTrendStore(store_path)
+            self.assertEqual(len(reloaded.get_records()), 1)
+            self.assertEqual(len(reloaded.items["youtube:yt_live_1"].snapshots), 2)

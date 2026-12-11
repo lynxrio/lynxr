@@ -442,6 +442,8 @@ FUSE_FORMAT_ADAPT = envcfg.get("FUSE_FORMAT_ADAPT", "0") not in ("0", "", "false
 # harness's --set and a test can both override it.
 BRAIN_IN_PROMPT = envcfg.get("BRAIN_IN_PROMPT", "0")
 TREND_IN_PROMPT = envcfg.get("TREND_IN_PROMPT", "0")  # "0"|"off" (baseline) or "1"|"all"|<uuids> (trend_informed)
+TREND_STORE_PATH = envcfg.get("TREND_STORE_PATH", "")
+TREND_FEED_CHANNELS = envcfg.get("TREND_FEED_CHANNELS", "")  # optional "channel_id:niche,..."
 # WHAT the brain block carries (plan ~/.claude/plans/lynxr-loop-v2.md, Part 4): a comma list of voice, performance, watch, coach. Empty =
 # voice,performance,watch (today's block). "coach" adds the coach's one thing as a writer instruction, only for a creator whose coach note is
 # ready, rests on 3+ videos on each side and has been held 7+ days. Read at call time through the module global so eval --set works.
@@ -2249,6 +2251,29 @@ def trend_experiment_arm(cid):
     return "B_trend_informed" if brain_prompt.enabled_for(raw, cid) else "A_baseline"
 
 
+def load_authorized_trend_records():
+    """Load permitted recent records from LocalTrendStore and optional YouTube Atom feeds."""
+    from research.trend_intelligence.recent_pipeline import (
+        LocalTrendStore,
+        fetch_youtube_channel_feed,
+    )
+
+    store_file = Path(TREND_STORE_PATH) if TREND_STORE_PATH else (ROOT / "output" / "live_trend_store.json")
+    store = LocalTrendStore(store_file if store_file.exists() else None)
+    if TREND_FEED_CHANNELS:
+        for spec in str(TREND_FEED_CHANNELS).split(","):
+            spec = spec.strip()
+            if not spec:
+                continue
+            ch_id, _, ch_niche = spec.partition(":")
+            try:
+                for rec in fetch_youtube_channel_feed(ch_id.strip(), niche=ch_niche.strip() or "unknown"):
+                    store.upsert(rec, source_provider="youtube_atom_feed")
+            except Exception as e:  # noqa: BLE001
+                log.info("  trend feed fetch skipped (%s: %s)", ch_id.strip(), type(e).__name__)
+    return store.get_records()
+
+
 def trend_context_for_entry(a, brand, creator, *, trend_records=None, reference_now=None):
     """Build Trend Intelligence context when TREND_IN_PROMPT assigns this creator to Arm B."""
     cid = (creator or {}).get("id") or (creator or {}).get("creator_id") or ""
@@ -2268,7 +2293,7 @@ def trend_context_for_entry(a, brand, creator, *, trend_records=None, reference_
         platform=str(src.get("platform") or ""),
         objective=str(b.get("goal") or b.get("objective") or ""),
     )
-    records = list(trend_records) if trend_records is not None else []
+    records = list(trend_records) if trend_records is not None else load_authorized_trend_records()
     return build_generation_context(
         brand_ctx, records, mode="trend_informed", reference_now=reference_now
     )
