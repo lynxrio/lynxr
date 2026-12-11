@@ -1,0 +1,122 @@
+import XCTest
+import AVFoundation
+
+final class StudioNativeTests: XCTestCase {
+  let owner = "10000000-0000-4000-8000-000000000001"
+  let other = "10000000-0000-4000-8000-000000000002"
+  func setupProject() throws -> (StudioStore, StudioJSON) {
+    let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    try store.setOwner(owner)
+    let shots: [StudioJSON] = (0..<3).map { ["id": UUID().uuidString, "label": "Synthetic shot \($0)", "sourceRefs": ["adaptation.beats[\($0)]"], "caption": "SYNTHETIC CAPTION \($0)", "captionEnabled": true, "selectedTakeId": NSNull(), "trimStart": 0, "trimEnd": NSNull()] }
+    let p: StudioJSON = ["version": 1, "id": UUID().uuidString, "ownerId": owner, "revision": 0, "createdAt": "2026-12-01T00:00:00Z", "script": ["id": "synthetic-native-script", "title": "SYNTHETIC NATIVE EXPORT TEST", "snapshot": ["id": "synthetic-native-script"]], "shots": shots, "takes": [StudioJSON](), "exports": [StudioJSON](), "recording": NSNull()]
+    return (store, try store.save(owner, p, expected: -1))
+  }
+  func take(_ store: StudioStore, _ p: StudioJSON, _ shot: String, _ color: String) async throws -> StudioJSON {
+    let id = p["id"] as! String; let record = try store.beginCapture(owner, id, shot)
+    guard let source = Bundle(for: Self.self).url(forResource: color, withExtension: "mp4") else { throw StudioError("Generate native test fixtures first.") }
+    try FileManager.default.copyItem(at: source, to: store.mediaURL(owner, id, record["file"] as! String))
+    return try await store.finishCapture(owner, id, record, kind: "synthetic_fixture", interrupted: false)
+  }
+  func testOwnerCASPathsAndStoragePressure() throws {
+    let (store, p) = try setupProject(); let id = p["id"] as! String
+    XCTAssertThrowsError(try store.save(owner, p, expected: -1))
+    var changed = p; changed["script"] = ["id": "replacement"]
+    XCTAssertThrowsError(try store.save(owner, changed, expected: 0))
+    XCTAssertThrowsError(try store.mediaURL(owner, id, "media/../../outside.mp4"))
+    XCTAssertThrowsError(try store.space(Int64.max))
+    try store.setOwner(other); XCTAssertThrowsError(try store.load(owner, id)); XCTAssertEqual(try store.list(other).count, 0)
+    try store.setOwner(owner); XCTAssertEqual(try store.load(owner, id)["revision"] as? Int, 0)
+  }
+  func testUnfinishedTakeRecoveryMissingDamagedAndManifestBackup() async throws {
+    let (store, initial) = try setupProject(); let id = initial["id"] as! String; let shot = (initial["shots"] as! [StudioJSON])[0]["id"] as! String
+    let record = try store.beginCapture(owner, id, shot)
+    let source = Bundle(for: Self.self).url(forResource: "red", withExtension: "mp4")!
+    try FileManager.default.copyItem(at: source, to: store.mediaURL(owner, id, record["file"] as! String))
+    store.setCaptureLive(record["takeId"] as! String, false) // Process death: in-memory live set disappears.
+    var p = try await store.recover(owner, id)
+    XCTAssertEqual((p["takes"] as! [StudioJSON])[0]["interrupted"] as? Bool, true)
+    XCTAssertEqual((p["takes"] as! [StudioJSON])[0]["state"] as? String, "ready")
+    XCTAssertTrue((p["shots"] as! [StudioJSON])[0]["selectedTakeId"] is NSNull, "Recovered partial takes require explicit selection")
+    let damaged = try store.beginCapture(owner, id, shot); try Data("not a movie".utf8).write(to: store.mediaURL(owner, id, damaged["file"] as! String)); store.setCaptureLive(damaged["takeId"] as! String, false)
+    p = try await store.recover(owner, id); XCTAssertEqual((p["takes"] as! [StudioJSON])[1]["state"] as? String, "damaged")
+    let missing = try store.beginCapture(owner, id, shot); store.setCaptureLive(missing["takeId"] as! String, false)
+    p = try await store.recover(owner, id); XCTAssertEqual((p["takes"] as! [StudioJSON])[2]["state"] as? String, "missing")
+    XCTAssertTrue(FileManager.default.fileExists(atPath: try store.mediaURL(owner, id, damaged["file"] as! String).path))
+    try Data("damaged manifest".utf8).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
+    XCTAssertNoThrow(try store.load(owner, id))
+  }
+  func testThreeClipsRetakeTrimReorderCaptionExportAndRestart() async throws {
+    let (store, original) = try setupProject(); let id = original["id"] as! String; let shots = original["shots"] as! [StudioJSON]
+    var p = original
+    for (index, color) in ["red", "green", "blue"].enumerated() { p = try await take(store, p, shots[index]["id"] as! String, color) }
+    p = try await take(store, p, shots[1]["id"] as! String, "green")
+    XCTAssertEqual((p["takes"] as! [StudioJSON]).count, 4)
+    var ordered = p["shots"] as! [StudioJSON]
+    for i in ordered.indices { ordered[i]["trimStart"] = 0.5; ordered[i]["trimEnd"] = 2.5 }
+    p["shots"] = [ordered[2], ordered[0], ordered[1]]
+    p = try store.save(owner, p, expected: p["revision"] as! Int)
+    // Recreate the native store to prove no process-local manifest dependency.
+    let restarted = StudioStore(root: store.root); try restarted.setOwner(owner)
+    p = try await StudioMedia.export(restarted, owner, id)
+    let export = (p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(export["status"] as? String, "done"); XCTAssertEqual(export["width"] as? Int, 1080); XCTAssertEqual(export["height"] as? Int, 1920); XCTAssertEqual(export["hasAudio"] as? Bool, true)
+    XCTAssertEqual(export["duration"] as! Double, 6, accuracy: 0.2)
+    let url = try restarted.mediaURL(owner, id, export["file"] as! String)
+    let asset = AVURLAsset(url: url); let generator = AVAssetImageGenerator(asset: asset); generator.appliesPreferredTrackTransform = true
+    let image = try generator.copyCGImage(at: CMTime(seconds: 1, preferredTimescale: 600), actualTime: nil)
+    XCTAssertEqual(image.width, 1080); XCTAssertEqual(image.height, 1920)
+    let attached = XCTAttachment(contentsOfFile: url); attached.name = "SYNTHETIC-verified-native-export.mp4"; attached.lifetime = .keepAlways; add(attached)
+    let recipeURL = try restarted.mediaURL(owner, id, "exports/\(export["id"] as! String).json")
+    let recipe = try JSONSerialization.jsonObject(with: Data(contentsOf: recipeURL)) as! StudioJSON
+    XCTAssertEqual((recipe["clips"] as! [StudioJSON]).map { $0["shotId"] as! String }, [shots[2]["id"] as! String, shots[0]["id"] as! String, shots[1]["id"] as! String])
+    for t in p["takes"] as! [StudioJSON] { XCTAssertTrue(FileManager.default.fileExists(atPath: try restarted.mediaURL(owner, id, t["file"] as! String).path)) }
+    // A prior export remains valid when another attempt is interrupted.
+    var result = p["exports"] as! [StudioJSON]; result.append(["id": UUID().uuidString, "status": "running", "file": "exports/\(UUID().uuidString).mp4", "recipeRevision": p["revision"]!]); p["exports"] = result
+    p = try restarted.save(owner, p, expected: p["revision"] as! Int); p = try await restarted.recover(owner, id)
+    XCTAssertEqual((p["exports"] as! [StudioJSON]).last!["status"] as? String, "interrupted")
+    XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+  }
+  func testCancelledExportAndMissingSelectedFileRetainOtherMedia() async throws {
+    let (store, original) = try setupProject(); let id = original["id"] as! String
+    var p = original
+    for (i, color) in ["red", "green", "blue"].enumerated() { p = try await take(store, p, (original["shots"] as! [StudioJSON])[i]["id"] as! String, color) }
+    let running = Task { try await StudioMedia.export(store, owner, id) }
+    for _ in 0..<200 {
+      if ((try store.load(owner, id))["exports"] as! [StudioJSON]).last?["status"] as? String == "running" { break }
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    StudioMedia.cancelAll()
+    do { _ = try await running.value; XCTFail("Cancelled export unexpectedly completed") } catch { }
+    p = try await store.recover(owner, id)
+    XCTAssertNotEqual((p["exports"] as! [StudioJSON]).last?["status"] as? String, "done")
+    let takes = p["takes"] as! [StudioJSON]
+    for t in takes { XCTAssertTrue(FileManager.default.fileExists(atPath: try store.mediaURL(owner, id, t["file"] as! String).path)) }
+    try FileManager.default.removeItem(at: store.mediaURL(owner, id, takes[0]["file"] as! String)) // Explicit disposable-fixture loss.
+    p = try await store.recover(owner, id)
+    XCTAssertEqual((p["takes"] as! [StudioJSON])[0]["state"] as? String, "missing")
+    do { _ = try await StudioMedia.export(store, owner, id); XCTFail("Missing selected file must block export") } catch { }
+  }
+
+  @MainActor func testHandoffRequiresOwnedCompletedPlayableExport() async throws {
+    let (store, initial) = try setupProject(); var p = initial
+    let id = p["id"] as! String
+    for shot in p["shots"] as! [StudioJSON] { p = try await take(store, p, shot["id"] as! String, "red") }
+    p = try await StudioMedia.export(store, owner, id)
+    let video = (p["exports"] as! [StudioJSON]).last!
+    let exportID = video["id"] as! String
+    let url = try await StudioHandoff.exportURL(store, owner, id, exportID)
+    XCTAssertEqual(url, try store.mediaURL(owner, id, video["file"] as! String))
+    try store.setOwner(other)
+    do { _ = try await StudioHandoff.exportURL(store, owner, id, exportID); XCTFail("Cross-owner handoff") } catch {}
+    try store.setOwner(owner)
+    do { _ = try await StudioHandoff.exportURL(store, owner, id, UUID().uuidString); XCTFail("Unknown export") } catch {}
+    for patch: StudioJSON in [["status": "running"], ["file": "media/\(UUID().uuidString).mp4"], ["file": "exports/\(UUID().uuidString).mp4"]] {
+      var invalid = video; invalid.merge(patch) { _, new in new }; var manifest = p; manifest["exports"] = [invalid]
+      // Corruption in disposable temporary test storage, never user manifests.
+      try JSONSerialization.data(withJSONObject: manifest).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
+      do { _ = try await StudioHandoff.exportURL(store, owner, id, exportID); XCTFail("Invalid media accepted") } catch {}
+    }
+    XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "Validation never removes the original")
+  }
+
+}
