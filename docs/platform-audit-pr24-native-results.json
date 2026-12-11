@@ -1,0 +1,296 @@
+[
+  {
+    "id": "N01",
+    "control": "Existing-account password sign-in",
+    "status": "WORKING",
+    "evidence": "I: real local Auth; keyboard submit reaches Account"
+  },
+  {
+    "id": "N02",
+    "control": "Cold-launch session recovery",
+    "status": "WORKING",
+    "evidence": "I: terminate/relaunch remains authenticated"
+  },
+  {
+    "id": "N03",
+    "control": "Account sign-out",
+    "status": "WORKING",
+    "evidence": "A: sign-out returns Email/Password gate"
+  },
+  {
+    "id": "N04",
+    "control": "A/B script and local project isolation",
+    "status": "WORKING",
+    "evidence": "A: B has no A script/project; A project retained after return"
+  },
+  {
+    "id": "N05",
+    "control": "App information / back",
+    "status": "WORKING",
+    "evidence": "I: version/build visible, Back to library"
+  },
+  {
+    "id": "N06",
+    "control": "Drawer Menu / Close menu",
+    "status": "WORKING",
+    "evidence": "I: both actions executed; screenshots 03"
+  },
+  {
+    "id": "N07",
+    "control": "All videos",
+    "status": "WORKING",
+    "evidence": "I: navigated and opened script by stable ID"
+  },
+  {
+    "id": "N08",
+    "control": "Library search / empty results",
+    "status": "WORKING",
+    "evidence": "I: no-matching-title input yields No matching scripts"
+  },
+  {
+    "id": "N09",
+    "control": "Format Library / inspect format",
+    "status": "WORKING",
+    "evidence": "I: Question \u2192 demonstration \u2192 invitation detail reached"
+  },
+  {
+    "id": "N10",
+    "control": "Format-based generation",
+    "status": "INTENTIONALLY DISABLED",
+    "evidence": "I: unavailable message visible; labelled demo generation button absent"
+  },
+  {
+    "id": "N11",
+    "control": "New script / Back to library",
+    "status": "WORKING",
+    "evidence": "I: Video URL form reached and dismissed"
+  },
+  {
+    "id": "N12",
+    "control": "Invalid source validation",
+    "status": "WORKING",
+    "evidence": "I: example.com link yields supported-platform error"
+  },
+  {
+    "id": "N13",
+    "control": "Choose brand / Example brand",
+    "status": "WORKING",
+    "evidence": "I: selection carried into create form"
+  },
+  {
+    "id": "N14",
+    "control": "Composer clear / valid URL routing",
+    "status": "WORKING",
+    "evidence": "I: clear field, Instagram fixture URL copied exactly into create form; not submitted"
+  },
+  {
+    "id": "N15",
+    "control": "Consent default",
+    "status": "WORKING",
+    "evidence": "I: content-rights/AI consent NOT preselected; toggle/submit not tested"
+  },
+  {
+    "id": "N16",
+    "control": "Open saved script detail",
+    "status": "WORKING",
+    "evidence": "I: stable script ID renders explicitly authored script"
+  },
+  {
+    "id": "N17",
+    "control": "Open Creator Studio",
+    "status": "WORKING",
+    "evidence": "I: saved project/shot editor reached"
+  },
+  {
+    "id": "N18",
+    "control": "Edit clips / Export / Shots tabs",
+    "status": "WORKING",
+    "evidence": "I: three navigation actions executed; no capture claim"
+  },
+  {
+    "id": "N19",
+    "control": "Record with prompter entry",
+    "status": "WORKING",
+    "evidence": "R: entry reachable after scrolling and in landscape; recorder opens"
+  },
+  {
+    "id": "N20",
+    "control": "Back to shots / projects / library",
+    "status": "WORKING",
+    "evidence": "I,R: returns retain project; Account reachable"
+  },
+  {
+    "id": "N21",
+    "control": "Prompter settings open / close",
+    "status": "WORKING",
+    "evidence": "R: detailed settings initially closed; opened/closed"
+  },
+  {
+    "id": "N22",
+    "control": "Prompter text size",
+    "status": "WORKING",
+    "evidence": "R: Text 27 \u2192 Text 33"
+  },
+  {
+    "id": "N23",
+    "control": "Prompter speed setting",
+    "status": "WORKING",
+    "evidence": "R: Speed 24 \u2192 Speed 36; not measured scrolling velocity"
+  },
+  {
+    "id": "N24",
+    "control": "Countdown toggle",
+    "status": "WORKING",
+    "evidence": "R: Countdown on \u2192 Countdown off; recording countdown not exercised"
+  },
+  {
+    "id": "N25",
+    "control": "Hide / show prompter",
+    "status": "WORKING",
+    "evidence": "R: Teleprompter disappears then controls restored"
+  },
+  {
+    "id": "N26",
+    "control": "Play prompter control availability",
+    "status": "WORKING",
+    "evidence": "R: action executed; short text may finish immediately; continued controls only, not sustained scrolling or capture synchronization"
+  },
+  {
+    "id": "N27",
+    "control": "Record button visibility / geometry",
+    "status": "WORKING",
+    "evidence": "R: portrait lock and >=80\u00d780 hittable button asserted; simulator camera is unavailable, not functional capture"
+  },
+  {
+    "id": "N28",
+    "control": "Export playable MP4 (artificial clips)",
+    "status": "WORKING",
+    "evidence": "P: export completes and share control appears"
+  },
+  {
+    "id": "N29",
+    "control": "Share finished video / Done",
+    "status": "WORKING",
+    "evidence": "P: publishing sheet opens and dismisses to retained export"
+  },
+  {
+    "id": "N30",
+    "control": "Caption empty guard / type / copy",
+    "status": "WORKING",
+    "evidence": "P: Copy disabled empty, authored caption copied, Caption copied confirmation"
+  },
+  {
+    "id": "N31",
+    "control": "Instagram tab / Share / Choose app",
+    "status": "WORKING",
+    "evidence": "P: native ActivityListView opens; NOT Instagram login/posting"
+  },
+  {
+    "id": "N32",
+    "control": "Cancel native share",
+    "status": "WORKING",
+    "evidence": "P,T: cancellation message and retained video"
+  },
+  {
+    "id": "N33",
+    "control": "Save video to Photos",
+    "status": "WORKING",
+    "evidence": "P: authorized simulator Photos save reports Saved to Photos and disables repeat button"
+  },
+  {
+    "id": "N34",
+    "control": "TikTok tab / Share / Choose app",
+    "status": "WORKING",
+    "evidence": "T: native fallback opens/cancels; Open TikTok only observed, not tapped"
+  },
+  {
+    "id": "N35",
+    "control": "Photos denied fallback",
+    "status": "WORKING",
+    "evidence": "D: explicit photos-add revoke, denial message; export/share retained"
+  },
+  {
+    "id": "N36",
+    "control": "Usage analytics toggle",
+    "status": "INTENTIONALLY DISABLED",
+    "evidence": "H: off and disabled across restart; no PostHog project configured"
+  },
+  {
+    "id": "N37",
+    "control": "Trim / caption toggle / save / reorder / recovery / edited MP4 preview",
+    "status": "BLOCKED",
+    "evidence": "E: PR24Editing03 failed at Next beat hit-point calculation; PR24Editing04 failed XCTAssertTrue - Move clip earlier (not hittable). Triage of PR #22 studio/[project].tsx confirmed Move clip earlier is enabled after Next beat (disabled={busy || index === 0}); failure was caused by undismissed decimal-pad keyboard + blind swipeUp overshoots in PR24AdditionalTests.swift. Fixed PR24AdditionalTests.swift with dismissKeyboardIfPresent() and scrollToHittable(); awaiting PR #22 mobile/ios Xcode rerun."
+  },
+  {
+    "id": "N38",
+    "control": "Camera / microphone permissions and live preview",
+    "status": "BLOCKED",
+    "evidence": "Physical iPhone unavailable in CoreDevice; requires connected, unlocked, trusted device and approved scene"
+  },
+  {
+    "id": "N39",
+    "control": "Front/rear camera flip",
+    "status": "BLOCKED",
+    "evidence": "Same physical-device dependency; no simulator media treated as live capture"
+  },
+  {
+    "id": "N40",
+    "control": "Record take / Stop recording",
+    "status": "BLOCKED",
+    "evidence": "Same physical-device dependency; visible button is not recording acceptance"
+  },
+  {
+    "id": "N41",
+    "control": "Prompter scrolling while recording / recording countdown",
+    "status": "BLOCKED",
+    "evidence": "Same physical-device dependency plus long permitted script for timing checks"
+  },
+  {
+    "id": "N42",
+    "control": "Next beat / previous beat during live capture",
+    "status": "BLOCKED",
+    "evidence": "Physical camera ready state and retained disposable take required"
+  },
+  {
+    "id": "N43",
+    "control": "Retake / select take / three-clip recording",
+    "status": "BLOCKED",
+    "evidence": "Physical device capture dependency; original takes must be retained"
+  },
+  {
+    "id": "N44",
+    "control": "Capture interruption / background recovery",
+    "status": "BLOCKED",
+    "evidence": "Physical in-progress take required; cold session recovery does not verify media interruption"
+  },
+  {
+    "id": "N45",
+    "control": "External player playback of camera MP4",
+    "status": "BLOCKED",
+    "evidence": "Physical camera take plus external player required; internal synthetic MP4 preview does not establish this"
+  },
+  {
+    "id": "N46",
+    "control": "Native share intake from Instagram/TikTok",
+    "status": "BLOCKED",
+    "evidence": "Approved disposable social account, source rights and device share-extension invocation required"
+  },
+  {
+    "id": "N47",
+    "control": "Instagram/TikTok open destination / actual publishing",
+    "status": "BLOCKED",
+    "evidence": "No approved disposable signed-in social accounts; native activity fallback is not publishing"
+  },
+  {
+    "id": "N48",
+    "control": "Consent toggle / queue submission / failed-job retry / AI result",
+    "status": "BLOCKED",
+    "evidence": "Isolated worker+permitted source+bounded provider approval and synthetic job states required; URL routing only verified"
+  },
+  {
+    "id": "N49",
+    "control": "Prepared Formats \u2192 authored review \u2192 Studio",
+    "status": "BLOCKED",
+    "evidence": "Authorized private preparation workspace service on port8768 not running. HistoricalPreparation test explicitly excluded, not passed"
+  }
+]
