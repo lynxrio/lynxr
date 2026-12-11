@@ -111,8 +111,13 @@ def load_music():
             mm = it.get("musicMeta") or {}
             vid = str(it.get("id") or "")
             if vid and mm:
-                idx[vid] = {"original": bool(mm.get("musicOriginal")),
-                            "name": (mm.get("musicName") or "").strip()}
+                idx[vid] = {
+                    "original": bool(mm.get("musicOriginal")),
+                    "name": (mm.get("musicName") or "").strip(),
+                    "music_id": str(mm.get("musicId") or "").strip(),
+                    "music_author": (mm.get("musicAuthor") or "").strip(),
+                    "music_url": str(mm.get("playUrl") or mm.get("musicUrl") or "").strip(),
+                }
     return idx
 
 
@@ -158,6 +163,14 @@ def enrich_mechanical(rows):
             lb += 1
         a = audio_trend(r, music, tr)
         r["audio_trend"] = a
+        m = music.get(r["video_id"])
+        if m:
+            r["music_id"] = m.get("music_id", "")
+            r["music_author"] = m.get("music_author", "")
+            r["music_original"] = m.get("original")
+            r["music_url"] = m.get("music_url", "")
+            plat = (r.get("platform") or "").strip().lower()
+            r["platform_sound_id"] = f"{plat}:{m['music_id']}" if (plat and m.get("music_id")) else ""
         if a:
             at += 1
     log.info("mechanical: length_bucket on %d/%d, audio_trend on %d/%d",
