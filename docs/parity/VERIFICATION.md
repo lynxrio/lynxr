@@ -16,7 +16,7 @@ No WebView, production deployment, database migration, TestFlight submission or 
 | Real isolated backend | Read-only catalog/RLS/RPC probe passes; real SDK → local Auth → owner RLS → brand/script/profile CAS → entitlement flow passes; foreign reads/writes and stale writes rejected | Disposable fixture accounts on the named localhost backend only; no production database changed |
 | Native Swift | 5 Studio tests pass on an iOS simulator: trim/reorder/caption/export/restart, owner/storage/path conflicts, interrupted/damaged capture, cancellation/retained output and handoff | Synthetic media fixtures; no claim of a new physical camera take or external publication |
 | Native compiler | Signed Release build succeeds with original application identifier and Personal Team; signature verifies strictly | No store release validation |
-| Physical installation | Final build 9 installed in place after build 8 and launched successfully; all 25 original Studio files remain byte-for-byte identical after launch | Screen control failed in Device Hub; read-only library was visibly loaded. Manual recording playback and cloud-screen navigation await user confirmation |
+| Physical installation | Final build 9 installed in place after build 8 and launched successfully; all 25 original Studio files remain byte-for-byte identical after launch | Device Hub visibly showed the library and retained Studio project. User confirmed both existing projects/recordings appear and play, and Settings → Brands/Plan work |
 | Physical UI automation | A read-only cloud/Studio smoke test and target setup helper are included | Test runner could not be provisioned: Xcode CLI reported no accounts/profile for its separate runner identity. It did not run; this is not a passing UI-test result |
 
 ## Physical signing diagnosis
@@ -45,4 +45,4 @@ See MATRIX.md for per-feature status, source references and priorities.
 
 ## Final physical receipt
 
-Lynxr 1.0.3/build 9 successfully installed in place and launched on the physical iPhone with the same bundle ID, original team and fresh profile. All 25 original Studio files match byte-for-byte after launch, with no missing, extra or changed files. The original backup remains untouched. User confirmation of playback and new cloud-screen navigation is still pending; no passing physical UI automation or new camera recording is claimed.
+Lynxr 1.0.3/build 9 successfully installed in place and launched on the physical iPhone with the same bundle ID, original team and fresh profile. All 25 original Studio files match byte-for-byte after launch, with no missing, extra or changed files. The original backup remains untouched. The user confirmed that both existing projects and recordings appear and play, and Settings → Brands and Plan work. Device Hub also visibly showed a retained Studio project with 3/3 shots ready. No passing physical UI automation or new camera recording is claimed.
