@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "ownerTable": {
+    "name": "lynxr_creators",
+    "columns": {
+      "id": "uuid",
+      "data": "jsonb",
+      "updated_at": "timestamp with time zone"
+    },
+    "rls": true
+  },
+  "rpc": {
+    "my_allowance": {
+      "source": "supabase/billing.sql",
+      "args": [],
+      "returns": "jsonb",
+      "availability": "required-web"
+    },
+    "my_plan": {
+      "source": "supabase/billing.sql",
+      "args": [],
+      "returns": "jsonb",
+      "availability": "required-web"
+    },
+    "delete_own_account": {
+      "source": "supabase/delete_account.sql",
+      "args": [],
+      "returns": "void",
+      "availability": "web-destructive-gap"
+    },
+    "mobile_snapshot": {
+      "source": "mobile/backend/supabase/migrations/20261127054302_mobile_server_owned_jobs.sql",
+      "args": [],
+      "returns": "jsonb",
+      "availability": "optional-unmerged-mobile"
+    }
+  },
+  "authorization": "auth.uid() owns row; no client grants; identity checked before and after async operations",
+  "trendRecommendations": {
+    "availability": "unmerged-no-serving-contract",
+    "prs": [
+      21,
+      23,
+      25
+    ],
+    "evidenceMustInclude": [
+      "provenance",
+      "evidenceType",
+      "missingConditions",
+      "publishedAt",
+      "freshnessTier",
+      "historicalFallback"
+    ]
+  }
+}

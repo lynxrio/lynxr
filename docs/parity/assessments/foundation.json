@@ -1,0 +1,35 @@
+{
+  "base": "1c2309e08f2d769fd41a98fe7eccefd99cf75029",
+  "summary": "Establish web-authoritative native parity governance with a source-backed matrix, shared product rules/types/tokens and negative-regression CI checks.",
+  "mobileImpact": "Native consumes the same product types and current web application palette with an explicit accessible action-label exception; feature/service gaps are recorded, not silently enabled.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Required parity CI and paired validation; no automatic native deployment or production schema changes.",
+  "features": [
+    "auth",
+    "brands",
+    "navigation",
+    "generation",
+    "scripts",
+    "historical",
+    "live-trends",
+    "studio",
+    "entitlements",
+    "settings",
+    "social"
+  ],
+  "files": {
+    "agencyonly/index.html": "cba29b69cb7a7fb016f0ff6673fb818f7302d0318dcc8d40c2bd1a0359e3e660",
+    "creator.js": "8cec0f144bf7bf0ea116eabd13e83423332a59a9dc0366cf03e9edc4c8ec46de",
+    "creatorsonly/index.html": "5fba2f7fabbd042ecabd15631cc52578e397795ff0bffc54ba7241531c24e0af",
+    "index.html": "00d9e3978ec99cb23fdc85457132b4e3bd73a65e3d1514b63a50b68467159744",
+    "mobile/metro.config.js": "f72b3fad0a9866bf5e43bad1e8781e3282dac9d3c04656bb75a01bbc90c221cb",
+    "mobile/src/contracts.ts": "fb515030865a333d52a02e800e1784d4c9e4a1e4829278c41f622c76719d7b74",
+    "mobile/src/product-features.ts": "f8e36e902ee9fbd614414f85ef515c746ebf311a5a160c569a8ba02a6db9e3bf",
+    "mobile/src/theme.ts": "13901aea07e0466a411f640fe6216d865f91a239da2ef1504842fc7ee233f22a",
+    "mobile/src/ui.tsx": "cb58aaf8df754a6fc8963bac8098bf4c296dd6a89fbf7262f82691566595e55f",
+    "shared/contracts.json": "34f55b35740465de97a146447ec535ca3ee9bf5e2cc82291badbdcf9c8e48f93",
+    "shared/design-tokens.json": "235df14f4d3fdc1eb6c7bf146919bd53d52546540d5a3e34cea327bc4bb3c963",
+    "shared/product.d.ts": "64d5504ba20ce3fab40c4ee475ef9ad92ee8a5347255fa088a2df8275d209336",
+    "shared/product.js": "1f19ffe8d39b4ba52457db49d772b53fa163485ddc14e10aad539628ee67f43c"
+  }
+}

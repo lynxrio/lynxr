@@ -1,0 +1,40 @@
+# Web-first product, native execution
+
+## Decision and scope
+
+The web application is Lynxr's product source of truth. Supported web behavior drives the iOS backlog and release gates. Web and native use the same owner-authorized backend contracts. Native capture, teleprompter, editing, and export remain native; no WebView is introduced.
+
+This proposal is recorded before contract extraction. It adds client declarations for existing contracts; it does not change a database schema, RPC signature, grant, policy, or production deployment. The native stack remains unmerged (#20 -> #26); parity work is reviewed as focused draft PRs stacked on it.
+
+## Contract boundaries
+
+| Domain | Authoritative existing contract | Native policy |
+|---|---|---|
+| Authentication | Supabase Auth password/refresh; web also signup, recover, OAuth | Retain encrypted device-only session storage; account fencing before/after reads and writes |
+| Brands, cloud scripts, account name | public.lynxr_creators(id,data,updated_at), owner RLS in supabase/creator_tables.sql | Read same row; edits use timestamp compare-and-swap, preserve unknown JSON fields, stop on conflict, never use a foreign owner ID |
+| Generation | Web queues adaptations in the creator JSON; worker checks rights, source, allowance and billing before spending | Existing mobile queue is a distinct UNDEPLOYED contract. Do not claim parity or silently fall back between queues; a worker-backed shared submission protocol remains a release gate |
+| Allowance, subscriptions | my_allowance(), my_plan() in supabase/billing.sql | Display server results, including paid plans and daily/window limits; never infer entitlement from client flags or bundle |
+| Account deletion | delete_own_account() in supabase/delete_account.sql; blocks uncancelled paid subscriptions | Web is immediate deletion; old mobile_request_deletion is a different manual request. Record this discrepancy; do not relabel it equivalent or silently enable destructive deletion |
+| Social | my_insights(), disconnect_my_insights(), insights-connect Edge Function | Availability comes from service response; share-sheet success is not OAuth, upload, or publication |
+| Trends | #21 historical research; #23 V2; #25 worker prompt A/B | Unmerged research, not a deployed product API. Define future contract only after evidence/rights/owner review; no synthetic result shown as live |
+| Recordings | Library/Application Support/LynxrStudio + immutable script snapshot | Local-only and owner fenced; cloud script edits never rewrite an existing recording project's snapshot |
+
+## Shared layer
+
+shared/product.js is dependency-free CommonJS + browser global, with product.d.ts declarations for TypeScript. It supplies web/native feature switches, script-edit normalization/pristine snapshots, validated brand/profile/script mutations, and server entitlement parsing. Both platforms execute the same functions. Browser entry scripts load it before creator.js. Unknown stored fields survive edits; only explicitly allowed fields can be changed.
+
+Contract discovery lives in shared/contracts.json. required web RPCs and optional legacy mobile RPCs remain distinct. Runtime response validators reject incompatible results rather than fabricate defaults. tools/parity/backend.py reads local pg_catalog and RLS without exposing keys. It never targets a hosted DB.
+
+Design tokens are derived from the web CSS source and shared/design-tokens.json; platform exceptions require an explicit reason. The first native token update follows the current web palette; dark ink on orange remains an accessibility exception to web's low-contrast white label. Source-based checks detect drift; a rendered browser/physical review is still needed for visual acceptance.
+
+## Continuous review and release
+
+tools/parity/check.cjs inventories creator view routing and HTML pages, checks feature switches, API signatures, native UI-state registrations and token provenance, and requires a fresh path/hash-bound mobile assessment when product files change. Changing a registered screen without updating its review hash fails. Tests exercise mutation failures of the checker, contract validation, ownership, conflict handling, and shared web/native behavior.
+
+CI runs on every PR, not only mobile paths. New views/pages must receive a classification; marketing/documentation pages may be explicitly web-only. A semantic feature within an existing route is caught through the mandatory impact assessment on product-file changes, not through an impossible claim of automatic semantic understanding.
+
+The assessment records review, not proof that a human approved it. A repository administrator must make the parity job required and configure appropriate review/branch rules; this token lacks admin permission. CI never deploys mobile.
+
+## Remaining release gates
+
+Generation queue convergence, onboarding/signup/OAuth, brand deletion/trash, immediate deletion, social connection, historical/live serving and provider integration, physical media acceptance, and matching Apple Personal Team provisioning remain separate gates. See MATRIX.md. Compile/unit/local tests do not establish production, provider, camera, or store acceptance.

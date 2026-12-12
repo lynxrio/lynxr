@@ -46,7 +46,7 @@ export function Text({ style, ...props }: TextProps) {
 
 export function Field({ style, onFocus, onBlur, ...props }: TextInputProps & { ref?: import('react').Ref<import('react').ComponentRef<typeof NativeInput>> }) {
   const [focused, setFocused] = useState(false);
-  return <NativeInput placeholderTextColor={color.dim} selectionColor={color.accent} keyboardAppearance="light" {...props}
+  return <NativeInput placeholderTextColor={color.dim} selectionColor={color.accent} keyboardAppearance={desktop.scheme === 'dark' ? 'dark' : 'light'} {...props}
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
     style={[styles.input, style, focused && { borderColor: color.accent }]} />;
 }

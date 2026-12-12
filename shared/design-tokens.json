@@ -1,0 +1,45 @@
+{
+  "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
+  "webCSSSHA256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+  "renderedEvidence": {
+    "date": "2026-12-12",
+    "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",
+    "webOnAction": "#f2f2f0"
+  },
+  "exceptions": {
+    "onAction": "Native dark text on orange retains >=4.5:1 accessibility; web white-on-orange exception remains separately documented.",
+    "scrim": "Native modal scrim; no corresponding opaque web token.",
+    "shadowCard": "Web application shadow is none."
+  },
+  "native": {
+    "bg": "#141414",
+    "surface": "#2a2b31",
+    "surface2": "#303138",
+    "flat": "#2a2b31",
+    "text": "#eeedf5",
+    "text2": "#c9c7d6",
+    "muted": "#a9a7b9",
+    "line": "#ffffff14",
+    "line2": "#ffffff33",
+    "fieldEdge": "#6e6c7c",
+    "accent": "#b9a0ff",
+    "fill": "#eeedf5",
+    "onFill": "#141414",
+    "glass": "#2a2b31",
+    "glassSolid": "#141414",
+    "glassEdge": "#ffffff14",
+    "bad": "#ff8f8a",
+    "scrim": "rgba(0, 0, 0, .72)",
+    "action": "#ff9f2e",
+    "onAction": "#141414",
+    "actionHover": "#ffaa45",
+    "disabled": "#3a3b42",
+    "onDisabled": "#9c9aae",
+    "cardRadius": 28,
+    "scriptRadius": 22,
+    "innerRadius": 18,
+    "pillRadius": 999,
+    "shadowCard": "none",
+    "scheme": "dark"
+  }
+}

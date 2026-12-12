@@ -1,0 +1,401 @@
+{
+  "webViews": {
+    "brand": {
+      "feature": "brands",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "feedback": {
+      "feature": "feedback",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "invite": {
+      "feature": "invite",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "library": {
+      "feature": "scripts",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynx": {
+      "feature": "lynx",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynxbrief": {
+      "feature": "lynxbrief",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynxcamp": {
+      "feature": "lynxcamp",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "new": {
+      "feature": "generation",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "plan": {
+      "feature": "entitlements",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "posts": {
+      "feature": "posts",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "you": {
+      "feature": "settings",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    }
+  },
+  "pages": {
+    "index.html": {
+      "feature": "creator",
+      "mobile": "native workspace",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "waitlist/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-to-write-a-hook/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "remake-a-viral-video/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "privacy/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "join/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "what-does-caret-mean/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "turn-a-video-into-a-script/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "what-is-a-video-format/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "short-form-script-structure/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "terms/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "about/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-it-works/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "creatorsonly/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "ugc-script-template/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "data-deletion/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "glossary/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "refunds/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "accessibility/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "pricing/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "agencyonly/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-it-works/coach/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-getting-started/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-rates-and-pay/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-formats/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-hooks/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-scripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-transcripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-briefs/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-filming/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-coaching/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-brand-deals/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-scripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    }
+  },
+  "nativeScreens": {
+    "mobile/app/sign-in.tsx": {
+      "sha256": "e71c5f268efd211e27414e0e8c6330bb66c913337365916e50e3d25f7fbe3299",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "Signing in\u2026"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "!email.trim()"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "!client"
+        }
+      }
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "54405514a50951fd49ce0e9b6f812d9ff4490a747fb9a1d45b2b51d6e6cd8e6b",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "notApplicable": true
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "not connected"
+        }
+      }
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "73bff5af9416315aec7b216bdcf3417de98d5221d3fbe165c0022334ccd76d82",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "notApplicable": true
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "!projects.length"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "e4906c5fc845a4a9b25c0181e76198844961270d00fa56eec89645f836b30212",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "Opening your library\u2026"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "No scripts yet"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "aeab72115b76774d5f50a0d41a23225006d189a44992356c2013865e58a10b35",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "Original script (no brand)"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "isn\u2019t connected yet"
+        }
+      }
+    },
+    "mobile/app/(creator)/formats.tsx": {
+      "sha256": "9d468ab676b50707668a5051018627ffcf6e228d08b679cfa6eaf176496ddc7a",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "No cleared research"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "isn\u2019t connected yet"
+        }
+      }
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "2d152b01d58603116bc74c0ad78a548410429c6400592bbabb6525e9c88248a7",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "No automatic"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "No automatic"
+        }
+      }
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "ad964e50f4fb967fb2a629f2eae70f43f5580e1e398c732b5e763d952c859d9d",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "Loading script\u2026"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "anchor": "This script isn\u2019t"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "notApplicable": true
+        }
+      }
+    }
+  }
+}

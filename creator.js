@@ -3907,7 +3907,7 @@ function libraryItemHtml(item, scopeBrandId) {
    The kill switch stays: flip this to false and the Upgrade button becomes a
    sentence again, with no other edit here. That is the fastest way to stop
    taking money if something is wrong. */
-const BILLING_LIVE = true;
+const BILLING_LIVE = LynxrProduct.flags.BILLING_LIVE;
 
 /* SELF-SERVE BILLING — THE STRIPE CUSTOMER PORTAL, AND ITS OWN SWITCH.
    The Manage billing button on the Plan view posts { action: "portal" } to
@@ -3927,19 +3927,19 @@ const BILLING_LIVE = true;
    lynxr.io renders, which is how production is checked locally.
 
    BILLING_LIVE = false still hides it: that switch stops everything. */
-const PORTAL_LIVE = true;
+const PORTAL_LIVE = LynxrProduct.flags.PORTAL_LIVE;
 const portalOn = () => BILLING_LIVE && (PORTAL_LIVE || location.origin === "http://localhost:8811");
 
 /* SETUP STEPPER, PROFILES AND THE GOAL (plan lynxr-onboarding-and-post-tracking.md, 2026-10), reshaped for UGC creators on
    2026-10-03 (plan lynxr-ugc-pivot.md): lynxr is the ugc creator tool, so the priority, the goal and the numbers that
    follow are about brand deals, rates and the videos on the creator's linked accounts. */
-const ONBOARD_LIVE = true;                    // kill switch: the setup stepper (both hosts), the Settings marker, the profile UI
+const ONBOARD_LIVE = LynxrProduct.flags.ONBOARD_LIVE;                    // kill switch: the setup stepper (both hosts), the Settings marker, the profile UI
 const PROFILES_MAX = 4;                       // mirrors supabase/profiles.sql
-const TRACKING_LIVE = true;                   // kill switch: the Posts view and its link in the rail (the data comes from the pipeline)
-const SHOWCASE_APP_LIVE = true;               // kill switch: the Settings "Showcase" card and the "made with" control on Posts (plan lynxr-showcase.md)
-const INSIGHTS_APP_LIVE = true;               // kill switch: the Settings "Connected accounts" card (plan lynxr-social-insights.md). Which platforms are OFFERED comes from my_insights(), never from here.
-const COACH_APP_LIVE = false;                 // kill switch: the coach card and each video's read, its numbers and its moments on Posts (plan lynxr-coach-v1.md). OFF until the owner has read real notes; the dev preview (?obtest=1&metric=coachready) paints it regardless.
-const HOOK_CHECK_APP_LIVE = false;           // kill switch: the "lynxr hook rules" line under a script's hook (plan lynxr-hook-scorer.md). OFF until rework mode has run; ?obtest=1&hookcheck=pass|below paints it regardless.
+const TRACKING_LIVE = LynxrProduct.flags.TRACKING_LIVE;                   // kill switch: the Posts view and its link in the rail (the data comes from the pipeline)
+const SHOWCASE_APP_LIVE = LynxrProduct.flags.SHOWCASE_APP_LIVE;               // kill switch: the Settings "Showcase" card and the "made with" control on Posts (plan lynxr-showcase.md)
+const INSIGHTS_APP_LIVE = LynxrProduct.flags.INSIGHTS_APP_LIVE;               // kill switch: the Settings "Connected accounts" card (plan lynxr-social-insights.md). Which platforms are OFFERED comes from my_insights(), never from here.
+const COACH_APP_LIVE = LynxrProduct.flags.COACH_APP_LIVE;                 // kill switch: the coach card and each video's read, its numbers and its moments on Posts (plan lynxr-coach-v1.md). OFF until the owner has read real notes; the dev preview (?obtest=1&metric=coachready) paints it regardless.
+const HOOK_CHECK_APP_LIVE = LynxrProduct.flags.HOOK_CHECK_APP_LIVE;           // kill switch: the "lynxr hook rules" line under a script's hook (plan lynxr-hook-scorer.md). OFF until rework mode has run; ?obtest=1&hookcheck=pass|below paints it regardless.
 const GOAL_WEEK_DAY = 7, GOAL_LAST_N = 5;     // perform goal: the average views at day 7 over the latest 5 tracked videos
 /* What a creator can name as their main priority, and the goal chips that go with it. The stored target is the number:
    "10+" brand deals stores 10 and "$1k+" stores 1000 (goalChipLabel / goalLabel say it back). Progress per priority:
@@ -3969,7 +3969,7 @@ const SETUP_ALL = ["priority", "goal", "tiktok", "tiktok_code", "instagram", "in
    kept on purpose, not dead: they are what the switch restores. Every new class is `onb-*` and every new rule is at the end
    of app.css. These constants stay ABOVE the `if (OBTEST) {` block: it runs at load, and a let/const declared below it
    would still be in its temporal dead zone. */
-const ONBOARD_V2_LIVE = true;              // kill switch: v2 stepper (3 fixed steps + first paste), first-script screen, link-after-win, v2 Home. false = today's stepper, Home and tour.
+const ONBOARD_V2_LIVE = LynxrProduct.flags.ONBOARD_V2_LIVE;              // kill switch: v2 stepper (3 fixed steps + first paste), first-script screen, link-after-win, v2 Home. false = today's stepper, Home and tour.
 const ONB_STEPS = ["priority", "goal", "paste"];   // the 3 counted screens; the count never changes
 /* Step 3's "No link handy? Try one" chips. THE OWNER SUPPLIES THESE (real public TikTok/Instagram videos).
    Shape: { label: "Product demo", url: "https://www.tiktok.com/@…/video/…" }. Empty = the chips are not drawn.
@@ -4341,7 +4341,7 @@ function myRolesOnce() {
    unverified profile, 1 verified. So the wall has a real audience. Of 6 profiles then on file, 2 were verified: verification
    fails for real (Instagram caps at 10 checks, private and unavailable profiles never resolve), which is why a username ADDED
    releases the wall and a username VERIFIED never does. */
-const LINKWALL_LIVE = true;        // kill switch for the whole wall, and for the "put the code in your bio" card on Home
+const LINKWALL_LIVE = LynxrProduct.flags.LINKWALL_LIVE;        // kill switch for the whole wall, and for the "put the code in your bio" card on Home
 function linkWallDue() {
   if (!LINKWALL_LIVE || !ONBOARD_LIVE) return false;
   if (MY_ROLES?.cm || MY_ROLES?.manager) return false;   // a CM or manager on the roster (to see briefs as creators do) is not a posting creator
@@ -10403,7 +10403,7 @@ function paintHomeVerify() {
    THE STOPS follow the rail as it is (2026-10-03, the three-row rail): New script, Library, Posts, Lynx Media Group, then the
    account row. Tracking is for every tier, so every account gets the Posts stop (it follows showPostsNav / hasTracking, so a
    kill switch removes it). The account menu is never opened by the tour. */
-const TOUR_LIVE = true;
+const TOUR_LIVE = LynxrProduct.flags.TOUR_LIVE;
 const TOUR_SEEN_KEY = "lynxr_tour_seen";        // sessionStorage: the tour already started in this tab (a fallback if the save is slow)
 let TOUR_TAB_SEEN = false;
 const tourSeenInTab = () => { try { if (sessionStorage.getItem(TOUR_SEEN_KEY) === "1") return true; } catch {} return TOUR_TAB_SEEN; };
@@ -13064,7 +13064,7 @@ function originalText(a) {
    Kept rather than deleted deliberately — this is a fair amount of measured
    behaviour (the reading band's position, the pacing derived from `t`, the
    preview/recording mirror split) that would be expensive to rediscover. */
-const TP_ENABLED = false;
+const TP_ENABLED = LynxrProduct.flags.TP_ENABLED;
 
 const TP = { raf: 0, y: 0, playing: false, pxPerSec: 0, last: 0, lock: null };
 const TP_PREFS = "lynxr.prompter";
@@ -14613,14 +14613,14 @@ function wireAdaptationCards(host) {
       if (d.querySelector(`[data-adid="${CSS.escape(adid)}"]`)) d.open = true;
     });
   };
-  const norm = (v) => (v || "").replace(/\s+/g, " ").trim();
+  const norm = LynxrProduct.normalizeEditText;
 
   /* THE SCRIPT AS IT WAS WRITTEN, kept the first time a line changes and never again. Nothing upstream stores one — the
      worker writes `adaptation` and an edit overwrites it in place — so without this snapshot "revert to the original"
      has nothing to revert to. Taken at the LAST moment before the first mutation, so it is the delivered script, not a
      half-edited one. Its presence is also what decides whether the revert button is offered at all. */
   const keepPristine = (a) => {
-    if (!a.adaptationOrig) a.adaptationOrig = JSON.parse(JSON.stringify(a.adaptation));
+    LynxrProduct.keepPristine(a);
   };
   /** The stored value a line shows. Looked up fresh every time: a pull may have replaced ME since the card was drawn. */
   const storedOf = (a, el) => el.dataset.edit === "beat"
@@ -16008,4 +16008,3 @@ async function sessionFromLink() {
   }
   unlock();
 })();
-

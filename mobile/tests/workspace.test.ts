@@ -37,26 +37,19 @@ test('automatic library default matches desktop and does not hide original-only 
   assert.equal(workspace(data, null, null).mode, 'brand');
   assert.equal(workspace(data, 'original', null).mode, 'original');
 });
-test('native theme preserves the approved rendered November reference while the website evolves', () => {
-  const reference = JSON.parse(readFileSync(new URL('../launch/mission014/rendered-desktop-tokens.json', import.meta.url), 'utf8'));
-  // The owner explicitly retained November light for native. December main now
-  // uses a night web theme; its full stylesheet hash is not a native parity gate.
-  // Keep the original rendered receipt unchanged rather than claim a new capture.
-  assert.match(reference.context, /November signed-in creator preview/);
-  const map = { bg: 'bg', surface: 'surface', surface2: 'surface-2', flat: 'surface-flat', text: 'text', text2: 'text-2', muted: 'text-3', line: 'line', line2: 'line-2', fieldEdge: 'field-edge', accent: 'accent', fill: 'fill', onFill: 'on-fill', action: 'act', disabled: 'off-bg', onDisabled: 'off-t', glass: 'glass', glassSolid: 'glass-solid', glassEdge: 'glass-edge', cardRadius: 'r-card', innerRadius: 'r-inner' } as const;
-  for (const [name, token] of Object.entries(map)) {
-    const value = desktop[name as keyof typeof map];
-    assert.equal(reference.tokens[token], typeof value === 'number' ? `${value}px` : value, token);
-  }
-  assert.equal(reference.tokens.bg, '#d9dbe7');
-  assert.equal(reference.components['.lib-item'].borderRadius, `${desktop.scriptRadius}px`);
-  assert.match(reference.components['.pane-bar'].fontFamily, /Albert Sans/);
+test('native theme consumes reviewed current web application tokens', () => {
+  const tokens = JSON.parse(readFileSync(new URL('../../shared/design-tokens.json', import.meta.url), 'utf8'));
+  assert.deepEqual(desktop, tokens.native);
+  const css = readFileSync(new URL('../../app.css', import.meta.url));
+  assert.equal(createHash('sha256').update(css).digest('hex'), tokens.webCSSSHA256);
+  assert.equal(desktop.bg, '#141414');
+  assert.match(tokens.exceptions.onAction, /accessibility/);
 });
 
 function rgb(hex: string) { return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); }
 function luminance(c: number[]) { return c.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((v, n, i) => v + n * [.2126, .7152, .0722][i], 0); }
 function contrast(a: number[], b: number[]) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
-test('native November text and accessible orange action meet 4.5:1', () => {
+test('native application text and accessible orange action meet 4.5:1', () => {
   for (const base of [desktop.bg, desktop.surface, desktop.flat]) {
     for (const ink of [desktop.text, desktop.text2, desktop.muted, desktop.bad]) {
       assert.ok(contrast(rgb(ink), rgb(base)) >= 4.5, `${ink} on ${base}`);
@@ -65,7 +58,7 @@ test('native November text and accessible orange action meet 4.5:1', () => {
   assert.ok(contrast(rgb(desktop.fill), rgb(desktop.onFill)) >= 4.5, 'composer and selected pills');
   const action = contrast(rgb(desktop.action), rgb(desktop.onAction));
   assert.ok(action >= 4.5, 'Native action uses existing dark ink on orange; desktop CSS is unchanged');
-  assert.equal(desktop.onAction, desktop.text);
+  assert.equal(desktop.onAction, desktop.onFill);
 });
 
 test('bundled fonts retain documented source/output hashes and OFL notices', () => {

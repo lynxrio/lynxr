@@ -1,41 +1,5 @@
-export type Beat = { t?: string; say?: string; do?: string; show?: string };
-export type Adaptation = {
-  id: string;
-  libraryId?: string;
-  sourceUrl?: string;
-  brandId?: string | null;
-  brandName?: string;
-  title?: string;
-  addedAt?: string;
-  status?: string;
-  retrying?: boolean;
-  retryable?: boolean;
-  noteKind?: string;
-  note?: string;
-  adaptation?: { delivery?: 'spoken' | 'silent'; hook?: string; beats?: Beat[]; cta?: string; caption?: string };
-  format?: { name?: string };
-  source?: {
-    duration?: number;
-    title?: string;
-    script?: { text?: string; segments?: [number, number, string][] };
-    shots?: { t?: number; visual?: string; onscreen_text?: string }[];
-  };
-  [key: string]: unknown;
-};
-
-export type LibraryItem = {
-  id: string; url: string; canon: string; platform: string;
-  title?: string; creator?: string; caption?: string; addedAt?: string;
-};
-
-export type CreatorData = {
-  name?: string;
-  adaptations?: Adaptation[];
-  library?: LibraryItem[];
-  [key: string]: unknown;
-};
-
-export type CreatorRow = { id: string; updated_at: string; data: CreatorData };
+import type { Adaptation, CreatorData, CreatorRow } from '../../shared/product';
+export type { Beat, Adaptation, LibraryItem, CreatorData, CreatorRow } from '../../shared/product';
 
 export type Database = {
   public: {

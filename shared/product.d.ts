@@ -1,0 +1,51 @@
+export type Beat = { t?: string; say?: string; do?: string; show?: string };
+export type Adaptation = {
+  id: string;
+  libraryId?: string;
+  sourceUrl?: string;
+  brandId?: string | null;
+  brandName?: string;
+  title?: string;
+  addedAt?: string;
+  status?: string;
+  retrying?: boolean;
+  retryable?: boolean;
+  noteKind?: string;
+  note?: string;
+  adaptation?: { delivery?: 'spoken' | 'silent'; hook?: string; beats?: Beat[]; cta?: string; caption?: string };
+  format?: { name?: string };
+  source?: {
+    duration?: number;
+    title?: string;
+    script?: { text?: string; segments?: [number, number, string][] };
+    shots?: { t?: number; visual?: string; onscreen_text?: string }[];
+  };
+  [key: string]: unknown;
+};
+
+export type LibraryItem = {
+  id: string; url: string; canon: string; platform: string;
+  title?: string; creator?: string; caption?: string; addedAt?: string;
+};
+
+export type CreatorData = {
+  name?: string;
+  adaptations?: Adaptation[];
+  library?: LibraryItem[];
+  [key: string]: unknown;
+};
+
+export type CreatorRow = { id: string; updated_at: string; data: CreatorData };
+
+export const flags: Readonly<Record<'BILLING_LIVE' | 'PORTAL_LIVE' | 'ONBOARD_LIVE' | 'TRACKING_LIVE' | 'SHOWCASE_APP_LIVE' | 'INSIGHTS_APP_LIVE' | 'COACH_APP_LIVE' | 'HOOK_CHECK_APP_LIVE' | 'ONBOARD_V2_LIVE' | 'LINKWALL_LIVE' | 'TOUR_LIVE' | 'TP_ENABLED', boolean>>;
+export type Allowance = { used: number; granted: number; period_days: number; used_24h: number; daily_max: number; plan: string; features: string[]; next_room_at: string | null };
+export type Plan = { status: string; plan_code: string | null; has_customer: boolean; features: string[]; plans: Record<string, { label: string; granted: number; period_days: number; daily_max: number; for_sale: boolean; features: string[] }>; current_period_end?: string | null; cancel_at?: string | null };
+export type BrandFields = { name?: string; site?: string; description?: string; objective?: string; niche?: string };
+export type ScriptEdit = { hook?: string; cta?: string; caption?: string; beats?: { say?: string; do?: string; show?: string }[] };
+export type CreatorCommand = { kind: 'profile'; name: string } | { kind: 'brand'; id: string; create?: boolean; fields: BrandFields } | { kind: 'script'; id: string; adaptation: ScriptEdit };
+export function normalizeEditText(value: string): string;
+export function keepPristine(job: { adaptation: unknown; adaptationOrig?: unknown }): void;
+export function parseAllowance(value: unknown): Allowance;
+export function parsePlan(value: unknown): Plan;
+export function allowanceState(value: Allowance): { remaining: number; blocked: boolean; reason: 'daily' | 'window' | null };
+export function mutateCreator<T extends object>(data: T, command: CreatorCommand, now: string): T;
