@@ -570,7 +570,8 @@
   "q066": {
     "fails": 1,
     "last_fail": "2026-12-10",
-    "last_error": "banned: section 2 block 2 item 1 has a digit"
+    "last_error": "banned: section 2 block 2 item 1 has a digit",
+    "published": "2026-12-12"
   },
   "q073": {
     "fails": 0,
@@ -596,5 +597,13 @@
   "a082": {
     "fails": 0,
     "published": "2026-12-11"
+  },
+  "q075": {
+    "fails": 0,
+    "published": "2026-12-12"
+  },
+  "q082": {
+    "fails": 0,
+    "published": "2026-12-12"
   }
 }

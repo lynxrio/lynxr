@@ -1,0 +1,198 @@
+{
+  "question_id": "q082",
+  "slug": "find-video-formats-for-your-niche",
+  "theme": "creator-coaching",
+  "title": "How do you find the video formats that suit your niche?",
+  "description": "How to find formats that work in your niche: save videos from your corner, name the shape each one uses, spot the ones that repeat, and keep what you can film.",
+  "short_answer": "Find the formats that suit your niche by saving videos from your corner, naming each one's shape in a single line, and noting which shapes keep coming back. Then keep only the ones you can film with what you have, in a voice that sounds like you, often enough to make them a habit.",
+  "sections": [
+    {
+      "heading": "Where should you collect videos from in your niche?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Collect from three places: creators in your exact niche, creators one step to the side, and the videos your own viewers mention in comments.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your exact niche shows you what your audience already expects. The niche next door is where the useful ideas hide, because a shape that is common there may be new in yours: a cooking-for-one account can learn a lot from a cleaning account that films small routines. Comments tell you what your viewers already watch elsewhere. Save around twenty videos in one sitting into a single folder, so you are comparing them side by side and not from memory. [How to find a video worth remaking in your niche](/blog/find-a-video-worth-remaking/#where-to-look) has more on where to look and which signals to trust.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Save a video because its shape caught you, not because you liked the person, so the folder stays useful.",
+            "Include a few from smaller accounts, because a shape that holds up without a big following is one you can borrow.",
+            "Skip anything that only works because of one person's face, story or skill, because you cannot bring those with you."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you name the format of each video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Describe each video in one line that would still be true if you swapped the subject, because that line is the format and the rest is topic.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [format](/glossary/#format) is the shape of the video: how it opens, what order things happen in, and how it ends. The [topic](/glossary/#topic) is what it happens to be about. If your line mentions pasta, it is still describing the topic. Keep rewriting until it could describe a video about anything. [What is the difference between a format and a topic?](/what-is-a-video-format/#format-vs-topic) explains the split in more depth.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What the video shows",
+            "Format line, with the topic removed"
+          ],
+          "table_rows": [
+            [
+              "A creator cooks dinner from three things left in the fridge",
+              "A challenge with a strict limit, solved on camera in real time"
+            ],
+            [
+              "A creator lists what they stopped buying for the kitchen",
+              "A countdown of things the creator quit, each with one reason"
+            ],
+            [
+              "A creator answers a comment asking how to store leftovers",
+              "A reply to a viewer question, shown on screen, answered in steps"
+            ],
+            [
+              "A creator films the same meal made badly and then well",
+              "A wrong way and a right way, side by side, with one fix named"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you tell which formats keep coming back in your niche?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Group your format lines and count the saved videos under each; shapes that repeat across different creators are ones your niche already knows.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write each format line on its own row and put a mark next to it every time another saved video fits. A shape that turns up across several creators is familiar to the viewer, so they know how to watch it from the first moment. A shape that only one creator uses may belong to that creator, so treat it with care. Also note which shapes appear in the niche next door but not in yours, because that gap is where you can bring something your viewers have not seen in your corner.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you pick the formats that fit you?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep a format only if you can film it now, it suits how you talk, and you could make it again next week.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Can you film it: if the format needs a second person, a big kitchen or a long setup you do not have, drop it now, because you will put it off.",
+            "Does it suit how you talk: a fast countdown needs quick, punchy lines, while a slow routine needs calm narration, so pick the one you can deliver without forcing it.",
+            "Could you make it again: a format you can refill from your own week, such as a new leftover every few days, turns into a series instead of a one-off.",
+            "Does it give you room: if every version would look the same, you will tire of it, so prefer shapes where the subject can change a lot."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Aim to leave the exercise with two or three formats, not ten. Fewer shapes means you get better at each one faster, and your viewers start to recognise what you make.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you try a format without copying anyone?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep only the format line and build everything else from your own life: the subject, the words, the footage and the ending.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Close the saved videos before you write, so you are working from your one-line description and not from someone's script. Then fill the shape with something only you could film, such as your actual fridge on a real weeknight. A viewer who saw the original should recognise the structure, but not a line or a shot. [How do you remake a viral TikTok for your own niche?](/blog/remake-viral-tiktok-for-your-niche/) walks through that rewrite step by step. Try one new format at a time and keep everything else the same, so you can tell whether the shape helped. [How do you decide what video to make next?](/blog/decide-what-video-to-make-next/) shows how to read the result and choose what to repeat.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-12",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
