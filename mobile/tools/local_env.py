@@ -22,6 +22,8 @@ def local_status():
             "--",
             "supabase",
             "status",
+            "--output",
+            "json",
             "--workdir",
             str(ROOT / "mobile/backend"),
         ],
