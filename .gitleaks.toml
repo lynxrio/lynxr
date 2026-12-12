@@ -52,3 +52,10 @@ regexes = [
   '''^lynxr_pending_paste$''',
   '''^cache_creation_input_tokens$''',
 ]
+
+# Exact SHA-256 of public design-token JSON, not an API key.
+# The token-named file path caused generic-api-key to flag this digest.
+# No path, rule or real credential prefix is exempted.
+[[allowlists]]
+description = "Exact public design-token file digest in the parity assessment"
+regexes = ["^235df14f4d3fdc1eb6c7bf146919bd53d52546540d5a3e34cea327bc4bb3c963$"]

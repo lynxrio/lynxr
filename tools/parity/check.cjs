@@ -68,7 +68,7 @@ function impact(r,base,head='HEAD') {
   if(!product.length)return [];
   const reviews=changed.filter(p=>/^docs\/parity\/assessments\/[^/]+\.json$/.test(p)).map(p=>json(r,p));
   const covered=reviews.filter(a=>a.base===merge&&a.summary?.length>=40&&a.mobileImpact?.length>=40&&a.owner?.length&&a.releaseGate?.length&&a.features?.length);
-  return product.filter(p=>!covered.some(a=>a.files?.[p]===(fs.existsSync(path.join(r,p))?sha(fs.readFileSync(path.join(r,p))):'deleted'))).map(p=>'Missing current mobile impact assessment (path/hash/base): '+p);
+  return product.filter(p=>!covered.some(a=>(typeof a.files?.[p] === 'string' ? a.files[p] : a.files?.[p]?.sha256)===(fs.existsSync(path.join(r,p))?sha(fs.readFileSync(path.join(r,p))):'deleted'))).map(p=>'Missing current mobile impact assessment (path/hash/base): '+p);
 }
 if(require.main===module) {
   const index=process.argv.indexOf('--base'), base=index<0?null:process.argv[index+1];

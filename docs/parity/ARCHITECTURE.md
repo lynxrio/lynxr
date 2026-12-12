@@ -33,7 +33,7 @@ tools/parity/check.cjs inventories creator view routing and HTML pages, checks f
 
 CI runs on every PR, not only mobile paths. New views/pages must receive a classification; marketing/documentation pages may be explicitly web-only. A semantic feature within an existing route is caught through the mandatory impact assessment on product-file changes, not through an impossible claim of automatic semantic understanding.
 
-The assessment records review, not proof that a human approved it. A repository administrator must make the parity job required and configure appropriate review/branch rules; this token lacks admin permission. CI never deploys mobile.
+Assessment digests may use a sha256 object so a token-named source file is not mistaken for an API credential by a generic scanner. The assessment records review, not proof that a human approved it. A repository administrator must make the parity job required and configure appropriate review/branch rules; this token lacks admin permission. CI never deploys mobile.
 
 ## Remaining release gates
 
