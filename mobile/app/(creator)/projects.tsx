@@ -6,7 +6,7 @@ import { useSession } from '../../src/auth';
 import { studioService } from '../../src/studio/service';
 import type { Project } from '../../src/studio/model';
 import { scriptDisplay } from '../../src/script-display';
-import { Back, color, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, color, ErrorText, Screen, styles } from '../../src/ui';
 export default function Projects() {
   const owner = useSession()!.user.id;
   const api = useMemo(() => studioService(owner), [owner]);
@@ -14,10 +14,13 @@ export default function Projects() {
   const [projects, setProjects] = useState<(Project & { damaged?: boolean })[]>(
     [],
   );
+  const [loading,setLoading]=useState(true);
+  const [attempt,setAttempt]=useState(0);
   const [error, setError] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
       let current = true;
+      setLoading(true);setError(null);
       void api
         .list()
         .then((p) => {
@@ -25,11 +28,11 @@ export default function Projects() {
         })
         .catch((e) => {
           if (current) setError(e.message);
-        });
+        }).finally(()=>{if(current)setLoading(false);});
       return () => {
         current = false;
       };
-    }, [api]),
+    }, [api,attempt]),
   );
   return (
     <Screen>
@@ -40,7 +43,9 @@ export default function Projects() {
         From first take to final cut. Your recordings stay on this iPhone.
       </Text>
       <ErrorText message={error} />
-      {!projects.length && (
+      {loading && <Text style={styles.dim}>Loading local recording projects…</Text>}
+      {!!error && <Button secondary label="Retry projects" onPress={()=>setAttempt(n=>n+1)}/>}
+      {!loading && !error && !projects.length && (
         <View style={styles.card}><Text style={styles.h2}>Room for your next idea.</Text><Text style={styles.dim}>Open a script to start recording.</Text></View>
       )}
       {projects.map((p) => {

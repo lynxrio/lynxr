@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createLynxrClient, mobileTransport } from '../src/client';
+import { productApi, ProductConflict } from '../src/product-api';
+import type { CreatorRow } from '../src/contracts';
+const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';
+const origin='https://product-contract.invalid';
+function fixture() {
+  const memory=new Map<string,string>();
+  const storage={getItem:async(k:string)=>memory.get(k)??null,setItem:async(k:string,v:string)=>{memory.set(k,v);},removeItem:async(k:string)=>{memory.delete(k);}};
+  let row:CreatorRow|null={id:a,updated_at:'2026-12-12T12:00:00.000001+00:00',data:{name:'Before',other:'preserved',brands:[{id:'brand',name:'Before'}]}};
+  const controls={race:false,afterRead:null as null|(()=>Promise<void>),malformed:false,writes:0,postStatus:200};
+  const request:typeof fetch=async(input,init)=>{
+    const req=new Request(input,init),u=new URL(req.url);
+    if(u.pathname==='/auth/v1/token'){
+      const body=await req.json(),id=body.email==='b@example.invalid'?b:a;
+      return Response.json({access_token:'fixture-'+id,refresh_token:'fixture-refresh',token_type:'bearer',expires_in:3600,user:{id,email:body.email,aud:'authenticated',role:'authenticated',created_at:'2026-12-12T12:00:00Z',app_metadata:{},user_metadata:{}}});
+    }
+    if(u.pathname==='/rest/v1/lynxr_creators'){
+      assert.equal(u.searchParams.get('id')??'eq.'+a,'eq.'+a);
+      if(req.method==='GET'){
+        const result=row?structuredClone(row):null;
+        if(controls.afterRead)await controls.afterRead();
+        return Response.json(result?[result]:[]);
+      }
+      controls.writes++;
+      if(controls.race)return Response.json([]);
+      if(controls.postStatus!==200)return Response.json({code:'23505',message:'conflict'}, {status:409});
+      const data=await req.json();
+      row={id:a,data:data.data,updated_at:'2026-12-12T12:00:01.000001+00:00'};
+      return Response.json(req.method==='POST'?row:[row]);
+    }
+    if(u.pathname.endsWith('/my_allowance'))return Response.json(controls.malformed?{}:{used:2,granted:150,period_days:30,used_24h:2,daily_max:30,plan:'pro',features:['post_tracking'],next_room_at:null});
+    if(u.pathname.endsWith('/my_plan'))return Response.json({status:'active',plan_code:'pro',has_customer:true,features:['post_tracking'],plans:{pro:{label:'Pro',granted:150,period_days:30,daily_max:30,for_sale:true,features:['post_tracking']}}});
+    throw Error('Unexpected path '+u.pathname);
+  };
+  const client=createLynxrClient(origin,'sb_publishable_fixture',storage,request,true);
+  const signin=(id=a)=>client.auth.signInWithPassword({email:id===a?'a@example.invalid':'b@example.invalid',password:'public-fixture'});
+  return {client,controls,signin,api:productApi(client,a),get row(){return row;},set row(v){row=v;}};
+}
+test('cloud edits use the owner row and preserve unrelated data through real SDK serialization',async()=>{
+  const f=fixture();await f.signin();const row=await f.api.read();
+  const result=await f.api.update({kind:'brand',id:'brand',fields:{name:'Renamed'}},row!.updated_at);
+  assert.equal((result!.data.brands as {name:string}[])[0].name,'Renamed');assert.equal(result!.data.other,'preserved');assert.equal(f.controls.writes,1);
+});
+test('stale document and a race after read both reject without overwriting cloud state',async()=>{
+  const f=fixture();await f.signin();
+  await assert.rejects(f.api.update({kind:'profile',name:'New'},'old'),ProductConflict);
+  assert.equal(f.controls.writes,0);
+  f.controls.race=true;
+  await assert.rejects(f.api.update({kind:'profile',name:'New'},f.row!.updated_at),ProductConflict);
+  assert.equal(f.row!.data.name,'Before');
+});
+test('a missing creator row uses insert, and duplicate-row conflicts do not become upserts',async()=>{
+  const f=fixture();await f.signin();f.row=null;
+  assert.equal((await f.api.update({kind:'profile',name:'First'},null))!.data.name,'First');
+  f.row=null;f.controls.postStatus=409;
+  await assert.rejects(f.api.update({kind:'profile',name:'Must not overwrite'},null),ProductConflict);
+});
+test('account switch during cloud read is rejected before any write or payload delivery',async()=>{
+  const f=fixture();await f.signin();
+  f.controls.afterRead=async()=>{await f.signin(b);};
+  await assert.rejects(f.api.read(),/account changed/);assert.equal(f.controls.writes,0);
+});
+test('entitlements share web RPCs and reject incompatible data instead of assuming a free plan',async()=>{
+  const f=fixture();await f.signin();const data=await f.api.entitlements();
+  assert.equal(data.allowance.plan,'pro');assert.equal(data.plan.plans.pro.granted,150);
+  f.controls.malformed=true;await assert.rejects(f.api.entitlements(),/incompatible/);
+});
+test('transport rejects unversioned, unscoped, upsert-like and off-contract creator writes',async()=>{
+  let calls=0;
+  const request=mobileTransport(origin,async()=>{calls++;return Response.json([]);});
+  const valid=origin+'/rest/v1/lynxr_creators?id=eq.'+a+'&updated_at=eq.2026-12-12T12%3A00%3A00Z&select=id%2Cdata%2Cupdated_at';
+  await request(valid,{method:'PATCH',body:JSON.stringify({data:{name:'New'}})});
+  for(const [url,body] of [
+    [valid.replace('id=eq.'+a+'&',''),{data:{name:'bad'}}],
+    [valid.replace(/&updated_at=[^&]+/,''),{data:{name:'bad'}}],
+    [valid,{data:{},id:b}],
+    [valid.replace('id=eq.'+a,'id=neq.'+a),{data:{}}],
+    [valid+'&on_conflict=id',{data:{}}],
+  ] as const)await assert.rejects(request(url,{method:'PATCH',body:JSON.stringify(body)}));
+  assert.equal(calls,1);
+});

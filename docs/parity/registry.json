@@ -233,103 +233,103 @@
       "sha256": "e71c5f268efd211e27414e0e8c6330bb66c913337365916e50e3d25f7fbe3299",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "Signing in\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "!email.trim()"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "!client"
         }
       }
     },
     "mobile/app/(creator)/settings.tsx": {
-      "sha256": "54405514a50951fd49ce0e9b6f812d9ff4490a747fb9a1d45b2b51d6e6cd8e6b",
+      "sha256": "63fb374890edb8f4ca6ea6507974af2be465f333ead20e00b3bec3a574d46b22",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "notApplicable": true
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "not connected"
         }
       }
     },
     "mobile/app/(creator)/projects.tsx": {
-      "sha256": "73bff5af9416315aec7b216bdcf3417de98d5221d3fbe165c0022334ccd76d82",
+      "sha256": "6c94726dd085831957383f175f4191e3a1490787fe59801b866fa37f014e8edf",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
-          "notApplicable": true
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "Loading local recording projects\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
-          "anchor": "!projects.length"
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "Room for your next idea."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "e4906c5fc845a4a9b25c0181e76198844961270d00fa56eec89645f836b30212",
+      "sha256": "1ee9ac636c6342a1321b09d53389aa7f3d6c5b36d52d344862e8ba070b5f16a3",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "Opening your library\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "No scripts yet"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/create.tsx": {
-      "sha256": "aeab72115b76774d5f50a0d41a23225006d189a44992356c2013865e58a10b35",
+      "sha256": "dbfba6619645d889c4af9b6e499149b9ac07f9b2f3f8096dbd277b90096f0151",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "Original script (no brand)"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "isn\u2019t connected yet"
         }
       }
@@ -338,62 +338,104 @@
       "sha256": "9d468ab676b50707668a5051018627ffcf6e228d08b679cfa6eaf176496ddc7a",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "No cleared research"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "isn\u2019t connected yet"
         }
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "2d152b01d58603116bc74c0ad78a548410429c6400592bbabb6525e9c88248a7",
+      "sha256": "1b4860232485f4bc7bf58834a7636c96c226f49cda0d4f0b135d0dc0522b43f5",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "No automatic"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "No automatic"
         }
       }
     },
     "mobile/app/(creator)/scripts/[id].tsx": {
-      "sha256": "ad964e50f4fb967fb2a629f2eae70f43f5580e1e398c732b5e763d952c859d9d",
+      "sha256": "9462941c3e1bb4f3c562605c483c625c342d75e85316fe1c4475dc1286be2534",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "Loading script\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "This script isn\u2019t"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; parent auth/library lifecycle also gates owner-specific content.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/brands.tsx": {
+      "sha256": "53b8c1ff67d7c6d39f7444dd1aec9e6701ae20ae85860b556c123a65566ba593",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "Loading your brands\u2026"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "No brands yet"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "34d090438af84875c488199fff30a60af2317455d2331b3f7f25e021d8ac183d",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "Loading your server-reported plan\u2026"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "No plan information is available."
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "not available in this development build"
         }
       }
     }

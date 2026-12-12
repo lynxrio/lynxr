@@ -35,6 +35,10 @@ CI runs on every PR, not only mobile paths. New views/pages must receive a class
 
 Assessment digests may use a sha256 object so a token-named source file is not mistaken for an API credential by a generic scanner. The assessment records review, not proof that a human approved it. A repository administrator must make the parity job required and configure appropriate review/branch rules; this token lacks admin permission. CI never deploys mobile.
 
+## Known concurrency boundary
+
+Native CAS prevents its writes from replacing a newer row. The existing deployed web save still uses a full-row unversioned upsert, and the worker has its own merge behavior. A later stale web save can still overwrite a native edit. Converging all writers onto a reviewed atomic field-level update protocol is a remaining P0 release gate; this client change does not claim global concurrency safety. No production migration is introduced.
+
 ## Remaining release gates
 
-Generation queue convergence, onboarding/signup/OAuth, brand deletion/trash, immediate deletion, social connection, historical/live serving and provider integration, physical media acceptance, and matching Apple Personal Team provisioning remain separate gates. See MATRIX.md. Compile/unit/local tests do not establish production, provider, camera, or store acceptance.
+Generation queue convergence, onboarding/signup/OAuth, brand deletion/trash, immediate deletion, social connection, historical/live serving and provider integration, physical media acceptance, remain separate gates. Original-team provisioning and in-place launch are restored; see VERIFICATION.md for limits. See MATRIX.md. Compile/unit/local tests do not establish production, provider, camera, or store acceptance.

@@ -6,13 +6,15 @@ export type Database = {
     Tables: {
       lynxr_creators: {
         Row: CreatorRow;
-        Insert: never;
-        Update: never;
+        Insert: { id: string; data: CreatorData };
+        Update: { data: CreatorData };
         Relationships: [];
       };
     };
     Views: Record<never, never>;
     Functions: {
+      my_allowance: { Args: Record<string, never>; Returns: unknown };
+      my_plan: { Args: Record<string, never>; Returns: unknown };
       mobile_snapshot: { Args: Record<string, never>; Returns: unknown };
       mobile_submit_job: { Args: {p_id: string; p_url: string; p_brand: string; p_consent: boolean}; Returns: string };
       mobile_retry_job: { Args: {p_id: string}; Returns: string };

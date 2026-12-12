@@ -1,3 +1,4 @@
+import { CloudProfile } from '../../src/CloudProfile';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
 import { useState } from 'react';
@@ -36,6 +37,9 @@ export default function Settings() {
     <Text accessibilityRole="header" style={styles.h1}>Account</Text>
     <Text style={styles.body}>{session.user.email}</Text>
     <ErrorText message={error}/>
+    <CloudProfile key={session.user.id} owner={session.user.id}/>
+    <Button secondary label="Brands" onPress={()=>router.push('/brands')}/>
+    <Button secondary label="Plan and usage" onPress={()=>router.push('/plan')}/>
     <Button secondary label="Privacy policy" onPress={()=>void Linking.openURL(brand.privacy)}/>
     <Button secondary label="Contact support" onPress={()=>void Linking.openURL(brand.support)}/>
     <Button secondary compact label="App information" onPress={()=>setInfo(!info)}/>

@@ -1,3 +1,4 @@
+import { CloudScriptEditor } from '../../../src/CloudScriptEditor';
 import { Text } from '../../../src/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -22,6 +23,7 @@ export default function ScriptDetail() {
   const [actionError, setActionError] = useState<string|null>(null);
   const [busy,setBusy]=useState(false);
   const [copied,setCopied]=useState(false);
+  const [editing,setEditing]=useState(false);
   const { data, error, loading, refresh } = useLibrary();
   const job = entries(data).find((entry) => entry.id === id);
   const sections = job ? scriptSections(job) : [];
@@ -68,7 +70,9 @@ export default function ScriptDetail() {
       {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
         void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
       }} />}
-      {job.status === 'done' && <Text style={styles.dim}>Edit your shot list and script in Creator Studio. Changes stay with your recording project.</Text>}
+      {job.status === 'done' && job.brandId && job.adaptation && job.mobile !== true && !editing && <Button secondary label="Edit cloud script" onPress={()=>setEditing(true)}/>}
+      {editing && <CloudScriptEditor key={session.user.id+job.id} owner={session.user.id} id={job.id} onSaved={refresh} onClose={()=>setEditing(false)}/>}
+      {job.status === 'done' && <Text style={styles.dim}>Creator Studio edits stay with your local recording project. Cloud edits are saved separately to your web library.</Text>}
       {sections.map(({ title, lines }) => <View key={title} style={styles.card}>
         <Text accessibilityRole="header" style={styles.h2}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
         {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}

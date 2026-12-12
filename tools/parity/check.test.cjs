@@ -35,6 +35,9 @@ test('impact assessment is tied to exact changed product bytes and PR base',()=>
   const review={base,summary:'Explicitly review this product change for both platforms.',mobileImpact:'Native behavior follows this reviewed product change and errors.',owner:'engineering',releaseGate:'paired tests',features:['scripts'],files:{'creator.js':C.sha('new')}};
   fs.writeFileSync(path.join(dir,'docs/parity/assessments/test.json'),JSON.stringify(review));git('add','.');
   assert.deepEqual(C.impact(dir,base),[]);
+  review.files['creator.js']={sha256:C.sha('new')};
+  fs.writeFileSync(path.join(dir,'docs/parity/assessments/test.json'),JSON.stringify(review));git('add','.');
+  assert.deepEqual(C.impact(dir,base),[]);
   fs.writeFileSync(path.join(dir,'creator.js'),'changed again');assert.ok(C.impact(dir,base).length);
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });

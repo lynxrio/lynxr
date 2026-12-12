@@ -35,11 +35,11 @@ export default function RootLayout() {
     IBMPlexMono: require('../assets/fonts/IBMPlexMono-Regular.ttf'),
     IBMPlexMonoSemiBold: require('../assets/fonts/IBMPlexMono-SemiBold.ttf'),
   });
-  if (!fonts) return <><StatusBar style="dark" />{fontError
+  if (!fonts) return <><StatusBar style="light" />{fontError
     ? <Screen><Text style={styles.error}>Couldn’t load the interface. Close and reopen Lynxr.</Text></Screen>
     : <Loading label="Opening lynxr…" />}</>;
   return <>
-    <StatusBar style="dark" />
+    <StatusBar style="light" />
     {client ? <AuthProvider loading={<Loading label="Opening lynxr…" />}><Routes /></AuthProvider>
       : <Screen>
         <Text accessibilityRole="header" style={styles.h1}>lynxr</Text>

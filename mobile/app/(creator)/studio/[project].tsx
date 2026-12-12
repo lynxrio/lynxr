@@ -170,7 +170,7 @@ export default function Studio() {
         disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />
     </View> : undefined}>
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => setPublishing(null)} />}
-      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
+      <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'default' }} />
       <Back
         label="Back to projects"
         disabled={busy}

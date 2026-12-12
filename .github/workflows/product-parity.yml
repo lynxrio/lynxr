@@ -39,4 +39,5 @@ jobs:
           python3 mobile/tools/start_local.py
           python3 mobile/backend/tests/bootstrap_local.py
           python3 tools/parity/backend.py
+          python3 tools/parity/local_flow.py
       # This workflow has no deployment credentials, signing, publish or install steps.

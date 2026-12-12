@@ -30,7 +30,7 @@ export default function Home() {
     if (Platform.OS === 'ios' && menu) { afterDismiss.current = action || null; setMenu(false); }
     else { setMenu(false); action?.(); }
   }
-  function navigate(path: '/create' | '/projects' | '/formats' | '/settings') { closeMenu(() => router.push(path)); }
+  function navigate(path: '/create' | '/projects' | '/formats' | '/settings' | '/brands' | '/plan') { closeMenu(() => router.push(path)); }
   function review() {
     try { const canonical = videoUrl(url); setUrlError(null); router.push({ pathname: '/create', params: { url: canonical, brand: selected?.id || '' } }); }
     catch (e) { setUrlError((e as Error).message); }
@@ -98,7 +98,8 @@ export default function Home() {
             {nav('Library', () => { setBrandId(null); setMode(null); setQuery(''); setMenu(false); }, !brandId)}
             <Text style={[styles.kicker, { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 }]}>Brands</Text>
             {view.brands.map(b => nav(brandDisplay(b), () => { setBrandId(b.id); setMode('brand'); setQuery(''); setMenu(false); }, brandId === b.id))}
-            {nav('Add a brand', () => closeMenu(() => router.push({ pathname: '/create', params: { addBrand: '1' } })))}
+            {nav('Brands', () => navigate('/brands'))}
+            {nav('Plan and usage', () => navigate('/plan'))}
             <View style={[styles.divider, { marginVertical: 14 }]} />
             {nav('Format Library', () => navigate('/formats'))}
             {nav('Creator projects', () => navigate('/projects'))}

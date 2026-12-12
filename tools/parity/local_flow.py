@@ -1,0 +1,60 @@
+"""Disposable, real local Auth/RLS test; never resets existing users or data."""
+import importlib.util
+import json
+import os
+import secrets
+import subprocess
+import uuid
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[2]
+LOCAL = "http://127.0.0.1:54421"
+
+
+def run():
+    spec = importlib.util.spec_from_file_location("parity_local_env", ROOT / "mobile/tools/local_env.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    status = module.local_status()
+    if status["API_URL"] != LOCAL:
+        raise RuntimeError("Refusing a nonlocal backend")
+    password = secrets.token_urlsafe(30)
+    suffix = uuid.uuid4().hex[:12]
+    emails = ["parity-" + suffix + "-" + role + "@example.invalid" for role in ("a", "b")]
+    created = []
+
+    def admin(path, method, body=None):
+        payload = json.dumps(body).encode() if body else None
+        headers = {"apikey": status["SERVICE_ROLE_KEY"], "Authorization": "Bearer " + status["SERVICE_ROLE_KEY"],
+                   "Content-Type": "application/json"}
+        with urlopen(Request(LOCAL + path, data=payload, method=method, headers=headers), timeout=15) as response:
+            raw = response.read()
+            return json.loads(raw) if raw else None
+
+    try:
+        for email in emails:
+            user = admin("/auth/v1/admin/users", "POST", {"email": email, "password": password, "email_confirm": True})
+            created.append(user["id"])
+            data = {"name": "Disposable parity fixture", "fixtureProvenance": "Synthetic fixture; no provider generation",
+                    "brands": [{"id": "fixture-brand", "name": "Fixture brand"}],
+                    "adaptations": [{"id": "fixture-script", "brandId": "fixture-brand", "status": "done",
+                                     "adaptation": {"hook": "Original fixture", "beats": [{"t": "0–3s", "say": "Fixture"}], "cta": "End"}}]}
+            statement = "insert into public.lynxr_creators(id,data) values ('" + user["id"] + "','" + json.dumps(data).replace("'", "''") + "'::jsonb);"
+            subprocess.run(["docker", "exec", "-i", "supabase_db_lynxr-ios-local", "psql", "-U", "postgres", "-d", "postgres",
+                            "-v", "ON_ERROR_STOP=1", "-At"], input=statement, text=True, capture_output=True, check=True)
+        env = {**os.environ, "LYNXR_PARITY_LOCAL_URL": LOCAL, "LYNXR_PARITY_LOCAL_KEY": status["PUBLISHABLE_KEY"],
+               "LYNXR_PARITY_FIXTURE_PASSWORD": password, "LYNXR_PARITY_FIXTURE_A": emails[0], "LYNXR_PARITY_FIXTURE_B": emails[1]}
+        result = subprocess.run([str(ROOT / "mobile/node_modules/.bin/tsx"), str(ROOT / "tools/parity/local_flow.ts")], cwd=ROOT, env=env)
+        if result.returncode:
+            raise RuntimeError("Local parity test failed")
+    finally:
+        for owner in created:
+            admin("/auth/v1/admin/users/" + owner, "DELETE")
+
+
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception:
+        raise SystemExit("Local parity flow failed; no credentials or raw Auth responses were logged.")
