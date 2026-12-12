@@ -7,12 +7,15 @@ import subprocess
 import uuid
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = "http://127.0.0.1:54421"
+STAGE = "local-configuration"
 
 
 def run():
+    global STAGE
     spec = importlib.util.spec_from_file_location("parity_local_env", ROOT / "mobile/tools/local_env.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -34,27 +37,32 @@ def run():
 
     try:
         for email in emails:
+            STAGE = "local-auth-fixture-creation"
             user = admin("/auth/v1/admin/users", "POST", {"email": email, "password": password, "email_confirm": True})
             created.append(user["id"])
             data = {"name": "Disposable parity fixture", "fixtureProvenance": "Synthetic fixture; no provider generation",
                     "brands": [{"id": "fixture-brand", "name": "Fixture brand"}],
                     "adaptations": [{"id": "fixture-script", "brandId": "fixture-brand", "status": "done",
                                      "adaptation": {"hook": "Original fixture", "beats": [{"t": "0–3s", "say": "Fixture"}], "cta": "End"}}]}
+            STAGE = "local-creator-fixture-seed"
             statement = "insert into public.lynxr_creators(id,data) values ('" + user["id"] + "','" + json.dumps(data).replace("'", "''") + "'::jsonb);"
             subprocess.run(["docker", "exec", "-i", "supabase_db_lynxr-ios-local", "psql", "-U", "postgres", "-d", "postgres",
                             "-v", "ON_ERROR_STOP=1", "-At"], input=statement, text=True, capture_output=True, check=True)
         env = {**os.environ, "LYNXR_PARITY_LOCAL_URL": LOCAL, "LYNXR_PARITY_LOCAL_KEY": status["PUBLISHABLE_KEY"],
                "LYNXR_PARITY_FIXTURE_PASSWORD": password, "LYNXR_PARITY_FIXTURE_A": emails[0], "LYNXR_PARITY_FIXTURE_B": emails[1]}
+        STAGE = "local-sdk-flow"
         result = subprocess.run([str(ROOT / "mobile/node_modules/.bin/tsx"), str(ROOT / "tools/parity/local_flow.ts")], cwd=ROOT, env=env)
         if result.returncode:
             raise RuntimeError("Local parity test failed")
     finally:
         for owner in created:
+            STAGE = "local-fixture-cleanup"
             admin("/auth/v1/admin/users/" + owner, "DELETE")
 
 
 if __name__ == "__main__":
     try:
         run()
-    except Exception:
-        raise SystemExit("Local parity flow failed; no credentials or raw Auth responses were logged.")
+    except Exception as error:
+        detail = "HTTP " + str(error.code) if isinstance(error, HTTPError) else type(error).__name__
+        raise SystemExit("Local parity flow failed at " + STAGE + " (" + detail + "); no credentials or raw Auth responses logged.")
