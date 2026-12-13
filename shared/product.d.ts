@@ -59,3 +59,10 @@ export function originalScript(job:Adaptation):Adaptation|null;
 export function canRecordScript(job:Adaptation|null|undefined):boolean;
 export class CreatorRevisionConflict extends Error {}
 export function mergeCreatorRevision<T extends object>(base:T, local:T, remote:T):T;
+export function generationVideoUrl(raw:string):string;
+export function attributionCode(brandName:string,random?:()=>number):string;
+export type GenerationRequest = {id:string;url:string;brandId:string|null;consent:true;libraryId?:string;title?:string};
+export function queueCreatorGeneration<T extends object>(document:T,request:GenerationRequest,now:string):{data:T;id:string;created:boolean};
+
+export const generationConsentText:string;
+export function generationLinkShape(raw:string):string;

@@ -48,7 +48,22 @@ and (qual like '%auth.uid()%' or with_check like '%auth.uid()%');
 """)
     if int(policies[0]) < 3:
         raise RuntimeError("Expected owner RLS policies are absent")
-    print("Local backend creator columns, owner RLS and authenticated entitlement RPCs passed.")
+    if query("""
+select exists(select 1 from pg_trigger where tgrelid='public.lynxr_creators'::regclass
+and tgfoid='public.touch_updated_at'::regproc and not tgisinternal and tgenabled='O');
+""") != ["t"]:
+        raise RuntimeError("The creator revision trigger is unavailable")
+    for rpc in contract.get("generation", {}).get("serverRPCs", []):
+        rows = query(
+            "select pg_get_function_result(oid), "
+            "has_function_privilege('authenticated',oid,'execute'), "
+            "has_function_privilege('anon',oid,'execute'), "
+            "has_function_privilege('service_role',oid,'execute') from pg_proc "
+            "where oid=to_regprocedure('public." + rpc["signature"] + "');"
+        )
+        if rows != [rpc["returns"] + "|f|f|t"]:
+            raise RuntimeError("Incompatible server-owned generation RPC: " + rpc["signature"])
+    print("Local backend creator columns, owner RLS, revision trigger, entitlement RPCs and service-only generation contracts passed.")
 
 
 if __name__ == "__main__":

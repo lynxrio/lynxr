@@ -19,8 +19,17 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci --prefix mobile --no-audit --no-fund
       - run: node --test tools/parity/*.test.cjs
+      - name: Web source-link and showcase regressions
+        run: |
+          node tools/test_link_shape.mjs
+          node tools/test_showcase.mjs
       - name: Worker and client revision conformance (no inference)
         run: python3 -m unittest discover -s pipeline -p test_creator_revision.py -v
+      - name: Worker source refusal and retry compatibility (stubbed, no inference)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lynxr-worker-contracts"
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" -m pip install --disable-pip-version-check -r pipeline/requirements-contract-tests.txt
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_link_checks.py
       - run: node tools/parity/check.cjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

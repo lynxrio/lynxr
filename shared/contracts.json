@@ -51,5 +51,24 @@
       "freshnessTier",
       "historicalFallback"
     ]
+  },
+  "generation": {
+    "version": 1,
+    "queue": "lynxr_creators.data.adaptations",
+    "requestStamp": "generationRequest",
+    "native": "implemented-release-gated",
+    "legacyMobileQueue": "distinct; never resubmit an unmarked durable request",
+    "serverAuthority": "Worker validates source and claims work; charge_scripts is service-only; no client entitlement grant",
+    "productionGate": "All revision-checked writers released together; EXPO_PUBLIC_CREATOR_QUEUE_RELEASE remains unset until reviewed release",
+    "serverRPCs": [
+      {
+        "signature": "charge_scripts(uuid,text[])",
+        "returns": "SETOF text"
+      },
+      {
+        "signature": "refund_script(text)",
+        "returns": "void"
+      }
+    ]
   }
 }

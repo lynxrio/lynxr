@@ -17,6 +17,14 @@ async function run() {
   }
   const api=productApi(a,owners[0]),other=productApi(b,owners[1]);
   let row=(await api.read())!;
+  if(process.env.LYNXR_PARITY_VERIFY_GENERATION_RESULT==='1') {
+    const completed=row.data.adaptations!.find(job=>job.id==='fixture-generation-request')!;
+    assert.equal(completed.status,'done');assert.equal(completed.contractFixture,'synthetic; no inference');
+    assert.equal(sharedProduct.canRecordScript(completed),true);
+    assert.equal(row.data.name,'Concurrent fixture profile');
+    console.log('PASS native SDK reads the shared queue’s explicitly synthetic completion; recording readiness uses shared rules. No inference or charge.');
+    await Promise.all([a.auth.stopAutoRefresh(),b.auth.stopAutoRefresh()]);return;
+  }
   row=(await api.update({kind:'brand',id:'fixture-brand',fields:{name:'Parity cloud brand',objective:'Shared web/mobile'}},row.updated_at))!;
   assert.equal((row.data.brands as {name:string}[])[0].name,'Parity cloud brand');
   row=(await api.update({kind:'script',id:'fixture-script',adaptation:{hook:'Edited cloud hook',beats:[{say:'Edited fixture words',do:'Keep timing',show:'Fixture only'}]}},row.updated_at))!;
@@ -66,8 +74,16 @@ async function run() {
   const coherent=(await api.read())!;
   assert.equal(coherent.data.name,'Web after native');
   assert.equal((coherent.data.brands as {objective:string}[])[0].objective,'Native changed during web save');
+  const submission={id:'fixture-generation-request',userId:owners[0],url:'https://www.instagram.com/reel/CDUMkliABpa/',brand:'fixture-brand',consent:true as const,contract:'creator-v1' as const};
+  assert.equal(await api.submit(submission),submission.id);
+  assert.equal(await api.submit(submission),submission.id);
+  const queued=(await api.read())!;
+  assert.equal(queued.data.adaptations!.filter(job=>job.id===submission.id).length,1);
+  assert.equal(queued.data.adaptations!.find(job=>job.id===submission.id)!.status,'queued');
+  await assert.rejects(other.submit(submission),/another account/);
   console.log('PASS real local SDK → Auth → owner RLS → CAS brand/script/profile → entitlement contracts; foreign reads/writes and stale updates rejected.');
   console.log('PASS actual web save retries a real stale REST revision and retains the concurrent native SDK edit.');
+  console.log('PASS native SDK queues once into the web worker owner document, recovers its accepted request and rejects another account. No inference or charge.');
   await Promise.all([a.auth.stopAutoRefresh(),b.auth.stopAutoRefresh()]);
 }
 run().catch(()=>{console.error('FAIL isolated parity contract flow (details withheld to avoid session disclosure).');process.exitCode=1;});

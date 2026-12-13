@@ -266,7 +266,7 @@ def _drive(entry, make_exc, max_passes=20, heal_after=None):
 
 
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = lambda key, path, method="GET", body=None, raw=False, prefer=None: [{"id": "cid-e", "updated_at": "2026-12-13T00:00:00Z", "data": {"adaptations": []}}]
     P.fetch_meta = lambda url: {}
     P.upsert_source = lambda key, a: None
     P.upsert_video = lambda key, a: None

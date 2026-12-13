@@ -4,7 +4,7 @@ import { flags } from '../../shared/product';
 export const productFlags = flags;
 export const nativeCoverage = {
   brands: 'partial', cloudScripts: 'partial', subscriptions: 'partial',
-  generation: 'blocked-contract', historical: 'unmerged-research',
+  generation: 'implemented-release-gated', historical: 'unmerged-research',
   liveTrends: 'unmerged-research', socialOAuth: 'blocked-service',
   camera: 'native', mediaExport: 'native',
 } as const;

@@ -448,52 +448,8 @@ const platformLabel = (u) => platformOf(u) || "Link";
    one). pipeline/link_shapes.json is the shared truth, tested in Python
    (test_link_checks.py) and here (tools/test_link_shape.mjs): change one, change
    both. The caller has already checked platformOf(raw). */
-function linkShape(raw) {
-  const IG_CODE_MIN = 10, TT_SHORT_MIN = 9;   // measured: see link_shape()
-  const IG_POST = ["p", "reel", "reels", "tv"];
-  const IG_RESERVED = ["share", "stories", "explore", "accounts", "direct"];
-  let u;
-  try { u = new URL(String(raw).includes("://") ? raw : "https://" + raw); } catch { return "page"; }
-  const host = u.hostname.toLowerCase().replace(/^(www|m)\./, "");
-  const segs = u.pathname.split("/").filter(Boolean);
-  if (host === "instagram.com") {
-    if (!segs.length || IG_RESERVED.includes(segs[0])) return "page";
-    let code;
-    if (IG_POST.includes(segs[0])) {
-      if (segs.length < 2) return "page";
-      code = segs[1];
-    } else if (segs.length >= 3 && IG_POST.includes(segs[1])) {
-      code = segs[2];
-    } else return "profile";
-    if (code === "audio" || !/^[A-Za-z0-9_-]+$/.test(code)) return "page";
-    return code.length < IG_CODE_MIN ? "cut_off" : "ok";
-  }
-  if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
-    const code = segs[0] || "";
-    if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
-    return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
-  }
-  if (host === "tiktok.com") {
-    if (!segs.length) return "page";
-    if (segs[0] === "t") {
-      const code = segs[1] || "";
-      if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
-      return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
-    }
-    if (segs[0].startsWith("@")) {
-      if (segs.length === 1) return "profile";
-      if (segs[1] === "video") {
-        const id = segs[2] || "";
-        if (/^[0-9]{19,20}$/.test(id)) return "ok";   // every id since 2016 (unix-seconds top bits)
-        if (/^[0-9]{0,18}$/.test(id)) return "cut_off";
-        return "page";
-      }
-      if (segs[1] === "photo") return "photo";
-    }
-    return "page";
-  }
-  return "page";
-}
+function linkShape(raw) { return LynxrProduct.generationLinkShape(raw); }
+
 function videoLikePath(raw) {
   return !!platformOf(raw) && linkShape(raw) === "ok";
 }
@@ -534,7 +490,7 @@ function clearLinkErrorOnFix(input, msgId) {
     if (!input.value.trim() || !linkProblem(input.value)) clearFieldError(input, msgId);
   });
 }
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 const listOf = (xs) => xs.length < 2 ? (xs[0] || "")
   : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -603,13 +559,7 @@ function armDelete(btn, label, onConfirm) {
     router and no platform cooperation: the viewer types it, the brand reports
     the redemption, and that conversion is exactly attributed to this video.
     No I/O/0/1 — they get misheard and mistyped. */
-function trackCode(brandName) {
-  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let tail = "";
-  for (let i = 0; i < 4; i++) tail += abc[Math.floor(Math.random() * abc.length)];
-  const head = String(brandName || "LYNX").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "LYNX";
-  return `${head}${tail}`;
-}
+function trackCode(brandName) { return LynxrProduct.attributionCode(brandName); }
 
 // ---------- Supabase ----------
 const SB_URL = "https://esakjfogplfszievvabi.supabase.co";
@@ -10739,8 +10689,9 @@ function wireComposer() {
     // it for a company, which is a far easier thing to say yes to once you have
     // seen the machine work.
     if (!ME.brands.length) {
+      if (!await reviewGenerationConsent(url,[])) return;
       const { item } = ensureLibraryItem(url);
-      const res = queueAdaptation(item, null);
+      const res = queueAdaptation(item, null, true);
       if (!res.ok) { say(res.reason, "bad"); return; }
       input.value = "";
       showPlat();
@@ -10787,10 +10738,11 @@ function wireComposer() {
         say(quotaWallText(), "bad");
         return;
       }
+      if (!await reviewGenerationConsent(url,[])) return;
       const { item: solo } = ensureLibraryItem(url);
-      const res = queueAdaptation(solo, null);
+      const res = queueAdaptation(solo, null, true);
       if (!res.ok) {
-        say("You've already got the original script from that video.", "bad");
+        say(res.reason, "bad");
         return;
       }
       input.value = "";
@@ -10815,11 +10767,12 @@ function wireComposer() {
       return;
     }
 
+    if (!await reviewGenerationConsent(url,targets.map(b=>b.name))) return;
     // One library entry however many companies it is written for.
     const { item } = ensureLibraryItem(url);
     const queued = [], skipped = [], queuedIds = [];
     for (const target of targets) {
-      const res = queueAdaptation(item, target);
+      const res = queueAdaptation(item, target, true);
       (res.ok ? queued : skipped).push(target.name || "that brand");
       if (res.ok) queuedIds.push(res.id);
     }
@@ -11974,11 +11927,12 @@ async function alsoWriteFor(item, brandIds, afterRender) {
       + `Untick ${brandIds.length - room} to send it.`, "bad");
     return { queued: [], skipped: [] };
   }
+  if (!await reviewGenerationConsent(item.url,brandIds.map(id=>brandById(id)?.name).filter(Boolean))) return {queued:[],skipped:[]};
   const queued = [], skipped = [];
   for (const id of brandIds) {
     const co = brandById(id);
     if (!co) continue;
-    (queueAdaptation(item, co).ok ? queued : skipped).push(co.name || "that company");
+    (queueAdaptation(item, co, true).ok ? queued : skipped).push(co.name || "that company");
   }
   if (!queued.length) return { queued, skipped };
   await save({ now: true });
@@ -11992,41 +11946,40 @@ async function alsoWriteFor(item, brandIds, afterRender) {
 /** `co` may be null: a creator with no company yet still gets the video read
     and its own script handed back. The worker treats a missing brandId as a
     finished job rather than an error, and stops before the rewrite. */
-function queueAdaptation(item, co) {
-  /* ONE SCRIPT PER VIDEO PER BRAND. No exceptions and no `force` escape hatch:
-     the parameter existed for "run it again", which is gone, and leaving it in
-     meant a single caller could quietly reintroduce duplicates — which is
-     exactly how the same video ended up with two scripts for one brand.
-
-     A video with no brand (co === null) is treated the same way, keyed on
-     brandId null, so the original script cannot be produced twice either.
-     `status !== "error"` is what lets a failed read be retried: a script that
-     never arrived is not a duplicate of anything. */
-  const dupe = ME.adaptations.find((a) => (a.brandId || null) === (co ? co.id : null)
-    && a.status !== "error"
-    && a.sourceUrl && canonUrl(a.sourceUrl) === item.canon);
-  if (dupe) {
-    return { ok: false, id: dupe.id,
-             reason: isWriting(dupe)
-               ? "That one's already being written — it'll appear here."
-               : co ? `You've already got a ${co.name || "brand"} script from that video.`
-                    : "You've already got that video's script." };
-  }
-  const id = newId();
-  ME.adaptations.unshift({
-    id, libraryId: item.id, sourceUrl: item.url,
-    brandId: co ? co.id : null,
-    brandName: co ? (co.name || "Untitled brand") : "",
-    // ONLY a real caption is stored. sourceLabel() used to be written here,
-    // which froze "Instagram reel" onto the record when the caption had not
-    // loaded yet — and a stored label reads as a real title to every test in
-    // this file. The label is derived at paint time now (videoTitle), so an
-    // empty string here is correct and heals on its own.
-    title: realTitle(item.title),
-    status: "queued", addedAt: new Date().toISOString(),
-    code: trackCode(co ? co.name : "LYNX"),   // spec §6.2 / R3 — issued at brief time
-  });
-  return { ok: true, id };
+let GENERATION_REVIEW = false;
+async function reviewGenerationConsent(url, brandNames) {
+  if (GENERATION_REVIEW) return false;
+  GENERATION_REVIEW = true;
+  const ownerId = SB_UID;
+  const focus = document.activeElement;
+  const dialog = document.createElement("dialog");
+  dialog.className = "generation-consent";
+  dialog.setAttribute("aria-labelledby","generation-consent-title");
+  dialog.innerHTML = `<form method="dialog"><h2 id="generation-consent-title">Review generation</h2>
+    <p data-source></p><p data-brands></p><label><input type="checkbox" required> <span data-consent></span></label>
+    <p>Queueing saves your request. The worker checks allowance and source availability before processing.</p>
+    <div class="generation-consent-actions"><button class="ghost" type="button" data-cancel>Cancel</button><button class="btn" value="generate" disabled>Queue script</button></div></form>`;
+  dialog.querySelector("[data-source]").textContent = url;
+  dialog.querySelector("[data-brands]").textContent = brandNames.length ? "For: " + brandNames.join(", ") : "Original script • no brand";
+  dialog.querySelector("[data-consent]").textContent = LynxrProduct.generationConsentText;
+  dialog.querySelector("input").addEventListener("change",event=>{dialog.querySelector("button[value=generate]").disabled=!event.target.checked;});
+  dialog.querySelector("[data-cancel]").addEventListener("click",()=>dialog.close("cancel"));
+  document.body.append(dialog);
+  try {
+    return await new Promise(resolve=>{
+      dialog.addEventListener("close",()=>resolve(dialog.returnValue==="generate" && ownerId===SB_UID && loadSession()?.user?.id===ownerId),{once:true});
+      dialog.showModal();
+      dialog.querySelector("[data-cancel]").focus();
+    });
+  } finally {dialog.remove();GENERATION_REVIEW=false;if(focus?.isConnected)focus.focus();}
+}
+function queueAdaptation(item, co, consent) {
+  try {
+    const queued = LynxrProduct.queueCreatorGeneration(ME,{id:newId(),url:item.url,brandId:co ? co.id : null,libraryId:item.id,title:realTitle(item.title),consent},new Date().toISOString());
+    if (!queued.created) return {ok:false,id:queued.id,reason:"That source already has a script or is being processed for this brand."};
+    ME = queued.data;
+    return {ok:true,id:queued.id};
+  } catch(error) {return {ok:false,id:null,reason:error.message || "Couldn’t queue this source. Your input is retained."};}
 }
 
 /** "Add to my library" — copies one format off a Lynx brief into the

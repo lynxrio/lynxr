@@ -5,6 +5,7 @@ import os
 import secrets
 import subprocess
 import uuid
+import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -27,10 +28,12 @@ def run():
     emails = ["parity-" + suffix + "-" + role + "@example.invalid" for role in ("a", "b")]
     created = []
 
-    def admin(path, method, body=None):
+    def admin(path, method, body=None, prefer=None):
         payload = json.dumps(body).encode() if body else None
         headers = {"apikey": status["SERVICE_ROLE_KEY"], "Authorization": "Bearer " + status["SERVICE_ROLE_KEY"],
                    "Content-Type": "application/json"}
+        if prefer:
+            headers["Prefer"] = prefer
         with urlopen(Request(LOCAL + path, data=payload, method=method, headers=headers), timeout=15) as response:
             raw = response.read()
             return json.loads(raw) if raw else None
@@ -54,6 +57,37 @@ def run():
         result = subprocess.run([str(ROOT / "mobile/node_modules/.bin/tsx"), str(ROOT / "tools/parity/local_flow.ts")], cwd=ROOT, env=env)
         if result.returncode:
             raise RuntimeError("Local parity test failed")
+        STAGE = "local-synthetic-worker-contract"
+        # A disposable contract processor, not AI output or production proof.
+        # It exercises the actual worker revision helper without any model,
+        # provider fetch, charge or refund. Fixtures are removed below.
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        from creator_revision import update_creator
+        from urllib.parse import quote
+        raced = False
+        def worker_rest(key, path, method="GET", body=None, prefer=None):
+            nonlocal raced
+            if method == "PATCH" and not raced:
+                raced = True
+                current = admin("/rest/v1/lynxr_creators?id=eq." + created[0] + "&select=id,data,updated_at", "GET")[0]
+                changed = {**current["data"], "name": "Concurrent fixture profile"}
+                conditional = "/rest/v1/lynxr_creators?id=eq." + created[0] + "&updated_at=eq." + quote(current["updated_at"], safe="")
+                admin(conditional, "PATCH", {"data": changed}, "return=representation")
+            return admin(path, method, body, prefer)
+        def synthetic_completion(data):
+            job = next(job for job in data["adaptations"] if job["id"] == "fixture-generation-request")
+            if job["status"] != "queued":
+                raise RuntimeError("Unexpected fixture status")
+            job.update(status="done", contractFixture="synthetic; no inference",
+                       adaptation={"hook": "Authored contract fixture; not AI generated", "beats": [{"say": "Synthetic fixture words"}]})
+        saved = update_creator(worker_rest, None, created[0], synthetic_completion)
+        if not raced or saved["data"]["name"] != "Concurrent fixture profile":
+            raise RuntimeError("Synthetic worker revision did not retain the concurrent edit")
+        STAGE = "local-native-synthetic-result"
+        verified = subprocess.run([str(ROOT / "mobile/node_modules/.bin/tsx"), str(ROOT / "tools/parity/local_flow.ts")],
+                                  cwd=ROOT, env={**env, "LYNXR_PARITY_VERIFY_GENERATION_RESULT": "1"})
+        if verified.returncode:
+            raise RuntimeError("Native result verification failed")
     finally:
         for owner in created:
             STAGE = "local-fixture-cleanup"

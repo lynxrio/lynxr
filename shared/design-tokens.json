@@ -1,11 +1,12 @@
 {
   "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
-  "webCSSSHA256": "9d20d6d37bf1f653a1ab6c5bd0298b92776c8f1a8f4fae202dc9d62f0de6d337",
+  "webCSSSHA256": "ef69e4b382ff1c04bf49059b5d904ab04f2e128d90a7a50fe94582e39965240c",
   "renderedEvidence": {
     "date": "2026-12-12",
     "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",
     "webOnAction": "#f2f2f0",
-    "p0Review": "Actual isolated creator renderer at 390x844 and 390x400. Palette tokens unchanged; Original Script and native handoff use approved dark ink on orange for readable contrast. See docs/revamp/p0-browser-evidence.json."
+    "p0Review": "Actual isolated creator renderer at 390x844 and 390x400. Palette tokens unchanged; Original Script and native handoff use approved dark ink on orange for readable contrast. See docs/revamp/p0-browser-evidence.json.",
+    "generationReview": "Actual isolated creator consent dialog at 390x844: opaque rgb(42,43,49), width358, x16, height398.12, y222.94, both buttons48px. Queue disabled before consent and enabled after; Cancel retains input without queuing. Native palette unchanged."
   },
   "exceptions": {
     "onAction": "Native dark text on orange retains >=4.5:1 accessibility; web white-on-orange exception remains separately documented.",

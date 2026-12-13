@@ -314,11 +314,11 @@
       }
     },
     "mobile/app/(creator)/create.tsx": {
-      "sha256": "dbfba6619645d889c4af9b6e499149b9ac07f9b2f3f8096dbd277b90096f0151",
+      "sha256": "7ff5e34871445ed082af4e9a4e1df7cf7094438f553e6fd4eaa281ee65969c48",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "busy"
+          "anchor": "<LoadingCard",
+          "reason": "The cloud library request and submission show explicit loading/busy states; duplicate submits are locked."
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
@@ -329,8 +329,8 @@
           "anchor": "Original script (no brand)"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "isn\u2019t connected yet"
+          "anchor": "awaiting release verification",
+          "reason": "Shared queue production release remains gated; a legacy durable submission is retained and blocked from crossing queues."
         }
       }
     },

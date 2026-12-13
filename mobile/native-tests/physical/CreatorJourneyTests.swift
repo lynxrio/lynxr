@@ -134,4 +134,36 @@ final class CreatorJourneyTests: XCTestCase {
     evidence("11 Unsaved cloud draft disables recording without overwriting saved project")
     app.terminate() // Only this disposable, unsaved UI draft is discarded.
   }
+  func test05SharedGenerationReviewAndDurableQueue() {
+    signIn(); tap("All videos")
+    XCTAssertTrue(app.buttons["script-creator-p0-script-a"].waitForExistence(timeout: 20), "Requires the isolated fixture owner")
+    tap("Menu"); tap("New script")
+    let field = app.textFields["Video URL"]
+    XCTAssertTrue(field.waitForExistence(timeout: 20)); field.tap()
+    let source = "https://www.tiktok.com/@lynxr_qa/video/9000000000000000003"
+    for c in source { field.typeText(String(c)) }
+    XCTAssertEqual(field.value as? String, source)
+    field.typeText("\n")
+    tap("Review source and brand")
+    let generate = app.buttons["Generate script"].firstMatch
+    XCTAssertTrue(generate.waitForExistence(timeout: 20)); XCTAssertFalse(generate.isEnabled)
+    let consent = app.switches["Content rights and AI processing consent"]
+    XCTAssertTrue(consent.waitForExistence(timeout: 20))
+    for _ in 0..<10 {
+      if app.frame.contains(consent.frame) { break }
+      if consent.frame.minY < 100 { app.swipeDown() } else { app.swipeUp() }
+    }
+    consent.tap(); XCTAssertTrue(generate.isEnabled)
+    evidence("12 Native shared generation consent review")
+    tap("Generate script")
+    XCTAssertTrue(app.staticTexts["queued"].firstMatch.waitForExistence(timeout: 30))
+    XCTAssertTrue(app.staticTexts["Waiting for the worker. Check your library later."].exists)
+    evidence("13 Native queued request is not a generated result")
+    app.terminate(); app.launch(); tap("All videos")
+    let queuedRows = app.buttons.matching(NSPredicate(format: "label == %@", "Original script, Queued"))
+    XCTAssertTrue(queuedRows.firstMatch.waitForExistence(timeout: 20))
+    XCTAssertEqual(queuedRows.count, 1, "A repeated accepted source must not create a duplicate")
+    evidence("14 Queued original survives native relaunch")
+  }
+
 }

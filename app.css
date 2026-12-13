@@ -16328,3 +16328,13 @@ html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-legal { grid-
 .pane-body .original-script-action .bp-name { color: inherit; font-size: 16px; line-height: 1.4; font-weight: 700; }
 .pane-body a.record-native { color: #141414; }
 #lib-mode-original { min-height: 44px; padding-inline: 16px; }
+
+/* Generation rights review is shared with native; no provider request on cancel. */
+.generation-consent { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-flat); color: var(--text); font-family: var(--font-ui); }
+.generation-consent::backdrop { background: #14141480; }
+.generation-consent h2 { margin-top: 0; }
+.generation-consent p { overflow-wrap: anywhere; line-height: 1.5; }
+.generation-consent label { display: flex; gap: 12px; align-items: flex-start; line-height: 1.5; }
+.generation-consent input { flex: 0 0 auto; margin-top: 5px; width: 20px; height: 20px; }
+.generation-consent-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.generation-consent-actions button { min-height: 48px; }

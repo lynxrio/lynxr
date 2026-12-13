@@ -24,6 +24,7 @@ function fixture() {
         return Response.json(result?[result]:[]);
       }
       controls.writes++;
+      if(req.method==='PATCH' && u.searchParams.get('updated_at')!=='eq.'+row?.updated_at)return Response.json([]);
       if(controls.race)return Response.json([]);
       if(controls.postStatus!==200)return Response.json({code:'23505',message:'conflict'}, {status:409});
       const data=await req.json();
@@ -80,4 +81,34 @@ test('transport rejects unversioned, unscoped, upsert-like and off-contract crea
     [valid+'&on_conflict=id',{data:{}}],
   ] as const)await assert.rejects(request(url,{method:'PATCH',body:JSON.stringify(body)}));
   assert.equal(calls,1);
+});
+const submission={id:'generation-request',userId:a,url:'https://www.instagram.com/reel/CDUMkliABpa/',brand:'brand',consent:true as const,contract:'creator-v1' as const};
+test('native uses the web worker queue and retries the same accepted request without a second write',async()=>{
+  const f=fixture();await f.signin();
+  assert.equal(await f.api.submit(submission),submission.id);
+  assert.equal(f.row!.data.adaptations![0].status,'queued');
+  assert.equal(f.row!.data.adaptations![0].sourceUrl,submission.url);
+  f.row!.data.adaptations![0].status='done';
+  const writes=f.controls.writes;
+  assert.equal(await f.api.submit(submission),submission.id);assert.equal(f.controls.writes,writes);
+  assert.equal(await f.api.submit({...submission,id:'another-request'}),submission.id);assert.equal(f.controls.writes,writes);
+});
+test('native queue rejects foreign brands/accounts and legacy pending requests before a write',async()=>{
+  const f=fixture();await f.signin();
+  await assert.rejects(f.api.submit({...submission,userId:b}),/another account/);
+  await assert.rejects(f.api.submit({...submission,brand:'foreign'}),/owned brand/);
+  await assert.rejects(f.api.submit({...submission,contract:undefined}),/older generation service/);
+  assert.equal(f.controls.writes,0);
+});
+test('native submission rebases a lost CAS without overwriting a concurrent profile edit',async()=>{
+  const f=fixture();await f.signin();
+  f.controls.afterRead=async()=>{f.controls.afterRead=null;f.row={...f.row!,updated_at:'2026-12-12T12:00:00.000002+00:00',data:{...f.row!.data,name:'Concurrent native/web profile'}};};
+  assert.equal(await f.api.submit(submission),submission.id);assert.equal(f.controls.writes,2);
+  assert.equal(f.row!.data.name,'Concurrent native/web profile');assert.equal(f.row!.data.adaptations!.length,1);
+});
+test('native submission stops repeated conflicts and fences account changes during the read',async()=>{
+  const f=fixture();await f.signin();f.controls.race=true;
+  await assert.rejects(f.api.submit(submission),ProductConflict);assert.equal(f.controls.writes,4);
+  f.controls.race=false;f.controls.afterRead=async()=>{await f.signin(b);};
+  await assert.rejects(f.api.submit(submission),/account changed/);assert.equal(f.controls.writes,4);
 });

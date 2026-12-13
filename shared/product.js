@@ -125,6 +125,126 @@
     } catch { return null; }
   }
   function recordingScriptId(raw) { return recordingIntent(raw)?.id || null; }
+  function generationLinkShape(raw) {
+    const IG_CODE_MIN = 10, TT_SHORT_MIN = 9;   // measured: see link_shape()
+    const IG_POST = ["p", "reel", "reels", "tv"];
+    const IG_RESERVED = ["share", "stories", "explore", "accounts", "direct"];
+    let u;
+    try { u = new URL(String(raw).includes("://") ? raw : "https://" + raw); } catch { return "page"; }
+    const host = u.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    const segs = u.pathname.split("/").filter(Boolean);
+    if (host === "instagram.com") {
+      if (!segs.length || IG_RESERVED.includes(segs[0])) return "page";
+      let code;
+      if (IG_POST.includes(segs[0])) {
+        if (segs.length < 2) return "page";
+        code = segs[1];
+      } else if (segs.length >= 3 && IG_POST.includes(segs[1])) {
+        code = segs[2];
+      } else return "profile";
+      if (code === "audio" || !/^[A-Za-z0-9_-]+$/.test(code)) return "page";
+      return code.length < IG_CODE_MIN ? "cut_off" : "ok";
+    }
+    if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
+      const code = segs[0] || "";
+      if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
+      return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
+    }
+    if (host === "tiktok.com") {
+      if (!segs.length) return "page";
+      if (segs[0] === "t") {
+        const code = segs[1] || "";
+        if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
+        return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
+      }
+      if (segs[0].startsWith("@")) {
+        if (segs.length === 1) return "profile";
+        if (segs[1] === "video") {
+          const id = segs[2] || "";
+          if (/^[0-9]{19,20}$/.test(id)) return "ok";   // every id since 2016 (unix-seconds top bits)
+          if (/^[0-9]{0,18}$/.test(id)) return "cut_off";
+          return "page";
+        }
+        if (segs[1] === "photo") return "photo";
+      }
+      return "page";
+    }
+    return "page";
+  }
+  /** URL-only intake. Never fetches a page or resolves a provider redirect. */
+  function generationVideoUrl(raw) {
+    if (typeof raw !== 'string' || raw.trim().length > 4096) throw new Error('Paste a single Instagram or TikTok video link.');
+    let input = raw.trim();
+    if (/^(?:(?:www|m|vm|vt)\.)?(?:instagram|tiktok)\.com\//i.test(input)) input = 'https://' + input;
+    const matches = input.match(/https?:\/\/[^\s<>]+/gi) || [];
+    if (matches.length !== 1 || (input.match(/https?:\/\//gi)||[]).length!==1) throw new Error('Paste a single Instagram or TikTok video link.');
+    const u = new URL(matches[0].replace(/[.,!?;:'")\]}]+$/, ''));
+    if (u.username || u.password || u.port || !['https:','http:'].includes(u.protocol)) throw new Error('Unsupported video link.');
+    const host = u.hostname.toLowerCase();
+    const accepted = ['instagram.com','www.instagram.com','m.instagram.com','tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com'];
+    if (!accepted.includes(host) || generationLinkShape(u.href)!=='ok') throw new Error('Use a complete Instagram post/Reel or TikTok video/share link. Profiles and cut-off links aren’t supported.');
+    const segments = u.pathname.split('/').filter(Boolean);
+    if (host.endsWith('instagram.com')) {
+      const index = ['p','reel','reels','tv'].includes(segments[0]) ? 1 : 2;
+      return 'https://www.instagram.com/reel/' + segments[index] + '/';
+    }
+    if (host==='vm.tiktok.com' || host==='vt.tiktok.com') return 'https://' + host + '/' + segments[0] + '/';
+    if (segments[0]==='t') return 'https://www.tiktok.com/t/' + segments[1] + '/';
+    return 'https://www.tiktok.com/' + segments[0] + '/video/' + segments[2];
+  }
+  const generationConsentText = 'I own or have permission to use this content and brand. I agree to send this link, extracted video/audio and brand details to Lynxr’s processing providers, including Anthropic, to generate a script. I’ll review the result for accuracy and rights before using it.';
+  function attributionCode(brandName, random = Math.random) {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let tail = '';
+    for (let i=0;i<4;i++) tail += abc[Math.floor(random()*abc.length)];
+    const head = String(brandName || 'LYNX').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4) || 'LYNX';
+    return head + tail;
+  }
+  function queueCreatorGeneration(document, request, now) {
+    if (!record(document) || !record(request) || typeof request.id !== 'string' || !/^[A-Za-z0-9_-]{1,160}$/.test(request.id) || request.consent !== true ||
+        typeof now !== 'string' || !Number.isFinite(Date.parse(now))) throw new Error('Review the source, brand and processing consent before submitting.');
+    for (const key of ['brands','adaptations','library','trash'])
+      if (document[key] != null && !Array.isArray(document[key])) throw new Error('Your cloud workspace has an incompatible collection. Refresh before submitting.');
+    for (const key of ['brands','adaptations','library','trash']) {
+      const items=document[key] || [];
+      if (items.some(item=>!record(item) || typeof item.id!=='string' || !item.id) || new Set(items.map(item=>item.id)).size!==items.length)
+        throw new Error('Your cloud workspace contains missing or duplicate identifiers. Review it before submitting; existing data has been retained.');
+    }
+    if (!(request.brandId===null || typeof request.brandId==='string')) throw new Error('Choose one of your cloud brands.');
+    const url = generationVideoUrl(request.url), brandId = request.brandId || null;
+    if (brandId !== null && typeof brandId !== 'string') throw new Error('Choose one of your cloud brands.');
+    const brand = (Array.isArray(document.brands) ? document.brands : []).find(b=>b && b.id===brandId);
+    if (brandId && (!brand || typeof brand.name !== 'string' || !brand.name.trim())) throw new Error('This brand is no longer in your cloud workspace. Refresh and choose an owned brand.');
+    const jobs = Array.isArray(document.adaptations) ? document.adaptations : [];
+    const prior = [...jobs,...(Array.isArray(document.trash) ? document.trash : [])].find(a=>a && a.id===request.id);
+    if (prior) {
+      const stamp = prior.generationRequest;
+      if (!stamp || stamp.version!==1 || stamp.url!==url || stamp.brandId!==brandId) throw new Error('This saved request ID belongs to a different submission. Your pending request has been retained.');
+      if (!jobs.includes(prior)) throw new Error('This request was accepted and moved to Trash. Restore it in the web library before recovering it. Your pending request remains on this device.');
+      return {data:clone(document),id:prior.id,created:false};
+    }
+    const duplicate = jobs.find(a=>{
+      if (!a || (a.brandId || null)!==brandId || a.status==='error') return false;
+      try { return generationVideoUrl(a.sourceUrl)===url; } catch { return false; }
+    });
+    if (duplicate) return {data:clone(document),id:duplicate.id,created:false};
+    const library = Array.isArray(document.library) ? document.library : [];
+    const matches = item=>{try {return generationVideoUrl(item.url)===url;}catch{return false;}};
+    let item = request.libraryId ? library.find(x=>x && x.id===request.libraryId) : library.find(x=>x && matches(x));
+    if (request.libraryId && (!item || !matches(item))) throw new Error('This source is not in your current cloud library. Refresh before submitting.');
+    const data = clone(document);
+    if (!item) {
+      const id = 'source-' + request.id;
+      if (library.some(x=>x && x.id===id)) throw new Error('This library identifier is already in use.');
+      const parsed = new URL(url);
+      item = {id,url,canon:parsed.hostname.replace(/^www\./,'')+parsed.pathname.replace(/\/+$/,''),platform:parsed.hostname.includes('instagram') ? 'Instagram':'TikTok',brandId,addedAt:now,title:''};
+      data.library = [item,...clone(library)];
+    }
+    data.adaptations = [{id:request.id,libraryId:item.id,sourceUrl:url,brandId,brandName:brand ? brand.name : '',
+      title:typeof request.title==='string' ? request.title.trim().slice(0,500) : '',status:'queued',addedAt:now,
+      code:attributionCode(brand ? brand.name : 'LYNX'),generationRequest:{version:1,url,brandId,consent:'content-processing-v1',consentedAt:now}},...clone(jobs)];
+    return {data,id:request.id,created:true};
+  }
   class CreatorRevisionConflict extends Error {
     constructor() { super('Your cloud workspace changed. Your local changes are retained for review.'); this.name = 'CreatorRevisionConflict'; }
   }
@@ -177,5 +297,5 @@
     const result = mergeRevision(...[base,local,remote].map(withoutClock));
     return clone(Object.fromEntries([...Object.entries(result), ...(Object.hasOwn(remote,'updatedAt') ? [['updatedAt',remote.updatedAt]] : [])]));
   }
-  return Object.freeze({ mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  return Object.freeze({ generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

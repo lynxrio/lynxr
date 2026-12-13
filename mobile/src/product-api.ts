@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { mutateCreator, parseAllowance, parsePlan } from '../../shared/product';
+import { mutateCreator, parseAllowance, parsePlan, queueCreatorGeneration } from '../../shared/product';
 import type { CreatorCommand } from '../../shared/product';
 import type { CreatorRow, Database } from './contracts';
+import type { Submission } from './jobs';
 
 export class ProductConflict extends Error {}
 export function productApi(client: SupabaseClient<Database>, userId: string) {
@@ -23,11 +24,14 @@ export function productApi(client: SupabaseClient<Database>, userId: string) {
     if ((row?.updated_at ?? null) !== expected)
       throw new ProductConflict('Your cloud workspace changed. Reload the latest version and review your edits before saving. Your draft is still in this form.');
     const data = mutateCreator(row?.data ?? {}, command, new Date().toISOString());
+    return persist(row,data);
+  }
+  async function persist(row:CreatorRow|null,data:CreatorRow['data']) {
     await owner();
     // A single timestamp-conditional UPDATE prevents a concurrent web/worker edit
     // being overwritten. An absent row uses INSERT, never conflict-merge/upsert.
     const result = row
-      ? await client.from('lynxr_creators').update({data}).eq('id',userId).eq('updated_at',expected!).select('id,data,updated_at').maybeSingle()
+      ? await client.from('lynxr_creators').update({data}).eq('id',userId).eq('updated_at',row.updated_at).select('id,data,updated_at').maybeSingle()
       : await client.from('lynxr_creators').insert({id:userId,data}).select('id,data,updated_at').single();
     await owner();
     if (result.error?.code === '23505' || !result.error && !result.data)
@@ -36,6 +40,18 @@ export function productApi(client: SupabaseClient<Database>, userId: string) {
       throw new Error('Couldn’t confirm this save. Refresh your cloud workspace before retrying; your draft remains in this form.');
     return result.data;
   }
+  async function submit(submission:Submission) {
+    if(submission.userId!==userId) throw new Error('This request belongs to another account.');
+    if(submission.contract!=='creator-v1') throw new Error('This saved request uses the older generation service. It has been retained. Check its status before starting a new request.');
+    for(let attempt=0;attempt<4;attempt++) {
+      const row=await read();
+      const next=queueCreatorGeneration(row?.data??{}, {id:submission.id,url:submission.url,brandId:submission.brand||null,consent:submission.consent},new Date().toISOString());
+      if(!next.created) return next.id;
+      try {await persist(row,next.data);return next.id;}
+      catch(error) {if(!(error instanceof ProductConflict))throw error;}
+    }
+    throw new ProductConflict('Your workspace is busy. Your saved request is retained; retry to confirm its status.');
+  }
   async function entitlements() {
     await owner();
     const [a,p] = await Promise.all([client.rpc('my_allowance'),client.rpc('my_plan')]);
@@ -43,5 +59,5 @@ export function productApi(client: SupabaseClient<Database>, userId: string) {
     if (a.error || p.error) throw new Error('Plan information is unavailable. Your saved scripts and local recordings remain available.');
     return { allowance:parseAllowance(a.data), plan:parsePlan(p.data) };
   }
-  return {read,update,entitlements};
+  return {read,update,submit,entitlements};
 }

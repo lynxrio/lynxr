@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import LynxrProduct from "../shared/product.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = fs.readFileSync(path.join(root, "creator.js"), "utf8");
@@ -30,7 +31,7 @@ if (a < 0 || b < 0 || b < a) {
 const slice = src.slice(a, b + END.length);
 const { linkShape, linkProblem, platformOf, videoLikePath } = vm.runInNewContext(
   slice + "\n;({ linkShape, linkProblem, platformOf, videoLikePath })",
-  { URL },
+  { URL, LynxrProduct },
 );
 
 const fixture = JSON.parse(fs.readFileSync(path.join(root, "pipeline", "link_shapes.json"), "utf8"));
