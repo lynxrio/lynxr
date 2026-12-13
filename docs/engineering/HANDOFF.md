@@ -6,7 +6,7 @@ branch; [`../../HANDOFF.md`](../../HANDOFF.md) remains the broader product histo
 ## Branch and composition
 
 - Branch: `kevinsrun-integration-2026-12-13`
-- Latest implementation: `eca8b69b` (`fix: reset creator request state on account switch`), following campaign claim guard `78b6a9b0`.
+- Latest implementation: `22629efc` (`fix: scope creator editors to active owner`), following Create account-switch isolation `eca8b69b`.
 - Parent: `dae6f753` (`Guard iOS release metadata and document deletion gate`), based on PR #36 commit `a7bf29df`.
 - The branch intentionally contains the stacked PR chain #26–#36, plus the local PR #36 release-gate follow-up `dae6f753`. GitHub reports all eleven PRs open and each PR based on the preceding stack branch, not `main`. The PR head sequence is `feat/ios-release-a-prep` (#26) → `codex/web-mobile-parity-foundation` (#27) → `codex/native-web-parity` (#28) → `codex/iphone-production-backend` (#29) → `codex/web-mobile-auth-parity` (#30) → `codex/creator-p0-journey` (#31) → `codex/creator-contract-convergence` (#32) → `codex/shared-generation-submission` (#33) → `codex/creator-editor-flow` (#34) → `codex/creator-campaign-prototype` (#35) → `codex/official-social-contracts` (#36).
 - At `dae6f753`, the inherited tracked comparison against `origin/main` was 524 files, 29,266 insertions, and 2,424 deletions. At `77d71ba0`, the integration comparison was 528 files, 29,491 insertions, and 2,441 deletions; it is accumulated PR-stack work, not uncommitted or generated churn. The 182 paths touched after the stack base include 173 cache-stamped pages, which were bumped together. Four paths newly enter the full comparison: this handoff, `supabase/delete_account.sql`, and the two focused regression tests.
@@ -22,6 +22,7 @@ branch; [`../../HANDOFF.md`](../../HANDOFF.md) remains the broader product histo
 - Format-specific evidence tags now reach the matching authored concept even if they do not overlap brief product words; previously, an earlier product-word filter made that intended match unreachable.
 - Native Campaigns now remounts its workspace component when the signed-in owner changes, clearing in-memory brief text, review fields, selected campaign, and prior workspace rows instead of rendering them under the next account.
 - Native Create now remounts its request workspace when the signed-in owner changes, clearing the prior account's pending submission, pasted URL, brand, consent, confirmation and shared-link state rather than carrying it into another account.
+- Native Brands now remounts its editor on owner changes, so an edit draft from one account cannot be saved against the next account's workspace. The cloud script editor identity is owner-and-script scoped. Product API regressions exercise script edits, campaign saves and campaign-template mutations across an account switch and verify no write or cross-owner payload is delivered.
 - Campaign template checks now split comma-separated prohibited-claim lists as well as semicolon/newline lists, so each listed phrase is checked independently before creating a template.
 - Prohibited-claim checking now compares normalized whole phrases rather than raw substrings; an innocuous product name such as “Secure Cup” no longer conflicts with “cure,” while the standalone prohibited term still blocks template creation.
 - Added `tools/test_agency_provenance.mjs` and `tools/test_delete_account_guard.py`.
@@ -31,6 +32,7 @@ branch; [`../../HANDOFF.md`](../../HANDOFF.md) remains the broader product histo
 - Campaign prohibited-claim validation: `node --test tools/parity/campaign.test.cjs` (16/16), `node --check shared/campaign.js`, `npm --prefix mobile run typecheck`, and `git diff --check` passed.
 - Whole-phrase prohibited-claim validation: campaign suite 17/17; full mobile suite 106/106; mobile TypeScript typecheck; `node --check shared/campaign.js`; and `git diff --check` passed.
 - Creator request owner-isolation validation: full mobile suite 107/107, mobile TypeScript typecheck, and `git diff --check` passed.
+- Campaign/brief/editor owner-scope validation: full mobile suite 111/111, mobile TypeScript typecheck, and `git diff --check` passed. Tests include account changes during script-edit and campaign-template reads; both fail before a conditional write.
 - `npm ci --prefix mobile` completed from the lockfile. npm reported 5 advisories (1 moderate, 3 high, 1 critical); no dependency audit fix was applied in this scoped change.
 - Release blocker: native `mobile_request_deletion()` only inserts/returns a row in `lynxr_mobile_deletions`; Settings discloses manual fulfillment within 30 days, while the public privacy page promises immediate self-service deletion. A policy/operations owner must choose and approve the aligned behavior and rollout. No production migration or speculative policy change was made.
 
