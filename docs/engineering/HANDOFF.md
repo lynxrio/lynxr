@@ -1,3 +1,35 @@
+# Requested stopping checkpoint
+
+Owner explicitly requested a stopping point. Stop after this checkpoint; do not install another build or continue the revamp without resumption.
+
+Installed phone remains build 12, original `io.lynxr.mobile.dev.mission012` / Personal Team `W5K3ANY4MW`, with the production backend. In-place install and launch succeeded; all 26 pre-existing Studio files matched byte-for-byte immediately after installation; protected original backup untouched. Signed-in library was visually observed. Production database/deployment/main/TestFlight were not changed.
+
+**Unresolved physical failure:** owner reports a black camera preview. The native preview/session lifecycle and Expo prop timing need diagnosis; no camera fix is claimed. Owner also wants speech-following teleprompter movement; current scrolling is timer-based. Device Hub reads the screen but input fails `noWindowsAvailable`. A subsequent physical screen showed a 31.43s/1080x1920 export card with 14.25s processing; this is observed app metadata, not independent video/audio/black-frame verification or a 90% performance result. Do not treat it as camera acceptance.
+
+Source checkpoint additionally hardens the first Speech permission flow: permission sheets briefly inactivate the app, so recognize only after foreground returns and fence cancellation after permission resolution. This source change is NOT installed on Crash; native compilation and the focused take/timing/export regression passed again (1/1); the actual permission-sheet flow still needs physical verification. Actual on-device recognition/caption quality remains unverified.
+
+Real-fixture generator now preserves target UUID on reuse and marks opt-in fixture absence as a test failure. The required-fixture test actually ran and passed, retaining source bytes. Independent simulator processing measurement: **281.22 seconds for 43.33 seconds of NASA footage**, manual whole-shot captions. This misses the 30-second target on this simulator and says nothing about 90% on agreed physical hardware. Exact exported receipt: `test_artifacts/real_media_acceptance/native_studio/processing-measurement.json`.
+
+At committed `3daccc06`, every GitHub check was green, including CodeQL after all five original findings were fixed. The checkpoint commit will trigger a new CI run; do not conflate the old green SHA with the new head. Local shared 73, mobile 120/typecheck, native 14 plus focused regressions, actual local queue 10, backend compatibility, web/revision/stamp/UGC and runtime diagnostics privacy checks passed as recorded below. Broader product, realistic two-clip picker/automatic-caption acceptance, normalization/transitions and release gates remain open.
+
+---
+
+# Physical build 12 installed — continuation receipt
+
+Crash reconnected after CoreDevice 4016. Repeated the immediate Studio-only pre-install copy: all 26 files still matched and all current manifests were idle. Installed build 12 in place with exact original bundle/team/profile and default Keychain namespace. Post-install copy verified all 26 pre-existing files byte-for-byte; protected original backup untouched. Launch succeeded and Device Hub screenshot visibly showed the signed-in production library. No production database/configuration/deployment action occurred. Private receipt: `Lynxr-Integration-Device-2026-12-13/build12-preservation-receipt.json` outside Git.
+
+Device Hub can read the screen after raising its window, but input repeatedly fails `noWindowsAvailable`. A short on-phone camera/retake/playback/Transcribe test is requested; results remain pending. Do not infer actual camera, recognizer availability or audio-quality acceptance from the successful launch. Existing old-owner recovery remains deliberately untouched.
+
+The apparent library refresh failure is the separate optional mobile snapshot service: canonical owner-scoped web workspace reads succeed. Source now distinguishes loaded web brands/scripts from unavailable extra mobile jobs. That copy fix is committed after the installed build; no change to production contracts is needed to render the existing workspace.
+
+Security: exact provider authorities replace substring checks. Backfill now withholds source URLs and response values, with a runtime test covering success, missing metadata and read/schema/write errors. Current CI is still being followed; do not call it green prematurely.
+
+Real-media QA: acquired and retained licensed Wikimania interview footage (Nkansah Rexford, CC BY 3.0). Local automatic language recognition did not establish usable English for selected ranges, so forced-English transcripts were rejected, not burned into an acceptance output. The same local model still recognizes the known NASA control correctly. `creator_fixture_status.json` records this failed condition. The separate Brian Park POV reference was visually reviewed and its CC BY-SA 4.0 license rechecked; already captioned/edited reference footage is not raw acceptance. Human listening remains unverified.
+
+The export-measurement run initially skipped because the reused generated test target lost its UUID when adding a real fixture. The generator now retains the actual target UUID and requires the real fixture at compile time for opt-in runs; absence becomes a failure. The fresh required-fixture native run passed; its actual processing measurement is recorded in the stopping checkpoint above. Source-only tests and skipped fixtures must not count as real media acceptance.
+
+---
+
 # Integrated speech editing continuation
 
 Consolidated draft: https://github.com/lynxrio/lynxr/pull/37 (base main). Both recovered Copilot branches are merged into this development branch, never production main. Existing worktrees and source media remain intact.

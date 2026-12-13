@@ -20,10 +20,10 @@ for (const color of ['red', 'green', 'blue'])
     path.join(base, `.build/studio-fixtures/${color}.mp4`),
     path.join(dir, `${color}.mp4`),
   );
-const target = Object.values(p.pbxNativeTargetSection()).find(
-    (t) =>
-      t && typeof t === 'object' && String(t.name).replaceAll('"', '') === name,
-  );
+const targetEntry = Object.entries(p.pbxNativeTargetSection()).find(
+  ([, t]) => t && typeof t === 'object' && String(t.name).replaceAll('"', '') === name,
+);
+const target = targetEntry ? {...targetEntry[1], uuid:targetEntry[0]} : undefined;
 let testTarget = target;
 if (!testTarget) {
   testTarget = p.addTarget(
@@ -80,5 +80,10 @@ if (realMedia) {
   const targetFile = path.join(dir, 'real-media-input.mp4');
   fs.copyFileSync(realMedia, targetFile);
   p.addResourceFile(`${name}/real-media-input.mp4`, { target: testTarget.uuid });
+  const nativeTarget = p.pbxNativeTargetSection()[testTarget.uuid];
+  const list = p.pbxXCConfigurationList()[nativeTarget.buildConfigurationList];
+  const configs = p.pbxXCBuildConfigurationSection();
+  for (const ref of list.buildConfigurations)
+    configs[ref.value].buildSettings.SWIFT_ACTIVE_COMPILATION_CONDITIONS = '"$(inherited) LYNXR_REQUIRE_REAL_MEDIA"';
 }
 fs.writeFileSync(file, p.writeSync());

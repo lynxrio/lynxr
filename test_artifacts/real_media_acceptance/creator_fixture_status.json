@@ -1,0 +1,34 @@
+{
+  "status": "rejected_as_English_acceptance_fixture",
+  "source": "https://commons.wikimedia.org/wiki/File:Wikimania_2014_Interview_-_Part_One_(CC-BY-SA).webm",
+  "author": "Nkansah Rexford",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "sourceSHA256": "e2756e2dd916ed086da70d4a316603036e6d671cc9780fd77f0126c4040ede78",
+  "sourceRetained": true,
+  "attemptedRangesSeconds": [
+    [
+      25,
+      50
+    ],
+    [
+      145,
+      170
+    ],
+    [
+      270,
+      295
+    ]
+  ],
+  "reason": "Automatic local language recognition did not establish usable English speech. Forced-English output was rejected; no caption/export acceptance is claimed. Frame review alone cannot establish spoken language or audio quality.",
+  "control": "The same cached local Whisper model recognized the retained Scott Kelly control as English with the expected opening.",
+  "nativePipelineFinalProduced": false,
+  "hostedInferenceCalls": 0,
+  "humanAudioSignoff": false,
+  "plannedButNotProcessedRangesSeconds": [
+    [
+      330,
+      355
+    ]
+  ]
+}

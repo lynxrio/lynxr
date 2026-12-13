@@ -1,0 +1,9 @@
+{
+  "environment": "iOS simulator; not a physical-device acceptance benchmark",
+  "exportProcessingSeconds": 281.2208151666655,
+  "includesSourcePlaybackTime": false,
+  "milestone90PercentEstablished": false,
+  "outputDurationSeconds": 43.333333333333336,
+  "sourceBytesRetained": true,
+  "sourceKind": "real NASA technical fixture; manual whole-shot caption"
+}

@@ -127,7 +127,11 @@ final class StudioNativeTests: XCTestCase {
   }
   func testImportsAuthorizedMediaAndExportsCaptionedVideo() async throws {
     guard let source = Bundle(for: Self.self).url(forResource: "real-media-input", withExtension: "mp4") else {
+      #if LYNXR_REQUIRE_REAL_MEDIA
+      XCTFail("The required real-media fixture was not bundled in the native test target."); return
+      #else
       throw XCTSkip("Set LYNXR_REAL_MEDIA_FIXTURE to run imported-media acceptance.")
+      #endif
     }
     let originalBytes = try Data(contentsOf: source)
     let (store, initial) = try setupProject(shotCount: 1)
@@ -160,6 +164,9 @@ final class StudioNativeTests: XCTestCase {
     attachment.name = "imported-captioned-studio-export.mp4"
     attachment.lifetime = .keepAlways
     add(attachment)
+    let measurement: StudioJSON = ["environment": "iOS simulator; not a physical-device acceptance benchmark", "sourceKind": "real NASA technical fixture; manual whole-shot caption", "outputDurationSeconds": export["duration"]!, "exportProcessingSeconds": export["processingSeconds"]!, "includesSourcePlaybackTime": false, "sourceBytesRetained": try Data(contentsOf: source) == originalBytes, "milestone90PercentEstablished": false]
+    let timing = XCTAttachment(data: try JSONSerialization.data(withJSONObject: measurement, options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+    timing.name = "real-media-processing-measurement.json"; timing.lifetime = .keepAlways; add(timing)
     let frame = AVAssetImageGenerator(asset: AVURLAsset(url: url))
     frame.appliesPreferredTrackTransform = true
     let image = try frame.copyCGImage(at: CMTime(seconds: 2, preferredTimescale: 600), actualTime: nil)

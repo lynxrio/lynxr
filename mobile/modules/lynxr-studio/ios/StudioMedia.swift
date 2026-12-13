@@ -199,7 +199,6 @@ enum StudioSpeech {
     return ranges
   }
   static func transcribe(_ store: StudioStore, _ owner: String, _ id: String, _ shotID: String, _ takeID: String) async throws -> StudioJSON {
-    let started = lock.withLock { epoch }
     let project = try store.load(owner, id)
     guard project["recording"] == nil || project["recording"] is NSNull,
           let shots = project["shots"] as? [StudioJSON], shots.contains(where: { $0["id"] as? String == shotID && $0["selectedTakeId"] as? String == takeID }),
@@ -209,9 +208,16 @@ enum StudioSpeech {
     guard duration <= 60.1, info["hasAudio"] as? Bool == true else { throw StudioError("On-device transcription currently accepts clips up to 60 seconds with audio. The original is retained.") }
     let auth = await withCheckedContinuation { (c: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
     try store.check(owner)
+    // The system permission sheet briefly makes the app inactive. Wait for its
+    // dismissal, then fence this recognition task (not the permission prompt).
+    for _ in 0..<20 {
+      if await MainActor.run(body: { UIApplication.shared.applicationState == .active }) { break }
+      try await Task.sleep(nanoseconds: 100_000_000)
+    }
     guard await MainActor.run(body: { UIApplication.shared.applicationState == .active }) else { throw StudioError("Reopen Lynxr and start transcription again. Your clip is retained.") }
     guard auth == .authorized else { throw StudioError("Allow Speech Recognition in Settings to transcribe. Existing clips and manual captions remain available.") }
     guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { throw StudioError("On-device English speech recognition is unavailable. Check the device language resources; no recording was uploaded.") }
+    let started = lock.withLock { epoch }
     let result: [StudioJSON] = try await withCheckedThrowingContinuation { continuation in
       let operation = Recognition(recognizer, duration, continuation)
       let active = lock.withLock { () -> Bool in
