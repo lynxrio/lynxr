@@ -20,6 +20,9 @@ data/covers/
 # Fixer agent scratch (CI only; never committed)
 .fixer/
 
+# Local real-media Studio import/export acceptance artifacts (never commit media).
+/test_artifacts/real_media_acceptance/native_studio/source_media/*.mp4
+/test_artifacts/real_media_acceptance/native_studio/output/
 
 # Third-party Claude skills (installed with `npx skills add`, 2026-12-01): local tooling, never committed
 .claude/skills/

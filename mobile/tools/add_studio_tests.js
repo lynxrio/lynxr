@@ -18,13 +18,13 @@ for (const color of ['red', 'green', 'blue'])
     path.join(base, `.build/studio-fixtures/${color}.mp4`),
     path.join(dir, `${color}.mp4`),
   );
-if (
-  !Object.values(p.pbxNativeTargetSection()).some(
+const target = Object.values(p.pbxNativeTargetSection()).find(
     (t) =>
       t && typeof t === 'object' && String(t.name).replaceAll('"', '') === name,
-  )
-) {
-  const t = p.addTarget(
+  );
+let testTarget = target;
+if (!testTarget) {
+  testTarget = p.addTarget(
     name,
     'unit_test_bundle',
     name,
@@ -39,17 +39,17 @@ if (
     ],
     'PBXSourcesBuildPhase',
     'Sources',
-    t.uuid,
+    testTarget.uuid,
   );
   p.addBuildPhase(
     ['red', 'green', 'blue'].map((c) => `${name}/${c}.mp4`),
     'PBXResourcesBuildPhase',
     'Resources',
-    t.uuid,
+    testTarget.uuid,
   );
-  p.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', t.uuid);
+  p.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', testTarget.uuid);
   const configs = p.pbxXCBuildConfigurationSection(),
-    list = p.pbxXCConfigurationList()[t.pbxNativeTarget.buildConfigurationList];
+    list = p.pbxXCConfigurationList()[testTarget.pbxNativeTarget.buildConfigurationList];
   for (const ref of list.buildConfigurations) {
     const b = configs[ref.value].buildSettings;
     Object.assign(b, {
@@ -63,8 +63,7 @@ if (
     });
     delete b.INFOPLIST_FILE;
   }
-  fs.writeFileSync(file, p.writeSync());
-  const ref = `<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="${t.uuid}" BuildableName="${name}.xctest" BlueprintName="${name}" ReferencedContainer="container:Lynxr.xcodeproj"/>`;
+  const ref = `<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="${testTarget.uuid}" BuildableName="${name}.xctest" BlueprintName="${name}" ReferencedContainer="container:Lynxr.xcodeproj"/>`;
   fs.writeFileSync(
     path.join(
       base,
@@ -73,3 +72,10 @@ if (
     `<?xml version="1.0"?><Scheme version="1.3"><BuildAction buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">${ref}</BuildActionEntry></BuildActionEntries></BuildAction><TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB"><Testables><TestableReference skipped="NO">${ref}</TestableReference></Testables></TestAction></Scheme>`,
   );
 }
+const realMedia = process.env.LYNXR_REAL_MEDIA_FIXTURE;
+if (realMedia) {
+  const targetFile = path.join(dir, 'real-media-input.mp4');
+  fs.copyFileSync(realMedia, targetFile);
+  p.addResourceFile(`${name}/real-media-input.mp4`, { target: testTarget.uuid });
+}
+fs.writeFileSync(file, p.writeSync());

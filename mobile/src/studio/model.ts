@@ -24,7 +24,7 @@ export type Take = {
   width: number;
   height: number;
   hasAudio: boolean;
-  kind: 'camera' | 'synthetic_fixture';
+  kind: 'camera' | 'imported' | 'synthetic_fixture';
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
   interrupted: boolean;

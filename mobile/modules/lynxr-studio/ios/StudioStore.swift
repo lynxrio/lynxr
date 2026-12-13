@@ -269,16 +269,58 @@ final class StudioStore {
     return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
   }
   func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Storage is low. Free space outside Lynxr, then retry. Existing clips have been retained.") } }
-  func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera") throws -> StudioJSON {
+  func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera", fileExtension: String = "mov") throws -> StudioJSON {
     lock.lock(); defer { lock.unlock() }; try space(128 * 1024 * 1024)
     var p = try load(owner, id)
     guard (p["shots"] as? [StudioJSON])?.contains(where: { $0["id"] as? String == shot }) == true,
           p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Resolve the interrupted recording before starting another take.") }
+    guard ["mov", "mp4"].contains(fileExtension) else { throw StudioError("Choose a MOV or MP4 video.") }
     let takeID = UUID().uuidString
-    let record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).mov", "startedAt": ISO8601DateFormatter().string(from: Date())]
+    let record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).\(fileExtension)", "startedAt": ISO8601DateFormatter().string(from: Date())]
     let url = try mediaURL(owner, id, record["file"] as! String); try prepare(url.deletingLastPathComponent())
     p["recording"] = record; _ = try save(owner, p, expected: p["revision"] as! Int); liveCaptures.insert(takeID)
     return record
+  }
+  func importMedia(_ owner: String, _ id: String, _ shot: String, source: URL) async throws -> StudioJSON {
+    try check(owner)
+    let ext = source.pathExtension.lowercased()
+    guard source.isFileURL, ["mov", "mp4"].contains(ext) else { throw StudioError("Choose a local MOV or MP4 video.") }
+    let startedAccess = source.startAccessingSecurityScopedResource()
+    defer { if startedAccess { source.stopAccessingSecurityScopedResource() } }
+    let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
+    guard let size = attributes[.size] as? NSNumber, size.int64Value > 0, size.int64Value <= 512 * 1024 * 1024 else {
+      throw StudioError("This video is empty or larger than the 512 MB import limit.")
+    }
+    try space(size.int64Value + 128 * 1024 * 1024)
+    let sourceInfo = try await StudioMedia.inspect(source)
+    guard sourceInfo["hasAudio"] as? Bool == true,
+          let duration = sourceInfo["duration"] as? Double, duration <= 180 else {
+      throw StudioError("Choose a playable video with audio no longer than 180 seconds.")
+    }
+    let record = try beginCapture(owner, id, shot, kind: "imported", fileExtension: ext)
+    let destination = try mediaURL(owner, id, record["file"] as! String)
+    do {
+      try FileManager.default.copyItem(at: source, to: destination)
+      let copiedInfo = try await StudioMedia.inspect(destination)
+      guard copiedInfo["hasAudio"] as? Bool == true,
+            let copiedDuration = copiedInfo["duration"] as? Double,
+            abs(copiedDuration - duration) <= 0.05 else {
+        throw StudioError("Imported video verification failed. The original file is unchanged.")
+      }
+      return try await finishCapture(owner, id, record, kind: "imported", interrupted: false)
+    } catch {
+      let importError = error
+      setCaptureLive(record["takeId"] as! String, false)
+      do {
+        if FileManager.default.fileExists(atPath: destination.path) {
+          try FileManager.default.removeItem(at: destination)
+        }
+        _ = try await recover(owner, id)
+      } catch {
+        throw StudioError("Import failed (\(importError.localizedDescription)); Studio recovery also failed (\(error.localizedDescription)). Reopen the project to recover it.")
+      }
+      throw importError
+    }
   }
   func finishCapture(_ owner: String, _ id: String, _ record: StudioJSON, kind: String, interrupted: Bool) async throws -> StudioJSON {
     let info = try? await StudioMedia.inspect(try mediaURL(owner, id, record["file"] as! String))

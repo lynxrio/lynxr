@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { PublishSheet } from '../../../src/PublishSheet';
+import * as DocumentPicker from 'expo-document-picker';
 import { useSession } from '../../../src/auth';
 import { editShot, move, selected } from '../../../src/studio/model';
 import { applyShotDraft, clipTimeline, editorJournal, nudgeTrim, shotDraft } from '../../../src/studio/editing';
@@ -381,6 +382,25 @@ export default function Studio() {
                       }
                     />
                   )}
+                  {Platform.OS === 'ios' && <Button
+                    secondary
+                    label="Import video for this shot"
+                    disabled={busy}
+                    onPress={() => void perform(async () => {
+                      const result = await DocumentPicker.getDocumentAsync({
+                        type: 'video/*',
+                        copyToCacheDirectory: true,
+                        multiple: false,
+                      });
+                      if (result.canceled) return;
+                      const asset = result.assets[0];
+                      if (!asset) throw new Error('No video was selected.');
+                      const imported = await api.importMedia(id, shot.id, asset.uri);
+                      setProject(imported);
+                      setPreview(null);
+                    })}
+                  />}
+                  {Platform.OS === 'ios' && <Text style={styles.dim}>The selected MOV/MP4 is copied into this private project; your original stays unchanged.</Text>}
                 </View>
               ) : (
                 <View style={styles.card}>
@@ -486,7 +506,7 @@ export default function Studio() {
                     </Text>
                     <Text style={styles.dim}>{new Date(t.createdAt).toLocaleString()}</Text>
                     <Text style={styles.dim}>
-                      {t.kind === 'synthetic_fixture' ? 'Example media' : 'Recorded video'} ·{' '}
+                      {t.kind === 'synthetic_fixture' ? 'Example media' : t.kind === 'imported' ? 'Imported video' : 'Camera recording'} ·{' '}
                       {t.hasAudio ? 'With sound' : 'No sound'}
                     </Text>
                     {t.state === 'ready' && (
