@@ -1,0 +1,9 @@
+/source_media/
+/output/
+/__pycache__/
+/evidence/*
+!/evidence/ab_audio_comparison.txt
+!/evidence/ab_transition_comparison.png
+!/evidence/final_frame_contact_sheet_labeled.png
+!/evidence/reference_frames_contact_sheet.png
+!/evidence/validation.txt

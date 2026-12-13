@@ -1,0 +1,15 @@
+Acceptance verification (2026-12-13)
+
+Final: output/real_media_acceptance_vertical.mp4
+ffprobe: 42.500s; H.264 720x1280 (9:16), yuv420p, 30 fps; AAC mono 48 kHz; embedded mov_text subtitles 41.900s; 9,508,773 bytes.
+Captions: 19 word-timed cues in captions.srt, visible in the video, plus the embedded mov_text track.
+Audio: Scott Kelly source only; both B-roll audio streams omitted. FFmpeg loudnorm output measured -16.3 LUFS integrated, -1.5 dBFS true peak. A/B transition sample audio PCM is byte-identical in both variants.
+Playback: afplay was invoked on the complete MP4 and exited 0 after playback. No human listener was available; this is not a subjective audio-quality sign-off.
+Visual: final frames at 0.8, 12.0, 24.0, 31.7, 34.0, 37.2, 39.0 and 41.5 seconds were reviewed in evidence/final_frame_contact_sheet_labeled.png. The A/B hard-cut and 0.35s dissolve comparison was reviewed in evidence/ab_transition_comparison.png; the dissolve was retained.
+Full decode: ffmpeg -hide_banner -v error -i output/real_media_acceptance_vertical.mp4 -f null - (exit 0).
+Structural check: ./venv/bin/python test_artifacts/real_media_acceptance/validate_acceptance.py
+No Anthropic requests or other hosted model inference were made; no paid services were used.
+
+Separate format reference (not used in the final MP4): Wikimedia Commons licenses “POV TikTok Guy by Brian Park for the Wikimedia Foundation” under CC BY-SA 4.0; exact file page, author, attribution, modification terms and downloaded-file digest are in LICENSE_MANIFEST.json. The local transcript and six-frame contact sheet are attributed and treated under the same license. Local Whisper detected English speech (no-speech probability 0.204); the frame sheet was visually reviewed. No hosted visual analysis or live trend metrics were used.
+
+Final MP4 SHA-256 after reproduction: 9a17b0b792e1df43364adec1f037fd5d82441e0fdbac69246fb33d65a6e7c241 (unchanged). Separate format-reference analysis is documented in reference_format_analysis.md; it is not content or audio in the final.

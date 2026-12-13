@@ -1,0 +1,55 @@
+{
+  "text": "Hi, I'm astronaut Scott Kelly. Growing up I saw a lot of kids get bullied and I know you see it too because it's pretty common. But like a lot of kids I often stood by and did nothing to stop it, which was wrong. Bullying is never okay. It hurts in the moment and causes harm which can last a lifetime. The good news is you can make a difference. Be more than just a bystander, take action and do something to stop bullying. October is National Bullying Prevention Awareness Month. Let's all work together to stop bullying. Pulling someone down will never take you to great heights. Teamwork makes the dream work at NASA. There is no space for bullying. Check out stopbullying.gov for more information.",
+  "hook_spoken": "Hi, I'm astronaut Scott Kelly. Growing up I saw a lot of kids get bullied and I know",
+  "has_speech": true,
+  "no_speech_prob": 0.14,
+  "language": "en",
+  "duration": 44.0,
+  "segments": [
+    [
+      0.0,
+      6.2,
+      "Hi, I'm astronaut Scott Kelly. Growing up I saw a lot of kids get bullied and I know"
+    ],
+    [
+      6.2,
+      10.5,
+      "you see it too because it's pretty common. But like a lot of kids I often stood"
+    ],
+    [
+      10.5,
+      15.9,
+      "by and did nothing to stop it, which was wrong. Bullying is never okay. It hurts"
+    ],
+    [
+      15.9,
+      20.2,
+      "in the moment and causes harm which can last a lifetime. The good news is you"
+    ],
+    [
+      20.2,
+      24.6,
+      "can make a difference. Be more than just a bystander, take action and do something"
+    ],
+    [
+      24.6,
+      29.5,
+      "to stop bullying. October is National Bullying Prevention Awareness Month. Let's"
+    ],
+    [
+      29.5,
+      33.7,
+      "all work together to stop bullying. Pulling someone down will never take you"
+    ],
+    [
+      33.7,
+      38.2,
+      "to great heights. Teamwork makes the dream work at NASA. There is no space for"
+    ],
+    [
+      38.2,
+      44.0,
+      "bullying. Check out stopbullying.gov for more information."
+    ]
+  ]
+}

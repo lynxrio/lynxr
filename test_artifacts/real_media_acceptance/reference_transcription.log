@@ -1,0 +1,7 @@
+2026-12-13 15:13:43,245 INFO HTTP Request: GET https://huggingface.co/api/models/mlx-community/whisper-small-mlx/revision/main "HTTP/1.1 200 OK"
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 2223.62it/s]
+Detected language: English
+  0%|          | 0/7772 [00:00<?, ?frames/s] 33%|███▎      | 2600/7772 [00:00<00:01, 3006.28frames/s] 66%|██████▌   | 5100/7772 [00:01<00:00, 3298.32frames/s] 98%|█████████▊| 7600/7772 [00:02<00:00, 3413.10frames/s]100%|██████████| 7772/7772 [00:02<00:00, 3234.26frames/s]
+wrote test_artifacts/real_media_acceptance/reference_transcript.json
+wrote test_artifacts/real_media_acceptance/evidence/reference_frames_contact_sheet.png
+transcribed 77.0s with mlx-community/whisper-small-mlx; hosted inference calls=0
