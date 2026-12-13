@@ -103,3 +103,38 @@ RLS and current dependency/privacy manifests before release.
 See [REBRAND_AND_RELEASE.md](REBRAND_AND_RELEASE.md) for founder approval,
 rebranding and later organization-owned public distribution gates. Do not merge
 or deploy this draft as part of the local test increment.
+
+## Release-gate follow-up — 2026-12-13
+
+The App Store review notes no longer pin a version or build number. They direct
+the release operator to verify both against the selected App Store Connect
+candidate. `mobile/tests/release-notes.test.ts` reads `mobile/app.json` and
+guards against literal version/build metadata drifting back into the notes.
+
+Deletion remains blocked on policy authority, not a local code change. The
+native Settings action calls `mobile_request_deletion()`, which inserts a row
+in `lynxr_mobile_deletions` and returns its request timestamp; the pending row
+disables new mobile generation. It does not delete the Auth account. The public
+policy says in-app self-service deletion is immediate, and
+`supabase/delete_account.sql` implements that behavior for the web by deleting
+the caller's `auth.users` row. The native UI and
+`mobile/launch/REBRAND_AND_RELEASE.md` disclose manual fulfillment within 30
+days. Do not change deletion timing or delete local Studio media until the
+policy owner approves the intended contract and release alignment.
+
+No production settings, data, migration, provider, or device were touched for
+this follow-up. The deletion discrepancy is explicitly a public-release gate.
+
+Checks for this follow-up:
+
+- The isolated candidate-metadata test passed (1/1); the full mobile suite
+  passed (103/103), and mobile TypeScript typecheck passed.
+- The parity inventory/impact checker passed against base
+  `a7bf29df0556b52d984edb300e7ea381b1053e0e`; parity/shared regressions passed
+  (69/69).
+- Web link-shape and showcase regressions passed, `creator.js` syntax passed,
+  and the stamp checker passed for 173 pages (`20261213d`).
+- Offline backend format-adapter and worker tests passed (8/8). The
+  database-backed local-queue suite was not run; it initializes synthetic
+  Auth/database rows and depends on a local Postgres stack. No migration or
+  database mutation was performed.
