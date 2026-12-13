@@ -238,7 +238,7 @@
       "sha256": "95db7a9a5c92e5e85df7772fb0560b435170db1a4acd198dac1b2342348506d1",
       "states": {
         "loading": {
-          "anchor": "Opening Google\u2026",
+          "anchor": "Opening Google…",
           "reason": "One action lock and busy controls cover password, system browser and reset requests. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed."
         },
         "error": {
@@ -281,7 +281,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "Loading local recording projects\u2026"
+          "anchor": "Loading local recording projects…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
@@ -302,7 +302,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
-          "anchor": "Opening your library\u2026"
+          "anchor": "Opening your library…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
@@ -356,12 +356,12 @@
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "isn\u2019t connected yet"
+          "anchor": "isn’t connected yet"
         }
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "a581e9e3e5327cf3998818835744733b92954762f132da0950279d44030663d9",
+      "sha256": "1c6ee36a0e57d47f8760fdb61395ec862e6b6919d246649fe8b1464e0879b678",
       "states": {
         "loading": {
           "anchor": "Saving local draft",
@@ -377,7 +377,7 @@
         },
         "unavailable": {
           "anchor": "No automatic",
-          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states."
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available."
         }
       }
     },
@@ -386,7 +386,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
-          "anchor": "Loading script\u2026"
+          "anchor": "Loading script…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
@@ -394,7 +394,7 @@
         },
         "empty": {
           "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
-          "anchor": "This script isn\u2019t"
+          "anchor": "This script isn’t"
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
@@ -407,7 +407,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
-          "anchor": "Loading your brands\u2026"
+          "anchor": "Loading your brands…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
@@ -428,7 +428,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "Loading your server-reported plan\u2026"
+          "anchor": "Loading your server-reported plan…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
@@ -448,7 +448,7 @@
       "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
       "states": {
         "loading": {
-          "anchor": "Completing secure sign-in\u2026",
+          "anchor": "Completing secure sign-in…",
           "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
         },
         "error": {

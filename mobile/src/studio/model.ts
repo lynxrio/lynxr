@@ -1,3 +1,4 @@
+import type {SpeechCue,SpeechEdit} from './speech';
 import type { Adaptation } from '../contracts';
 export type Shot = {
   id: string;
@@ -12,6 +13,7 @@ export type Shot = {
   caption: string;
   captionEnabled: boolean;
   overlayText?: string;
+  speechEdits?: Record<string,SpeechEdit>;
   selectedTakeId: string | null;
   trimStart: number;
   trimEnd: number | null;
@@ -25,6 +27,7 @@ export type Take = {
   height: number;
   hasAudio: boolean;
   kind: 'camera' | 'imported' | 'synthetic_fixture';
+  speech?: {engine:string;locale:string;cues:SpeechCue[]};
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
   interrupted: boolean;
@@ -39,6 +42,7 @@ export type Export = {
   height?: number;
   hasAudio?: boolean;
   reason?: string;
+  processingSeconds?: number;
 };
 export type Project = {
   version: 1;

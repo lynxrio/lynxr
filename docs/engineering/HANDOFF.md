@@ -1,3 +1,17 @@
+# Integrated speech editing continuation
+
+Consolidated draft: https://github.com/lynxrio/lynxr/pull/37 (base main). Both recovered Copilot branches are merged into this development branch, never production main. Existing worktrees and source media remain intact.
+
+Implemented actual on-device English speech recognition entry in native Studio, take-bound machine cue metadata, editable timed captions in the existing recoverable draft journal, explicit conservative speech-gap cuts, source-relative caption remapping in AVFoundation, and monotonic export processing seconds. Availability/permission/failure remain explicit with no network fallback. Old manifests and journals remain readable. A retake cannot use another take's transcript. Caption rasters now cover only their visible region to reduce allocation.
+
+Independent verification: 120 mobile tests/typecheck; 73 shared tests; 14 native simulator tests including real-media import and timed synthetic cut/export. Native recognition permission/model availability and actual caption accuracy still require physical testing; synthetic timing is not real transcription acceptance. The native suite passed, then cancellation hardening and per-take edit retention were compiled and their focused timing/export regression passed again. Physical phone still has build 11. Build 12 compiled in Release and passed deep signature/embedded-profile checks: exact original bundle/team/profile, unchanged default Keychain namespace, production backend and speech controls embedded. A fresh 26-file snapshot matched all prior bytes with 3 current manifests idle. The device disconnected before the immediate pre-install copy (CoreDevice 4016); no install ran. Reconnect/unlock is requested while independent work continues.
+
+PR CodeQL surfaced URL host substring checks and response/value logging. Exact host parsing and redacted status-only logging replace those paths; no security checks are disabled. Regression tests exercise deceptive host/path/userinfo cases. No production changes or paid inference occurred.
+
+Next: verified same-identity phone build/install and hash comparison; actual picker/camera/Speech acceptance; integrated real multi-source licensed short-form edit and measured performance. Transitions/audio normalization, full reference analysis and broader product release gates remain open. This is an implementation increment, not release approval.
+
+---
+
 # Consolidated continuation — Codex recovery
 
 Recovered the complete Copilot integration history locally, including `4bb7215e`; original worktrees and binary artifacts remain intact. This branch also retains Codex `42ed792c` and main `2037a1f0`. No production main merge/deployment occurred. Billing/provenance source commits were already incorporated by Copilot's `bac4d82f`; they were not applied twice.

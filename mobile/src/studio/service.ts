@@ -55,6 +55,7 @@ export function studioService(owner: string) {
       }),
     importMedia: (id: string, shotId: string, uri: string) =>
       call(async () => decode(await studioNative!.importMedia(owner, id, shotId, uri))),
+    transcribe: (id:string,shot:string,take:string)=>call(async()=>decode(await studioNative!.transcribe(owner,id,shot,take))),
     uri: (id: string, file: string) =>
       call<string>(() => studioNative!.uri(owner, id, file)),
     readEditorDraft:(id:string)=>call<EditorDraft|null>(async()=>{

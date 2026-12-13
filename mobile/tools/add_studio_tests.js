@@ -2,8 +2,10 @@
 const xcode = require('xcode'),
   fs = require('fs'),
   path = require('path');
-const base = path.resolve(__dirname, '..'),
-  file = path.join(base, 'ios/Lynxr.xcodeproj/project.pbxproj');
+const base = path.resolve(__dirname, '..');
+const projectName = process.env.LYNXR_STUDIO_TEST_PROJECT || 'Lynxr';
+if (!/^[A-Za-z][A-Za-z0-9]+$/.test(projectName)) throw Error('Invalid generated test project name.');
+const file = path.join(base, `ios/${projectName}.xcodeproj/project.pbxproj`);
 const p = xcode.project(file);
 p.parseSync();
 const name = 'StudioNativeTests';
@@ -63,11 +65,12 @@ if (!testTarget) {
     });
     delete b.INFOPLIST_FILE;
   }
-  const ref = `<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="${testTarget.uuid}" BuildableName="${name}.xctest" BlueprintName="${name}" ReferencedContainer="container:Lynxr.xcodeproj"/>`;
+  const ref = `<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="${testTarget.uuid}" BuildableName="${name}.xctest" BlueprintName="${name}" ReferencedContainer="container:${projectName}.xcodeproj"/>`;
+  fs.mkdirSync(path.join(base, `ios/${projectName}.xcodeproj/xcshareddata/xcschemes`), {recursive:true});
   fs.writeFileSync(
     path.join(
       base,
-      'ios/Lynxr.xcodeproj/xcshareddata/xcschemes/StudioNativeTests.xcscheme',
+      `ios/${projectName}.xcodeproj/xcshareddata/xcschemes/StudioNativeTests.xcscheme`,
     ),
     `<?xml version="1.0"?><Scheme version="1.3"><BuildAction buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">${ref}</BuildActionEntry></BuildActionEntries></BuildAction><TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB"><Testables><TestableReference skipped="NO">${ref}</TestableReference></Testables></TestAction></Scheme>`,
   );

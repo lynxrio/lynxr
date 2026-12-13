@@ -1,3 +1,4 @@
+import {SpeechEditor} from '../../../src/studio/SpeechEditor';
 import {templateContext} from '../../../../shared/campaign';
 import { analytics } from '../../../src/analytics';
 import { Text, Field as TextInput } from '../../../src/ui';
@@ -434,6 +435,12 @@ export default function Studio() {
                     value={draft.end}
                     onChangeText={(v) => updateDraft({ end: v })}
                   />
+                  <SpeechEditor draft={draft} disabled={busy||!!draftIssue} available={!!take&&take.state==='ready'} latest={take?.speech?.cues} update={updateDraft} transcribe={()=>void perform(async()=>{
+                    const saved=await saveDraft(),chosen=saved.shots.find(s=>s.id===shot.id)?.selectedTakeId;
+                    if(!chosen)throw Error('Select a playable take first.');
+                    const result=await api.transcribe(id,shot.id,chosen);
+                    if(current()){setProject(result);setDraft(shotDraft(result,result.shots.find(s=>s.id===shot.id)!));}
+                  })}/>
                   <Text style={styles.kicker}>
                     Manual whole-shot caption (not speech aligned)
                   </Text>
@@ -456,7 +463,7 @@ export default function Studio() {
                   />
                   <Text style={styles.kicker}>Manual top text overlay · rendered in MP4</Text>
                   <TextInput editable={!busy&&!draftIssue} testID="manual-overlay" accessibilityLabel="Manual top text overlay" multiline style={styles.input} value={draft.overlayText} onChangeText={overlayText=>updateDraft({overlayText})} placeholder="Optional top text, up to 140 characters"/>
-                  <Text style={styles.dim}>Captions and top text span the whole trimmed clip. Filming directions remain notes.</Text>
+                  <Text style={styles.dim}>Manual captions and top text span the trimmed clip. Enabled speech captions replace the manual caption using reviewed timing. Filming directions remain notes.</Text>
                   <View style={styles.bar}>
                     <Button
                       secondary
@@ -614,7 +621,7 @@ export default function Studio() {
               <Text style={styles.dim}>
                 Each shot needs a playable selected take with audio. Manual
                 captions span each trimmed clip; correct them before exporting.
-                Top overlays also span the trimmed clip. No automatic transcription, alignment or dead-air removal.
+                Top overlays span the trimmed clip. Enabled speech captions and reviewed speech-gap cuts follow the saved source timing. Preview the finished export before sharing.
               </Text>
               {p.shots.map((s, i) => (
                 <Text key={s.id} style={styles.body}>
@@ -655,6 +662,7 @@ export default function Studio() {
                     Export {e.status} · {e.duration?.toFixed(2) ?? '?'}s ·{' '}
                     {e.width ?? '?'}×{e.height ?? '?'}
                   </Text>
+                  {e.processingSeconds!==undefined&&<Text style={styles.dim}>Processing: {e.processingSeconds.toFixed(2)} seconds · excludes playback time</Text>}
                   {!!e.reason && <Text style={styles.dim}>{e.reason}</Text>}
                   {e.status === 'done' && (
                     <>

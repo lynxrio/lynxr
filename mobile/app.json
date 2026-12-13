@@ -16,7 +16,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
         "NSMicrophoneUsageDescription": "Record sound with your video clips.",
-        "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video."
+        "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video.",
+        "NSSpeechRecognitionUsageDescription": "Create editable speech-timed captions when you choose Transcribe. Lynxr requires on-device recognition; unavailable languages or devices show an error without uploading your clip."
       }
     },
     "android": {

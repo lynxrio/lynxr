@@ -101,6 +101,30 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertEqual((p["exports"] as! [StudioJSON]).last!["status"] as? String, "interrupted")
     XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
   }
+  func testSpeechTimingValidationGapCutsAndTakeFence() async throws {
+    let cues: [StudioJSON] = [["start": 0.2, "end": 0.7, "text": "First words"], ["start": 1.5, "end": 1.8, "text": "Last words"]]
+    XCTAssertEqual(try StudioSpeech.cues(cues, duration: 2).count, 2)
+    XCTAssertThrowsError(try StudioSpeech.cues([["start": 0.8, "end": 0.3, "text": "Bad"]], duration: 2))
+    XCTAssertThrowsError(try StudioSpeech.cues(cues.reversed().map { $0 }, duration: 2))
+    let ranges = try StudioSpeech.ranges(0, 2, cues, remove: true)
+    XCTAssertEqual(ranges.count, 2); XCTAssertEqual(ranges[0].0, 0.05, accuracy: 0.001); XCTAssertEqual(ranges[1].1, 1.95, accuracy: 0.001)
+    let (store, original) = try setupProject(shotCount: 1)
+    let id = original["id"] as! String, shot = (original["shots"] as! [StudioJSON])[0]["id"] as! String
+    var project = try await take(store, original, shot, "red")
+    var shots = project["shots"] as! [StudioJSON]
+    shots[0]["speechEdits"] = [shots[0]["selectedTakeId"] as! String: ["takeId": UUID().uuidString, "enabled": true, "removePauses": true, "cues": cues]]
+    project["shots"] = shots; project = try store.save(owner, project, expected: project["revision"] as! Int)
+    do { _ = try await StudioMedia.export(store, owner, id); XCTFail("Stale transcript accepted") } catch { }
+    shots[0]["speechEdits"] = [shots[0]["selectedTakeId"] as! String: ["takeId": shots[0]["selectedTakeId"]!, "enabled": true, "removePauses": true, "cues": cues]]
+    project["shots"] = shots; project = try store.save(owner, project, expected: project["revision"] as! Int)
+    project = try await StudioMedia.export(store, owner, id)
+    let output = (project["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(output["duration"] as! Double, 1.4, accuracy: 0.1)
+    XCTAssertGreaterThan(output["processingSeconds"] as! Double, 0)
+    XCTAssertEqual((project["takes"] as! [StudioJSON]).count, 1)
+    let restarted = StudioStore(root: store.root); try restarted.setOwner(owner)
+    XCTAssertNotNil((try restarted.load(owner, id)["shots"] as! [StudioJSON])[0]["speechEdits"])
+  }
   func testImportsAuthorizedMediaAndExportsCaptionedVideo() async throws {
     guard let source = Bundle(for: Self.self).url(forResource: "real-media-input", withExtension: "mp4") else {
       throw XCTSkip("Set LYNXR_REAL_MEDIA_FIXTURE to run imported-media acceptance.")

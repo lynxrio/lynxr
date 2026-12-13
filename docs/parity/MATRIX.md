@@ -75,3 +75,12 @@ Native rejects writes against stale creator revisions. Deployed web still perfor
 ## Unmerged official social contract increment (after #35)
 
 Both UIs consume shared unavailable TikTok inbox/direct-post and Instagram API capabilities; native OS sharing/Photos remains independent. Blocking web roster profile linking is disabled through shared policy, so scripts/recording/export require no bio tracking. Existing optional handle verification and insight grants are not publishing authorization. Server-only fixture adapters exercise owner/scoped OAuth consent, expiry/disconnect, TikTok whole-file byte transfer/status and Instagram professional container/status/explicit publish. No live provider transport, deployment, production credential change or database migration exists. Exact approval/durability/hosting gaps are documented in `integrations/social/README.md`.
+
+## Consolidated native speech increment — draft #37
+
+| Capability | Web / shared boundary | Native implementation and evidence | Remaining gate |
+|---|---|---|---|
+| Local speech captions | Native execution exception; no cloud recording/transcript sync or database change | User-initiated English on-device recognition, take-bound machine cues, editable timing/text in the durable draft journal, per-take preferences; permission/unavailable/error states retain originals | Actual recognition/model availability and caption accuracy on physical iPhone |
+| Speech-gap review | Local editing only; never inferred live trend or verified source evidence | Optional recognized-gap cuts with 0.15s margins, mapped through trims into timed native export; no claim of acoustic silence or mistake detection | Natural-pause/missed-word review, actual realistic two-clip UI acceptance |
+| Export timing | Shared release target remains 90% under 30s on agreed devices | Monotonic `processingSeconds` separate from output duration; caption raster allocations reduced | Representative benchmark corpus and hardware, transitions and audio normalization |
+| Physical preservation | Original identity remains mandatory | Build 12 Release candidate compiled and verified with exact original bundle, team, profile and Keychain namespace. Fresh 26-file snapshot matched all prior bytes; 3 current manifests idle | Device disconnected before final pre-install check (CoreDevice 4016). No build-12 install or physical acceptance claimed |
