@@ -7,7 +7,8 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
 import { useSession } from '../../src/auth';
-import { deletionPending, mobileApi, submissionOutbox } from '../../src/jobs';
+import { canRequestDeletion, deletionPending, mobileApi, submissionOutbox } from '../../src/jobs';
+import type { DeletionStatus } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
 import { brand } from '../../src/branding';
 import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
@@ -16,7 +17,8 @@ export default function Settings() {
   const router=useRouter();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState<string|null>(null);
-  const [deletionStatus,setDeletionStatus]=useState<{owner:string;status:'checking'|'pending'|'clear'|'unavailable'}>({owner:session.user.id,status:'checking'});
+  const [deletionStatus,setDeletionStatus]=useState<{owner:string;status:DeletionStatus}>({owner:session.user.id,status:'checking'});
+  const [deletionCheckAttempt,setDeletionCheckAttempt]=useState(0);
   const [info,setInfo]=useState(false);
   const visibleDeletionStatus=deletionStatus.owner===session.user.id?deletionStatus.status:'checking';
   useEffect(()=>{
@@ -29,7 +31,7 @@ export default function Settings() {
       if(active){setDeletionStatus({owner:session.user.id,status:'unavailable'});setError(e instanceof Error?e.message:'Couldn’t verify account deletion status. Try again.');}
     });
     return ()=>{active=false;};
-  },[session.user.id]);
+  },[session.user.id,deletionCheckAttempt]);
   async function deletion() {
     setBusy(true); setError(null);
     try { await mobileApi(client!,session.user.id).deletion(); setDeletionStatus({owner:session.user.id,status:'pending'}); }
@@ -73,6 +75,10 @@ export default function Settings() {
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>
     {visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking account deletion status…</Text> :
     visibleDeletionStatus==='pending' ? <Text accessibilityLiveRegion="polite" style={styles.body}>Deletion requested. You may sign out now. Contact support if you have questions.</Text> :
-    <Button secondary label="Request account deletion" disabled={busy} onPress={()=>Alert.alert('Delete your Lynxr account?', 'This affects your web account too. Your scripts and account will be permanently removed during fulfillment.',[{text:'Keep account',style:'cancel'},{text:'Request deletion',style:'destructive',onPress:()=>void deletion()}])}/>}
+    visibleDeletionStatus==='unavailable' ? <>
+      <Text style={styles.dim}>Deletion status is unavailable. Verify it before making another request.</Text>
+      <Button secondary label="Retry status check" disabled={busy} onPress={()=>setDeletionCheckAttempt(attempt=>attempt+1)}/>
+    </> :
+    <Button secondary label="Request account deletion" disabled={busy||!canRequestDeletion(visibleDeletionStatus)} onPress={()=>Alert.alert('Delete your Lynxr account?', 'This affects your web account too. Your scripts and account will be permanently removed during fulfillment.',[{text:'Keep account',style:'cancel'},{text:'Request deletion',style:'destructive',onPress:()=>void deletion()}])}/>}
   </Screen>;
 }

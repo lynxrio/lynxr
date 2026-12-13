@@ -14,6 +14,7 @@ export function ownedBrands(legacy: unknown, snapshot?: Snapshot): Brand[] {
 }
 export type Snapshot = { enabled: boolean; deletionPending: boolean; brands: Brand[]; jobs: Adaptation[];
   allowance: { used: number; granted: number; plan: string; next_room_at?: string | null } };
+export type DeletionStatus = 'checking' | 'pending' | 'clear' | 'unavailable';
 export type Submission = { id: string; userId: string; url: string; brand: string; consent: true; contract?:'creator-v1' };
 export type DurableStorage = { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void>; removeItem(key: string): Promise<void> };
 
@@ -38,6 +39,10 @@ export function deletionPending(snapshot: unknown): boolean {
   if (typeof pending !== 'boolean')
     throw new Error('Couldn’t verify account deletion status. Try again.');
   return pending;
+}
+
+export function canRequestDeletion(status: DeletionStatus): boolean {
+  return status === 'clear';
 }
 
 export function mobileApi(client: SupabaseClient<Database>, userId: string) {

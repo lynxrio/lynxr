@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mobileTransport } from '../src/client';
-import { deletionPending, submissionOutbox } from '../src/jobs';
+import { canRequestDeletion, deletionPending, submissionOutbox } from '../src/jobs';
 import { videoUrl } from '../src/video-url';
 
 test('supported URL shapes canonicalize while deceptive and unsupported hosts fail', () => {
@@ -53,6 +53,12 @@ test('persisted deletion status is restored from a validated owner snapshot', ()
   assert.equal(deletionPending({ deletionPending: false }), false);
   for (const snapshot of [null, [], {}, { deletionPending: 'true' }, Object.create({ deletionPending: true })])
     assert.throws(() => deletionPending(snapshot), /verify account deletion status/);
+});
+
+test('deletion requests are allowed only after a verified clear status', () => {
+  assert.equal(canRequestDeletion('clear'), true);
+  for (const status of ['checking', 'pending', 'unavailable'] as const)
+    assert.equal(canRequestDeletion(status), false);
 });
 
 import { creatorQueueAvailable, localTestHost } from '../src/environment';
