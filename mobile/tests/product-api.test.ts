@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {analyzeBrief,confirmCampaign,initialValues,reviewMatches,templateContext} from '../../shared/campaign';
 import { createLynxrClient, mobileTransport } from '../src/client';
 import { productApi, ProductConflict } from '../src/product-api';
+import { scriptEditPatch } from '../src/script-edit';
 import type { CreatorRow } from '../src/contracts';
 const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';
 const origin='https://product-contract.invalid';
@@ -72,6 +73,18 @@ test('script editor mutation is rejected if the owner changes before the conditi
   f.controls.afterRead=async()=>{await f.signin(b);};
   await assert.rejects(f.api.update({kind:'script',id:'script',adaptation:{hook:'Changed'}},f.row!.updated_at),/account changed/);
   assert.equal(f.controls.writes,0);assert.deepEqual(f.row!.data.adaptations,original);
+});
+test('editing one cloud script field does not normalize or replace untouched beat text',async()=>{
+  const f=fixture();await f.signin();
+  const originalBeat={say:'  Keep  this\nline exactly.  ',do:'Keep   this direction.',show:'Keep this card.'};
+  f.row!.data.adaptations=[{id:'script',status:'done',brandId:'brand',adaptation:{hook:'Old hook',beats:[originalBeat]}}];
+  const row=await f.api.read();
+  const values={hook:'New hook',cta:'',caption:'',beats:[{say:'Keep this line exactly.',do:'Keep this direction.',show:'Keep this card.'}]};
+  const patch=scriptEditPatch(values,new Set(['hook']));
+  assert.deepEqual(patch,{hook:'New hook'});
+  const saved=await f.api.update({kind:'script',id:'script',adaptation:patch},row!.updated_at);
+  assert.equal(saved!.data.adaptations![0]!.adaptation!.hook,'New hook');
+  assert.deepEqual(saved!.data.adaptations![0]!.adaptation!.beats![0],originalBeat);
 });
 test('entitlements share web RPCs and reject incompatible data instead of assuming a free plan',async()=>{
   const f=fixture();await f.signin();const data=await f.api.entitlements();
