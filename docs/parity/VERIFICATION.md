@@ -46,3 +46,7 @@ See MATRIX.md for per-feature status, source references and priorities.
 ## Final physical receipt
 
 Lynxr 1.0.3/build 9 successfully installed in place and launched on the physical iPhone with the same bundle ID, original team and fresh profile. All 25 original Studio files match byte-for-byte after launch, with no missing, extra or changed files. The original backup remains untouched. The user confirmed that both existing projects and recordings appear and play, and Settings → Brands and Plan work. Device Hub also visibly showed a retained Studio project with 3/3 shots ready. No passing physical UI automation or new camera recording is claimed.
+
+## Subsequent Google and recovery parity draft
+
+Draft #30 adds shared Google/recovery policy to both web and native. Native build 11 compiled, passed strict same-team signature verification, installed in place and launched on the physical iPhone; all 25 Studio files remain byte-identical. The absolute container path rotated normally during the update, so preservation is established by current-container file hashes rather than a stable path. No absolute container references exist in stored Studio JSON. Typecheck, 82 native tests, 20 shared/parity tests, web regressions and real isolated SMTP recovery all pass; source commit 4b9a5fee has green CI. Production native callback approval and private provider/cloud/playback acceptance remain pending. See AUTH.md for the exact configuration gate and evidence limits. Earlier missing OAuth/recovery statements describe the earlier baseline.
