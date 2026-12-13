@@ -73,7 +73,7 @@ export default function Home() {
       </View>
       <Field accessibilityLabel="Search library" clearButtonMode="while-editing" placeholder="Search scripts, brands, formats…" value={query} onChangeText={setQuery} returnKeyType="search" />
       <ErrorText message={error} />
-      {data?.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your saved library is available. Generation and additional scripts couldn’t refresh; try again.</Text>}
+      {data?.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your web scripts and brands loaded. Additional mobile jobs are unavailable.</Text>}
       {!data&&loading&&<LoadingCard label="Loading your brands and scripts…"/>}
       {!loading && !view.groups.length && !error && <View style={[styles.card, { paddingVertical: 28 }]}><Text style={styles.h2}>{!data ? 'Opening your library…' : query ? 'No matching scripts' : 'No scripts yet'}</Text><Text style={styles.dim}>{query ? 'Try another title, brand or source link.' : 'Paste a video link below to get started.'}</Text></View>}
       {view.groups.map(group => <View key={group.id} style={{ gap: 10, paddingTop: 4, paddingBottom: 12 }}>

@@ -298,7 +298,7 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "ac18aa3664583c230e8db9d10b89ae29f3e84b82f3db30208543314f93c07e2a",
+      "sha256": "85e9ec681051b6c7fbcaf21863c14abffc7b51dca5d89f0fef41d3c4c57a3029",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
