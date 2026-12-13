@@ -22,6 +22,18 @@ test('invalid draft boundaries survive as text but cannot be applied; text limit
  for(const patch of [{start:''},{start:'-'},{end:'4'},{end:'0.01'},{target:'NaN'},{target:'181'},{caption:'a'.repeat(281)},{overlayText:'😀'.repeat(71)}])assert.throws(()=>applyShotDraft(p,s,{...d,...patch}));
  assert.equal(applyShotDraft(p,s,{...d,overlayText:'😀'.repeat(70)}).shots[0]!.overlayText?.length,140);
 });
+test('default captions follow spoken edits while customized captions remain independent',()=>{
+ const p=fixture(),s=p.shots[0]!,d=shotDraft(p,s);
+ const synchronized=applyShotDraft(p,s,{...d,spoken:'Retaken words'});
+ assert.equal(synchronized.shots[0]!.caption,'Retaken words');
+ assert.equal(synchronized.shots[0]!.captionEnabled,true);
+ const customized=applyShotDraft(p,s,{...d,spoken:'Retaken words',caption:'Short on-screen copy'});
+ assert.equal(customized.shots[0]!.caption,'Short on-screen copy');
+ assert.equal(customized.shots[0]!.captionEnabled,true);
+ const long=applyShotDraft(p,s,{...d,spoken:'Long words '.repeat(30)});
+ assert.equal(long.shots[0]!.caption,'');
+ assert.equal(long.shots[0]!.captionEnabled,false);
+});
 test('quick trims clamp safely and timeline never invents missing clip durations',()=>{
  const p=fixture(),d=shotDraft(p,p.shots[0]!);
  assert.equal(nudgeTrim(d,3,'start',-0.25).start,'0');assert.equal(nudgeTrim(d,3,'end',0.25).end,'3');
