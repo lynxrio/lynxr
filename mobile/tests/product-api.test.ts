@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
-import {analyzeBrief,confirmCampaign,initialValues,reviewMatches} from '../../shared/campaign';
+import {analyzeBrief,confirmCampaign,initialValues,reviewMatches,templateContext} from '../../shared/campaign';
 import { createLynxrClient, mobileTransport } from '../src/client';
 import { productApi, ProductConflict } from '../src/product-api';
 import type { CreatorRow } from '../src/contracts';
@@ -135,6 +135,9 @@ test('campaign save and once-only template use the same owner revision contract'
  const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();
  const saved=await f.api.campaignSave(campaign,f.row!.updated_at);assert.equal(reviewMatches(campaign,(saved.data.campaigns as unknown[])[0]),true);assert.equal(saved.data.other,'preserved');
  const result=await f.api.campaignScript(campaign.id,'show-and-tell',saved.updated_at);assert.equal(result.row.data.adaptations!.length,1);assert.equal(result.row.data.adaptations![0]!.noteKind,'campaign_template');
+ const script=result.row.data.adaptations![0]!,context=templateContext(script);
+ assert.equal(script.brandId,campaign.brandId);assert.equal(script.campaignSource?.campaignId,campaign.id);assert.equal(script.campaignSource?.ideaId,'show-and-tell');assert.equal(script.campaignSource?.sha256,campaign.source.sha256);
+ assert.equal(context?.campaignId,campaign.id);assert.equal(context?.ideaId,'show-and-tell');assert.equal(context?.sourceSha256,campaign.source.sha256);
  const writes=f.controls.writes;assert.equal((await f.api.campaignScript(campaign.id,'show-and-tell',result.row.updated_at)).id,result.id);assert.equal(f.controls.writes,writes);
  await assert.rejects(f.api.campaignSave(campaign,'stale'),ProductConflict);
 });

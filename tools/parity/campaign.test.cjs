@@ -87,8 +87,8 @@ test('review updates preserve unknown nested source, field and evidence metadata
 });
 test('native filming context retains reviewed constraints without raw source or invented timings',async()=>{
  const {c}=await fixture(),data=api.saveCampaign({brands:[{id:brandId}],adaptations:[]},c,owner),job=api.createCampaignScript(data,c.id,'show-and-tell',owner,now).data.adaptations[0];
- const context=api.templateContext(job);assert.equal(context.rows.length,9);assert.equal(context.rows.find(r=>r.key==='prohibited').value,c.fields.prohibited.value);assert.ok(job.adaptation.beats.every(b=>b.t===undefined));assert.equal(job.campaignSource.constraints.rights.origin,'source_quote');assert.equal('text' in job.campaignSource,false);
- assert.ok(api.templateContext({noteKind:'campaign_template',campaignSource:{sha256:c.source.sha256}}).notice.includes('Older template'));assert.equal(api.templateContext({noteKind:'other'}),null);
+ const context=api.templateContext(job);assert.equal(context.rows.length,9);assert.equal(context.campaignId,c.id);assert.equal(context.ideaId,'show-and-tell');assert.equal(context.rows.find(r=>r.key==='prohibited').value,c.fields.prohibited.value);assert.ok(job.adaptation.beats.every(b=>b.t===undefined));assert.equal(job.campaignSource.constraints.rights.origin,'source_quote');assert.equal('text' in job.campaignSource,false);
+ const legacy=api.templateContext({noteKind:'campaign_template',campaignSource:{sha256:c.source.sha256}});assert.ok(legacy.notice.includes('Older template'));assert.equal(legacy.campaignId,null);assert.equal(legacy.ideaId,null);assert.equal(api.templateContext({noteKind:'other'}),null);
 });
 
 test('authored, inferred and simulated inputs never qualify as measured live or historical evidence',()=>{

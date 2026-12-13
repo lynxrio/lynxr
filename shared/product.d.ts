@@ -1,4 +1,5 @@
 export type Beat = { t?: string; say?: string; do?: string; show?: string };
+export type CampaignScriptSource = { version?:number; campaignId?:string; ideaId?:string; sha256?:string; sourceKind?:string; kind?:string };
 export type Adaptation = {
   id: string;
   libraryId?: string;
@@ -14,6 +15,8 @@ export type Adaptation = {
   note?: string;
   adaptation?: { delivery?: 'spoken' | 'silent'; hook?: string; beats?: Beat[]; cta?: string; caption?: string };
   format?: { name?: string };
+  campaignSource?: CampaignScriptSource;
+  fromAgency?: { briefId?:string; campaignId?:string; formatId?:string; [key:string]:unknown };
   source?: {
     duration?: number;
     title?: string;

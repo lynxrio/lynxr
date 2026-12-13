@@ -42,7 +42,7 @@ export default function ScriptDetail() {
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
-      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
+      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text><Text selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
       {(source || job.brandName || job.format?.name) && <View style={styles.card}>
         {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
         {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}

@@ -159,7 +159,7 @@
     if(job?.noteKind!=='campaign_template')return null;
     const context=job.campaignSource;
     const rows=Object.entries(fields).flatMap(([key,label])=>typeof context?.constraints?.[key]?.value==='string'&&context.constraints[key].value.length<=4000?[{key,label,value:context.constraints[key].value||'Not supplied',origin:context.constraints[key].origin}]:[]);
-    return {rows,sourceSha256:typeof context?.sha256==='string'?context.sha256:'Unavailable',notice:rows.length===9?'Reviewed brief snapshot · not an accepted agreement or automatic compliance check.':'Older template lacks the full constraint snapshot. Reopen the reviewed campaign before filming.'};
+    return {rows,campaignId:identity(context?.campaignId)?context.campaignId:null,ideaId:identity(context?.ideaId)?context.ideaId:null,sourceSha256:typeof context?.sha256==='string'?context.sha256:'Unavailable',notice:rows.length===9?'Reviewed brief snapshot · not an accepted agreement or automatic compliance check.':'Older template lacks the full constraint snapshot. Reopen the reviewed campaign before filming.'};
   }
   return {templateContext,reviewMatches,fields,kinds,analyzeBrief,initialValues,confirmCampaign,validateCampaign,saveCampaign,eligibleEvidence,concepts,createCampaignScript};
 });

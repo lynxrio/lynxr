@@ -24,4 +24,4 @@ export function createCampaignScript<T extends CreatorData>(document:T,campaignI
 
 export function reviewMatches(expected:Campaign,actual:unknown):boolean;
 
-export function templateContext(job:unknown):null|{rows:{key:FieldKey;label:string;value:string;origin:string}[];sourceSha256:string;notice:string};
+export function templateContext(job:unknown):null|{rows:{key:FieldKey;label:string;value:string;origin:string}[];campaignId:string|null;ideaId:string|null;sourceSha256:string;notice:string};
