@@ -77,3 +77,11 @@ test('authored, inferred and simulated inputs never qualify as measured live or 
  for(const evidenceType of ['authored','inferred','simulated',undefined])assert.deepEqual(api.eligibleEvidence([{...record,evidenceType}],now),[]);
  assert.equal(api.eligibleEvidence([{...record,evidenceType:'measured'}],now).length,1);
 });
+test('duplicate evidence identities cannot inflate concept evidence counts or ranking',async()=>{
+ const {c}=await fixture();
+ const record={id:'duplicate-source',kind:'live',evidenceType:'measured',permittedUse:true,url:'https://example.invalid/evidence',provenance:'Synthetic duplicate identity fixture',tags:['cup'],publishedAt:now};
+ assert.deepEqual(api.eligibleEvidence([record,structuredClone(record)],now),[]);
+ assert.equal(api.eligibleEvidence([{...record,id:'   '}],now).length,0);
+ const ideas=api.concepts(c,owner,[record,structuredClone(record)],now);
+ assert.ok(ideas.every(idea=>idea.evidence.length===0&&idea.rankBasis.includes('0 permitted evidence records')));
+});

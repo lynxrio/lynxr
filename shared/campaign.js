@@ -113,14 +113,17 @@
   function eligibleEvidence(records,now){
     const clock=Date.parse(now);if(!Number.isFinite(clock))throw Error('A valid review time is required.');
     if(!Array.isArray(records))throw Error('Trend evidence is incompatible.');
-    return records.flatMap(e=>{
-      if(!object(e)||e.evidenceType!=='measured'||e.permittedUse!==true||typeof e.id!=='string'||typeof e.provenance!=='string'||!e.provenance.trim()||!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string'))return [];
+    const candidates=records.flatMap(e=>{
+      if(!object(e)||e.evidenceType!=='measured'||e.permittedUse!==true||typeof e.id!=='string'||!e.id.trim()||typeof e.provenance!=='string'||!e.provenance.trim()||!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string'))return [];
       let url;try{url=new URL(e.url);}catch{return [];}if(url.protocol!=='https:'||url.username||url.password)return [];
       if(e.kind==='historical')return [{...copy(e),window:'historical baseline',ageHours:null}];
       if(e.kind!=='live')return [];const age=(clock-Date.parse(e.publishedAt))/3600000;
       if(!Number.isFinite(age)||age<0||age>=72)return [];
       return [{...copy(e),ageHours:age,window:age<24?'0–24h':age<48?'24–48h':'48–72h'}];
     });
+    const counts=new Map();
+    for(const evidence of candidates)counts.set(evidence.id,(counts.get(evidence.id)||0)+1);
+    return candidates.filter(evidence=>counts.get(evidence.id)===1);
   }
   function concepts(campaign,owner,evidence,now){
     validateCampaign(campaign,owner);const permitted=eligibleEvidence(evidence,now),f=campaign.fields;
