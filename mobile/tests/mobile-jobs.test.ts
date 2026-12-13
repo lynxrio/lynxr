@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mobileTransport } from '../src/client';
-import { submissionOutbox } from '../src/jobs';
+import { deletionPending, submissionOutbox } from '../src/jobs';
 import { videoUrl } from '../src/video-url';
 
 test('supported URL shapes canonicalize while deceptive and unsupported hosts fail', () => {
@@ -46,6 +46,13 @@ test('outbox survives termination/lost response and refuses overwriting another 
   assert.equal(await submissionOutbox(storage,'b').load(),null);
   await assert.rejects(submissionOutbox(storage,'b').save(s));
   await restarted.clear();assert.equal(await a.load(),null);
+});
+
+test('persisted deletion status is restored from a validated owner snapshot', () => {
+  assert.equal(deletionPending({ deletionPending: true }), true);
+  assert.equal(deletionPending({ deletionPending: false }), false);
+  for (const snapshot of [null, [], {}, { deletionPending: 'true' }, Object.create({ deletionPending: true })])
+    assert.throws(() => deletionPending(snapshot), /verify account deletion status/);
 });
 
 import { creatorQueueAvailable, localTestHost } from '../src/environment';

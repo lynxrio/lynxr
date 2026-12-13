@@ -30,6 +30,16 @@ const messages: Record<string, string> = {
 };
 export function jobMessage(code?: string) { return code && messages[code] || 'Couldn’t complete the request. Check your connection and try again.'; }
 
+export function deletionPending(snapshot: unknown): boolean {
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) ||
+      !Object.hasOwn(snapshot, 'deletionPending'))
+    throw new Error('Couldn’t verify account deletion status. Try again.');
+  const pending = Reflect.get(snapshot, 'deletionPending');
+  if (typeof pending !== 'boolean')
+    throw new Error('Couldn’t verify account deletion status. Try again.');
+  return pending;
+}
+
 export function mobileApi(client: SupabaseClient<Database>, userId: string) {
   async function owner() {
     const { data, error } = await client.auth.getSession();
