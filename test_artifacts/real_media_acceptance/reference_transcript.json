@@ -1,0 +1,156 @@
+{
+  "source": {
+    "title": "POV TikTok Guy by Brian Park for the Wikimedia Foundation",
+    "author_or_credit": "Brian Park for the Wikimedia Foundation; Commons credits the Wikimedia Foundation as commissioner in collaboration with the content creator.",
+    "commons_source_page": "https://commons.wikimedia.org/wiki/File:POV_TikTok_Guy_by_Brian_Park_for_the_Wikimedia_Foundation.webm",
+    "license": "Creative Commons Attribution-ShareAlike",
+    "license_version": "CC BY-SA 4.0",
+    "attribution": "POV TikTok Guy by Brian Park for the Wikimedia Foundation, via Wikimedia Commons, licensed under CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:POV_TikTok_Guy_by_Brian_Park_for_the_Wikimedia_Foundation.webm. The Wikimedia Foundation commissioned the work in collaboration with the content creator. No endorsement is implied.",
+    "changes": "Audio was extracted and re-encoded to mono 16 kHz MP3 for transcription; video is unchanged.",
+    "sha256": "aa2dbb3835cce0a15950b43524fe7a074a256a228d1d4f9395234d40f778b992"
+  },
+  "purpose": "Local transcript and visual structure reference only; source is not in the final acceptance MP4.",
+  "transcription": {
+    "method": "pipeline/transcribe.py transcribe() using local mlx-whisper on Apple Silicon",
+    "model": "mlx-community/whisper-small-mlx",
+    "hosted_model_inference_calls": 0,
+    "result": {
+      "text": "Yeah, so all that being said, I guess you could say you met me at a really Chinese time of my life right now. You know, like a really Chinese time of my life right now. Oh, you have no idea what I'm talking about. Okay, I don't even know where to begin. Okay, so early last year, 2025, there's a Twitter user who goes by the handle at girl virus, and she tweeted, you met me at a very Chinese time in my life, which is obviously a play on the famous My Club quote, you met me at a very strange time in my life. And then later that same year, the really famous streamer, Aisho Speed, he did this whole tour in Asia and he streamed in China, and then he broadcasts to millions and millions of people, you know, the daily lives of the Chinese people. And I think that really converged on this moment. And now there's so many content creators like Sherry Zhu, for instance, who have amassed millions and millions of views just satirically instructing and teaching people how to become more Chinese. So in their videos, they'll do things like drink hot water or these Chinese skincare routines or eating certain kinds of fruit. But more largely, a lot of people are tuned into this meme of living a Chinese life, quote unquote, and because it offers this alternative modality of being, you know, it taps into this disillusionment that a lot of people feel back home and there is a possibility for another kind of life. You know what I mean? Oh, one second. This is it, right?",
+      "hook_spoken": "Yeah, so all that being said, I guess you could say you met me at a really Chinese time of my life right now.",
+      "has_speech": true,
+      "no_speech_prob": 0.204,
+      "language": "en",
+      "duration": 77.0,
+      "segments": [
+        [
+          0.0,
+          4.0,
+          "Yeah, so all that being said, I guess you could say you met me at a really Chinese time of my life right now."
+        ],
+        [
+          5.0,
+          7.0,
+          "You know, like a really Chinese time of my life right now."
+        ],
+        [
+          8.0,
+          10.0,
+          "Oh, you have no idea what I'm talking about."
+        ],
+        [
+          11.0,
+          13.0,
+          "Okay, I don't even know where to begin."
+        ],
+        [
+          13.0,
+          18.0,
+          "Okay, so early last year, 2025, there's a Twitter user who goes by the handle at girl virus,"
+        ],
+        [
+          18.0,
+          21.0,
+          "and she tweeted, you met me at a very Chinese time in my life,"
+        ],
+        [
+          21.0,
+          24.0,
+          "which is obviously a play on the famous My Club quote,"
+        ],
+        [
+          24.0,
+          26.0,
+          "you met me at a very strange time in my life."
+        ],
+        [
+          26.0,
+          29.0,
+          "And then later that same year, the really famous streamer, Aisho Speed,"
+        ],
+        [
+          29.0,
+          32.0,
+          "he did this whole tour in Asia and he streamed in China,"
+        ],
+        [
+          32.0,
+          37.0,
+          "and then he broadcasts to millions and millions of people, you know, the daily lives of the Chinese people."
+        ],
+        [
+          37.0,
+          42.0,
+          "And I think that really converged on this moment."
+        ],
+        [
+          42.0,
+          45.0,
+          "And now there's so many content creators like Sherry Zhu, for instance,"
+        ],
+        [
+          45.0,
+          51.0,
+          "who have amassed millions and millions of views just satirically instructing and teaching people how to become more Chinese."
+        ],
+        [
+          51.0,
+          57.0,
+          "So in their videos, they'll do things like drink hot water or these Chinese skincare routines"
+        ],
+        [
+          57.0,
+          59.0,
+          "or eating certain kinds of fruit."
+        ],
+        [
+          59.0,
+          64.0,
+          "But more largely, a lot of people are tuned into this meme of living a Chinese life, quote unquote,"
+        ],
+        [
+          64.0,
+          68.0,
+          "and because it offers this alternative modality of being, you know,"
+        ],
+        [
+          68.0,
+          71.0,
+          "it taps into this disillusionment that a lot of people feel back home"
+        ],
+        [
+          71.0,
+          74.0,
+          "and there is a possibility for another kind of life."
+        ],
+        [
+          74.0,
+          75.0,
+          "You know what I mean?"
+        ],
+        [
+          75.0,
+          76.0,
+          "Oh, one second."
+        ],
+        [
+          76.0,
+          77.0,
+          "This is it, right?"
+        ]
+      ]
+    }
+  },
+  "visual_frames": {
+    "method": "pipeline/analyze_visuals.py extract_frames(); no vision-model analysis call",
+    "timestamps_seconds": [
+      0.5,
+      15.0,
+      30.0,
+      45.0,
+      60.0,
+      75.0
+    ],
+    "contact_sheet": "test_artifacts/real_media_acceptance/evidence/reference_frames_contact_sheet.png"
+  },
+  "trend_metrics": "None collected or inferred; this is not a claim about current trend status."
+}

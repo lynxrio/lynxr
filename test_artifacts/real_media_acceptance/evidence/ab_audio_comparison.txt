@@ -1,0 +1,4 @@
+12s A/B transition preview decoded to PCM; A and B audio are byte-identical.
+A sha256: 065e2249980c6f20dcfc7cffddead4e6d964fe37336914b7c5983dd57f6d578c
+B sha256: 065e2249980c6f20dcfc7cffddead4e6d964fe37336914b7c5983dd57f6d578c
+B-roll audio is not mapped; only the continuous speech source audio is used.

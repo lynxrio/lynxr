@@ -1,0 +1,4 @@
+production make_clip OK: test_artifacts/real_media_acceptance/source_media/scott_kelly_dialogue_trimmed.mp4 -> test_artifacts/real_media_acceptance/output/pipeline_clips/scott_kelly_dialogue.mp4 (798510 bytes)
+production make_clip OK: test_artifacts/real_media_acceptance/source_media/excerpts/iss_reference_6s.mp4 -> test_artifacts/real_media_acceptance/output/pipeline_clips/iss_reference_6s.mp4 (206243 bytes)
+production make_clip OK: test_artifacts/real_media_acceptance/source_media/excerpts/ocean_glint_7s.mp4 -> test_artifacts/real_media_acceptance/output/pipeline_clips/ocean_glint_7s.mp4 (211224 bytes)
+production make_clip OK: test_artifacts/real_media_acceptance/source_media/excerpts/hurricane_erin_7s.mp4 -> test_artifacts/real_media_acceptance/output/pipeline_clips/hurricane_erin_7s.mp4 (56243 bytes)

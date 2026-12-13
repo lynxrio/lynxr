@@ -1,0 +1,130 @@
+{
+  "manifest_version": 1,
+  "download_date": "2026-12-13",
+  "purpose": "Nonproduction acceptance test of Lynxr's local transcription and media pipeline.",
+  "assets": [
+    {
+      "id": "scott_kelly_bullying_speech",
+      "title": "Astronaut Scott Kelly Speaks Out Against Bullying",
+      "creator_or_credit": "NASA Johnson",
+      "commons_source_page": "https://commons.wikimedia.org/wiki/File:Astronaut_Scott_Kelly_Speaks_Out_Against_Bullying.webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Astronaut_Scott_Kelly_Speaks_Out_Against_Bullying.webm",
+      "license_label": "Public domain",
+      "license_version": "Not applicable; Wikimedia Commons lists this NASA-created work as public domain in the United States.",
+      "license_basis": "Commons metadata attributes the work to NASA Johnson and labels it public domain.",
+      "modifications_allowed": "Trim, crop, resize, re-encode, caption, normalize audio, and combine with other sources.",
+      "attribution": "No attribution condition is stated for the public-domain work. Courtesy credit: NASA Johnson. Do not imply NASA endorsement.",
+      "original_media": {
+        "path": "source_media/astronaut_scott_kelly_bullying.webm",
+        "bytes": 17183848,
+        "duration_seconds": 53.827,
+        "video": "VP8 1280x720",
+        "audio": "Vorbis mono 44100 Hz",
+        "sha256": "f3dd2f87b8dedbc6ea9864af594e2de4fc8a2b5d425f85f834ba7f36c1d04472"
+      },
+      "used_as": "Spoken source, kept as the continuous audio bed; 5.268s leading and 5.248s trailing silence removed."
+    },
+    {
+      "id": "iss_2024_research_highlights_reference",
+      "title": "2024 Annual Highlights of Results from the International Space Station (AHR 2024)",
+      "creator_or_credit": "NASA Johnson Space Center; catalogued by Lyndon B. Johnson Space Center, NASA, under Photo ID AHR_2024.",
+      "commons_source_page": "https://commons.wikimedia.org/wiki/File:2024_Annual_Highlights_of_Results_from_the_International_Space_Station_(AHR_2024).webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/2024_Annual_Highlights_of_Results_from_the_International_Space_Station_%28AHR_2024%29.webm",
+      "license_label": "Public domain",
+      "license_version": "Not applicable; Wikimedia Commons lists this NASA-created work as public domain in the United States.",
+      "license_basis": "Commons metadata attributes the work to NASA Johnson Space Center and labels it public domain.",
+      "modifications_allowed": "Trim, crop, resize, re-encode, caption, and combine with other sources.",
+      "attribution": "No attribution condition is stated for the public-domain work. Courtesy credit: NASA Johnson Space Center. Do not imply NASA endorsement.",
+      "original_media": {
+        "path": "source_media/iss_2024_highlights.webm",
+        "bytes": 6732363,
+        "duration_seconds": 31.474,
+        "video": "AV1 1920x1080",
+        "audio": "Opus stereo 48000 Hz",
+        "sha256": "30616a1e941bf07bd18c5a6d67af7bb0cf4b9b047701eee6925bde9ea99b864f"
+      },
+      "used_as": "Separate 6-second reference excerpt; not part of the final edit."
+    },
+    {
+      "id": "hurricane_erin_iss",
+      "title": "Hurricane Erin Seen From International Space Station - 8-19-2025 (jsc2025m000148)",
+      "creator_or_credit": "NASA Johnson Space Center; Photo ID jsc2025m000148-Hurricane_Erin_Seen_From_International_Space_Station.",
+      "commons_source_page": "https://commons.wikimedia.org/wiki/File:Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_(jsc2025m000148).webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_%28jsc2025m000148%29.webm",
+      "license_label": "Public domain",
+      "license_version": "Not applicable; Wikimedia Commons lists this NASA-created work as public domain in the United States.",
+      "license_basis": "Commons metadata attributes the work to NASA Johnson Space Center and labels it public domain.",
+      "modifications_allowed": "Trim, crop, resize, re-encode, caption, and combine with other sources.",
+      "attribution": "No attribution condition is stated for the public-domain work. Courtesy credit: NASA Johnson Space Center. Do not imply NASA endorsement.",
+      "original_media": {
+        "path": "source_media/hurricane_erin_iss.webm",
+        "bytes": 15491535,
+        "duration_seconds": 190.664,
+        "video": "AV1 1920x1080",
+        "audio": "Opus stereo 48000 Hz",
+        "sha256": "7dc76360b9548ee194aa70d88957e46435e67be7f0e245787dce85607e5a86c5"
+      },
+      "used_as": "5-second B-roll excerpt from 36.0s to 41.0s in the final edit; source audio omitted."
+    },
+    {
+      "id": "ocean_moon_glint_iss",
+      "title": "Ocean Moon Glint and City Night Lights in 4K",
+      "creator_or_credit": "NASA; NASA UHD Video Gallery and source video 8HW9gYGMiwo.",
+      "commons_source_page": "https://commons.wikimedia.org/wiki/File:Ocean_Moon_Glint_and_City_Night_Lights_in_4K.webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Ocean_Moon_Glint_and_City_Night_Lights_in_4K.webm",
+      "license_label": "Public domain",
+      "license_version": "Not applicable; Wikimedia Commons lists this NASA-created work as public domain in the United States.",
+      "license_basis": "Commons metadata attributes the work to NASA and labels it public domain.",
+      "modifications_allowed": "Trim, crop, resize, re-encode, caption, and combine with other sources.",
+      "attribution": "No attribution condition is stated for the public-domain work. Courtesy credit: NASA. Do not imply NASA endorsement.",
+      "original_media": {
+        "path": "source_media/ocean_moon_glint_iss.webm",
+        "bytes": 9600365,
+        "duration_seconds": 16.842,
+        "video": "VP9 1920x1080",
+        "audio": "Opus stereo 48000 Hz",
+        "sha256": "dc90259f2100bb34340c611bc8b7f28935ecba6381911942a1ab62a6d97fc2fd"
+      },
+      "used_as": "5-second B-roll excerpt from 31.0s to 36.0s in the final edit; source audio omitted."
+    },
+    {
+      "id": "pov_tiktok_guy_format_reference",
+      "title": "POV TikTok Guy by Brian Park for the Wikimedia Foundation",
+      "creator_or_credit": "Brian Park for the Wikimedia Foundation; Commons credits the Wikimedia Foundation as commissioner in collaboration with the content creator.",
+      "commons_source_page": "https://commons.wikimedia.org/wiki/File:POV_TikTok_Guy_by_Brian_Park_for_the_Wikimedia_Foundation.webm",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/POV_TikTok_Guy_by_Brian_Park_for_the_Wikimedia_Foundation.webm",
+      "license_label": "Creative Commons Attribution-ShareAlike",
+      "license_version": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "license_basis": "Wikimedia Commons file-page metadata explicitly identifies the complete audiovisual file as CC BY-SA 4.0; the file page lists no third-party rights exception.",
+      "modifications_allowed": "Copy, redistribute, remix, transform, and build upon the material, including for commercial purposes, provided appropriate credit is given, a license link is supplied, changes are indicated, and adaptations are distributed under CC BY-SA 4.0 or a compatible license. No additional restrictions may be applied.",
+      "attribution": "POV TikTok Guy by Brian Park for the Wikimedia Foundation, via Wikimedia Commons, licensed under CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:POV_TikTok_Guy_by_Brian_Park_for_the_Wikimedia_Foundation.webm. The Wikimedia Foundation commissioned the work in collaboration with the content creator. No endorsement is implied.",
+      "download_date": "2026-12-13",
+      "original_media": {
+        "path": "source_media/pov_tiktok_guy_by_brian_park.webm",
+        "bytes": 24768624,
+        "duration_seconds": 77.7,
+        "video": "VP9 576x1024",
+        "audio": "Opus mono 48000 Hz",
+        "sha256": "aa2dbb3835cce0a15950b43524fe7a074a256a228d1d4f9395234d40f778b992"
+      },
+      "used_as": "Separate local format reference for transcription and frame-based structure analysis only; not included in the final acceptance MP4. Extracted audio, transcript, sampled frames, and contact sheet retain CC BY-SA 4.0 attribution/share-alike terms."
+    }
+  ],
+  "pipeline": {
+    "silence_detection": "ffmpeg silencedetect noise=-48dB duration=0.30s; source speech trim 5.268s to 48.579s; 10.517s total edge silence removed.",
+    "transcription_command": "Import pipeline/transcribe.py and call transcribe(audio_path, MODEL), where MODEL is mlx-community/whisper-small-mlx; the pipeline chooses mlx_whisper locally on Apple Silicon.",
+    "caption_timing": "Call mlx_whisper.transcribe(audio_path, path_or_hf_repo=MODEL, word_timestamps=True, verbose=False); group real word timestamps into 19 SRT cues, render visible caption overlays locally with Pillow, and mux the SRT as mov_text.",
+    "production_encoder": "Import pipeline/process_adaptations.py and call make_clip(source_path, output_dir) for the trimmed speech and three excerpts; no database, uploads, or service credentials used.",
+    "render_and_validation_commands": [
+      "./venv/bin/python test_artifacts/real_media_acceptance/render_acceptance.py",
+      "./venv/bin/python test_artifacts/real_media_acceptance/analyze_format_reference.py",
+      "./venv/bin/python test_artifacts/real_media_acceptance/validate_acceptance.py",
+      "ffmpeg -hide_banner -v error -i test_artifacts/real_media_acceptance/output/real_media_acceptance_vertical.mp4 -f null -",
+      "afplay test_artifacts/real_media_acceptance/output/real_media_acceptance_vertical.mp4"
+    ],
+    "hosted_model_inference_calls": 0,
+    "paid_service_calls": 0
+  },
+  "attribution_note": "The four public-domain NASA sources are used in the final acceptance edit. The fifth source is a separately licensed CC BY-SA 4.0 format reference, not included in that edit. No footage was physically recorded for this test. No live trend status or trend metrics are claimed. NASA is not endorsing Lynxr or the edit."
+}
