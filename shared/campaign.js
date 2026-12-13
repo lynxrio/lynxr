@@ -128,13 +128,12 @@
   function concepts(campaign,owner,evidence,now){
     validateCampaign(campaign,owner);const permitted=eligibleEvidence(evidence,now),f=campaign.fields;
     const words=new Set([f.brand.value,f.product.value,f.deliverables.value].join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3));
-    const supporting=permitted.filter(e=>e.tags.some(t=>words.has(t.toLowerCase()))).sort((a,b)=>a.kind!==b.kind?(a.kind==='live'?-1:1):(a.ageHours??Infinity)-(b.ageHours??Infinity));
     const coverage=Object.keys(fields).filter(k=>f[k].value.trim()).length;
     const signals={'show-and-tell':['show and tell','demonstration'],'three-details':['three','details','close-up'],routine:['routine','daily'],'behind-scenes':['behind the scenes','preparation'],question:['question','q&a'],checklist:['checklist','steps'],'first-look':['first look','unboxing'],'one-shot':['one shot','walkthrough','continuous']};
     const brief=[f.deliverables.value,f.mandatory.value].join(' ').toLowerCase();
     return structures.map(([id,title,direction],index)=>{
       const matches=signals[id].filter(word=>brief.includes(word));
-      const relevant=supporting.filter(e=>e.tags.some(tag=>words.has(tag.toLowerCase())||signals[id].includes(tag.toLowerCase())));
+      const relevant=permitted.filter(e=>e.tags.some(tag=>words.has(tag.toLowerCase())||signals[id].includes(tag.toLowerCase()))).sort((a,b)=>a.kind!==b.kind?(a.kind==='live'?-1:1):(a.ageHours??Infinity)-(b.ageHours??Infinity));
       return {id,title,direction,rank:0,briefMatches:matches.length,authoredOrder:index,rankBasis:matches.length+' brief wording matches; '+coverage+'/9 reviewed fields; '+relevant.length+' permitted evidence records. Ties use authored order. No virality prediction.',kind:'authored_concept',mandatory:f.mandatory.value,prohibited:f.prohibited.value,missing:Object.keys(fields).filter(k=>!f[k].value.trim()),evidence:copy(relevant),evidenceStatus:relevant.length?'Permitted supplied evidence; structure remains authored':'No permitted supporting trend evidence supplied',disclosure:'Creator review required; exact-text checks do not establish semantic or legal compliance.'};
     }).sort((a,b)=>b.briefMatches-a.briefMatches||b.evidence.length-a.evidence.length||a.authoredOrder-b.authoredOrder).map((idea,index)=>({...idea,rank:index+1}));
   }

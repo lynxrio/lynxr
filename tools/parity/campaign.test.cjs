@@ -53,6 +53,13 @@ test('template creation is idempotent, owner-readable and never queues inference
 test('concept order responds to reviewed brief wording with disclosed deterministic relevance',async()=>{
  const {c}=await fixture();c.fields.deliverables.value='A behind the scenes preparation video';const ideas=api.concepts(c,owner,[],now);assert.equal(ideas[0].id,'behind-scenes');assert.equal(ideas[0].rank,1);assert.ok(ideas[0].rankBasis.startsWith('2 brief wording matches'));
 });
+test('format-specific evidence tags support matching concepts without product-word overlap',async()=>{
+ const {c}=await fixture();
+ const evidence={id:'format-reference',kind:'live',evidenceType:'measured',permittedUse:true,url:'https://example.invalid/reference',provenance:'Synthetic format-tag fixture, not a live feed',tags:['checklist'],publishedAt:now};
+ const ideas=api.concepts(c,owner,[evidence],now);
+ assert.deepEqual(ideas.find(idea=>idea.id==='checklist').evidence.map(item=>item.id),['format-reference']);
+ assert.ok(ideas.filter(idea=>idea.id!=='checklist').every(idea=>idea.evidence.length===0));
+});
 test('server JSONB key ordering does not turn an acknowledged review into a false save failure',async()=>{
  const {c}=await fixture();const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().reverse().map(k=>[k,reorder(v[k])])):v;
  assert.equal(api.reviewMatches(c,reorder(c)),true);const changed=structuredClone(c);changed.fields.brand.value='Changed';assert.equal(api.reviewMatches(c,changed),false);
