@@ -50,13 +50,22 @@ final class StudioStore {
     guard url.standardizedFileURL.path == url.resolvingSymlinksInPath().path else { throw StudioError("Linked media paths are not supported.") }
     return url
   }
+  private func usableManifest(_ value: StudioJSON, owner: String, id: String) -> Bool {
+    guard value["ownerId"] as? String == owner, value["id"] as? String == id,
+          value["version"] as? Int == 1, (value["revision"] as? Int) ?? -1 >= 0,
+          value["script"] is StudioJSON,
+          let shots = value["shots"] as? [StudioJSON], !shots.isEmpty,
+          value["takes"] is [StudioJSON],
+          value["exports"] is [StudioJSON] else { return false }
+    return shots.allSatisfy { ($0["id"] as? String).flatMap(UUID.init(uuidString:)) != nil }
+  }
   func load(_ owner: String, _ id: String) throws -> StudioJSON {
     lock.lock(); defer { lock.unlock() }
     let dir = try folder(owner, id)
     for name in ["manifest.json", "manifest.previous.json"] {
       if let data = try? Data(contentsOf: dir.appendingPathComponent(name)),
          let value = try? JSONSerialization.jsonObject(with: data) as? StudioJSON,
-         value["ownerId"] as? String == owner, value["id"] as? String == id, value["version"] as? Int == 1 { return value }
+         usableManifest(value, owner: owner, id: id) { return value }
     }
     throw StudioError("Project manifest is missing or damaged. Media has been retained; do not uninstall the app.")
   }

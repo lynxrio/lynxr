@@ -46,12 +46,36 @@ final class StudioNativeTests: XCTestCase {
     try Data("damaged manifest".utf8).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
     XCTAssertNoThrow(try store.load(owner, id))
   }
+  func testStructurallyDamagedManifestFallsBackToValidBackup() throws {
+    let (store, initial) = try setupProject()
+    let id = initial["id"] as! String
+    var changed = initial
+    changed["revision"] = initial["revision"] as! Int + 1
+    changed["updatedAt"] = "2026-12-13T00:00:00Z"
+    _ = try store.save(owner, changed, expected: initial["revision"] as! Int)
+    var corrupted = try store.load(owner, id)
+    corrupted["shots"] = "not-a-shot-list"
+    try JSONSerialization.data(withJSONObject: corrupted).write(
+      to: store.folder(owner, id).appendingPathComponent("manifest.json")
+    )
+
+    let recovered = try store.load(owner, id)
+    XCTAssertEqual(recovered["revision"] as? Int, initial["revision"] as? Int)
+    XCTAssertEqual((recovered["shots"] as? [StudioJSON])?.count, 3)
+  }
   func testThreeClipsRetakeTrimReorderCaptionExportAndRestart() async throws {
     let (store, original) = try setupProject(); let id = original["id"] as! String; let shots = original["shots"] as! [StudioJSON]
     var p = original
     for (index, color) in ["red", "green", "blue"].enumerated() { p = try await take(store, p, shots[index]["id"] as! String, color) }
+    let previousTake = ((p["shots"] as! [StudioJSON])[1]["selectedTakeId"] as! String)
     p = try await take(store, p, shots[1]["id"] as! String, "green")
     XCTAssertEqual((p["takes"] as! [StudioJSON]).count, 4)
+    let retakenShot = (p["shots"] as! [StudioJSON])[1]
+    let selectedRetake = retakenShot["selectedTakeId"] as? String
+    XCTAssertNotNil(selectedRetake)
+    XCTAssertNotEqual(selectedRetake, previousTake)
+    XCTAssertEqual((p["takes"] as! [StudioJSON]).filter { $0["shotId"] as? String == shots[1]["id"] as? String }.count, 2)
+    XCTAssertTrue((p["takes"] as! [StudioJSON]).contains { $0["id"] as? String == previousTake })
     var ordered = p["shots"] as! [StudioJSON]
     for i in ordered.indices { ordered[i]["trimStart"] = 0.5; ordered[i]["trimEnd"] = 2.5 }
     p["shots"] = [ordered[2], ordered[0], ordered[1]]
