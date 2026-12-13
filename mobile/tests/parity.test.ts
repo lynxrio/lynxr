@@ -12,6 +12,10 @@ test('campaign workspace remounts on owner changes to discard prior account draf
   const screen = readFileSync(new URL('../app/(creator)/discover.tsx', import.meta.url), 'utf8');
   assert.match(screen, /return <CampaignWorkspace key=\{owner\} owner=\{owner\}\/>/);
 });
+test('creator request form remounts on owner changes to discard prior request and shared-link state', () => {
+  const screen = readFileSync(new URL('../app/(creator)/create.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <CreatorRequest key=\{owner\} owner=\{owner\}\/>/);
+});
 test('unavailable mobile contract does not hide the owner-scoped desktop library', async () => {
   const read = libraryReader(async () => legacy, async () => { throw new Error('RPC not deployed'); });
   const data = await read();

@@ -19,12 +19,16 @@ import { brandDisplay } from '../../src/script-display';
 import { Back, Button, ErrorText, LoadingCard, Screen, styles } from '../../src/ui';
 
 export default function Create() {
-  const session = useSession()!;
+  const owner=useSession()!.user.id;
+  return <CreatorRequest key={owner} owner={owner}/>;
+}
+
+function CreatorRequest({owner}:{owner:string}) {
   const router = useRouter();
   const input = useLocalSearchParams<{ url?: string; brand?: string; addBrand?: string }>();
   const { data, refresh, loading, error:libraryError } = useLibrary();
-  const api = useMemo(() => productApi(client!, session.user.id), [session.user.id]);
-  const outbox = useMemo(() => submissionOutbox(storage, session.user.id), [session.user.id]);
+  const api = useMemo(() => productApi(client!, owner), [owner]);
+  const outbox = useMemo(() => submissionOutbox(storage, owner), [owner]);
   const snapshot = data?.mobile as Snapshot | undefined;
   const generationUnavailable = !creatorQueueAvailable(backendUrl,process.env.EXPO_PUBLIC_LOCAL_TEST === '1',process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE === 'reviewed-v1');
   const brands = useMemo(()=>ownedBrands(data?.brands),[data?.brands]);
@@ -41,23 +45,23 @@ export default function Create() {
   const [busy, setBusy] = useState(false);
   const [restoring,setRestoring] = useState(true);
   const prefill = useRef('');
-  const lock = useRef(false), active = useRef(false), ownerRef = useRef(session.user.id);
-  ownerRef.current = session.user.id;
-  const isCurrent = () => active.current && ownerRef.current === session.user.id;
-  useEffect(() => {active.current=true;return()=>{active.current=false;};},[session.user.id]);
+  const lock = useRef(false), active = useRef(false), ownerRef = useRef(owner);
+  ownerRef.current = owner;
+  const isCurrent = () => active.current && ownerRef.current === owner;
+  useEffect(() => {active.current=true;return()=>{active.current=false;};},[owner]);
   useEffect(()=>{
-    const key=session.user.id+':'+String(input.brand||'');
+    const key=owner+':'+String(input.brand||'');
     if(loading || prefill.current===key)return;
     prefill.current=key;
     if(!pending && brands.some(b=>b.id===input.brand))setBrand(input.brand!);
-  },[loading,brands,input.brand,pending,session.user.id]);
+  },[loading,brands,input.brand,pending,owner]);
   useEffect(() => {
     let current = true;
     async function restore() {
       if(current)setRestoring(true);
       try {
-        await shareInbox.setOwner(session.user.id);
-        const [links, saved] = await Promise.all([shareInbox.list(session.user.id), outbox.load()]);
+        await shareInbox.setOwner(owner);
+        const [links, saved] = await Promise.all([shareInbox.list(owner), outbox.load()]);
         if (!current || lock.current) return;
         setShared(links);
         if (saved) { setPending(saved); setUrl(saved.url); setBrand(saved.brand); setConsent(true); setConfirmed(saved.url); }
@@ -67,7 +71,7 @@ export default function Create() {
     void restore();
     const listener = AppState.addEventListener('change', s => { if (s === 'active') void restore(); });
     return () => { current = false; listener.remove(); };
-  }, [session.user.id, outbox]);
+  }, [owner, outbox]);
   async function perform(action: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(null);
@@ -79,15 +83,15 @@ export default function Create() {
   }
   async function send() {
     if (!confirmed || !consent) return;
-    const s = pending ?? { id: randomUUID(), userId: session.user.id, url: confirmed, brand, consent: true as const, contract:'creator-v1' as const };
+    const s = pending ?? { id: randomUUID(), userId: owner, url: confirmed, brand, consent: true as const, contract:'creator-v1' as const };
     if(generationUnavailable)throw new Error("Generation is awaiting release verification.");
     await outbox.save(s);
     if(!isCurrent())return;
     setPending(s);
-    if (selectedShare) await shareInbox.acknowledge(selectedShare, session.user.id);
+    if (selectedShare) await shareInbox.acknowledge(selectedShare, owner);
     const id = await api.submit(s);
     if(!isCurrent())return;
-    analytics.capture(session.user.id, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
+    analytics.capture(owner, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
     await outbox.clear();
     if(!isCurrent())return;
     setPending(null);
@@ -106,7 +110,7 @@ export default function Create() {
       <Text selectable style={styles.dim}>{link.url}</Text>
       {!link.owner && <Text style={styles.dim}>Shared while signed out. Confirm this is intended for your current account.</Text>}
       <Button secondary label="Use shared link" disabled={!!pending || busy || restoring} onPress={() => { setUrl(link.url); setSelectedShare(link.id); setConfirmed(null); setConsent(false); }} />
-      <Button secondary label="Discard shared link" disabled={busy} onPress={() => void perform(async () => { await shareInbox.acknowledge(link.id, session.user.id); setShared(await shareInbox.list(session.user.id)); })} />
+      <Button secondary label="Discard shared link" disabled={busy} onPress={() => void perform(async () => { await shareInbox.acknowledge(link.id, owner); setShared(await shareInbox.list(owner)); })} />
     </View>)}
     <Text style={styles.kicker}>Instagram / TikTok video URL</Text>
     <Text style={styles.dim}>Start with an Instagram Reel or TikTok you have permission to use.</Text>
