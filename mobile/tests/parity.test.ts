@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { libraryReader } from '../src/library-read';
 import { entries, scriptSections } from '../src/contracts';
 import { ownedBrands, type Snapshot } from '../src/jobs';
@@ -7,6 +8,10 @@ import { ownedBrands, type Snapshot } from '../src/jobs';
 const snapshot: Snapshot = { enabled: true, deletionPending: false, allowance: { used: 0, granted: 5, plan: 'free' },
   jobs: [{ id: 'mobile', status: 'done' }], brands: [{ id: 'b', name: 'Server value', description: 'Current' }] };
 const legacy = { adaptations: [{ id: 'web', status: 'done', adaptation: { hook: 'Saved edit' } }] };
+test('campaign workspace remounts on owner changes to discard prior account drafts and rows', () => {
+  const screen = readFileSync(new URL('../app/(creator)/discover.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <CampaignWorkspace key=\{owner\} owner=\{owner\}\/>/);
+});
 test('unavailable mobile contract does not hide the owner-scoped desktop library', async () => {
   const read = libraryReader(async () => legacy, async () => { throw new Error('RPC not deployed'); });
   const data = await read();
