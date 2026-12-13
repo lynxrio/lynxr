@@ -17,6 +17,10 @@ public final class LynxrStudioModule: Module {
       guard let value = try JSONSerialization.jsonObject(with: Data(raw.utf8)) as? StudioJSON else { throw StudioError("Invalid project.") }
       return try self.json(StudioStore.shared.save(owner, value, expected: expected))
     }
+    AsyncFunction("importMedia") { (owner: String, project: String, shot: String, sourceURI: String) async throws -> String in
+      guard let source = URL(string: sourceURI), source.isFileURL else { throw StudioError("Choose a local video file.") }
+      return try self.json(await StudioStore.shared.importMedia(owner, project, shot, source: source))
+    }
     AsyncFunction("uri") { (owner: String, id: String, file: String) in try StudioStore.shared.mediaURL(owner, id, file).absoluteString }
     AsyncFunction("readEditorDraft") { (owner: String, id: String) -> String? in
       guard let value = try StudioStore.shared.readEditorDraft(owner, id) else { return nil }

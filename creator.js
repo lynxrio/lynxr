@@ -5265,11 +5265,10 @@ function renderYou(head, body) {
       // shape as signupError() / accountLoadError(): read the code off the
       // thrown error's message, which is where sbFetch puts it.
       const why = String(ex?.message || "");
-      // active_subscription: delete_own_account() refuses while a paid plan is
-      // still set to renew, because the cascade would drop our record of the
-      // subscription while Stripe kept charging. Cancelling first unblocks it.
+      // active_subscription: deletion waits until Stripe confirms the plan
+      // cannot renew or retry payment. Complimentary plans never block deletion.
       flashMsg("del-msg", /active_subscription/.test(why)
-        ? "Your paid plan is still set to renew. Cancel it from Plan first — once it's set to end, you can delete your account here."
+        ? "Manage billing to resolve any payment issue or cancel the plan; try again when Stripe shows no payment or renewal is pending."
         : /PGRST202/i.test(why)
         ? "Account deletion isn't switched on yet — email us and we'll do it by hand."
         : "That didn't go through. Try again, or email us.", "bad");
@@ -12041,7 +12040,9 @@ function addAgencyFormat(doc, f, briefId) {
         return bt;
       }) },
     ...(lynxClipOf(f) ? { source: { clip: lynxClipOf(f), cover: lynxCoverOf(f) } } : {}),
-    fromAgency: { briefId, formatId: f.id, client: doc.client?.name || "", at: new Date().toISOString() },
+    fromAgency: {
+      briefId, campaignId: doc.campaign_id, formatId: f.id, client: doc.client?.name || "", at: new Date().toISOString(),
+    },
   });
 
   save({ now: true });

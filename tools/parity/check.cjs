@@ -47,7 +47,7 @@ function audit(r=root) {
   check(web.includes('LynxrProduct.queueCreatorGeneration') && web.includes('LynxrProduct.generationLinkShape(raw)') &&
     read(r,'mobile/src/video-url.ts').includes('generationVideoUrl as videoUrl') &&
     read(r,'mobile/src/product-api.ts').includes('queueCreatorGeneration') &&
-    read(r,'mobile/app/(creator)/create.tsx').includes('productApi(client!, session.user.id)'),
+    read(r,'mobile/app/(creator)/create.tsx').includes('productApi(client!, owner)')&&read(r,'mobile/app/(creator)/create.tsx').includes('<CreatorRequest key={owner} owner={owner}/>'),
     'Web and native generation must execute shared source/queue contracts.');
   check(web.includes('LynxrProduct.recordingLink(a.id, asOriginal)') && read(r,'mobile/src/auth-link.ts').includes('recordingIntent(path)'),'Web recording handoff and native routing must execute the same shared contract.');
   check(read(r,'mobile/app/(creator)/scripts/[id].tsx').includes('entries(data).find((entry) => entry.id === id)'),'Recording handoff must resolve the script through the authenticated owner library.');

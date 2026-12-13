@@ -24,7 +24,7 @@ export type Take = {
   width: number;
   height: number;
   hasAudio: boolean;
-  kind: 'camera' | 'synthetic_fixture';
+  kind: 'camera' | 'imported' | 'synthetic_fixture';
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
   interrupted: boolean;
@@ -70,7 +70,12 @@ export function interval(value: unknown): [number, number] | null {
   const m = value
     .trim()
     .match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)(?:\s*s)?$/);
-  return m && Number(m[2]) > Number(m[1]) ? [Number(m[1]), Number(m[2])] : null;
+  if (!m) return null;
+  const start = Number(m[1]);
+  const end = Number(m[2]);
+  return Number.isFinite(start) && Number.isFinite(end) && end > start
+    ? [start, end]
+    : null;
 }
 export function scriptShots(job: Adaptation, uuid: () => string): Shot[] {
   if (job.status !== 'done')

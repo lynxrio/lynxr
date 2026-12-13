@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
-import {analyzeBrief,confirmCampaign,initialValues,reviewMatches} from '../../shared/campaign';
+import {analyzeBrief,confirmCampaign,initialValues,reviewMatches,templateContext} from '../../shared/campaign';
 import { createLynxrClient, mobileTransport } from '../src/client';
 import { productApi, ProductConflict } from '../src/product-api';
+import { scriptEditPatch } from '../src/script-edit';
 import type { CreatorRow } from '../src/contracts';
 const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';
 const origin='https://product-contract.invalid';
@@ -64,6 +65,26 @@ test('account switch during cloud read is rejected before any write or payload d
   const f=fixture();await f.signin();
   f.controls.afterRead=async()=>{await f.signin(b);};
   await assert.rejects(f.api.read(),/account changed/);assert.equal(f.controls.writes,0);
+});
+test('script editor mutation is rejected if the owner changes before the conditional write',async()=>{
+  const f=fixture();await f.signin();
+  f.row!.data.adaptations=[{id:'script',status:'done',brandId:'brand',adaptation:{hook:'Original',beats:[{say:'Line'}]}}];
+  const original=structuredClone(f.row!.data.adaptations);
+  f.controls.afterRead=async()=>{await f.signin(b);};
+  await assert.rejects(f.api.update({kind:'script',id:'script',adaptation:{hook:'Changed'}},f.row!.updated_at),/account changed/);
+  assert.equal(f.controls.writes,0);assert.deepEqual(f.row!.data.adaptations,original);
+});
+test('editing one cloud script field does not normalize or replace untouched beat text',async()=>{
+  const f=fixture();await f.signin();
+  const originalBeat={say:'  Keep  this\nline exactly.  ',do:'Keep   this direction.',show:'Keep this card.'};
+  f.row!.data.adaptations=[{id:'script',status:'done',brandId:'brand',adaptation:{hook:'Old hook',beats:[originalBeat]}}];
+  const row=await f.api.read();
+  const values={hook:'New hook',cta:'',caption:'',beats:[{say:'Keep this line exactly.',do:'Keep this direction.',show:'Keep this card.'}]};
+  const patch=scriptEditPatch(values,new Set(['hook']));
+  assert.deepEqual(patch,{hook:'New hook'});
+  const saved=await f.api.update({kind:'script',id:'script',adaptation:patch},row!.updated_at);
+  assert.equal(saved!.data.adaptations![0]!.adaptation!.hook,'New hook');
+  assert.deepEqual(saved!.data.adaptations![0]!.adaptation!.beats![0],originalBeat);
 });
 test('entitlements share web RPCs and reject incompatible data instead of assuming a free plan',async()=>{
   const f=fixture();await f.signin();const data=await f.api.entitlements();
@@ -127,10 +148,20 @@ test('campaign save and once-only template use the same owner revision contract'
  const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();
  const saved=await f.api.campaignSave(campaign,f.row!.updated_at);assert.equal(reviewMatches(campaign,(saved.data.campaigns as unknown[])[0]),true);assert.equal(saved.data.other,'preserved');
  const result=await f.api.campaignScript(campaign.id,'show-and-tell',saved.updated_at);assert.equal(result.row.data.adaptations!.length,1);assert.equal(result.row.data.adaptations![0]!.noteKind,'campaign_template');
+ const script=result.row.data.adaptations![0]!,context=templateContext(script);
+ assert.equal(script.brandId,campaign.brandId);assert.equal(script.campaignSource?.campaignId,campaign.id);assert.equal(script.campaignSource?.ideaId,'show-and-tell');assert.equal(script.campaignSource?.sha256,campaign.source.sha256);
+ assert.equal(context?.campaignId,campaign.id);assert.equal(context?.ideaId,'show-and-tell');assert.equal(context?.sourceSha256,campaign.source.sha256);
  const writes=f.controls.writes;assert.equal((await f.api.campaignScript(campaign.id,'show-and-tell',result.row.updated_at)).id,result.id);assert.equal(f.controls.writes,writes);
  await assert.rejects(f.api.campaignSave(campaign,'stale'),ProductConflict);
 });
 test('account change during campaign read retains the form and sends no write',async()=>{
  const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();f.controls.afterRead=async()=>{await f.signin(b);};
  await assert.rejects(f.api.campaignSave(campaign,f.row!.updated_at),/account changed/);assert.equal(f.controls.writes,0);
+});
+test('campaign template mutation is rejected if the owner changes before the conditional write',async()=>{
+ const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();
+ const saved=await f.api.campaignSave(campaign,f.row!.updated_at),before=structuredClone(f.row!.data);
+ f.controls.afterRead=async()=>{await f.signin(b);};
+ await assert.rejects(f.api.campaignScript(campaign.id,'show-and-tell',saved.updated_at),/account changed/);
+ assert.equal(f.controls.writes,1);assert.deepEqual(f.row!.data,before);
 });

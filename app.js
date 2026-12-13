@@ -7930,6 +7930,7 @@ function agencySendDoc(campaign, formats, client, prev) {
   const done = formats.filter((f) => f.status === "done" || had.has(f.id));
   return {
     v: 1,
+    campaign_id: campaign.id,
     client: {
       name: bc.name || client?.company || "",
       sells: bc.description || "",
@@ -14368,4 +14369,3 @@ async function sessionFromLink() {
 // Kick off auto-login last, once every Supabase const above is initialized.
 // A reset or invite link wins over a stored session.
 (async () => { if (!(await sessionFromLink())) resumeSession(); })();
-

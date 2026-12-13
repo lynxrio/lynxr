@@ -139,7 +139,12 @@ enum StudioMedia {
       return try store.save(owner, current, expected: current["revision"] as! Int)
     } catch {
       if var current = try? store.load(owner, projectID), var results = current["exports"] as? [StudioJSON], let index = results.firstIndex(where: { $0["id"] as? String == exportID }) {
-        results[index]["status"] = "failed"; results[index]["reason"] = "Export did not finish. Source clips and prior exports are retained."; current["exports"] = results
+        let interrupted = lock.withLock { cancellationEpoch != epoch }
+        results[index]["status"] = interrupted ? "interrupted" : "failed"
+        results[index]["reason"] = interrupted
+          ? "Export interrupted. Source clips and prior exports are retained."
+          : "Export did not finish. Source clips and prior exports are retained."
+        current["exports"] = results
         _ = try? store.save(owner, current, expected: current["revision"] as! Int)
       }
       throw error

@@ -14,6 +14,7 @@ export function ownedBrands(legacy: unknown, snapshot?: Snapshot): Brand[] {
 }
 export type Snapshot = { enabled: boolean; deletionPending: boolean; brands: Brand[]; jobs: Adaptation[];
   allowance: { used: number; granted: number; plan: string; next_room_at?: string | null } };
+export type DeletionStatus = 'checking' | 'pending' | 'clear' | 'unavailable';
 export type Submission = { id: string; userId: string; url: string; brand: string; consent: true; contract?:'creator-v1' };
 export type DurableStorage = { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void>; removeItem(key: string): Promise<void> };
 
@@ -29,6 +30,20 @@ const messages: Record<string, string> = {
   idempotency_conflict: 'This saved request changed. Contact support before trying again.',
 };
 export function jobMessage(code?: string) { return code && messages[code] || 'Couldn’t complete the request. Check your connection and try again.'; }
+
+export function deletionPending(snapshot: unknown): boolean {
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) ||
+      !Object.hasOwn(snapshot, 'deletionPending'))
+    throw new Error('Couldn’t verify account deletion status. Try again.');
+  const pending = Reflect.get(snapshot, 'deletionPending');
+  if (typeof pending !== 'boolean')
+    throw new Error('Couldn’t verify account deletion status. Try again.');
+  return pending;
+}
+
+export function canRequestDeletion(status: DeletionStatus): boolean {
+  return status === 'clear';
+}
 
 export function mobileApi(client: SupabaseClient<Database>, userId: string) {
   async function owner() {

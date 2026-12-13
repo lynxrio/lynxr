@@ -36,6 +36,10 @@ export function hasWork(job: Adaptation): boolean {
     (job.status === 'error' && job.retrying === true);
 }
 
+export function canRetryJob(job: Adaptation): boolean {
+  return job.status === 'error' && job.retryable !== false;
+}
+
 export function statusLabel(job: Adaptation): string {
   switch (job.status) {
     case 'queued': return 'Queued';

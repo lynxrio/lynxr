@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { libraryReader } from '../src/library-read';
 import { entries, scriptSections } from '../src/contracts';
 import { ownedBrands, type Snapshot } from '../src/jobs';
@@ -7,6 +8,22 @@ import { ownedBrands, type Snapshot } from '../src/jobs';
 const snapshot: Snapshot = { enabled: true, deletionPending: false, allowance: { used: 0, granted: 5, plan: 'free' },
   jobs: [{ id: 'mobile', status: 'done' }], brands: [{ id: 'b', name: 'Server value', description: 'Current' }] };
 const legacy = { adaptations: [{ id: 'web', status: 'done', adaptation: { hook: 'Saved edit' } }] };
+test('campaign workspace remounts on owner changes to discard prior account drafts and rows', () => {
+  const screen = readFileSync(new URL('../app/(creator)/discover.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <CampaignWorkspace key=\{owner\} owner=\{owner\}\/>/);
+});
+test('creator request form remounts on owner changes to discard prior request and shared-link state', () => {
+  const screen = readFileSync(new URL('../app/(creator)/create.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <CreatorRequest key=\{owner\} owner=\{owner\}\/>/);
+});
+test('brand editor remounts on owner changes to discard another account’s edit draft', () => {
+  const screen = readFileSync(new URL('../app/(creator)/brands.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <BrandWorkspace key=\{owner\} owner=\{owner\}\/>/);
+});
+test('cloud script editor identity includes owner and script IDs', () => {
+  const screen = readFileSync(new URL('../app/(creator)/scripts/[id].tsx', import.meta.url), 'utf8');
+  assert.match(screen, /<CloudScriptEditor key=\{session\.user\.id\+job\.id\}/);
+});
 test('unavailable mobile contract does not hide the owner-scoped desktop library', async () => {
   const read = libraryReader(async () => legacy, async () => { throw new Error('RPC not deployed'); });
   const data = await read();

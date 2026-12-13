@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mobileTransport } from '../src/client';
-import { submissionOutbox } from '../src/jobs';
+import { canRequestDeletion, deletionPending, submissionOutbox } from '../src/jobs';
+import { canRetryJob } from '../src/contracts';
 import { videoUrl } from '../src/video-url';
 
 test('supported URL shapes canonicalize while deceptive and unsupported hosts fail', () => {
@@ -46,6 +47,25 @@ test('outbox survives termination/lost response and refuses overwriting another 
   assert.equal(await submissionOutbox(storage,'b').load(),null);
   await assert.rejects(submissionOutbox(storage,'b').save(s));
   await restarted.clear();assert.equal(await a.load(),null);
+});
+
+test('persisted deletion status is restored from a validated owner snapshot', () => {
+  assert.equal(deletionPending({ deletionPending: true }), true);
+  assert.equal(deletionPending({ deletionPending: false }), false);
+  for (const snapshot of [null, [], {}, { deletionPending: 'true' }, Object.create({ deletionPending: true })])
+    assert.throws(() => deletionPending(snapshot), /verify account deletion status/);
+});
+
+test('deletion requests are allowed only after a verified clear status', () => {
+  assert.equal(canRequestDeletion('clear'), true);
+  for (const status of ['checking', 'pending', 'unavailable'] as const)
+    assert.equal(canRequestDeletion(status), false);
+});
+
+test('terminal generation errors do not advertise retry after the worker retry limit', () => {
+  assert.equal(canRetryJob({ id: 'retryable', status: 'error' }), true);
+  assert.equal(canRetryJob({ id: 'terminal', status: 'error', retryable: false }), false);
+  assert.equal(canRetryJob({ id: 'complete', status: 'done' }), false);
 });
 
 import { creatorQueueAvailable, localTestHost } from '../src/environment';

@@ -60,6 +60,7 @@ test('silent delivery and unknowns remain explicit; no filming directions are in
   assert.equal(interval('sometime soon'), null);
   assert.equal(interval('3-1s'), null);
   assert.equal(interval('NaN-4s'), null);
+  assert.equal(interval(`${'9'.repeat(400)}-${'9'.repeat(401)}s`), null);
 });
 test('source segment visuals are attached only by supplied time intervals', () => {
   const shots = scriptShots(

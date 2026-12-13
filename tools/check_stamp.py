@@ -130,7 +130,7 @@ def discover_page_relpaths(all_relpaths):
     out = []
     for p in all_relpaths:
         pp = PurePosixPath(p)
-        if pp.name != "index.html":
+        if pp.name != "index.html" and pp.as_posix() != "404.html":
             continue
         if is_skipped_dir(pp.parts[:-1]):
             continue
@@ -251,7 +251,7 @@ def has_skip_token(messages):
 
 def snapshot_worktree():
     pages = {}
-    for p in sorted(ROOT.rglob("index.html")):
+    for p in sorted([*ROOT.rglob("index.html"), *([ROOT / "404.html"] if (ROOT / "404.html").exists() else [])]):
         rel = p.relative_to(ROOT)
         if is_skipped_dir(rel.parts[:-1]):
             continue

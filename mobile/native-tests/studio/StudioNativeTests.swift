@@ -5,10 +5,10 @@ import UIKit
 final class StudioNativeTests: XCTestCase {
   let owner = "10000000-0000-4000-8000-000000000001"
   let other = "10000000-0000-4000-8000-000000000002"
-  func setupProject() throws -> (StudioStore, StudioJSON) {
+  func setupProject(shotCount: Int = 3) throws -> (StudioStore, StudioJSON) {
     let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     try store.setOwner(owner)
-    let shots: [StudioJSON] = (0..<3).map { ["id": UUID().uuidString, "label": "Synthetic shot \($0)", "sourceRefs": ["adaptation.beats[\($0)]"], "caption": "SYNTHETIC CAPTION \($0)", "captionEnabled": true, "selectedTakeId": NSNull(), "trimStart": 0, "trimEnd": NSNull()] }
+    let shots: [StudioJSON] = (0..<shotCount).map { ["id": UUID().uuidString, "label": "Synthetic shot \($0)", "sourceRefs": ["adaptation.beats[\($0)]"], "caption": "SYNTHETIC CAPTION \($0)", "captionEnabled": true, "selectedTakeId": NSNull(), "trimStart": 0, "trimEnd": NSNull()] }
     let p: StudioJSON = ["version": 1, "id": UUID().uuidString, "ownerId": owner, "revision": 0, "createdAt": "2026-12-01T00:00:00Z", "script": ["id": "synthetic-native-script", "title": "SYNTHETIC NATIVE EXPORT TEST", "snapshot": ["id": "synthetic-native-script"]], "shots": shots, "takes": [StudioJSON](), "exports": [StudioJSON](), "recording": NSNull()]
     return (store, try store.save(owner, p, expected: -1))
   }
@@ -46,12 +46,36 @@ final class StudioNativeTests: XCTestCase {
     try Data("damaged manifest".utf8).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
     XCTAssertNoThrow(try store.load(owner, id))
   }
+  func testStructurallyDamagedManifestFallsBackToValidBackup() throws {
+    let (store, initial) = try setupProject()
+    let id = initial["id"] as! String
+    var changed = initial
+    changed["revision"] = initial["revision"] as! Int + 1
+    changed["updatedAt"] = "2026-12-13T00:00:00Z"
+    _ = try store.save(owner, changed, expected: initial["revision"] as! Int)
+    var corrupted = try store.load(owner, id)
+    corrupted["shots"] = "not-a-shot-list"
+    try JSONSerialization.data(withJSONObject: corrupted).write(
+      to: store.folder(owner, id).appendingPathComponent("manifest.json")
+    )
+
+    let recovered = try store.load(owner, id)
+    XCTAssertEqual(recovered["revision"] as? Int, initial["revision"] as? Int)
+    XCTAssertEqual((recovered["shots"] as? [StudioJSON])?.count, 3)
+  }
   func testThreeClipsRetakeTrimReorderCaptionExportAndRestart() async throws {
     let (store, original) = try setupProject(); let id = original["id"] as! String; let shots = original["shots"] as! [StudioJSON]
     var p = original
     for (index, color) in ["red", "green", "blue"].enumerated() { p = try await take(store, p, shots[index]["id"] as! String, color) }
+    let previousTake = ((p["shots"] as! [StudioJSON])[1]["selectedTakeId"] as! String)
     p = try await take(store, p, shots[1]["id"] as! String, "green")
     XCTAssertEqual((p["takes"] as! [StudioJSON]).count, 4)
+    let retakenShot = (p["shots"] as! [StudioJSON])[1]
+    let selectedRetake = retakenShot["selectedTakeId"] as? String
+    XCTAssertNotNil(selectedRetake)
+    XCTAssertNotEqual(selectedRetake, previousTake)
+    XCTAssertEqual((p["takes"] as! [StudioJSON]).filter { $0["shotId"] as? String == shots[1]["id"] as? String }.count, 2)
+    XCTAssertTrue((p["takes"] as! [StudioJSON]).contains { $0["id"] as? String == previousTake })
     var ordered = p["shots"] as! [StudioJSON]
     for i in ordered.indices { ordered[i]["trimStart"] = 0.5; ordered[i]["trimEnd"] = 2.5 }
     p["shots"] = [ordered[2], ordered[0], ordered[1]]
@@ -77,6 +101,49 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertEqual((p["exports"] as! [StudioJSON]).last!["status"] as? String, "interrupted")
     XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
   }
+  func testImportsAuthorizedMediaAndExportsCaptionedVideo() async throws {
+    guard let source = Bundle(for: Self.self).url(forResource: "real-media-input", withExtension: "mp4") else {
+      throw XCTSkip("Set LYNXR_REAL_MEDIA_FIXTURE to run imported-media acceptance.")
+    }
+    let originalBytes = try Data(contentsOf: source)
+    let (store, initial) = try setupProject(shotCount: 1)
+    let id = initial["id"] as! String
+    let shots = initial["shots"] as! [StudioJSON]
+    let shotId = shots[0]["id"] as! String
+    do { _ = try await store.importMedia(other, id, shotId, source: source); XCTFail("Cross-owner media import") } catch { }
+    do { _ = try await store.importMedia(owner, id, UUID().uuidString, source: source); XCTFail("Import to an unknown shot") } catch { }
+    XCTAssertTrue((try store.load(owner, id)["recording"] as? NSNull) != nil)
+    var project = try await store.importMedia(owner, id, shotId, source: source)
+    let imported = (project["takes"] as! [StudioJSON]).last!
+    XCTAssertEqual(imported["kind"] as? String, "imported")
+    XCTAssertEqual(imported["state"] as? String, "ready")
+    XCTAssertTrue(imported["hasAudio"] as! Bool)
+    XCTAssertEqual((project["shots"] as! [StudioJSON])[0]["selectedTakeId"] as? String, imported["id"] as? String)
+    XCTAssertEqual(try Data(contentsOf: source), originalBytes, "Import must leave the selected source unchanged.")
+    var editedShot = (project["shots"] as! [StudioJSON])[0]
+    editedShot["caption"] = "Hi, I'm astronaut Scott Kelly."
+    project["shots"] = [editedShot]
+    project = try store.save(owner, project, expected: project["revision"] as! Int)
+    project = try await StudioMedia.export(store, owner, id)
+    let export = (project["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(export["status"] as? String, "done")
+    XCTAssertEqual(export["width"] as? Int, 1080)
+    XCTAssertEqual(export["height"] as? Int, 1920)
+    XCTAssertEqual(export["hasAudio"] as? Bool, true)
+    XCTAssertEqual(export["duration"] as! Double, imported["duration"] as! Double, accuracy: 0.4)
+    let url = try store.mediaURL(owner, id, export["file"] as! String)
+    let attachment = XCTAttachment(contentsOfFile: url)
+    attachment.name = "imported-captioned-studio-export.mp4"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+    let frame = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+    frame.appliesPreferredTrackTransform = true
+    let image = try frame.copyCGImage(at: CMTime(seconds: 2, preferredTimescale: 600), actualTime: nil)
+    let frameAttachment = XCTAttachment(image: UIImage(cgImage: image))
+    frameAttachment.name = "imported-captioned-studio-frame"
+    frameAttachment.lifetime = .keepAlways
+    add(frameAttachment)
+  }
   func testCancelledExportAndMissingSelectedFileRetainOtherMedia() async throws {
     let (store, original) = try setupProject(); let id = original["id"] as! String
     var p = original
@@ -89,7 +156,9 @@ final class StudioNativeTests: XCTestCase {
     StudioMedia.cancelAll()
     do { _ = try await running.value; XCTFail("Cancelled export unexpectedly completed") } catch { }
     p = try await store.recover(owner, id)
-    XCTAssertNotEqual((p["exports"] as! [StudioJSON]).last?["status"] as? String, "done")
+    let cancelled = (p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(cancelled["status"] as? String, "interrupted")
+    XCTAssertEqual(cancelled["reason"] as? String, "Export interrupted. Source clips and prior exports are retained.")
     let takes = p["takes"] as! [StudioJSON]
     for t in takes { XCTAssertTrue(FileManager.default.fileExists(atPath: try store.mediaURL(owner, id, t["file"] as! String).path)) }
     try FileManager.default.removeItem(at: store.mediaURL(owner, id, takes[0]["file"] as! String)) // Explicit disposable-fixture loss.

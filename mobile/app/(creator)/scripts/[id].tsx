@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { Alert, Linking, Pressable, View } from 'react-native';
-import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
+import { canRetryJob, entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
 import { useSession } from '../../../src/auth';
 import { mobileApi, jobMessage } from '../../../src/jobs';
 import { client } from '../../../src/native-client';
@@ -42,7 +42,7 @@ export default function ScriptDetail() {
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
-      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
+      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text><Text selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
       {(source || job.brandName || job.format?.name) && <View style={styles.card}>
         {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
         {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}
@@ -56,7 +56,7 @@ export default function ScriptDetail() {
         {job.status === 'error' && <Text style={styles.body}>
           {job.mobile ? jobMessage(job.note) : job.noteKind && job.note ? job.note : job.retrying ? 'We’ll try again automatically.' : 'This script couldn’t be completed.'}
         </Text>}
-        {job.status === 'error' && job.mobile === true && <Button label={busy ? 'Retrying…' : 'Retry processing'} disabled={busy} onPress={() => {
+        {canRetryJob(job) && job.mobile === true && <Button label={busy ? 'Retrying…' : 'Retry processing'} disabled={busy} onPress={() => {
           setBusy(true); setActionError(null);
           void mobileApi(client!,session.user.id).retry(job.id).then(refresh).catch(e=>setActionError(e.message)).finally(()=>setBusy(false));
         }} />}

@@ -16,7 +16,11 @@ import {Back,Button,ErrorText,Field,LoadingCard,Screen,styles,Text} from '../../
 
 const sha256=(text:string)=>digestStringAsync(CryptoDigestAlgorithm.SHA256,text);
 export default function Discover(){
-  const owner=useSession()!.user.id,router=useRouter(),library=useLibrary();
+  const owner=useSession()!.user.id;
+  return <CampaignWorkspace key={owner} owner={owner}/>;
+}
+function CampaignWorkspace({owner}:{owner:string}){
+  const router=useRouter(),library=useLibrary();
   const allowed=writerReleaseAvailable(backendUrl,process.env.EXPO_PUBLIC_LOCAL_TEST==='1',process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE==='reviewed-v1');
   const api=useMemo(()=>productApi(client!,owner,{campaignWrites:allowed}),[owner,allowed]);
   const [row,setRow]=useState<CreatorRow|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);

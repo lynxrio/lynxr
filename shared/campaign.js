@@ -10,6 +10,7 @@
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   const copy=v=>JSON.parse(JSON.stringify(v));
+  const normalizePhrase=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const identity=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v);
   const text=(v,max)=>{if(typeof v!=='string'||v.length>max)throw Error('The brief contains an unsupported or oversized text field.');return v;};
   function sourceText(value){
@@ -113,25 +114,27 @@
   function eligibleEvidence(records,now){
     const clock=Date.parse(now);if(!Number.isFinite(clock))throw Error('A valid review time is required.');
     if(!Array.isArray(records))throw Error('Trend evidence is incompatible.');
-    return records.flatMap(e=>{
-      if(!object(e)||e.evidenceType!=='measured'||e.permittedUse!==true||typeof e.id!=='string'||typeof e.provenance!=='string'||!e.provenance.trim()||!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string'))return [];
+    const candidates=records.flatMap(e=>{
+      if(!object(e)||e.evidenceType!=='measured'||e.permittedUse!==true||typeof e.id!=='string'||!e.id.trim()||typeof e.provenance!=='string'||!e.provenance.trim()||!Array.isArray(e.tags)||e.tags.some(t=>typeof t!=='string'))return [];
       let url;try{url=new URL(e.url);}catch{return [];}if(url.protocol!=='https:'||url.username||url.password)return [];
       if(e.kind==='historical')return [{...copy(e),window:'historical baseline',ageHours:null}];
       if(e.kind!=='live')return [];const age=(clock-Date.parse(e.publishedAt))/3600000;
       if(!Number.isFinite(age)||age<0||age>=72)return [];
       return [{...copy(e),ageHours:age,window:age<24?'0–24h':age<48?'24–48h':'48–72h'}];
     });
+    const counts=new Map();
+    for(const evidence of candidates)counts.set(evidence.id,(counts.get(evidence.id)||0)+1);
+    return candidates.filter(evidence=>counts.get(evidence.id)===1);
   }
   function concepts(campaign,owner,evidence,now){
     validateCampaign(campaign,owner);const permitted=eligibleEvidence(evidence,now),f=campaign.fields;
     const words=new Set([f.brand.value,f.product.value,f.deliverables.value].join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3));
-    const supporting=permitted.filter(e=>e.tags.some(t=>words.has(t.toLowerCase()))).sort((a,b)=>a.kind!==b.kind?(a.kind==='live'?-1:1):(a.ageHours??Infinity)-(b.ageHours??Infinity));
     const coverage=Object.keys(fields).filter(k=>f[k].value.trim()).length;
     const signals={'show-and-tell':['show and tell','demonstration'],'three-details':['three','details','close-up'],routine:['routine','daily'],'behind-scenes':['behind the scenes','preparation'],question:['question','q&a'],checklist:['checklist','steps'],'first-look':['first look','unboxing'],'one-shot':['one shot','walkthrough','continuous']};
     const brief=[f.deliverables.value,f.mandatory.value].join(' ').toLowerCase();
     return structures.map(([id,title,direction],index)=>{
       const matches=signals[id].filter(word=>brief.includes(word));
-      const relevant=supporting.filter(e=>e.tags.some(tag=>words.has(tag.toLowerCase())||signals[id].includes(tag.toLowerCase())));
+      const relevant=permitted.filter(e=>e.tags.some(tag=>words.has(tag.toLowerCase())||signals[id].includes(tag.toLowerCase()))).sort((a,b)=>a.kind!==b.kind?(a.kind==='live'?-1:1):(a.ageHours??Infinity)-(b.ageHours??Infinity));
       return {id,title,direction,rank:0,briefMatches:matches.length,authoredOrder:index,rankBasis:matches.length+' brief wording matches; '+coverage+'/9 reviewed fields; '+relevant.length+' permitted evidence records. Ties use authored order. No virality prediction.',kind:'authored_concept',mandatory:f.mandatory.value,prohibited:f.prohibited.value,missing:Object.keys(fields).filter(k=>!f[k].value.trim()),evidence:copy(relevant),evidenceStatus:relevant.length?'Permitted supplied evidence; structure remains authored':'No permitted supporting trend evidence supplied',disclosure:'Creator review required; exact-text checks do not establish semantic or legal compliance.'};
     }).sort((a,b)=>b.briefMatches-a.briefMatches||b.evidence.length-a.evidence.length||a.authoredOrder-b.authoredOrder).map((idea,index)=>({...idea,rank:index+1}));
   }
@@ -146,9 +149,9 @@
     if(Array.isArray(document.trash)&&document.trash.some(a=>a?.id===id))throw Error('This template is in Trash. Restore it instead of creating a duplicate.');
     const hook='Here’s '+f.product.value+' from '+f.brand.value+'.';
     const beats=[{say:hook,do:idea.direction,show:f.product.value},{say:f.mandatory.value||'Let’s take a closer look.',do:'Show only visible details you can demonstrate. Review the brief’s deliverables and approval requirements.',show:''},{say:'What would you like to know about '+f.product.value+'?',do:'Finish on a clear product shot.',show:''}];
-    const scriptText=JSON.stringify({hook,beats}).toLowerCase();
-    const forbidden=f.prohibited.value.split(/[;\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-    if(forbidden.some(phrase=>scriptText.includes(phrase)))throw Error('Mandatory text or product wording conflicts with a prohibited phrase. Review the brief before creating a script.');
+    const scriptText=normalizePhrase(JSON.stringify({hook,beats}));
+    const forbidden=f.prohibited.value.split(/[;,\n]+/).map(normalizePhrase).filter(Boolean);
+    if(forbidden.some(phrase=>(' '+scriptText+' ').includes(' '+phrase+' ')))throw Error('Mandatory text or product wording conflicts with a prohibited phrase. Review the brief before creating a script.');
     const job={id,brandId:campaign.brandId,brandName:f.brand.value,title:'Template — '+idea.title,status:'done',addedAt:now,noteKind:'campaign_template',format:{name:'Authored campaign template · not AI generated'},adaptation:{delivery:'spoken',hook,beats,cta:beats[2].say,caption:''},campaignSource:{version:1,campaignId,ideaId,sha256:campaign.source.sha256,sourceKind:campaign.source.kind,kind:'creator_confirmed_template',missing:Object.keys(fields).filter(k=>!f[k].value.trim()),disclosure:idea.disclosure,constraints:Object.fromEntries(Object.keys(fields).map(k=>[k,{value:f[k].value,origin:f[k].origin}]))}};
     const next=copy(document);next.adaptations=[...adaptations,job];return {data:next,id,created:true};
   }
@@ -156,7 +159,7 @@
     if(job?.noteKind!=='campaign_template')return null;
     const context=job.campaignSource;
     const rows=Object.entries(fields).flatMap(([key,label])=>typeof context?.constraints?.[key]?.value==='string'&&context.constraints[key].value.length<=4000?[{key,label,value:context.constraints[key].value||'Not supplied',origin:context.constraints[key].origin}]:[]);
-    return {rows,sourceSha256:typeof context?.sha256==='string'?context.sha256:'Unavailable',notice:rows.length===9?'Reviewed brief snapshot · not an accepted agreement or automatic compliance check.':'Older template lacks the full constraint snapshot. Reopen the reviewed campaign before filming.'};
+    return {rows,campaignId:identity(context?.campaignId)?context.campaignId:null,ideaId:identity(context?.ideaId)?context.ideaId:null,sourceSha256:typeof context?.sha256==='string'?context.sha256:'Unavailable',notice:rows.length===9?'Reviewed brief snapshot · not an accepted agreement or automatic compliance check.':'Older template lacks the full constraint snapshot. Reopen the reviewed campaign before filming.'};
   }
   return {templateContext,reviewMatches,fields,kinds,analyzeBrief,initialValues,confirmCampaign,validateCampaign,saveCampaign,eligibleEvidence,concepts,createCampaignScript};
 });

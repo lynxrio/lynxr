@@ -50,8 +50,27 @@ test('template creation is idempotent, owner-readable and never queues inference
  assert.throws(()=>api.createCampaignScript({...data,trash:[job]},c.id,'show-and-tell',owner,now));
  const conflict=structuredClone(c);conflict.fields.prohibited.value='Reuse the cup.';assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),c.id,'show-and-tell',owner,now));
 });
+test('comma-separated prohibited claims are checked individually before template creation',async()=>{
+ const {c}=await fixture(),data=api.saveCampaign({brands:[{id:brandId}],adaptations:[]},c,owner);
+ const conflict=structuredClone(c);conflict.fields.prohibited.value='Reuse the cup, guaranteed income';
+ assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),c.id,'show-and-tell',owner,now),/prohibited phrase/);
+});
+test('prohibited terms match whole words without rejecting safe substrings',async()=>{
+ const {c}=await fixture(),data={brands:[{id:brandId}],adaptations:[]};
+ const safe=structuredClone(c);safe.fields.product.value='Secure Cup';safe.fields.prohibited.value='cure';
+ assert.equal(api.createCampaignScript(api.saveCampaign(data,safe,owner),safe.id,'show-and-tell',owner,now).created,true);
+ const conflict=structuredClone(c);conflict.fields.product.value='Cure';conflict.fields.prohibited.value='cure';
+ assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),conflict.id,'show-and-tell',owner,now),/prohibited phrase/);
+});
 test('concept order responds to reviewed brief wording with disclosed deterministic relevance',async()=>{
  const {c}=await fixture();c.fields.deliverables.value='A behind the scenes preparation video';const ideas=api.concepts(c,owner,[],now);assert.equal(ideas[0].id,'behind-scenes');assert.equal(ideas[0].rank,1);assert.ok(ideas[0].rankBasis.startsWith('2 brief wording matches'));
+});
+test('format-specific evidence tags support matching concepts without product-word overlap',async()=>{
+ const {c}=await fixture();
+ const evidence={id:'format-reference',kind:'live',evidenceType:'measured',permittedUse:true,url:'https://example.invalid/reference',provenance:'Synthetic format-tag fixture, not a live feed',tags:['checklist'],publishedAt:now};
+ const ideas=api.concepts(c,owner,[evidence],now);
+ assert.deepEqual(ideas.find(idea=>idea.id==='checklist').evidence.map(item=>item.id),['format-reference']);
+ assert.ok(ideas.filter(idea=>idea.id!=='checklist').every(idea=>idea.evidence.length===0));
 });
 test('server JSONB key ordering does not turn an acknowledged review into a false save failure',async()=>{
  const {c}=await fixture();const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().reverse().map(k=>[k,reorder(v[k])])):v;
@@ -68,12 +87,20 @@ test('review updates preserve unknown nested source, field and evidence metadata
 });
 test('native filming context retains reviewed constraints without raw source or invented timings',async()=>{
  const {c}=await fixture(),data=api.saveCampaign({brands:[{id:brandId}],adaptations:[]},c,owner),job=api.createCampaignScript(data,c.id,'show-and-tell',owner,now).data.adaptations[0];
- const context=api.templateContext(job);assert.equal(context.rows.length,9);assert.equal(context.rows.find(r=>r.key==='prohibited').value,c.fields.prohibited.value);assert.ok(job.adaptation.beats.every(b=>b.t===undefined));assert.equal(job.campaignSource.constraints.rights.origin,'source_quote');assert.equal('text' in job.campaignSource,false);
- assert.ok(api.templateContext({noteKind:'campaign_template',campaignSource:{sha256:c.source.sha256}}).notice.includes('Older template'));assert.equal(api.templateContext({noteKind:'other'}),null);
+ const context=api.templateContext(job);assert.equal(context.rows.length,9);assert.equal(context.campaignId,c.id);assert.equal(context.ideaId,'show-and-tell');assert.equal(context.rows.find(r=>r.key==='prohibited').value,c.fields.prohibited.value);assert.ok(job.adaptation.beats.every(b=>b.t===undefined));assert.equal(job.campaignSource.constraints.rights.origin,'source_quote');assert.equal('text' in job.campaignSource,false);
+ const legacy=api.templateContext({noteKind:'campaign_template',campaignSource:{sha256:c.source.sha256}});assert.ok(legacy.notice.includes('Older template'));assert.equal(legacy.campaignId,null);assert.equal(legacy.ideaId,null);assert.equal(api.templateContext({noteKind:'other'}),null);
 });
 
 test('authored, inferred and simulated inputs never qualify as measured live or historical evidence',()=>{
  const record={id:'fixture',kind:'live',permittedUse:true,url:'https://example.invalid/evidence',provenance:'Synthetic contract fixture',tags:['cup'],publishedAt:now};
  for(const evidenceType of ['authored','inferred','simulated',undefined])assert.deepEqual(api.eligibleEvidence([{...record,evidenceType}],now),[]);
  assert.equal(api.eligibleEvidence([{...record,evidenceType:'measured'}],now).length,1);
+});
+test('duplicate evidence identities cannot inflate concept evidence counts or ranking',async()=>{
+ const {c}=await fixture();
+ const record={id:'duplicate-source',kind:'live',evidenceType:'measured',permittedUse:true,url:'https://example.invalid/evidence',provenance:'Synthetic duplicate identity fixture',tags:['cup'],publishedAt:now};
+ assert.deepEqual(api.eligibleEvidence([record,structuredClone(record)],now),[]);
+ assert.equal(api.eligibleEvidence([{...record,id:'   '}],now).length,0);
+ const ideas=api.concepts(c,owner,[record,structuredClone(record)],now);
+ assert.ok(ideas.every(idea=>idea.evidence.length===0&&idea.rankBasis.includes('0 permitted evidence records')));
 });
