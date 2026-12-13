@@ -113,7 +113,9 @@ final class StudioNativeTests: XCTestCase {
     StudioMedia.cancelAll()
     do { _ = try await running.value; XCTFail("Cancelled export unexpectedly completed") } catch { }
     p = try await store.recover(owner, id)
-    XCTAssertNotEqual((p["exports"] as! [StudioJSON]).last?["status"] as? String, "done")
+    let cancelled = (p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(cancelled["status"] as? String, "interrupted")
+    XCTAssertEqual(cancelled["reason"] as? String, "Export interrupted. Source clips and prior exports are retained.")
     let takes = p["takes"] as! [StudioJSON]
     for t in takes { XCTAssertTrue(FileManager.default.fileExists(atPath: try store.mediaURL(owner, id, t["file"] as! String).path)) }
     try FileManager.default.removeItem(at: store.mediaURL(owner, id, takes[0]["file"] as! String)) // Explicit disposable-fixture loss.
