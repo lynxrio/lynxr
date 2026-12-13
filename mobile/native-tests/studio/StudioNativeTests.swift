@@ -1,5 +1,6 @@
 import XCTest
 import AVFoundation
+import UIKit
 
 final class StudioNativeTests: XCTestCase {
   let owner = "10000000-0000-4000-8000-000000000001"
@@ -161,6 +162,80 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertThrowsError(try store.recoverLocalOwner(other, owner))
     XCTAssertFalse(FileManager.default.fileExists(atPath: store.root.appendingPathComponent(other).path))
     XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+  }
+
+  func draft(_ p: StudioJSON) -> StudioJSON {
+    return ["version": 1, "id": UUID().uuidString, "ownerId": owner, "projectId": p["id"]!, "shotId": (p["shots"] as! [StudioJSON])[0]["id"]!, "baseRevision": p["revision"]!, "state": "pending", "fields": ["spoken": "Unsaved authored words", "visual": "", "onScreen": "Filming notes", "target": "-", "start": "0", "end": "3", "caption": "Bottom caption", "captionEnabled": true, "overlayText": "Top overlay"]]
+  }
+  func testEditorDraftRestartAcknowledgementAndRetention() throws {
+    let (store,p) = try setupProject(); let id = p["id"] as! String
+    let folder = try store.folder(owner,id); let manifest = folder.appendingPathComponent("manifest.json")
+    let before = try Data(contentsOf: manifest); let d = draft(p); let token = d["id"] as! String
+    try store.saveEditorDraft(owner,id,d)
+    let restarted = StudioStore(root: store.root); try restarted.setOwner(owner)
+    XCTAssertEqual((try restarted.readEditorDraft(owner,id)?["fields"] as? StudioJSON)?["target"] as? String,"-")
+    XCTAssertEqual(try Data(contentsOf: manifest),before)
+    XCTAssertFalse(try restarted.acknowledgeEditorDraft(owner,id,UUID().uuidString,0))
+    XCTAssertThrowsError(try restarted.acknowledgeEditorDraft(owner,id,token,1))
+    XCTAssertTrue(try restarted.acknowledgeEditorDraft(owner,id,token,0))
+    XCTAssertEqual(try restarted.readEditorDraft(owner,id)?["state"] as? String,"applied")
+    var pending = d; pending["id"] = UUID().uuidString
+    try restarted.saveEditorDraft(owner,id,pending)
+    let bytes = try Data(contentsOf: folder.appendingPathComponent("editor-draft.json"))
+    var current=try restarted.load(owner,id);current["futureField"]="preserved current project"
+    _=try restarted.save(owner,current,expected:current["revision"] as! Int)
+    let retainedManifestBefore=try Data(contentsOf:manifest)
+    XCTAssertTrue(try restarted.retainEditorDraft(owner,id,pending["id"] as! String))
+    XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("retained-drafts/\(pending["id"] as! String).json")),bytes)
+    XCTAssertEqual(try restarted.retainedEditorDrafts(owner,id).count,1)
+    XCTAssertEqual(try Data(contentsOf: manifest),retainedManifestBefore)
+    XCTAssertThrowsError(try restarted.acknowledgeEditorDraft(owner,id,pending["id"] as! String,0))
+    try restarted.setOwner(other); XCTAssertThrowsError(try restarted.readEditorDraft(owner,id)); XCTAssertThrowsError(try restarted.retainedEditorDrafts(owner,id))
+  }
+  func testDamagedDraftAndConflictingArchiveAreNeverReplaced() throws {
+    let (store,p) = try setupProject(); let id=p["id"] as! String; let folder=try store.folder(owner,id)
+    let d=draft(p);try store.saveEditorDraft(owner,id,d)
+    let archives=folder.appendingPathComponent("retained-drafts");try FileManager.default.createDirectory(at: archives,withIntermediateDirectories:true)
+    let conflict=archives.appendingPathComponent("\(d["id"] as! String).json");let bytes=Data("existing conflicting draft".utf8);try bytes.write(to:conflict)
+    XCTAssertThrowsError(try store.retainEditorDraft(owner,id,d["id"] as! String));XCTAssertEqual(try Data(contentsOf:conflict),bytes)
+    let journal=folder.appendingPathComponent("editor-draft.json");let damaged=Data("damaged draft".utf8);try damaged.write(to:journal)
+    XCTAssertThrowsError(try store.readEditorDraft(owner,id));XCTAssertThrowsError(try store.saveEditorDraft(owner,id,d));XCTAssertEqual(try Data(contentsOf:journal),damaged)
+    var wrong=d;wrong["ownerId"]=other;XCTAssertThrowsError(try store.saveEditorDraft(owner,id,wrong))
+  }
+  func testTopOverlayAndBottomCaptionAreBothRenderedAndSourcesRetained() async throws {
+    let (store,initial)=try setupProject();var p=initial;let id=p["id"] as! String
+    for shot in p["shots"] as! [StudioJSON] {p=try await take(store,p,shot["id"] as! String,"red")}
+    let takes=p["takes"] as! [StudioJSON]
+    let sourceBytes=try takes.map {try Data(contentsOf:store.mediaURL(owner,id,$0["file"] as! String))}
+    var shots=p["shots"] as! [StudioJSON];for i in shots.indices {shots[i]["overlayText"]="TOP AUTHORED TEXT";shots[i]["onScreen"]="NOT RENDERED FILMING NOTES"}
+    p["shots"]=shots;p=try store.save(owner,p,expected:p["revision"] as! Int)
+    p=try await StudioMedia.export(store,owner,id);let result=(p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(result["status"] as? String,"done")
+    let recipe=try JSONSerialization.jsonObject(with:Data(contentsOf:store.mediaURL(owner,id,"exports/\(result["id"] as! String).json"))) as! StudioJSON
+    XCTAssertEqual((recipe["clips"] as! [StudioJSON])[0]["overlayText"] as? String,"TOP AUTHORED TEXT")
+    let generator=AVAssetImageGenerator(asset:AVURLAsset(url:try store.mediaURL(owner,id,result["file"] as! String)));generator.appliesPreferredTrackTransform=true
+    let image=try generator.copyCGImage(at:CMTime(seconds:1,preferredTimescale:600),actualTime:nil)
+    let frame=XCTAttachment(image:UIImage(cgImage:image));frame.name="Native rendered top overlay and bottom caption";frame.lifetime = .keepAlways;add(frame)
+    let movie=XCTAttachment(contentsOfFile:try store.mediaURL(owner,id,result["file"] as! String));movie.name="SYNTHETIC-native-overlay-caption.mp4";movie.lifetime = .keepAlways;add(movie)
+    var pixels=[UInt8](repeating:0,count:1080*1920*4)
+    let context=CGContext(data:&pixels,width:1080,height:1920,bitsPerComponent:8,bytesPerRow:1080*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.draw(image,in:CGRect(x:0,y:0,width:1080,height:1920))
+    func red(_ y:Int)->Int {Int(pixels[(y*1080+80)*4])}
+    XCTAssertGreaterThan(red(960),180,"Untouched center retains synthetic red")
+    XCTAssertLessThan(red(200),red(960)*7/10,"Bottom caption panel is rendered")
+    XCTAssertLessThan(red(1500),red(960)*7/10,"Top overlay panel is rendered simultaneously")
+    func brightPixels(_ lower:Int,_ upper:Int)->Int {
+      var count=0
+      for y in lower..<upper {for x in 90..<990 {let offset=(y*1080+x)*4;if pixels[offset]>190 && pixels[offset+1]>190 && pixels[offset+2]>190 {count+=1}}}
+      return count
+    }
+    XCTAssertGreaterThan(brightPixels(150,530),100,"Bottom caption includes visible glyphs")
+    XCTAssertGreaterThan(brightPixels(1390,1770),100,"Upper overlay includes visible glyphs")
+    for (i,t) in takes.enumerated(){XCTAssertEqual(try Data(contentsOf:store.mediaURL(owner,id,t["file"] as! String)),sourceBytes[i])}
+    var invalid=p;shots[0]["overlayText"]=String(repeating:"😀",count:71);invalid["shots"]=shots
+    _=try store.save(owner,invalid,expected:p["revision"] as! Int)
+    do {_=try await StudioMedia.export(store,owner,id);XCTFail("Oversized overlay accepted")}catch{}
+    XCTAssertTrue(FileManager.default.fileExists(atPath:try store.mediaURL(owner,id,result["file"] as! String).path))
   }
 
 }

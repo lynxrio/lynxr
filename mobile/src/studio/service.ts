@@ -1,6 +1,7 @@
 import { studioNative } from '../../modules/lynxr-studio';
 import { handoffSession } from '../publishing';
 import type { Project } from './model';
+import type { EditorDraft } from './editing';
 let target: string | null = null;
 let initialized = false;
 let ready = Promise.resolve();
@@ -54,6 +55,14 @@ export function studioService(owner: string) {
       }),
     uri: (id: string, file: string) =>
       call<string>(() => studioNative!.uri(owner, id, file)),
+    readEditorDraft:(id:string)=>call<EditorDraft|null>(async()=>{
+      const raw=await studioNative!.readEditorDraft(owner,id);
+      return raw ? JSON.parse(raw) as EditorDraft : null;
+    }),
+    saveEditorDraft:(id:string,draft:EditorDraft)=>call<void>(()=>studioNative!.saveEditorDraft(owner,id,JSON.stringify(draft))),
+    acknowledgeEditorDraft:(id:string,token:string,revision:number)=>call<boolean>(()=>studioNative!.acknowledgeEditorDraft(owner,id,token,revision)),
+    retainEditorDraft:(id:string,token:string)=>call<boolean>(()=>studioNative!.retainEditorDraft(owner,id,token)),
+    retainedEditorDrafts:(id:string)=>call<EditorDraft[]>(async()=>JSON.parse(await studioNative!.retainedEditorDrafts(owner,id))),
     export: (id: string) =>
       call(async () => decode(await studioNative!.exportMovie(owner, id))),
     share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),

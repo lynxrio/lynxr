@@ -24,13 +24,14 @@ enum StudioMedia {
     return ["duration": duration, "width": Int(abs(rect.width).rounded()), "height": Int(abs(rect.height).rounded()), "hasAudio": !(try await asset.loadTracks(withMediaType: .audio)).isEmpty]
   }
 
-  private static func captionImage(_ text: String) throws -> CIImage {
+  private static func captionImage(_ text: String, upper: Bool = false) throws -> CIImage {
     guard let ctx = CGContext(data: nil, width: 1080, height: 1920, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw StudioError("Cannot prepare captions.") }
-    ctx.setFillColor(CGColor(red: 0.08, green: 0.07, blue: 0.17, alpha: 0.82)); ctx.fill(CGRect(x: 70, y: 150, width: 940, height: 380))
+    let y: CGFloat = upper ? 1390 : 150
+    ctx.setFillColor(CGColor(red: 0.08, green: 0.07, blue: 0.17, alpha: 0.82)); ctx.fill(CGRect(x: 70, y: y, width: 940, height: 380))
     let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica-Bold" as CFString, 44, nil), NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.99, green: 0.97, blue: 1, alpha: 1)]
     let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
-    let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 90, y: 170, width: 900, height: 340), transform: nil), nil)
+    let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 90, y: y + 20, width: 900, height: 340), transform: nil), nil)
     let visible = CTFrameGetVisibleStringRange(frame)
     guard visible.length == text.utf16.count else { throw StudioError("Caption does not fit. Shorten this shot's text before exporting.") }
     CTFrameDraw(frame, ctx)
@@ -63,8 +64,10 @@ enum StudioMedia {
       let end = (shot["trimEnd"] as? NSNumber)?.doubleValue ?? (info["duration"] as! Double)
       guard start.isFinite, end.isFinite, start >= 0, end - start >= 0.1, end <= (info["duration"] as! Double) + 0.001 else { throw StudioError("A trim is outside the source clip.") }
       let caption = shot["captionEnabled"] as? Bool == true ? shot["caption"] as? String ?? "" : ""
-      guard caption.count <= 280 else { throw StudioError("Shorten each manual caption to 280 characters or fewer.") }
-      clips.append(["shotId": shot["id"]!, "takeId": selected, "file": file, "start": start, "end": end, "caption": caption, "kind": take["kind"] ?? "camera"])
+      guard caption.utf16.count <= 280 else { throw StudioError("Shorten each manual caption to 280 characters or fewer.") }
+      let overlay = shot["overlayText"] as? String ?? ""
+      guard overlay.utf16.count <= 140 else { throw StudioError("Shorten each manual overlay to 140 characters or fewer.") }
+      clips.append(["overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": start, "end": end, "caption": caption, "kind": take["kind"] ?? "camera"])
     }
     let total = clips.reduce(0) { $0 + ($1["end"] as! Double) - ($1["start"] as! Double) }
     guard total > 0, total <= 600 else { throw StudioError("Export must be between 0 and 600 seconds.") }
@@ -72,7 +75,7 @@ enum StudioMedia {
     let exportID = UUID().uuidString
     let relative = "exports/\(exportID).mp4"; let destination = try store.mediaURL(owner, projectID, relative)
     try store.prepare(destination.deletingLastPathComponent())
-    let recipe: StudioJSON = ["version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "manual whole-shot windows; not speech aligned", "render": ["width": 1080, "height": 1920, "fps": 30]]
+    let recipe: StudioJSON = ["version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "manual whole-shot windows; not speech aligned", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
     try JSONSerialization.data(withJSONObject: recipe, options: [.sortedKeys]).write(to: try store.mediaURL(owner, projectID, "exports/\(exportID).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     var exports = p["exports"] as? [StudioJSON] ?? []
     exports.append(["id": exportID, "file": relative, "status": "running", "recipeRevision": p["revision"]!]); p["exports"] = exports
@@ -104,6 +107,10 @@ enum StudioMedia {
         if !caption.isEmpty {
           captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption)))
         }
+        let overlay = clip["overlayText"] as! String
+        if !overlay.isEmpty {
+          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(overlay, upper: true)))
+        }
         cursor = cursor + duration
       }
       let videoComposition = AVMutableVideoComposition(); videoComposition.instructions = instructions; videoComposition.renderSize = CGSize(width: 1080, height: 1920); videoComposition.frameDuration = CMTime(value: 1, timescale: 30)
@@ -119,8 +126,8 @@ enum StudioMedia {
         let windows = captions
         let overlay = AVVideoComposition(asset: asset, applyingCIFiltersWithHandler: { request in
           let time = request.compositionTime.seconds
-          let text = windows.first { time >= $0.0 && time < $0.1 }?.2
-          request.finish(with: text?.composited(over: request.sourceImage) ?? request.sourceImage, context: context)
+          let image = windows.filter { time >= $0.0 && time < $0.1 }.reduce(request.sourceImage) { $1.2.composited(over: $0) }
+          request.finish(with: image, context: context)
         })
         try await render(asset, overlay, destination, .mp4, exportID, epoch)
       }

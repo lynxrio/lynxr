@@ -98,6 +98,102 @@ final class StudioStore {
     try data.write(to: dir.appendingPathComponent("manifest.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     return value
   }
+  private func draftURL(_ owner: String, _ id: String) throws -> URL {
+    let url = try folder(owner, id).appendingPathComponent("editor-draft.json")
+    guard url.standardizedFileURL.path == url.resolvingSymlinksInPath().path else { throw StudioError("Linked editing drafts are not supported. Existing files retained.") }
+    return url
+  }
+  private func validateDraft(_ owner: String, _ id: String, _ draft: StudioJSON) throws {
+    guard draft["version"] as? Int == 1, draft["ownerId"] as? String == owner, draft["projectId"] as? String == id,
+          let token = draft["id"] as? String, let shot = draft["shotId"] as? String,
+          let revision = draft["baseRevision"] as? Int, revision >= 0,
+          ["pending", "applied", "retained"].contains(draft["state"] as? String ?? ""), let fields = draft["fields"] as? StudioJSON,
+          fields["captionEnabled"] is Bool else { throw StudioError("Saved editing draft is incompatible. Project and media retained.") }
+    try validID(token); try validID(shot)
+    if draft["state"] as? String == "applied" {
+      guard let applied = draft["appliedRevision"] as? Int, applied >= revision else { throw StudioError("Saved editing acknowledgement is incompatible. Draft retained.") }
+    }
+    let limits = ["spoken": 20000, "visual": 20000, "onScreen": 20000, "target": 32, "start": 32, "end": 32, "caption": 280, "overlayText": 140]
+    guard Set(fields.keys) == Set(limits.keys).union(["captionEnabled"]) else { throw StudioError("Saved editing draft fields are incompatible. Existing data retained.") }
+    for (name, limit) in limits {
+      guard let value = fields[name] as? String, value.utf16.count <= limit else { throw StudioError("Shorten the editing field before saving this draft.") }
+    }
+  }
+  func readEditorDraft(_ owner: String, _ id: String) throws -> StudioJSON? {
+    lock.lock(); defer { lock.unlock() }
+    _ = try load(owner, id)
+    let file = try draftURL(owner, id)
+    guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+    guard let bytes = try? Data(contentsOf: file), bytes.count <= 128000,
+          let value = try? JSONSerialization.jsonObject(with: bytes) as? StudioJSON else { throw StudioError("Saved editing draft is damaged. Project and media retained; no files were replaced.") }
+    try validateDraft(owner, id, value)
+    return value
+  }
+  private func writeEditorDraft(_ owner: String, _ id: String, _ draft: StudioJSON) throws {
+    let file = try draftURL(owner, id)
+    let previous = try readEditorDraft(owner, id) // Refuse to replace a damaged journal.
+    let bytes = try JSONSerialization.data(withJSONObject: draft, options: [.sortedKeys])
+    guard bytes.count <= 128000 else { throw StudioError("Editing draft is too large. Existing files retained.") }
+    try space(4 * 1024 * 1024)
+    if let previous = previous {
+      let backup = file.deletingLastPathComponent().appendingPathComponent("editor-draft.previous.json")
+      guard backup.standardizedFileURL.path == backup.resolvingSymlinksInPath().path else { throw StudioError("Linked draft backup refused. Existing files retained.") }
+      try JSONSerialization.data(withJSONObject: previous, options: [.sortedKeys]).write(to: backup, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+    try bytes.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+  }
+  func saveEditorDraft(_ owner: String, _ id: String, _ draft: StudioJSON) throws {
+    lock.lock(); defer { lock.unlock() }
+    try validateDraft(owner, id, draft)
+    guard draft["state"] as? String == "pending" else { throw StudioError("Only a pending edit can be journaled.") }
+    try writeEditorDraft(owner, id, draft)
+  }
+  func acknowledgeEditorDraft(_ owner: String, _ id: String, _ token: String, _ revision: Int) throws -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    guard var draft = try readEditorDraft(owner, id), draft["id"] as? String == token else { return false }
+    guard ["pending", "applied"].contains(draft["state"] as? String ?? ""), try load(owner, id)["revision"] as? Int == revision, revision >= (draft["baseRevision"] as! Int) else { throw StudioError("Project changed before draft acknowledgement. The editing draft was retained.") }
+    draft["state"] = "applied"; draft["appliedRevision"] = revision
+    try writeEditorDraft(owner, id, draft)
+    return true
+  }
+  private func retainedDraftFolder(_ owner: String, _ id: String) throws -> URL {
+    let folder = try self.folder(owner, id).appendingPathComponent("retained-drafts", isDirectory: true)
+    guard folder.standardizedFileURL.path == folder.resolvingSymlinksInPath().path else { throw StudioError("Linked retained drafts are not supported.") }
+    return folder
+  }
+  func retainEditorDraft(_ owner: String, _ id: String, _ token: String) throws -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    guard var draft = try readEditorDraft(owner, id), draft["id"] as? String == token else { return false }
+    guard draft["state"] as? String == "pending" else { throw StudioError("Only an unapplied draft can be retained for review.") }
+    let folder = try retainedDraftFolder(owner, id)
+    try prepare(folder)
+    let target = folder.appendingPathComponent(token + ".json")
+    guard target.standardizedFileURL.path == target.resolvingSymlinksInPath().path else { throw StudioError("Linked retained draft refused.") }
+    let original = try Data(contentsOf: draftURL(owner, id))
+    if FileManager.default.fileExists(atPath: target.path) {
+      guard try Data(contentsOf: target) == original else { throw StudioError("A different retained draft already uses this identity. No file was replaced.") }
+    } else { try original.write(to: target, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]) }
+    guard try Data(contentsOf: target) == original else { throw StudioError("Draft retention verification failed. Current journal retained.") }
+    draft["state"] = "retained"
+    try writeEditorDraft(owner, id, draft)
+    return true
+  }
+  func retainedEditorDrafts(_ owner: String, _ id: String) throws -> [StudioJSON] {
+    lock.lock(); defer { lock.unlock() }
+    _ = try load(owner, id)
+    let folder = try retainedDraftFolder(owner, id)
+    guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
+    let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]).filter { $0.pathExtension == "json" }
+    return try files.sorted { $0.lastPathComponent < $1.lastPathComponent }.map { file in
+      try validID(file.deletingPathExtension().lastPathComponent)
+      guard file.standardizedFileURL.path == file.resolvingSymlinksInPath().path,
+            let bytes = try? Data(contentsOf: file), bytes.count <= 128000,
+            let draft = try? JSONSerialization.jsonObject(with: bytes) as? StudioJSON,
+            draft["id"] as? String == file.deletingPathExtension().lastPathComponent else { throw StudioError("A retained draft cannot be read safely. Existing files retained.") }
+      try validateDraft(owner, id, draft)
+      return draft
+    }
+  }
   // Copies a verified previous development workspace; never modifies its files.
   func recoverLocalOwner(_ current: String, _ previous: String) throws -> Int {
     lock.lock(); defer { lock.unlock() }

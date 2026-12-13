@@ -11,6 +11,7 @@ export type Shot = {
   targetSeconds: number | null;
   caption: string;
   captionEnabled: boolean;
+  overlayText?: string;
   selectedTakeId: string | null;
   trimStart: number;
   trimEnd: number | null;

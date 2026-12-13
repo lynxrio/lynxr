@@ -166,4 +166,42 @@ final class CreatorJourneyTests: XCTestCase {
     evidence("14 Queued original survives native relaunch")
   }
 
+  func revealEditor(_ element: XCUIElement) {
+    for _ in 0..<14 {
+      if element.exists && element.frame.minY>80 && element.frame.maxY<app.frame.maxY-160 {return}
+      if element.exists && element.frame.minY<80 {app.swipeDown()} else {app.swipeUp()}
+    }
+    XCTAssertTrue(element.exists)
+  }
+  func test06EditorDraftRecoveryTrimOverlayAndExport() {
+    signIn();tap("Menu");tap("Creator projects");tap("project-16000000-0000-4000-8000-000000000016");tap("Edit clips")
+    let overlay=app.textViews["manual-overlay"]
+    revealEditor(overlay)
+    overlay.tap();overlay.typeText(String(repeating:XCUIKeyboardKey.delete.rawValue,count:(overlay.value as? String)?.count ?? 0));overlay.typeText("AUTHORED RECOVERED OVERLAY")
+    XCTAssertEqual(overlay.value as? String,"AUTHORED RECOVERED OVERLAY")
+    let saved=app.staticTexts.matching(NSPredicate(format:"label CONTAINS[c] %@","Local draft saved on this iPhone")).firstMatch
+    revealEditor(saved);XCTAssertTrue(saved.waitForExistence(timeout:20));evidence("15 Local editor draft before process restart")
+    app.terminate();app.launch();tap("Menu");tap("Creator projects");tap("project-16000000-0000-4000-8000-000000000016")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label CONTAINS[c] %@","Recovered unsaved local edits")).firstMatch.waitForExistence(timeout:20))
+    revealEditor(app.textViews["manual-overlay"])
+    XCTAssertEqual(app.textViews["manual-overlay"].value as? String,"AUTHORED RECOVERED OVERLAY")
+    evidence("16 Native editor restores unsaved text without replacing recordings")
+    revealEditor(app.buttons["Use full selected take"]);tap("Use full selected take")
+    revealEditor(app.buttons["Start later +0.25s"]);tap("Start later +0.25s");tap("End earlier −0.25s")
+    XCTAssertEqual(app.textFields["Trim start seconds"].value as? String,"0.25")
+    XCTAssertEqual(app.textFields["Trim end seconds"].value as? String,"2.75")
+    revealEditor(app.buttons["Save shot edits"]);tap("Save shot edits")
+    revealEditor(app.buttons["Preview take"].firstMatch);tap("Preview take")
+    revealEditor(app.buttons["9:16 center crop"]);tap("9:16 center crop")
+    revealEditor(app.otherElements["9:16 center crop framing preview"])
+    XCTAssertTrue(app.otherElements["9:16 center crop framing preview"].waitForExistence(timeout:20))
+    evidence("17 Native center crop framing preview")
+    tap("Review export")
+    let completed=app.staticTexts.matching(NSPredicate(format:"label BEGINSWITH %@","Export done ·"));let before=completed.count
+    tap("Export playable MP4")
+    let exported=XCTNSPredicateExpectation(predicate:NSPredicate {_,_ in completed.count>before&&self.app.buttons["Share finished video"].firstMatch.isEnabled},object:nil)
+    XCTAssertEqual(XCTWaiter.wait(for:[exported],timeout:120),.completed)
+    evidence("18 Native playable export after recovered edits")
+  }
+
 }

@@ -5,7 +5,11 @@ import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { PublishSheet } from '../../../src/PublishSheet';
 import { useSession } from '../../../src/auth';
-import { editShot, move, selected, trim } from '../../../src/studio/model';
+import { editShot, move, selected } from '../../../src/studio/model';
+import { applyShotDraft, clipTimeline, editorJournal, nudgeTrim, shotDraft } from '../../../src/studio/editing';
+import type { EditorDraft, ShotDraft } from '../../../src/studio/editing';
+import { randomUUID } from 'expo-crypto';
+import * as Clipboard from 'expo-clipboard';
 import type { Project, Shot } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
 import { Recorder } from '../../../src/studio/Recorder';
@@ -29,101 +33,151 @@ export default function Studio() {
   const [busy, setBusy] = useState(false);
   const [exporting,setExporting]=useState(false);
   const lock = useRef(false);
+  const activeOperation=useRef<symbol|null>(null);
   const alive = useRef(true);
   const [camera, setCamera] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [publishing, setPublishing] = useState<string | null>(null);
   const [free, setFree] = useState<number | null>(null);
-  const [draft, setDraft] = useState({
+  const [portraitPreview,setPortraitPreview]=useState(false);
+  const draftRef=useRef<EditorDraft|null>(null);
+  const [draftStatus,setDraftStatus]=useState<'idle'|'saving'|'saved'|'failed'>('idle');
+  const [draftIssue,setDraftIssue]=useState<string|null>(null);
+  const [recoveredDraft,setRecoveredDraft]=useState(false);
+  const [retainedDrafts,setRetainedDrafts]=useState<EditorDraft[]>([]);
+  const context=useRef({owner,id});context.current={owner,id};
+  const current=()=>alive.current&&context.current.owner===owner&&context.current.id===id;
+  const journal=useMemo(()=>editorJournal(d=>api.saveEditorDraft(id,d),(token,revision)=>api.acknowledgeEditorDraft(id,token,revision)),[api,id]);
+  const [draft, setDraft] = useState<ShotDraft>({
     spoken: '',
     visual: '',
     onScreen: '',
     target: '',
     caption: '',
     captionEnabled: false,
+    overlayText:'',
     start: '0',
     end: '',
   });
+  const timeline=useMemo(()=>p?clipTimeline(p):null,[p]);
   const shot = p?.shots[index];
   const take = p && shot ? selected(p, shot) : undefined;
+  const previewTake=p?.takes.find(t=>preview?.endsWith('/'+t.file));
+  const previewSelected=!!previewTake&&previewTake.id===shot?.selectedTakeId;
   const load = useCallback(async () => {
-    const data = await api.load(id);
-    if (alive.current) setProject(data);
-  }, [api, id]);
+    const flushed=await journal.flush().then(()=>true,()=>false);
+    const [project,saved]=await Promise.allSettled([api.load(id),api.readEditorDraft(id)]);
+    if(!alive.current||context.current.owner!==owner||context.current.id!==id)return;
+    if(project.status==='rejected')throw project.reason;
+    const data=project.value;
+    if(saved.status==='rejected') {
+      setMode('edit');
+      setDraftIssue(saved.reason instanceof Error?saved.reason.message:'Couldn’t read the local editing draft. Existing project and media retained.');
+    } else {
+      const pending=draftRef.current?.state==='pending'?draftRef.current:saved.value?.state==='pending'?saved.value:null;
+      if(pending) {
+        draftRef.current=pending;
+        setRecoveredDraft(true);
+        const at=data.shots.findIndex(s=>s.id===pending.shotId);
+        if(pending.ownerId!==owner||pending.projectId!==id||at<0||pending.baseRevision!==data.revision) {
+          setMode('edit');
+          setDraftIssue('The saved editing draft belongs to an older project revision. Your draft, project and all media are retained. Copy the retained edits before reviewing the current project.');
+        } else {
+          setIndex(at);setMode('edit');setDraft(pending.fields);setDraftStatus(flushed?'saved':'failed');setDraftIssue(null);
+        }
+      } else setDraftIssue(null);
+    }
+    setProject(data);
+    try {const retained=await api.retainedEditorDrafts(id);if(current())setRetainedDrafts(retained);}
+    catch {if(current())setError('Couldn’t list retained edits. Existing drafts remain on this iPhone.');}
+  }, [api,id,journal,owner]);
   useEffect(() => {
     alive.current = true;
-    void load().catch((e) => setError(e.message));
+    activeOperation.current=null;lock.current=false;setBusy(false);setError(null);setPreview(null);setCamera(false);setPublishing(null);
+    draftRef.current=null;setProject(null);setIndex(0);setDraftIssue(null);setDraftStatus('idle');setRecoveredDraft(false);setRetainedDrafts([]);
+    void load().catch((e) => {if(current())setError(e.message);});
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') void api.cancel();
-      else void load().catch((e) => setError(e.message));
+      if (s !== 'active') {void journal.flush().catch(()=>{});void api.cancel();}
+      else if(!lock.current)void load().catch((e) => {if(current())setError(e.message);});
     });
-    return () => {
-      alive.current = false;
-      sub.remove();
-      void api.cancel();
-    };
-  }, [api, load]);
+    return () => {alive.current=false;sub.remove();void api.cancel();};
+  }, [api,load,journal]);
   useEffect(() => {
-    if (!shot) return;
-    setDraft({
-      spoken: shot.spoken ?? '',
-      visual: shot.visual ?? '',
-      onScreen: shot.onScreen ?? '',
-      target: shot.targetSeconds?.toString() ?? '',
-      caption: shot.caption,
-      captionEnabled: shot.captionEnabled,
-      start: shot.trimStart.toString(),
-      end: shot.trimEnd?.toString() ?? take?.duration?.toString() ?? '',
-    });
-  }, [shot, take]);
+    if (!shot||!p||draftRef.current?.state==='pending'&&draftRef.current.shotId===shot.id)return;
+    setDraft(shotDraft(p,shot));
+  }, [shot,take,p]);
+  function updateDraft(patch:Partial<ShotDraft>) {
+    if(!p||!shot||busy||draftIssue)return;
+    const fields={...(draftRef.current?.state==='pending'&&draftRef.current.shotId===shot.id?draftRef.current.fields:draft),...patch};
+    const snapshot:EditorDraft={version:1,id:randomUUID(),ownerId:owner,projectId:id,shotId:shot.id,
+      baseRevision:draftRef.current?.state==='pending'?draftRef.current.baseRevision:p.revision,state:'pending',fields};
+    draftRef.current=snapshot;setDraft(fields);setDraftStatus('saving');
+    void journal.persist(snapshot).then(()=>{if(current()&&draftRef.current?.id===snapshot.id)setDraftStatus('saved');})
+      .catch(()=>{if(current()&&draftRef.current?.id===snapshot.id){setDraftStatus('failed');setError('Couldn’t save the local editing draft. Keep this view open and copy your edits. Existing project and media are retained.');}});
+  }
   async function perform(run: () => Promise<void>) {
     if (lock.current) return;
+    const operation=Symbol();activeOperation.current=operation;
     lock.current = true;
     setBusy(true);
     setError(null);
     try {
       await run();
     } catch (e) {
-      if (alive.current)
+      if (current())
         setError(
           e instanceof Error
             ? e.message
             : 'Couldn’t complete the studio operation.',
         );
     } finally {
-      lock.current = false;
-      if (alive.current) setBusy(false);
+      if(activeOperation.current===operation){
+        activeOperation.current=null;lock.current=false;
+        if(current())setBusy(false);
+      }
     }
   }
   async function save(next: Project) {
     // Viewing a project must not churn its revision or overwrite a recording manifest.
     if (p && JSON.stringify(next) === JSON.stringify(p)) return p;
     const saved = await api.save(next);
-    if (alive.current) setProject(saved);
+    if (current()) setProject(saved);
     return saved;
   }
   async function saveDraft() {
     if (!p || !shot) throw new Error('Project is not open.');
-    const target = draft.target.trim() ? Number(draft.target) : null;
-    if (
-      target !== null &&
-      (!Number.isFinite(target) || target <= 0 || target > 180)
-    )
-      throw new Error(
-        'Target duration must be blank or between 0 and 180 seconds.',
-      );
-    let next = editShot(p, shot.id, {
-      spoken: draft.spoken === '' && shot.spoken === null ? null : draft.spoken,
-      visual: draft.visual === '' && shot.visual === null ? null : draft.visual,
-      onScreen:
-        draft.onScreen === '' && shot.onScreen === null ? null : draft.onScreen,
-      targetSeconds: target,
-      caption: draft.caption,
-      captionEnabled: draft.captionEnabled,
-    });
-    if (take)
-      next = trim(next, shot.id, Number(draft.start), Number(draft.end));
-    return save(next);
+    if(draftIssue)throw new Error(draftIssue);
+    const pending=draftRef.current;
+    if(pending && (pending.baseRevision!==p.revision||pending.shotId!==shot.id)){setDraftIssue('Project changed. Your local editing draft is retained for review.');throw Error('Project changed. Your local editing draft is retained for review.');}
+    const next=applyShotDraft(p,shot,draft);
+    await journal.flush();
+    const saved=await save(next);
+    if(pending) {
+      try {
+        if(!await journal.acknowledge(pending.id,saved.revision)||draftRef.current?.id!==pending.id)
+          throw Error('A newer local draft remains. Your saved project and draft are retained for review.');
+      } catch(e) {
+        if(current())setDraftIssue(e instanceof Error?e.message:'Draft acknowledgement failed. Your project and edits are retained.');
+        throw e;
+      }
+      draftRef.current=null;
+      if(current()){setDraftStatus('idle');setRecoveredDraft(false);setDraft(shotDraft(saved,saved.shots.find(s=>s.id===shot.id)!));}
+    }
+    return saved;
+  }
+  async function retainDraft() {
+    const pending=draftRef.current;
+    if(!p||!shot||!pending)return;
+    await journal.flush();
+    if(!await api.retainEditorDraft(id,pending.id))throw Error('The local draft changed. Reopen the project before reviewing it.');
+    if(!current())return;
+    draftRef.current=null;setDraftIssue(null);setDraftStatus('idle');setRecoveredDraft(false);
+    setDraft(shotDraft(p,shot));
+    const retained=await api.retainedEditorDrafts(id);if(current())setRetainedDrafts(retained);
+  }
+  function quickTrim(boundary:'start'|'end',delta:number) {
+    try {if(take?.duration)updateDraft(nudgeTrim(draft,take.duration,boundary,delta));}
+    catch(e) {setError(e instanceof Error?e.message:'Check the trim boundaries.');}
   }
   async function navigate(delta: number) {
     await saveDraft();
@@ -178,7 +232,7 @@ export default function Studio() {
         onPress={() => {
           if (busy) return;
           void perform(async () => {
-            if (p) await saveDraft();
+            if (p&&(!draftIssue||draftStatus==='failed')) await saveDraft();
             router.replace('/projects');
           });
         }}
@@ -244,6 +298,20 @@ export default function Studio() {
                   style={{ minWidth: 44, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: color.panel, opacity: index === p.shots.length - 1 ? 0.3 : 1 }}
                 ><Text style={{ color: color.ink, fontSize: 26 }}>›</Text></Pressable>
               </View>
+              {draftStatus!=='idle' && <Text accessibilityLiveRegion="polite" style={draftStatus==='failed'?styles.error:styles.dim}>
+                {draftStatus==='saving'?'Saving local draft…':draftStatus==='saved'?'Local draft saved on this iPhone':'Local draft save failed — keep this view open'}
+              </Text>}
+              {recoveredDraft&&<Text style={styles.dim}>Recovered unsaved local edits. Save shot edits to apply them to the project.</Text>}
+              {(!!draftIssue||draftStatus==='failed')&&<View style={styles.card}><ErrorText message={draftIssue}/>
+                {draftRef.current&&<Button secondary label="Copy retained edits" onPress={()=>{void Clipboard.setStringAsync(JSON.stringify(draftRef.current?.fields,null,2)).catch(()=>setError('Couldn’t copy the retained draft. It remains on this iPhone.'));}}/>}
+                {!!draftIssue&&draftRef.current&&<Button secondary label="Keep current project and retain draft" disabled={busy} onPress={()=>void perform(retainDraft)}/>}
+              </View>}
+              {retainedDrafts.length>0&&<View style={styles.card}><Text style={styles.h2}>Retained edits · {retainedDrafts.length}</Text><Text style={styles.dim}>These edits were kept separately and have not been applied.</Text>
+                {retainedDrafts.map((entry,i)=><Button key={entry.id} secondary label={`Copy retained draft ${i+1}`} onPress={()=>void Clipboard.setStringAsync(JSON.stringify(entry.fields,null,2)).catch(()=>setError('Couldn’t copy these retained edits. The original remains on this iPhone.'))}/>)}</View>}
+              {mode==='edit'&&<View style={styles.card}><Text style={styles.h2}>Clip overview</Text>
+                <Text style={styles.dim}>{timeline!.total===null?'Some clips still need a playable take':`${timeline!.total!.toFixed(2)}s assembled`}</Text>
+                {timeline!.clips.map((clip,i)=><Button key={clip.id} secondary compact label={`${i===index?'✓ ':''}Clip ${i+1}: ${clip.label} · ${clip.duration===null?'take required':clip.duration.toFixed(2)+'s'}`}
+                  disabled={busy||i===index} onPress={()=>void perform(async()=>{await saveDraft();setIndex(i);setPreview(null);})}/>)}</View>}
               <Text style={styles.h2}>{shot.label}</Text>
               <Text style={styles.mono}>
                 Script timing ·{' '}
@@ -255,36 +323,40 @@ export default function Studio() {
                 <View style={styles.card}>
                   <Text style={styles.kicker}>Spoken words</Text>
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Spoken words"
                     multiline
                     style={styles.input}
                     value={draft.spoken}
-                    onChangeText={(v) => setDraft({ ...draft, spoken: v })}
+                    onChangeText={(v) => updateDraft({ spoken: v })}
                     placeholder="Add your spoken words"
                   />
                   <Text style={styles.kicker}>Filming notes</Text>
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Filming directions"
                     multiline
                     style={styles.input}
                     value={draft.visual}
-                    onChangeText={(v) => setDraft({ ...draft, visual: v })}
+                    onChangeText={(v) => updateDraft({ visual: v })}
                     placeholder="What should happen in this shot?"
                   />
-                  <Text style={styles.kicker}>On-screen text</Text>
+                  <Text style={styles.kicker}>Filming text suggestion · not rendered</Text>
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="On-screen text"
                     multiline
                     style={styles.input}
                     value={draft.onScreen}
-                    onChangeText={(v) => setDraft({ ...draft, onScreen: v })}
+                    onChangeText={(v) => updateDraft({ onScreen: v })}
                   />
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Target seconds"
                     style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.target}
-                    onChangeText={(v) => setDraft({ ...draft, target: v })}
+                    onChangeText={(v) => updateDraft({ target: v })}
                     placeholder="Target length in seconds (optional)"
                   />
                   {__DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && (
@@ -311,41 +383,52 @@ export default function Studio() {
                 <View style={styles.card}>
                   <Text style={styles.dim}>
                     Trim the selected take in seconds. Output is center-cropped
-                    to 9:16. Preview shows the source clip; exported playback
+                    to 9:16. Choose source or 9:16 framing; exported playback
                     reflects trims and order.
                   </Text>
+                  <Text style={styles.kicker}>Quick trim · 0.25 second steps</Text>
+                  <View style={styles.bar}><Button compact secondary label="Start earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',-0.25)}/><Button compact secondary label="Start later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',0.25)}/></View>
+                  <View style={styles.bar}><Button compact secondary label="End earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',-0.25)}/><Button compact secondary label="End later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',0.25)}/></View>
+                  <Button compact secondary label="Use full selected take" disabled={busy||!take?.duration||!!draftIssue} onPress={()=>updateDraft({start:'0',end:String(take!.duration)})}/>
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Trim start seconds"
                     style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.start}
-                    onChangeText={(v) => setDraft({ ...draft, start: v })}
+                    onChangeText={(v) => updateDraft({ start: v })}
                   />
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Trim end seconds"
                     style={[styles.input, styles.mono]}
                     keyboardType="decimal-pad"
                     value={draft.end}
-                    onChangeText={(v) => setDraft({ ...draft, end: v })}
+                    onChangeText={(v) => updateDraft({ end: v })}
                   />
                   <Text style={styles.kicker}>
                     Manual whole-shot caption (not speech aligned)
                   </Text>
                   <TextInput
+                    editable={!busy&&!draftIssue}
                     accessibilityLabel="Manual caption"
                     multiline
                     maxLength={280}
                     style={styles.input}
                     value={draft.caption}
-                    onChangeText={(v) => setDraft({ ...draft, caption: v })}
+                    onChangeText={(v) => updateDraft({ caption: v })}
                   />
                   <Switch
+                    disabled={busy||!!draftIssue}
                     accessibilityLabel="Include manual caption"
                     value={draft.captionEnabled}
                     onValueChange={(v) =>
-                      setDraft({ ...draft, captionEnabled: v })
+                      updateDraft({ captionEnabled: v })
                     }
                   />
+                  <Text style={styles.kicker}>Manual top text overlay · rendered in MP4</Text>
+                  <TextInput editable={!busy&&!draftIssue} testID="manual-overlay" accessibilityLabel="Manual top text overlay" multiline style={styles.input} value={draft.overlayText} onChangeText={overlayText=>updateDraft({overlayText})} placeholder="Optional top text, up to 140 characters"/>
+                  <Text style={styles.dim}>Captions and top text span the whole trimmed clip. Filming directions remain notes.</Text>
                   <View style={styles.bar}>
                     <Button
                       secondary
@@ -384,7 +467,7 @@ export default function Studio() {
                   })
                 }
               />
-              <Text style={styles.dim}>Changes save when switching shots, stages or returning to projects. Save before leaving the app.</Text>
+              <Text style={styles.dim}>Drafts are saved locally while editing. Save shot edits applies them to this project. Switching shots or stages also applies valid edits.</Text>
               <Text style={styles.h2}>
                 Takes · {p.takes.filter((t) => t.shotId === shot.id).length}
               </Text>
@@ -477,9 +560,10 @@ export default function Studio() {
                         disabled={busy}
                         onPress={() =>
                           void perform(async () => {
+                            const next=await saveDraft();
                             await save({
-                              ...p,
-                              takes: p.takes.map((x) =>
+                              ...next,
+                              takes: next.takes.map((x) =>
                                 x.id === t.id ? { ...x, state: 'ready' } : x,
                               ),
                             });
@@ -489,9 +573,11 @@ export default function Studio() {
                     )}
                   </View>
                 ))}
-              {preview && (
-                <Preview key={preview} uri={preview} start={shot.trimStart} />
-              )}
+              {preview && <>
+                <View style={styles.bar}><Button compact secondary label="Source framing" disabled={!portraitPreview} onPress={()=>setPortraitPreview(false)}/><Button compact secondary label="9:16 center crop" disabled={portraitPreview} onPress={()=>setPortraitPreview(true)}/></View>
+                <Text style={styles.dim}>Framing preview only. The selected take uses its saved trim; other takes play in full. Manual captions and overlays appear in finished MP4 playback.</Text>
+                <Preview key={preview} uri={preview} start={previewSelected?shot.trimStart:0} end={previewSelected?shot.trimEnd??take?.duration??undefined:previewTake?.duration??undefined} portrait={portraitPreview}/>
+              </>}
             </>
           )}
           {mode === 'export' && (
@@ -500,7 +586,7 @@ export default function Studio() {
               <Text style={styles.dim}>
                 Each shot needs a playable selected take with audio. Manual
                 captions span each trimmed clip; correct them before exporting.
-                No automatic transcription, alignment or dead-air removal.
+                Top overlays also span the trimmed clip. No automatic transcription, alignment or dead-air removal.
               </Text>
               {p.shots.map((s, i) => (
                 <Text key={s.id} style={styles.body}>

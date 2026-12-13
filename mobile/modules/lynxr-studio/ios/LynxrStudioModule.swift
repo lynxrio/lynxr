@@ -18,6 +18,19 @@ public final class LynxrStudioModule: Module {
       return try self.json(StudioStore.shared.save(owner, value, expected: expected))
     }
     AsyncFunction("uri") { (owner: String, id: String, file: String) in try StudioStore.shared.mediaURL(owner, id, file).absoluteString }
+    AsyncFunction("readEditorDraft") { (owner: String, id: String) -> String? in
+      guard let value = try StudioStore.shared.readEditorDraft(owner, id) else { return nil }
+      return try self.json(value)
+    }
+    AsyncFunction("saveEditorDraft") { (owner: String, id: String, raw: String) in
+      guard raw.utf8.count <= 128000, let value = try JSONSerialization.jsonObject(with: Data(raw.utf8)) as? StudioJSON else { throw StudioError("Invalid editing draft.") }
+      try StudioStore.shared.saveEditorDraft(owner, id, value)
+    }
+    AsyncFunction("acknowledgeEditorDraft") { (owner: String, id: String, token: String, revision: Int) in
+      try StudioStore.shared.acknowledgeEditorDraft(owner, id, token, revision)
+    }
+    AsyncFunction("retainEditorDraft") { (owner: String, id: String, token: String) in try StudioStore.shared.retainEditorDraft(owner, id, token) }
+    AsyncFunction("retainedEditorDrafts") { (owner: String, id: String) in try self.json(StudioStore.shared.retainedEditorDrafts(owner, id)) }
     AsyncFunction("exportMovie") { (owner: String, id: String) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id)) }
     AsyncFunction("shareVideo") { (owner: String, id: String, exportID: String) async throws -> String in
       try await StudioHandoff.shared.share(owner, id, exportID)

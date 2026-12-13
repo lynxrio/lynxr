@@ -1,0 +1,42 @@
+{
+  "kind": "synthetic-native-editor-acceptance",
+  "date": "2026-12-13",
+  "nativeTests": {
+    "passed": 11,
+    "result": "mobile/.build/editor-native-evidence.xcresult"
+  },
+  "simulatorRecovery": {
+    "passed": true,
+    "seconds": 91.324,
+    "result": "mobile/.build/editor-ui-recovery-id.xcresult"
+  },
+  "typescriptTests": 98,
+  "sharedParityTests": 37,
+  "pythonRevisionTests": 8,
+  "productionDatabaseChanged": false,
+  "physicalIphoneUpdated": false,
+  "media": {
+    "path": "mobile/.build/SYNTHETIC-native-overlay-caption.mp4",
+    "sha256": "4f4ffc8a4af96e83987e3a02c4c3525352e6b497f7eb654b33aaa89fdf0ab05a",
+    "width": 1080,
+    "height": 1920,
+    "seconds": 9,
+    "bytes": 333739,
+    "codecs": [
+      "h264",
+      "aac"
+    ]
+  },
+  "screenshots": {
+    "docs/revamp/screenshots/native-editor-recovered.png": "93354862e47ca3cc0b825d7d88b07af9c3b692b59e427126fbbd8a4b19623e2e",
+    "docs/revamp/screenshots/native-editor-draft.png": "11fc2358e94488c2869cf3bf804af148ccf9ad608555e635f0b70a42daecd90a",
+    "docs/revamp/screenshots/native-editor-framing.png": "e99b7b21db75ad7fb11a94aa568d06265e43af664b5da5393596935654493f18",
+    "docs/revamp/screenshots/native-editor-export.png": "6d62dc7063a8468b4e7e70b036cec4c3138c44d56918f59cb66e728d16112064",
+    "docs/revamp/screenshots/native-rendered-overlay-caption.png": "dab301a356ed2ceaffb97f5923cc0bb75397848d97e68b74ea50dd8373181a03"
+  },
+  "existingJourneyRegression": {
+    "passed": true,
+    "seconds": 48.956,
+    "result": "mobile/.build/editor-existing-export.xcresult"
+  }
+}

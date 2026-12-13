@@ -356,23 +356,23 @@
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "47ae686cce9eb35782ea0ec5bbf006d4a34eb92ab848bdca46e1d4deaa878b6b",
+      "sha256": "7d261a850ec31875482c851f4f57ddb8456aa255d2269a4da0c345176dae6954",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "busy"
+          "anchor": "Saving local draft",
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced."
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "<ErrorText"
+          "anchor": "Copy retained edits",
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately."
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "No automatic"
+          "anchor": "take required",
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
-          "anchor": "No automatic"
+          "anchor": "No automatic",
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable."
         }
       }
     },
