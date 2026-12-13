@@ -10,6 +10,7 @@
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   const copy=v=>JSON.parse(JSON.stringify(v));
+  const normalizePhrase=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const identity=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v);
   const text=(v,max)=>{if(typeof v!=='string'||v.length>max)throw Error('The brief contains an unsupported or oversized text field.');return v;};
   function sourceText(value){
@@ -148,9 +149,9 @@
     if(Array.isArray(document.trash)&&document.trash.some(a=>a?.id===id))throw Error('This template is in Trash. Restore it instead of creating a duplicate.');
     const hook='Here’s '+f.product.value+' from '+f.brand.value+'.';
     const beats=[{say:hook,do:idea.direction,show:f.product.value},{say:f.mandatory.value||'Let’s take a closer look.',do:'Show only visible details you can demonstrate. Review the brief’s deliverables and approval requirements.',show:''},{say:'What would you like to know about '+f.product.value+'?',do:'Finish on a clear product shot.',show:''}];
-    const scriptText=JSON.stringify({hook,beats}).toLowerCase();
-    const forbidden=f.prohibited.value.split(/[;,\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
-    if(forbidden.some(phrase=>scriptText.includes(phrase)))throw Error('Mandatory text or product wording conflicts with a prohibited phrase. Review the brief before creating a script.');
+    const scriptText=normalizePhrase(JSON.stringify({hook,beats}));
+    const forbidden=f.prohibited.value.split(/[;,\n]+/).map(normalizePhrase).filter(Boolean);
+    if(forbidden.some(phrase=>(' '+scriptText+' ').includes(' '+phrase+' ')))throw Error('Mandatory text or product wording conflicts with a prohibited phrase. Review the brief before creating a script.');
     const job={id,brandId:campaign.brandId,brandName:f.brand.value,title:'Template — '+idea.title,status:'done',addedAt:now,noteKind:'campaign_template',format:{name:'Authored campaign template · not AI generated'},adaptation:{delivery:'spoken',hook,beats,cta:beats[2].say,caption:''},campaignSource:{version:1,campaignId,ideaId,sha256:campaign.source.sha256,sourceKind:campaign.source.kind,kind:'creator_confirmed_template',missing:Object.keys(fields).filter(k=>!f[k].value.trim()),disclosure:idea.disclosure,constraints:Object.fromEntries(Object.keys(fields).map(k=>[k,{value:f[k].value,origin:f[k].origin}]))}};
     const next=copy(document);next.adaptations=[...adaptations,job];return {data:next,id,created:true};
   }

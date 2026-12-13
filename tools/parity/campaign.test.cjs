@@ -55,6 +55,13 @@ test('comma-separated prohibited claims are checked individually before template
  const conflict=structuredClone(c);conflict.fields.prohibited.value='Reuse the cup, guaranteed income';
  assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),c.id,'show-and-tell',owner,now),/prohibited phrase/);
 });
+test('prohibited terms match whole words without rejecting safe substrings',async()=>{
+ const {c}=await fixture(),data={brands:[{id:brandId}],adaptations:[]};
+ const safe=structuredClone(c);safe.fields.product.value='Secure Cup';safe.fields.prohibited.value='cure';
+ assert.equal(api.createCampaignScript(api.saveCampaign(data,safe,owner),safe.id,'show-and-tell',owner,now).created,true);
+ const conflict=structuredClone(c);conflict.fields.product.value='Cure';conflict.fields.prohibited.value='cure';
+ assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),conflict.id,'show-and-tell',owner,now),/prohibited phrase/);
+});
 test('concept order responds to reviewed brief wording with disclosed deterministic relevance',async()=>{
  const {c}=await fixture();c.fields.deliverables.value='A behind the scenes preparation video';const ideas=api.concepts(c,owner,[],now);assert.equal(ideas[0].id,'behind-scenes');assert.equal(ideas[0].rank,1);assert.ok(ideas[0].rankBasis.startsWith('2 brief wording matches'));
 });
