@@ -9,7 +9,12 @@ import { useCloudDocument } from '../../src/use-cloud-document';
 import { Back,Button,ErrorText,Field,LoadingCard,Screen,styles,Text } from '../../src/ui';
 
 export default function Brands() {
-  const owner=useSession()!.user.id,router=useRouter();
+  const owner=useSession()!.user.id;
+  return <BrandWorkspace key={owner} owner={owner}/>;
+}
+
+function BrandWorkspace({owner}:{owner:string}) {
+  const router=useRouter();
   const cloud=useCloudDocument(owner),library=useLibrary();
   const [edit,setEdit]=useState<{id:string;create:boolean;expected:string|null;fields:BrandFields}|null>(null);
   const [saved,setSaved]=useState(false);

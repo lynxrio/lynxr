@@ -16,6 +16,14 @@ test('creator request form remounts on owner changes to discard prior request an
   const screen = readFileSync(new URL('../app/(creator)/create.tsx', import.meta.url), 'utf8');
   assert.match(screen, /return <CreatorRequest key=\{owner\} owner=\{owner\}\/>/);
 });
+test('brand editor remounts on owner changes to discard another account’s edit draft', () => {
+  const screen = readFileSync(new URL('../app/(creator)/brands.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /return <BrandWorkspace key=\{owner\} owner=\{owner\}\/>/);
+});
+test('cloud script editor identity includes owner and script IDs', () => {
+  const screen = readFileSync(new URL('../app/(creator)/scripts/[id].tsx', import.meta.url), 'utf8');
+  assert.match(screen, /<CloudScriptEditor key=\{session\.user\.id\+job\.id\}/);
+});
 test('unavailable mobile contract does not hide the owner-scoped desktop library', async () => {
   const read = libraryReader(async () => legacy, async () => { throw new Error('RPC not deployed'); });
   const data = await read();

@@ -65,6 +65,14 @@ test('account switch during cloud read is rejected before any write or payload d
   f.controls.afterRead=async()=>{await f.signin(b);};
   await assert.rejects(f.api.read(),/account changed/);assert.equal(f.controls.writes,0);
 });
+test('script editor mutation is rejected if the owner changes before the conditional write',async()=>{
+  const f=fixture();await f.signin();
+  f.row!.data.adaptations=[{id:'script',status:'done',brandId:'brand',adaptation:{hook:'Original',beats:[{say:'Line'}]}}];
+  const original=structuredClone(f.row!.data.adaptations);
+  f.controls.afterRead=async()=>{await f.signin(b);};
+  await assert.rejects(f.api.update({kind:'script',id:'script',adaptation:{hook:'Changed'}},f.row!.updated_at),/account changed/);
+  assert.equal(f.controls.writes,0);assert.deepEqual(f.row!.data.adaptations,original);
+});
 test('entitlements share web RPCs and reject incompatible data instead of assuming a free plan',async()=>{
   const f=fixture();await f.signin();const data=await f.api.entitlements();
   assert.equal(data.allowance.plan,'pro');assert.equal(data.plan.plans.pro.granted,150);
@@ -133,4 +141,11 @@ test('campaign save and once-only template use the same owner revision contract'
 test('account change during campaign read retains the form and sends no write',async()=>{
  const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();f.controls.afterRead=async()=>{await f.signin(b);};
  await assert.rejects(f.api.campaignSave(campaign,f.row!.updated_at),/account changed/);assert.equal(f.controls.writes,0);
+});
+test('campaign template mutation is rejected if the owner changes before the conditional write',async()=>{
+ const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();
+ const saved=await f.api.campaignSave(campaign,f.row!.updated_at),before=structuredClone(f.row!.data);
+ f.controls.afterRead=async()=>{await f.signin(b);};
+ await assert.rejects(f.api.campaignScript(campaign.id,'show-and-tell',saved.updated_at),/account changed/);
+ assert.equal(f.controls.writes,1);assert.deepEqual(f.row!.data,before);
 });
