@@ -1,3 +1,4 @@
+import {originalScript} from '../../shared/product';
 import { entries, hasWork, scriptTitle, type Adaptation, type CreatorData } from './contracts';
 import { ownedBrands, type Snapshot } from './jobs';
 
@@ -10,8 +11,17 @@ export function workspace(data: CreatorData | undefined, requestedMode: LibraryM
   // Same automatic default as creator.js:libMode(). Original-only owners must
   // not land on a false empty brand view.
   const mode = requestedMode ?? (brands.length ? 'brand' : 'all');
-  const jobs = [...entries(data)].sort((a, b) =>
+  let jobs = [...entries(data)].sort((a, b) =>
     (b.addedAt || '').localeCompare(a.addedAt || '') || a.id.localeCompare(b.id));
+  if(mode==='original') {
+    const seen=new Set<string>();
+    jobs=jobs.flatMap(job=>{
+      const value=job.brandId?originalScript(job):job;
+      if(!value)return [];
+      const key=value.libraryId||value.sourceUrl||value.id;
+      if(seen.has(key))return [];seen.add(key);return [value];
+    });
+  }
   const needle = query.trim().normalize('NFKC').toLowerCase();
   const visible = jobs.filter(job => (!brandId || job.brandId === brandId) &&
     (mode !== 'original' || !job.brandId) && (mode !== 'brand' || !!job.brandId) &&

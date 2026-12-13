@@ -1,3 +1,4 @@
+import {RecordScriptButton} from '../../src/studio/RecordScriptButton';
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Image, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -8,7 +9,7 @@ import { brandDisplay, scriptDisplay } from '../../src/script-display';
 import { workspace, type LibraryMode } from '../../src/workspace';
 import { desktop } from '../../src/theme';
 import { videoUrl } from '../../src/video-url';
-import { color, ErrorText, Field, Icon, useReducedMotion, Screen, styles, Text, Wordmark } from '../../src/ui';
+import { color, ErrorText, Field, Icon, LoadingCard, useReducedMotion, Screen, styles, Text, Wordmark } from '../../src/ui';
 
 export default function Home() {
   const router = useRouter();
@@ -73,16 +74,19 @@ export default function Home() {
       <Field accessibilityLabel="Search library" clearButtonMode="while-editing" placeholder="Search scripts, brands, formats…" value={query} onChangeText={setQuery} returnKeyType="search" />
       <ErrorText message={error} />
       {data?.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your saved library is available. Generation and additional scripts couldn’t refresh; try again.</Text>}
-      {!view.groups.length && !error && <View style={[styles.card, { paddingVertical: 28 }]}><Text style={styles.h2}>{!data ? 'Opening your library…' : query ? 'No matching scripts' : 'No scripts yet'}</Text><Text style={styles.dim}>{query ? 'Try another title, brand or source link.' : 'Paste a video link below to get started.'}</Text></View>}
+      {!data&&loading&&<LoadingCard label="Loading your brands and scripts…"/>}
+      {!loading && !view.groups.length && !error && <View style={[styles.card, { paddingVertical: 28 }]}><Text style={styles.h2}>{!data ? 'Opening your library…' : query ? 'No matching scripts' : 'No scripts yet'}</Text><Text style={styles.dim}>{query ? 'Try another title, brand or source link.' : 'Paste a video link below to get started.'}</Text></View>}
       {view.groups.map(group => <View key={group.id} style={{ gap: 10, paddingTop: 4, paddingBottom: 12 }}>
         <View style={[styles.bar, { paddingHorizontal: 6 }]}><Text style={[styles.h2, { flex: 1, fontSize: 16, fontWeight: '700' }]}>{view.mode === 'brand' ? brandDisplay({ id: group.id, name: group.title }) : scriptDisplay(group.jobs[0], group.title).title}</Text><Text style={styles.mono}>{group.ready} ready{group.writing ? ` · ${group.writing} writing` : ''}</Text></View>
         {!group.jobs.length && <View style={[styles.card, { borderRadius: desktop.scriptRadius }]}><Text style={styles.dim}>No scripts for this brand yet.</Text></View>}
         {group.jobs.map(job => {
           const display = scriptDisplay(job, scriptTitle(job, data));
-          return <Pressable key={job.id} testID={`script-${job.id}`} accessibilityRole="button" accessibilityLabel={`${display.title}, ${display.example ? 'Example script' : statusLabel(job)}`} onPress={() => router.push({ pathname: '/scripts/[id]', params: { id: job.id } })}
+          return <View key={job.id} style={{gap:8}}><Pressable testID={`script-${job.id}`} accessibilityRole="button" accessibilityLabel={`${display.title}, ${display.example ? 'Example script' : statusLabel(job)}`} onPress={() => router.push({ pathname: '/scripts/[id]', params: { id: job.id, original: job.recordingVersion==='original'?'1':undefined } })}
             style={({ pressed }) => [styles.card, { borderRadius: desktop.scriptRadius, minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.8 : 1 }]}>
             <View style={{ flex: 1, gap: 7 }}><Text style={[styles.body, { fontWeight: '600' }]}>{view.mode === 'brand' ? display.title : job.brandId ? brandDisplay({ id: job.brandId, name: job.brandName || view.brands.find(b => b.id === job.brandId)?.name || 'Brand script' }) : 'Original script'}</Text><Text style={styles.pillText}>{statusLabel(job)}{display.example ? ' · Example' : ''}{job.brandName ? ` · ${brandDisplay({ id: job.brandId || '', name: job.brandName })}` : ''}</Text></View><Icon name="chevron.right" fallback="›" size={16} tint={color.dim} />
-          </Pressable>;
+          </Pressable>
+          <RecordScriptButton job={job} title={display.title} compact/>
+          </View>;
         })}
       </View>)}
     </Screen>

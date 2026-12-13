@@ -6,7 +6,7 @@ import type { BrandFields } from '../../../shared/product';
 import { useSession } from '../../src/auth';
 import { useLibrary } from '../../src/library';
 import { useCloudDocument } from '../../src/use-cloud-document';
-import { Back,Button,ErrorText,Field,Screen,styles,Text } from '../../src/ui';
+import { Back,Button,ErrorText,Field,LoadingCard,Screen,styles,Text } from '../../src/ui';
 
 export default function Brands() {
   const owner=useSession()!.user.id,router=useRouter();
@@ -19,7 +19,7 @@ export default function Brands() {
     <Text accessibilityRole="header" style={styles.h1}>Brands</Text>
     <Text style={styles.dim}>Your cloud brands are shared with the web application.</Text>
     <ErrorText message={cloud.error}/>
-    {cloud.loading?<Text style={styles.dim}>Loading your brands…</Text>:<>
+    {cloud.loading?<LoadingCard label="Loading your brands…"/>:<>
       {!brands.length&&<Text style={styles.dim}>No brands yet. Add the company you want to write for.</Text>}
       {brands.map(b=><Button key={b.id} secondary label={'Edit brand '+(b.name||'Untitled brand')} disabled={cloud.busy}
         onPress={()=>{setSaved(false);setEdit({id:b.id,create:false,expected:cloud.row?.updated_at??null,fields:Object.fromEntries(['name','site','description','objective','niche'].map(k=>[k,b[k as keyof BrandFields]??'']))});}}/>)}
@@ -33,7 +33,7 @@ export default function Brands() {
             multiline={field==='description'||field==='objective'} editable={!cloud.busy}
             onChangeText={v=>setEdit({...edit,fields:{...edit.fields,[field]:v}})}/>
         </View>)}
-        <Button label={cloud.busy?'Saving brand…':'Save cloud brand'} disabled={cloud.busy||!edit.fields.name?.trim()||!!cloud.error}
+        <Button busy={cloud.busy} label={cloud.busy?'Saving brand…':'Save cloud brand'} disabled={cloud.busy||!edit.fields.name?.trim()||!!cloud.error}
           onPress={()=>void cloud.save({kind:'brand',id:edit.id,create:edit.create,fields:edit.fields},edit.expected).then(async ok=>{if(ok){setEdit(null);setSaved(true);await library.refresh();}})}/>
         <Button secondary label="Keep draft and reload latest" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>
         {cloud.error&&<Text style={styles.dim}>Your draft is retained. After reloading, reopen the brand to review the latest fields before saving.</Text>}

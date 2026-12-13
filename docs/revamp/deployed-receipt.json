@@ -1,0 +1,43 @@
+{
+  "observedAtUTC": "2026-12-13T01:41:52.023871+00:00",
+  "main": "963ec689de9b10bff990a63830ddbc8f0a290c61",
+  "assets": [
+    {
+      "asset": "/",
+      "deployedSHA256": "2c2eaf388d0d0e3d788427060b1cce764662c4b14ec489bc89dd130e7dad0203",
+      "mainSHA256": "2c2eaf388d0d0e3d788427060b1cce764662c4b14ec489bc89dd130e7dad0203",
+      "matchesMain": true
+    },
+    {
+      "asset": "/creator.js",
+      "deployedSHA256": "102b042f45a2852096e7f2d2acfe51c3f2440a4680f97c14a5404b2b72c736f8",
+      "mainSHA256": "102b042f45a2852096e7f2d2acfe51c3f2440a4680f97c14a5404b2b72c736f8",
+      "matchesMain": true
+    },
+    {
+      "asset": "/app.js",
+      "deployedSHA256": "2cc537b108e4e5fa37f9a983ac72fed122df3d9fb0f71f81ef25d1c0ca1d1604",
+      "mainSHA256": "2cc537b108e4e5fa37f9a983ac72fed122df3d9fb0f71f81ef25d1c0ca1d1604",
+      "matchesMain": true
+    },
+    {
+      "asset": "/app.css",
+      "deployedSHA256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+      "mainSHA256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+      "matchesMain": true
+    },
+    {
+      "asset": "/home.js",
+      "deployedSHA256": "c45c131fa56072682a961e1e3b5cfc5cb2ba89b03d3c2c35b9b5aefc92cf7856",
+      "mainSHA256": "c45c131fa56072682a961e1e3b5cfc5cb2ba89b03d3c2c35b9b5aefc92cf7856",
+      "matchesMain": true
+    },
+    {
+      "asset": "/agencyonly/index.html",
+      "deployedSHA256": "ea5a0fb8dc347287cb2ec93f70951375f10bd7cd6a3e778f56b318bc602daec3",
+      "mainSHA256": "ea5a0fb8dc347287cb2ec93f70951375f10bd7cd6a3e778f56b318bc602daec3",
+      "matchesMain": true
+    }
+  ],
+  "evidence": "Static deployed source equality; not authenticated or provider-flow verification."
+}

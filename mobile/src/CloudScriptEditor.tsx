@@ -1,8 +1,9 @@
+import {RecordScriptButton} from './studio/RecordScriptButton';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { ScriptEdit } from '../../shared/product';
 import { useCloudDocument } from './use-cloud-document';
-import { Button, ErrorText, Field, styles, Text } from './ui';
+import { Button, ErrorText, Field, LoadingCard, styles, Text } from './ui';
 
 export function CloudScriptEditor({owner,id,onSaved,onClose}:{owner:string;id:string;onSaved:()=>Promise<void>;onClose:()=>void}) {
   const cloud=useCloudDocument(owner);
@@ -18,7 +19,7 @@ export function CloudScriptEditor({owner,id,onSaved,onClose}:{owner:string;id:st
     <Text accessibilityRole="header" style={styles.h2}>Edit cloud script</Text>
     <Text style={styles.dim}>These words sync with your web library. Existing recording projects keep their original script snapshot and media.</Text>
     <ErrorText message={cloud.error}/>
-    {cloud.loading ? <Text style={styles.dim}>Loading the latest cloud script…</Text>
+    {cloud.loading ? <LoadingCard label="Loading the latest cloud script…"/>
       : !job||!original ? <Text style={styles.dim}>This cloud script is no longer available. Your local recording projects remain on this device.</Text>
       : <>
         {(['hook','cta','caption'] as const).map(field=><View key={field} style={styles.spread}>
@@ -33,10 +34,12 @@ export function CloudScriptEditor({owner,id,onSaved,onClose}:{owner:string;id:st
               if(draft===null)setExpected(cloud.row?.updated_at??null);setSaved(false);setDraft({...values,beats:values.beats!.map((b,i)=>i===index?{...b,[field]:v}:b)});
             }}/>)}
         </View>)}
-        <Button label={cloud.busy?'Saving cloud script…':'Save cloud script'} disabled={cloud.busy||draft===null||!!cloud.error}
+        <Button busy={cloud.busy} label={cloud.busy?'Saving cloud script…':'Save cloud script'} disabled={cloud.busy||draft===null||!!cloud.error}
           onPress={()=>void cloud.save({kind:'script',id,adaptation:values},expected).then(async ok=>{if(ok){setDraft(null);setSaved(true);await onSaved();}})}/>
         {saved&&<Text accessibilityLiveRegion="polite" style={styles.dim}>Cloud script saved. Existing local recording projects were not changed.</Text>}
       </>}
+    {job&&<RecordScriptButton job={job} title={job.title||'Cloud script'} compact disabled={cloud.busy||draft!==null}/>}
+    {draft!==null&&<Text style={styles.dim}>Save or discard your cloud draft before recording. Existing recording projects keep their saved script snapshot.</Text>}
     {draft!==null&&<Button secondary compact label="Discard script draft and load latest" disabled={cloud.busy} onPress={()=>{setDraft(null);setSaved(false);void cloud.reload();}}/>}
     <Button secondary compact label="Reload latest cloud script" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>
     <Button secondary compact label="Close cloud editor" disabled={cloud.busy} onPress={onClose}/>

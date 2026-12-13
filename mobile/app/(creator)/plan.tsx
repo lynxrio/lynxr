@@ -6,7 +6,7 @@ import { useSession } from '../../src/auth';
 import { productApi } from '../../src/product-api';
 import { productFlags } from '../../src/product-features';
 import { client } from '../../src/native-client';
-import { Back,Button,ErrorText,Screen,styles,Text } from '../../src/ui';
+import { Back,Button,ErrorText,LoadingCard,Screen,styles,Text } from '../../src/ui';
 
 export default function Plan() {
   const owner=useSession()!.user.id,router=useRouter();
@@ -25,7 +25,7 @@ export default function Plan() {
     <Back onPress={()=>router.replace('/settings')}/>
     <Text accessibilityRole="header" style={styles.h1}>Plan and usage</Text>
     <ErrorText message={error}/>
-    {loading&&<Text style={styles.dim}>Loading your server-reported plan…</Text>}
+    {loading&&<LoadingCard label="Loading your server-reported plan…"/>}
     {!loading&&!data&&!error&&<Text style={styles.dim}>No plan information is available.</Text>}
     {data&&allowance&&<View style={styles.card}>
       <Text style={styles.h2}>{label}</Text>

@@ -34,6 +34,8 @@ function audit(r=root) {
     for(const script of ['/creator.js?','/app.js?'])if(html.includes(script))check(html.indexOf('/shared/auth.js?')>=0&&html.indexOf('/shared/auth.js?')<html.indexOf(script),'Shared Auth must load before web entry: '+file);
   }
   const shared=require(path.join(r,'shared/product.js'));
+  check(web.includes('LynxrProduct.recordingLink(a.id, asOriginal)') && read(r,'mobile/src/auth-link.ts').includes('recordingIntent(path)'),'Web recording handoff and native routing must execute the same shared contract.');
+  check(read(r,'mobile/app/(creator)/scripts/[id].tsx').includes('entries(data).find((entry) => entry.id === id)'),'Recording handoff must resolve the script through the authenticated owner library.');
   for(const name of Object.keys(shared.flags)) {
     check(new RegExp('const '+name+'\\s*=\\s*LynxrProduct.flags.'+name+'\\s*;').test(web),'Divergent web feature switch: '+name);
   }

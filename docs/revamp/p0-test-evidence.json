@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-13",
+  "sharedParityTests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "nativeTypeScriptTests": {
+    "passed": 88,
+    "failed": 0
+  },
+  "nativeTypecheck": "passed",
+  "swiftNativeTests": {
+    "passed": 8,
+    "failed": 0,
+    "resultBundle": "p0-studio-native.xcresult"
+  },
+  "simulatorAcceptance": [
+    {
+      "case": "test01LibraryDetailAndRecordingEntry",
+      "result": "passed",
+      "resultBundle": "p0-camera-repeatable.xcresult",
+      "note": "Targeted rerun after precise Simulator runtime-error handling."
+    },
+    {
+      "case": "test02SyntheticEditingAndExport",
+      "result": "passed",
+      "resultBundle": "p0-journey-verified.xcresult"
+    },
+    {
+      "case": "test03DirectLibraryRecordingAndOriginalSource",
+      "result": "passed",
+      "resultBundle": "p0-journey-verified.xcresult"
+    },
+    {
+      "case": "test04UnsavedCloudDraftCannotStartRecording",
+      "result": "passed",
+      "resultBundle": "p0-journey-verified.xcresult"
+    }
+  ],
+  "webShowcase": "passed",
+  "webLinkShape": "passed",
+  "localBackendCompatibility": "passed",
+  "localSDKOwnerRLSAndCASFlow": "passed",
+  "productionMetadataInspection": "connector access denied; no production data query or mutation",
+  "physicalP0Install": "not performed",
+  "productionDeployment": false,
+  "paidInference": false,
+  "providerPosting": false
+}

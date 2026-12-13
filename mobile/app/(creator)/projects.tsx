@@ -7,7 +7,7 @@ import { useSession } from '../../src/auth';
 import { studioService } from '../../src/studio/service';
 import type { Project } from '../../src/studio/model';
 import { scriptDisplay } from '../../src/script-display';
-import { Back, Button, color, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, color, ErrorText, LoadingCard, Screen, styles } from '../../src/ui';
 export default function Projects() {
   const owner = useSession()!.user.id;
   const api = useMemo(() => studioService(owner), [owner]);
@@ -45,7 +45,7 @@ export default function Projects() {
       </Text>
       <RecoverWorkspace onRecovered={()=>setAttempt(n=>n+1)}/>
       <ErrorText message={error} />
-      {loading && <Text style={styles.dim}>Loading local recording projects…</Text>}
+      {loading && <LoadingCard label="Loading local recording projects…"/>}
       {!!error && <Button secondary label="Retry projects" onPress={()=>setAttempt(n=>n+1)}/>}
       {!loading && !error && !projects.length && (
         <View style={styles.card}><Text style={styles.h2}>Room for your next idea.</Text><Text style={styles.dim}>Open a script to start recording.</Text></View>

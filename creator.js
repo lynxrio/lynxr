@@ -1687,12 +1687,7 @@ function libScripts(item) {
     you scripted FOR A BRAND, at no extra cost — nothing is queued, nothing is
     re-read, no allowance is spent. The words were already in the record.
     A silent video has no segments but still has shots, so either one counts. */
-function hasSourceScript(a) {
-  const src = a.source || {};
-  const segs = (src.script || {}).segments;
-  return (Array.isArray(segs) && segs.length > 0)
-      || (Array.isArray(src.shots) && src.shots.length > 0);
-}
+function hasSourceScript(a) { return LynxrProduct.hasOriginalScript(a); }
 
 const brandById = (id) => ME.brands.find((b) => b.id === id);
 
@@ -1945,6 +1940,7 @@ function renderNewScript(head, body) {
   const v2 = ONBOARD_V2_LIVE;     // onboarding v2 Home (plan lynxr-onboarding-v2.md): goal chip, a sub line, a labelled composer, a callout and a quota line
   body.innerHTML = `
     <div class="newscript home${v2 ? " onb2" : ""}">
+      <div class="home-content" role="region" aria-label="Script conversation" tabindex="0">
       ${v2 ? `<div id="home-goal"></div>` : ""}
       <div id="home-writing"></div>
       <div id="home-verify"></div>
@@ -1953,9 +1949,9 @@ function renderNewScript(head, body) {
         <h1 class="newscript-h" id="home-h"></h1>
         ${v2 ? `<p class="onb-home-sub">Paste a video you'd love to remake.</p>` : ""}
       </div>
-      ${/* THE PASTE BOX LIVES AT THE BOTTOM, like a chat composer (owner, 2026-10-03). The dock is position: sticky (not fixed), so it
-            rides the bottom of the screen when the page is short and simply follows the content when it is taller. The brands (or
-            "add a brand") sit directly above the box, attached to it. */""}
+      ${/* Keep the paste box outside the bounded conversation scroller, above the visible viewport's safe area and keyboard.
+            The brands (or "add a brand") stay directly above the box. */""}
+      </div>
       <div class="home-dock">
       ${firstRun ? `<p class="nobrand">
         <button type="button" class="linkish" id="nobrand-add">Add a brand</button>
@@ -2082,6 +2078,7 @@ function trackVisibleHeight() {
   const publish = () => {
     queued = false;
     document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+    document.documentElement.style.setProperty("--vv-top", `${Math.round(vv.offsetTop)}px`);
   };
   const onChange = () => {
     if (queued) return;
@@ -3846,7 +3843,7 @@ function libraryItemHtml(item, scopeBrandId) {
             a, a.brandId ? (brandById(a.brandId) || {}).name : null,
             { nested: true, bare: made.length === 1, asOriginal }
           )).join("")}${orig ? `<details class="bp-item lib-orig" data-oid="${escapeHtml(item.id)}">
-            <summary aria-label="Original script — the words and shots from the video itself">
+            <summary class="original-script-action" aria-label="Original script — the words and shots from the video itself">
               <span class="bp-caret" aria-hidden="true">▸</span>
               <span class="bp-name">Original script</span>
             </summary>
@@ -10694,6 +10691,7 @@ function wireComposer() {
     // only when it has not; see its definition for why this stays a courtesy.
     const room = scriptRoom();
     if (room <= 0) {
+      fieldError(input, "composer-note", quotaWallText());
       say(quotaWallText(), "bad");
       return;
     }
@@ -13502,6 +13500,13 @@ function hookCheckHtml(a) {
  *                are labelled by what actually differs between them — the brand
  *                each was written for — and drop the thumbnail.
  */
+function nativeRecordingHandoffHtml(a, asOriginal = false) {
+  if (!LynxrProduct.canRecordScript(asOriginal ? LynxrProduct.originalScript(a) : a)) return "";
+  const href = LynxrProduct.recordingLink(a.id, asOriginal);
+  if (!href) return "";
+  return `<a class="btn record-native" href="${escapeHtml(href)}" aria-label="Open Lynxr on iPhone to record this script">Record on iPhone</a><span class="record-handoff-note">Opens the native camera workflow. Keep this script in the same account; you can also copy it below.</span>`;
+}
+
 function adaptationHtml(a, liveName, opts = {}) {
   /* `asOriginal` renders the VIDEO'S OWN script off a record that also holds a
      brand rewrite. Both live on the same record (see hasSourceScript), so the
@@ -13684,6 +13689,7 @@ function adaptationHtml(a, liveName, opts = {}) {
               the thing you do WITH it. Named for what it shows — a silent
               script has no words to read aloud, so its SHOW lines are cue
               cards, the same rename the hook and CTA already take. */""}
+        ${nativeRecordingHandoffHtml(a)}
         ${!TP_ENABLED ? "" : `<button type="button" class="btn ad-prompt" data-adid="${id}"
           >${silent ? "Cue cards" : "Teleprompter"}</button>`}
         ${`${/* NO SAVE, NO CANCEL, NO PENCIL. Every line is edited where it is
@@ -13815,6 +13821,7 @@ function adaptationHtml(a, liveName, opts = {}) {
         <ol class="bp-beats bp-orig">${shotRows}</ol>` : ""}`;
     const foot = `
       <div class="bp-actions">
+        ${nativeRecordingHandoffHtml(a, true)}
         ${/* "Write this for a brand" turns an original INTO a brand script, so
               it makes no sense on a record that already is one — this card is
               only borrowing that record's source to show the video's own words.
@@ -13889,7 +13896,8 @@ function adaptationHtml(a, liveName, opts = {}) {
   if (flash && a.status === "done" && !body.includes("bp-fail")) {
     body = `<div class="loader bp-ready" role="status">${loaderMark("done")}<div class="loader-text"><div class="loader-stage">${ad && !asOriginal ? "script ready" : "original script"}</div></div></div>` + body;
   }
-  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(a.status)}${flash ? " bp-flash" : ""}`;
+  const effectiveStatus = body.includes("bp-fail") ? "failed" : a.status;
+  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(effectiveStatus)}${flash ? " bp-flash" : ""}`;
   /* A written script carries its own copy / edit / delete icons on the actions
      row inside `body`, so it gets nothing here — rendering this as well put a
      second pencil and a second trash on every card.
@@ -15526,7 +15534,7 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
     gateFieldError("email", "Check your email address — it should look like name@example.com.");
     return;
   }
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   err.textContent = "Sending…";
   try {
     err.textContent = await LynxrAuth.requestPasswordReset({
@@ -15535,7 +15543,7 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
     });
   } catch (ex) {
     err.textContent = ex.message;
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 });
 
 /* Recovery for an address that never got its link, or whose link expired.
@@ -15664,7 +15672,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
     if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
-    btn.disabled = true;
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
     err.textContent = "Saving…";
     try {
       // sbFetch carries the recovery session the link established, and refreshes
@@ -15677,7 +15685,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       err.textContent = /same.*password|different from the old/i.test(ex.message || "")
         ? "That's the password you already had — pick a different one."
         : "Couldn't save the new password. Ask for a fresh reset link and try again.";
-      btn.disabled = false;
+      btn.disabled = false; btn.removeAttribute("aria-busy");
     }
     return;
   }
@@ -15699,7 +15707,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
     if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (!SIGNUP_ONE_PASSWORD && pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
-    btn.disabled = true;
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
     err.textContent = "Creating your account…";
     try {
       const code = (document.getElementById("invite")?.value || INVITE).trim();
@@ -15716,12 +15724,12 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       unlock();
     } catch (ex) {
       err.textContent = signupError(ex.message);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
     return;
   }
 
   clearGateErrors();
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   /* The mark, working — the same signal the brand lookup and the script write
      use. Every failure line below stays on textContent: those render messages
      derived from server responses, and innerHTML would make that an injection. */
@@ -15746,7 +15754,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       ? "Wrong email or password."
       : "Could not sign in — check your connection.";
     pw.select();
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 });
 
 /** Signed in, but the account wouldn't load. The commonest cause by a mile is

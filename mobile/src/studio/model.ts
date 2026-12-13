@@ -187,6 +187,12 @@ export function scriptShots(job: Adaptation, uuid: () => string): Shot[] {
         null,
       );
   }
+  if (!shots.length && Array.isArray(job.source?.shots))
+    job.source.shots.forEach((shot, i) => {
+      if (!shot || !(shot.visual || shot.onscreen_text)) return;
+      add(`Scene ${i + 1}`, [`source.shots[${i}]`], null,
+        text(shot.visual), text(shot.onscreen_text), null);
+    });
   if (!shots.length) add('Untitled shot', [], null, null, null, null);
   return shots;
 }

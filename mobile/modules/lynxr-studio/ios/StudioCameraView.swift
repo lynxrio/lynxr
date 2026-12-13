@@ -3,6 +3,14 @@ import ExpoModulesCore
 import UIKit
 
 final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
+  private static let simulatorUnavailable = "A camera and microphone are required. Simulator capture is unavailable; test recording on an iPhone."
+  private static var runtimeFailureMessage: String {
+    #if targetEnvironment(simulator)
+    return simulatorUnavailable
+    #else
+    return "Camera stopped. Reopen the project to recover retained media."
+    #endif
+  }
   let onState = EventDispatcher()
   var ownerId = ""
   var projectId = ""
@@ -34,7 +42,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     resumeObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in self?.configure() }
     foregroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.configure() }
     interruptionObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] _ in self?.stop(interrupted: true); self?.emit("error", "Camera interrupted. Retained takes remain in your project; reopen recording to continue.") }
-    runtimeObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] _ in self?.stop(interrupted: true); self?.emit("error", "Camera stopped. Reopen the project to recover retained media.") }
+    runtimeObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] _ in self?.stop(interrupted: true); self?.emit("error", Self.runtimeFailureMessage) }
   }
   deinit { if let observer = observer { NotificationCenter.default.removeObserver(observer) }; if let observer = accountObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = interruptionObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = runtimeObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = resumeObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = foregroundObserver { NotificationCenter.default.removeObserver(observer) } }
   override func layoutSubviews() {
@@ -50,6 +58,11 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   }
   private func configure() {
     guard window != nil else { return }
+    #if targetEnvironment(simulator)
+    // Do not initialize an unsupported capture session: its later runtime
+    // notification can overwrite the useful Simulator explanation.
+    emit("error", Self.simulatorUnavailable)
+    #else
     guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized, AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
       emit("error", "Allow camera and microphone access in Settings to record."); return
     }
@@ -72,6 +85,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
         else { self.emit("error", "Camera is unavailable or interrupted. Close other camera apps, then reopen recording.") }
       } catch { self.session.commitConfiguration(); self.emit("error", error.localizedDescription) }
     }
+    #endif
   }
   private func start() {
     let owner = ownerId, project = projectId, shot = shotId

@@ -11,7 +11,7 @@ import { studioService } from '../../../src/studio/service';
 import { Recorder } from '../../../src/studio/Recorder';
 import { Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
-import { Back, Button, color, ErrorText, Screen, styles } from '../../../src/ui';
+import { Back, Button, color, ErrorText, LoadingCard, Screen, styles } from '../../../src/ui';
 
 export default function Studio() {
   const { project: id } = useLocalSearchParams<{ project: string }>();
@@ -27,6 +27,7 @@ export default function Studio() {
   }, [owner, mode, hasProject]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [exporting,setExporting]=useState(false);
   const lock = useRef(false);
   const alive = useRef(true);
   const [camera, setCamera] = useState(false);
@@ -185,6 +186,7 @@ export default function Studio() {
       <Text style={styles.kicker}>Creator Studio</Text>
       <Text style={styles.h1}>{p ? scriptDisplay(p.script.snapshot, p.script.title).title : 'Opening your project…'}</Text>
       <ErrorText message={error} />
+      {!p&&!error&&<LoadingCard label="Preparing your recording project…"/>}
       {p && (
         <>
           <Text style={styles.dim}>
@@ -509,20 +511,24 @@ export default function Studio() {
                 </Text>
               ))}
               <Button
-                label={busy ? 'Exporting…' : 'Export playable MP4'}
+                busy={exporting}
+                label={exporting ? 'Exporting…' : 'Export playable MP4'}
                 disabled={busy}
                 onPress={() =>
                   void perform(async () => {
                     setPreview(null);
+                    setExporting(true);
+                    try {
                     const result = await api.export(id);
                     setProject(result);
                     analytics.capture(owner, { event: 'mobile_export_completed' });
                     const last = result.exports.at(-1)!;
                     setPreview(await api.uri(id, last.file));
+                    } finally { if(alive.current)setExporting(false); }
                   })
                 }
               />
-              {busy && (
+              {exporting && (
                 <Button
                   secondary
                   label="Cancel export"

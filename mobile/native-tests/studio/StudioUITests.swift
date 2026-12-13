@@ -19,7 +19,7 @@ final class StudioUITests: XCTestCase {
     if app.buttons["Not Now"].waitForExistence(timeout: 2) { app.buttons["Not Now"].tap() }
     tap("Refresh library"); tap("All videos")
     let row=app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
-    XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap(); tap("Open Creator Studio")
+    XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap(); tap("Record with teleprompter")
     XCTAssertTrue(app.staticTexts["Creator Studio"].waitForExistence(timeout: 15))
     tap("Use synthetic test clip"); Thread.sleep(forTimeInterval: 2)
     tap("Next beat"); tap("Use synthetic test clip"); Thread.sleep(forTimeInterval: 2)

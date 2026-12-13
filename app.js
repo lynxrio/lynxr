@@ -284,7 +284,7 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
     return;
   }
   clearInvalid(emailEl);
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   err.textContent = "Sending…";
   try {
     err.textContent = await LynxrAuth.requestPasswordReset({
@@ -294,7 +294,7 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
   } catch (ex) {
     err.textContent = ex.message;
   } finally {
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
   }
 });
 

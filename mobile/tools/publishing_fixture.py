@@ -16,6 +16,7 @@ import uuid
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--simulator', required=True)
 parser.add_argument('--bundle', default='io.lynxr.mobile.dev.mission012')
+parser.add_argument('--source-script', choices=['11000000-0000-4000-8000-000000000011', 'creator-p0-script-a'], default='11000000-0000-4000-8000-000000000011')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 env = {**os.environ, 'DEVELOPER_DIR': '/Applications/Xcode.app/Contents/Developer'}
@@ -25,7 +26,8 @@ source = None
 for path in store.glob('*/*/manifest.json'):
     data = json.loads(path.read_text())
     snapshot = data.get('script', {}).get('snapshot', {})
-    if snapshot.get('id') == '11000000-0000-4000-8000-000000000011' and snapshot.get('title') == 'Synthetic Studio Demo — not AI generation':
+    expected_title = 'QA fixture — not AI generated' if args.source_script == 'creator-p0-script-a' else 'Synthetic Studio Demo — not AI generation'
+    if snapshot.get('id') == args.source_script and snapshot.get('title') == expected_title:
         source = data
         break
 if source is None:

@@ -230,23 +230,23 @@
   },
   "nativeScreens": {
     "mobile/app/sign-in.tsx": {
-      "sha256": "2e0e5fdf25d2310be7725b3ee54358afda078cfed14240b386290f36506073fb",
+      "sha256": "95db7a9a5c92e5e85df7772fb0560b435170db1a4acd198dac1b2342348506d1",
       "states": {
         "loading": {
           "anchor": "Opening Google\u2026",
-          "reason": "One action lock and busy controls cover password, system browser and reset requests."
+          "reason": "One action lock and busy controls cover password, system browser and reset requests. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed."
         },
         "error": {
           "anchor": "<ErrorText",
-          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads."
+          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed."
         },
         "empty": {
           "anchor": "Enter a valid email address first.",
-          "reason": "Empty credentials disable password submission; reset requires a valid email first."
+          "reason": "Empty credentials disable password submission; reset requires a valid email first. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed."
         },
         "unavailable": {
           "anchor": "!client",
-          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors."
+          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed."
         }
       }
     },
@@ -272,43 +272,43 @@
       }
     },
     "mobile/app/(creator)/projects.tsx": {
-      "sha256": "b4f58c0f9ce6e4e82d8fdd07ed80b985f7c434c7c7176248629c844814eddee3",
+      "sha256": "bc896f438849c17f8556f6f1ab780b9c52d72abc0a68139bcacd2f4c31761f9a",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Loading local recording projects\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Room for your next idea."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "1ee9ac636c6342a1321b09d53389aa7f3d6c5b36d52d344862e8ba070b5f16a3",
+      "sha256": "ba8eb802c475e30e027e42542b3c8251d2401c4d13d9a5ed44f9fd8c9e571b48",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Opening your library\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "No scripts yet"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "notApplicable": true
         }
       }
@@ -356,85 +356,85 @@
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "1b4860232485f4bc7bf58834a7636c96c226f49cda0d4f0b135d0dc0522b43f5",
+      "sha256": "47ae686cce9eb35782ea0ec5bbf006d4a34eb92ab848bdca46e1d4deaa878b6b",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "No automatic"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "No automatic"
         }
       }
     },
     "mobile/app/(creator)/scripts/[id].tsx": {
-      "sha256": "9462941c3e1bb4f3c562605c483c625c342d75e85316fe1c4475dc1286be2534",
+      "sha256": "83de264dbc89a42d71b7f963c7d48a01afd64c3ccdd62f87f2f5a2ad9fde7e87",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Loading script\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "This script isn\u2019t"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/brands.tsx": {
-      "sha256": "53b8c1ff67d7c6d39f7444dd1aec9e6701ae20ae85860b556c123a65566ba593",
+      "sha256": "9c9f82f5fdcda07f283b8010eb85b9205891aa8e23e54e296ac6d67d5717325b",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Loading your brands\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "No brands yet"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/plan.tsx": {
-      "sha256": "34d090438af84875c488199fff30a60af2317455d2331b3f7f25e021d8ac183d",
+      "sha256": "8ef2e5e4a2ac72ad1814e74d0953c1b32cdc0858fd30bcb525c4c1565f53df9b",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "Loading your server-reported plan\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "No plan information is available."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
           "anchor": "not available in this development build"
         }
       }

@@ -88,7 +88,7 @@ final class DeviceStudioTests: XCTestCase {
     signIn(); tap("Refresh library"); tap("All videos")
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap()
-    tap("Open Creator Studio"); tap("record-shot"); permissions()
+    tap("Record with teleprompter"); tap("record-shot"); permissions()
     let ready = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· ready")).firstMatch
     XCTAssertTrue(ready.waitForExistence(timeout: 30))
     tap("Prompter settings"); tap("Text 27"); tap("Speed 24"); tap("Countdown on"); tap("Prompter settings") // Turn the countdown off.
@@ -113,7 +113,7 @@ final class DeviceStudioTests: XCTestCase {
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
     XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap()
     // Reuses an existing project and its takes; never erase media to isolate accounts.
-    tap("Open Creator Studio"); tap("Back to projects")
+    tap("Record with teleprompter"); tap("Back to projects")
     XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 15))
     tap("Back to library"); tap("Account"); tap("Sign out")
     XCTAssertTrue(app.buttons["Sign in"].waitForExistence(timeout: 15))
@@ -145,7 +145,7 @@ final class DeviceStudioTests: XCTestCase {
   func test04PhysicalEditingAndBackgroundRecovery() {
     signIn(); tap("Refresh library"); tap("All videos")
     let script = app.buttons["script-11000000-0000-4000-8000-000000000011"].firstMatch
-    XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap(); tap("Open Creator Studio")
+    XCTAssertTrue(script.waitForExistence(timeout: 20)); script.tap(); tap("Record with teleprompter")
     tap("Edit clips")
     replaceNumber(app.textFields["Trim start seconds"], with: "0.5")
     replaceNumber(app.textFields["Trim end seconds"], with: "2.5")
@@ -292,7 +292,7 @@ final class InterfaceReviewTests: XCTestCase {
     tap("Back to library"); tap("All videos")
     tap("script-11000000-0000-4000-8000-000000000011")
     XCTAssertTrue(app.staticTexts["Example script · not AI-generated"].waitForExistence(timeout: 15))
-    shot("09 Script detail"); tap("Open Creator Studio")
+    shot("09 Script detail"); tap("Record with teleprompter")
     XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 15))
     app.swipeDown(); app.swipeDown(); shot("10 Shot editor")
     tap("Edit clips"); shot("16 Clip editor")
@@ -307,7 +307,7 @@ final class InterfaceReviewTests: XCTestCase {
     app.launch()
     XCTAssertTrue(app.buttons["Account"].waitForExistence(timeout: 20))
     tap("All videos"); tap("script-11000000-0000-4000-8000-000000000011")
-    tap("Open Creator Studio")
+    tap("Record with teleprompter")
     let entry = app.buttons["record-shot"].firstMatch
     XCTAssertTrue(entry.waitForExistence(timeout: 15))
     XCTAssertTrue(entry.isHittable, "Camera entry is visible without scrolling past the editor")
@@ -449,7 +449,7 @@ final class InterfaceReviewTests: XCTestCase {
     if app.buttons["Account"].waitForExistence(timeout: 3) { tap("Account"); tap("Sign out") }
     login("ios-local@example.invalid"); tap("All videos")
     XCTAssertTrue(app.buttons["script-11000000-0000-4000-8000-000000000011"].waitForExistence(timeout: 15))
-    tap("script-11000000-0000-4000-8000-000000000011"); tap("Open Creator Studio"); tap("Back to projects")
+    tap("script-11000000-0000-4000-8000-000000000011"); tap("Record with teleprompter"); tap("Back to projects")
     let project = "project-11000000-0000-4000-8000-000000000011"
     XCTAssertTrue(app.buttons[project].waitForExistence(timeout: 15))
     tap("Back to library"); tap("Account"); tap("Sign out")

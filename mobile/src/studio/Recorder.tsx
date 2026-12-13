@@ -1,7 +1,7 @@
 import { analytics } from '../analytics';
 import { Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { AppState, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StudioCamera } from '../../modules/lynxr-studio';
 import { face } from '../theme';
@@ -140,6 +140,9 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
         <Text accessibilityLiveRegion="polite" style={s.countNumber}>{countdown}</Text>
       </View>}
       <View style={s.bottom}>
+        {(state==='loading'||state==='finishing')&&<View style={{flexDirection:'row',gap:10,alignItems:'center'}} accessibilityLiveRegion="polite" accessibilityState={{busy:true}}>
+          <ActivityIndicator color={white}/><Text style={s.message}>{state==='loading'?'Preparing camera…':'Saving your take…'}</Text>
+        </View>}
         {!!message && <Text accessibilityRole={state === 'error' ? 'alert' : undefined} style={s.message}>{message}</Text>}
         {state === 'error' && <Control label="Open permission settings" onPress={() => void Linking.openSettings()}>
           <Text style={s.label}>Permission settings</Text>

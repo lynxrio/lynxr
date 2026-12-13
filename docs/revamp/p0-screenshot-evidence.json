@@ -1,0 +1,65 @@
+[
+  {
+    "file": "screenshots/studio-entry.png",
+    "sha256": "b2c599ed06d550a7cabf3e219c103613a8ab61ffcf9f83e8f9113355cf7e0fac",
+    "test": "CreatorJourneyTests/test01LibraryDetailAndRecordingEntry()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/script-detail.png",
+    "sha256": "502e8caab7bc75d2218741665d71d54b8c1a1b9114fdc635ed55c3139d0a8ecf",
+    "test": "CreatorJourneyTests/test01LibraryDetailAndRecordingEntry()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/native-library.png",
+    "sha256": "e742f382f5e300f899ee89657beea965b42c9714163a28c1e6848fdf831d3a93",
+    "test": "CreatorJourneyTests/test01LibraryDetailAndRecordingEntry()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/social-handoff.png",
+    "sha256": "8bbda9ebe66cedd05e6fbffa1553bb6daacc434ad01362a154378ed1a66befd8",
+    "test": "CreatorJourneyTests/test02SyntheticEditingAndExport()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/native-export.png",
+    "sha256": "305dd27bd6d4ed28749bb120c8b929951ff3d9b9736ab9435dcc70cb6a9303cb",
+    "test": "CreatorJourneyTests/test02SyntheticEditingAndExport()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/clip-editor.png",
+    "sha256": "07fd7b997e269d6896eed0090eb27a8682df9437737b71a3c75026beabc589cc",
+    "test": "CreatorJourneyTests/test02SyntheticEditingAndExport()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/original-source.png",
+    "sha256": "d65b8d60580525ef73a15d3125ab75bd31f3a93980e0459ba21fd08089cde467",
+    "test": "CreatorJourneyTests/test03DirectLibraryRecordingAndOriginalSource()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/draft-guard.png",
+    "sha256": "539ab20a06d5a4f38ba8a722542d3c6297d370917f8922aeb2d62ec4ed476493",
+    "test": "CreatorJourneyTests/test04UnsavedCloudDraftCannotStartRecording()",
+    "resultBundle": "p0-journey-verified.xcresult",
+    "evidenceKind": "actual-simulator-screenshot-with-authored-or-synthetic-fixtures"
+  },
+  {
+    "file": "screenshots/teleprompter.png",
+    "sha256": "6aa90c888769ccb936f085c58647102cc20ec51777888c15bf01de037026d4da",
+    "test": "CreatorJourneyTests/test01LibraryDetailAndRecordingEntry()",
+    "resultBundle": "p0-camera-repeatable.xcresult",
+    "evidenceKind": "actual-simulator-screenshot; capture unavailable"
+  }
+]

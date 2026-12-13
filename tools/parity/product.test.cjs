@@ -3,10 +3,25 @@ const P=require('../../shared/product.js');
 const now='2026-12-12T20:00:00Z';
 function fixture(){return {name:'A',unknown:{preserved:true},brands:[{id:'brand',name:'Old',private:true}],adaptations:[{id:'script',brandId:'brand',status:'done',source:{provenance:'kept'},adaptation:{delivery:'silent',hook:'Original',beats:[{t:'0–3s',show:'Show',sourceRefs:['s']}],cta:'End'}}]};}
 test('browser and native/Node execute the same product rules without platform globals',()=>{
-  const scope={};vm.runInNewContext(fs.readFileSync(require.resolve('../../shared/product.js'),'utf8'),scope);
+  const scope={URL};vm.runInNewContext(fs.readFileSync(require.resolve('../../shared/product.js'),'utf8'),scope);
   assert.deepEqual(JSON.parse(JSON.stringify(scope.LynxrProduct.flags)),P.flags);
   assert.equal(scope.LynxrProduct.normalizeEditText('  Same\n  Text '),P.normalizeEditText('  Same\n  Text '));
   assert.equal(P.flags.COACH_APP_LIVE,false);assert.equal(P.flags.TP_ENABLED,false);
+  const job={id:'same-script',status:'done',brandId:'brand',source:{script:{segments:[[0,3,'Original words']]}}};
+  for(const original of [false,true]) {
+    const link=scope.LynxrProduct.recordingLink(job.id,original);
+    assert.equal(link,P.recordingLink(job.id,original));
+    assert.deepEqual(JSON.parse(JSON.stringify(scope.LynxrProduct.recordingIntent(link))),P.recordingIntent(link));
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(scope.LynxrProduct.originalScript(job))),JSON.parse(JSON.stringify(P.originalScript(job))));
+  for(const candidate of [job, null, {...job,status:'running'}, {...job,source:{},adaptation:{caption:'Post caption only'}}]) {
+    assert.equal(scope.LynxrProduct.canRecordScript(candidate),P.canRecordScript(candidate));
+  }
+});
+test('recording requires real spoken, visual or on-screen cues, never a completion badge or post caption alone',()=>{
+  assert.equal(P.canRecordScript({status:'done',brandId:'brand',adaptation:{caption:'A post description'}}),false);
+  assert.equal(P.canRecordScript({status:'done',source:{shots:[{visual:'   '}]}}),false);
+  assert.equal(P.canRecordScript({status:'done',source:{shots:[{visual:'An actual visual cue'}]}}),true);
 });
 test('cloud edits preserve provenance, immutable original, silent delivery and beat timing',()=>{
   const old=fixture(), edited=P.mutateCreator(old,{kind:'script',id:'script',adaptation:{hook:'  My  Edit ',beats:[{show:' New  card '}]}},now);

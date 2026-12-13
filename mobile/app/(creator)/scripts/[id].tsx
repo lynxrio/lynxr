@@ -1,10 +1,9 @@
+import {originalScript} from '../../../../shared/product';
+import {RecordScriptButton} from '../../../src/studio/RecordScriptButton';
 import { CloudScriptEditor } from '../../../src/CloudScriptEditor';
 import { Text } from '../../../src/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { randomUUID } from 'expo-crypto';
-import { newProject } from '../../../src/studio/model';
-import { studioService } from '../../../src/studio/service';
 import * as Clipboard from 'expo-clipboard';
 import { Alert, Linking, Pressable, View } from 'react-native';
 import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
@@ -17,7 +16,7 @@ import { videoUrl } from '../../../src/video-url';
 import { Back, Button, ErrorText, Screen, styles } from '../../../src/ui';
 
 export default function ScriptDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, original } = useLocalSearchParams<{ id: string; original?: string }>();
   const router = useRouter();
   const session = useSession()!;
   const [actionError, setActionError] = useState<string|null>(null);
@@ -25,20 +24,13 @@ export default function ScriptDetail() {
   const [copied,setCopied]=useState(false);
   const [editing,setEditing]=useState(false);
   const { data, error, loading, refresh } = useLibrary();
-  const job = entries(data).find((entry) => entry.id === id);
+  const owned = entries(data).find((entry) => entry.id === id);
+  const job = owned && original==='1' ? originalScript(owned)??undefined : owned;
   const sections = job ? scriptSections(job) : [];
   const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
   let sourceUrl: string | undefined;
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
-  return <Screen footer={job?.status === 'done' ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><Button label="Open Creator Studio" disabled={busy} onPress={() => {
-        setBusy(true); setActionError(null);
-        const api = studioService(session.user.id);
-        void api.list().then(async projects => {
-          const existing = projects.find(p => !p.damaged && p.script.id === job.id);
-          const project = existing ?? await api.save(newProject(session.user.id, job, scriptTitle(job, data), randomUUID, new Date().toISOString()), true);
-          router.push({ pathname: '/studio/[project]', params: { project: project.id } });
-        }).catch(e => setActionError(e.message)).finally(() => setBusy(false));
-      }} /><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>script → record → edit → share</Text></View> : undefined}>
+  return <Screen footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Choose a shot → record → edit → export</Text></View> : undefined}>
     <View style={styles.bar}>
       <Back onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />

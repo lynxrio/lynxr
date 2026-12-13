@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { AccessibilityInfo, ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput as NativeInput, View, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput as NativeInput, View, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { brand } from './branding';
 import { desktop, face } from './theme';
@@ -70,12 +70,13 @@ export function Wordmark() {
   </View>;
 }
 
-export function Button({ label, onPress, secondary, disabled, testID, compact }: {
-  label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; testID?: string; compact?: boolean;
+export function Button({ label, onPress, secondary, disabled, testID, compact, busy = false, accessibilityLabel }: {
+  label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; testID?: string; compact?: boolean; busy?: boolean; accessibilityLabel?: string;
 }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled}
-    onPress={onPress} style={({ pressed }) => [styles.button, secondary && styles.secondary, compact && { minHeight: 44, padding: 11 },
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{ disabled: disabled||busy, busy }} disabled={disabled||busy}
+    onPress={onPress} style={({ pressed }) => [styles.button, {flexDirection:"row",gap:10}, secondary && styles.secondary, compact && { minHeight: 44, padding: 11 },
       !secondary && pressed && { backgroundColor: desktop.actionHover }, disabled && { backgroundColor: desktop.disabled }, secondary && pressed && { backgroundColor: color.softInk }]}>
+    {busy&&<ActivityIndicator accessible={false} color={secondary?color.text2:desktop.onAction}/> }
     <Text style={[styles.buttonText, secondary && { color: color.text2 }, disabled && { color: desktop.onDisabled }, compact && { fontSize: 13 }]}>{label}</Text>
   </Pressable>;
 }
@@ -92,6 +93,24 @@ export function Loading({ label }: { label: string }) {
   return <View style={[styles.screen, styles.centered]} accessibilityLiveRegion="polite">
     <ActivityIndicator color={color.ink} />
     <Text style={styles.dim}>{label}</Text>
+  </View>;
+}
+
+export function LoadingCard({label}:{label:string}) {
+  const reduced=useReducedMotion();
+  const opacity=useRef(new Animated.Value(1)).current;
+  useEffect(()=>{
+    if(reduced){opacity.setValue(1);return;}
+    const animation=Animated.loop(Animated.sequence([
+      Animated.timing(opacity,{toValue:0.4,duration:700,useNativeDriver:true}),
+      Animated.timing(opacity,{toValue:1,duration:700,useNativeDriver:true}),
+    ]));animation.start();return()=>animation.stop();
+  },[opacity,reduced]);
+  return <View style={styles.card} accessibilityLiveRegion="polite" accessibilityState={{busy:true}}>
+    <Text style={styles.dim}>{label}</Text>
+    <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{gap:10,opacity}}>
+      {[100,82,60].map(width=><View key={width} style={{height:12,width:`${width}%`,borderRadius:6,backgroundColor:color.softInk}}/>)}
+    </Animated.View>
   </View>;
 }
 

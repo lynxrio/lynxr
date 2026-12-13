@@ -49,3 +49,11 @@ export function parseAllowance(value: unknown): Allowance;
 export function parsePlan(value: unknown): Plan;
 export function allowanceState(value: Allowance): { remaining: number; blocked: boolean; reason: 'daily' | 'window' | null };
 export function mutateCreator<T extends object>(data: T, command: CreatorCommand, now: string): T;
+
+export function recordingLink(id: unknown, original?: boolean): string | null;
+export function recordingScriptId(raw: string): string | null;
+
+export function recordingIntent(raw:string): {id:string;original:boolean}|null;
+export function hasOriginalScript(job:Adaptation):boolean;
+export function originalScript(job:Adaptation):Adaptation|null;
+export function canRecordScript(job:Adaptation|null|undefined):boolean;

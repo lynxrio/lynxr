@@ -92,5 +92,38 @@
     }
     throw new Error('Unsupported creator update.');
   }
-  return Object.freeze({ flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  function hasOriginalScript(a) {
+    const src = a && a.source || {}, segments = (src.script || {}).segments;
+    return Array.isArray(segments) && segments.length > 0 || Array.isArray(src.shots) && src.shots.length > 0;
+  }
+  function originalScript(a) {
+    if (!a || a.status !== 'done' || !hasOriginalScript(a)) return null;
+    return {...a, brandId:null, brandName:undefined, adaptation:undefined, recordingVersion:'original', title:a.source.title || a.title || 'Original script'};
+  }
+  function canRecordScript(a) {
+    if (!a || a.status !== 'done') return false;
+    const content = value => typeof value === 'string' && value.trim().length > 0;
+    const ad = a.adaptation;
+    if (a.brandId || (ad && !a.source))
+      return !!ad && (content(ad.hook) || content(ad.cta) ||
+        Array.isArray(ad.beats) && ad.beats.some(b => b && [b.say,b.do,b.show].some(content)));
+    const source = a.source || {}, script = source.script || {};
+    return content(script.text) || Array.isArray(script.segments) && script.segments.some(s => s && content(s[2])) ||
+      Array.isArray(source.shots) && source.shots.some(s => s && [s.visual,s.onscreen_text].some(content));
+  }
+  function recordingLink(id, original = false) {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,160}$/.test(id)) return null;
+    return 'lynxr-mobile://record/' + id + (original ? '?version=original' : '');
+  }
+  function recordingIntent(raw) {
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'lynxr-mobile:' || url.hostname !== 'record' || url.username || url.password || url.port || url.hash) return null;
+      if (url.search && (url.searchParams.getAll('version').length !== 1 || url.searchParams.get('version') !== 'original' || [...url.searchParams.keys()].some(k=>k!=='version'))) return null;
+      const id = url.pathname.slice(1);
+      return recordingLink(id) ? {id,original:!!url.search} : null;
+    } catch { return null; }
+  }
+  function recordingScriptId(raw) { return recordingIntent(raw)?.id || null; }
+  return Object.freeze({ canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

@@ -1,10 +1,11 @@
 {
   "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
-  "webCSSSHA256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+  "webCSSSHA256": "9d20d6d37bf1f653a1ab6c5bd0298b92776c8f1a8f4fae202dc9d62f0de6d337",
   "renderedEvidence": {
     "date": "2026-12-12",
     "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",
-    "webOnAction": "#f2f2f0"
+    "webOnAction": "#f2f2f0",
+    "p0Review": "Actual isolated creator renderer at 390x844 and 390x400. Palette tokens unchanged; Original Script and native handoff use approved dark ink on orange for readable contrast. See docs/revamp/p0-browser-evidence.json."
   },
   "exceptions": {
     "onAction": "Native dark text on orange retains >=4.5:1 accessibility; web white-on-orange exception remains separately documented.",
