@@ -19,6 +19,8 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci --prefix mobile --no-audit --no-fund
       - run: node --test tools/parity/*.test.cjs
+      - name: Worker and client revision conformance (no inference)
+        run: python3 -m unittest discover -s pipeline -p test_creator_revision.py -v
       - run: node tools/parity/check.cjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

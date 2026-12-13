@@ -57,3 +57,5 @@ export function recordingIntent(raw:string): {id:string;original:boolean}|null;
 export function hasOriginalScript(job:Adaptation):boolean;
 export function originalScript(job:Adaptation):Adaptation|null;
 export function canRecordScript(job:Adaptation|null|undefined):boolean;
+export class CreatorRevisionConflict extends Error {}
+export function mergeCreatorRevision<T extends object>(base:T, local:T, remote:T):T;

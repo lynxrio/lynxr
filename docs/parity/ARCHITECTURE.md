@@ -37,6 +37,16 @@ Assessment digests may use a sha256 object so a token-named source file is not m
 
 ## Known concurrency boundary
 
+### Proposed creator revision convergence (before implementation)
+
+Use the existing `updated_at` trigger as the REST compare-and-swap revision, with `Prefer: return=representation`; a zero-row conditional update is a conflict, never success. Inserts must reject an existing owner row. No production migration or automatic service deployment is implied.
+
+The shared pure `mergeCreatorRevision(base, local, remote)` contract merges independent object fields and unique-ID arrays. Unchanged local values adopt remote values, unchanged remote values adopt local values, and equal changes are idempotent. Missing keys differ from null. Concurrent edits of the same scalar, delete-versus-edit, different creations with the same ID, and incompatible simultaneous array reorders fail closed. Non-ID arrays are atomic. Unknown fields survive. Object property names are data, including `__proto__`. Root `updatedAt` is informational metadata: the remote value wins during rebase; the database revision remains authoritative. Remote ordering is retained unless only local reorders existing IDs; local additions are inserted before their next surviving local neighbor. Concurrent additions remain present.
+
+Web retains the acknowledged base in its existing owner-scoped device mirror, serializes saves, fences the active account, and rebases edits made during an in-flight request. A legacy dirty mirror without a base is preserved with a visible conflict instead of guessed onto a newer server row. Conflicts stop automatic retries; drafts remain local for review. Pulls must not resurrect acknowledged server deletions.
+
+Python workers implement this language-independent merge contract against common JSON conformance cases. Their baseline is captured before mutating each adaptation; grafts merge only those entry deltas onto the latest row and condition every write on its read revision. Deleted jobs remain deleted. Heartbeat and view refresh recompute narrow mutations on each CAS retry. Fixer requeue uses the same baseline/graft path. Existing allowance and charge RPCs remain server authoritative. Deployment of older unversioned web/worker writers remains an integration release gate until all writers are updated together.
+
 Native CAS prevents its writes from replacing a newer row. The existing deployed web save still uses a full-row unversioned upsert, and the worker has its own merge behavior. A later stale web save can still overwrite a native edit. Converging all writers onto a reviewed atomic field-level update protocol is a remaining P0 release gate; this client change does not claim global concurrency safety. No production migration is introduced.
 
 ## Remaining release gates

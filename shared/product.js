@@ -125,5 +125,57 @@
     } catch { return null; }
   }
   function recordingScriptId(raw) { return recordingIntent(raw)?.id || null; }
-  return Object.freeze({ canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  class CreatorRevisionConflict extends Error {
+    constructor() { super('Your cloud workspace changed. Your local changes are retained for review.'); this.name = 'CreatorRevisionConflict'; }
+  }
+  const missing = Symbol('missing');
+  function same(a,b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) && same(a[k],b[k]));
+  }
+  function mergeRevision(base,local,remote) {
+    if (same(local,base)) return remote;
+    if (same(remote,base) || same(local,remote)) return local;
+    if ([base,local,remote].every(record)) {
+      const entries = [];
+      for (const key of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)])) {
+        const value = mergeRevision(...[base,local,remote].map(v=>Object.hasOwn(v,key) ? v[key] : missing));
+        if (value !== missing) entries.push([key,value]);
+      }
+      return Object.fromEntries(entries);
+    }
+    if ([base,local,remote].every(Array.isArray) && [base,local,remote].every(a=>
+      a.every(v=>record(v) && typeof v.id === 'string' && v.id.length) && new Set(a.map(v=>v.id)).size === a.length)) {
+      const maps = [base,local,remote].map(a=>new Map(a.map(v=>[v.id,v]))), values = new Map();
+      for (const id of new Set([...maps[0].keys(),...maps[1].keys(),...maps[2].keys()])) {
+        const value = mergeRevision(...maps.map(m=>m.has(id) ? m.get(id) : missing));
+        if (value !== missing) values.set(id,value);
+      }
+      const retained = base.map(v=>v.id).filter(id=>values.has(id));
+      const order = a=>a.map(v=>v.id).filter(id=>retained.includes(id));
+      const lo = order(local), ro = order(remote);
+      const lc = !same(lo,retained), rc = !same(ro,retained);
+      if (lc && rc && !same(lo,ro)) throw new CreatorRevisionConflict();
+      const primary = lc ? local : remote, secondary = lc ? remote : local;
+      const ids = primary.map(v=>v.id).filter(id=>values.has(id));
+      for (let i=secondary.length-1;i>=0;i--) {
+        const id = secondary[i].id;
+        if (!values.has(id) || ids.includes(id)) continue;
+        const next = secondary.slice(i+1).find(v=>ids.includes(v.id));
+        ids.splice(next ? ids.indexOf(next.id) : ids.length,0,id);
+      }
+      return ids.map(id=>values.get(id));
+    }
+    throw new CreatorRevisionConflict();
+  }
+  function mergeCreatorRevision(base,local,remote) {
+    if (![base,local,remote].every(record)) throw new CreatorRevisionConflict();
+    // This JSON clock is informational. Only the database timestamp fences writes.
+    const withoutClock = v=>Object.fromEntries(Object.entries(v).filter(([k])=>k!=='updatedAt'));
+    const result = mergeRevision(...[base,local,remote].map(withoutClock));
+    return clone(Object.fromEntries([...Object.entries(result), ...(Object.hasOwn(remote,'updatedAt') ? [['updatedAt',remote.updatedAt]] : [])]));
+  }
+  return Object.freeze({ mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

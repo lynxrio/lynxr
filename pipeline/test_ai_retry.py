@@ -116,6 +116,12 @@ check("no .setdefault(\"note\" escape hatch around set_note()",
 # fill_adaptation -> run_entry chain, with only the network/model boundary
 # stubbed. Proves Defect 3 (the duplicate per-entry format call) is gone at
 # its SOURCE, and that neither entry lands in the illegal state.
+def _empty_creator_sb(key, path, method="GET", body=None, raw=False, prefer=None):
+    # A deleted entry remains absent; exercise the real revision read contract.
+    cid = path.split("id=eq.")[1].split("&")[0] if "id=eq." in path else "fixture"
+    return [{"id": cid, "updated_at": "2026-12-13T00:00:00Z", "data": {"adaptations": []}}]
+
+
 _ORIG_SB = P.sb
 _ORIG_FETCH_META = P.fetch_meta
 _ORIG_UPSERT_SOURCE = P.upsert_source
@@ -124,7 +130,7 @@ _ORIG_FILL_SOURCE = P.fill_source
 _ORIG_STRUCTURED = P.structured
 _ORIG_RECORD_COST = P.record_cost
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = _empty_creator_sb
     _cost_calls = []
     P.record_cost = lambda key, id8, ok, u: _cost_calls.append((id8, ok))
     P.fetch_meta = lambda url: {}
@@ -241,7 +247,7 @@ _ORIG_UPSERT_VIDEO = P.upsert_video
 _ORIG_FILL_SOURCE = P.fill_source
 _ORIG_STRUCTURED = P.structured
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = _empty_creator_sb
     P.fetch_meta = lambda url: {}
     P.upsert_source = lambda key, a: None
     P.upsert_video = lambda key, a: None
@@ -365,7 +371,7 @@ try:
 
     def _rec_sb(key, path, method="GET", body=None, raw=False):
         _sb_calls.append((method, path))
-        return [{"data": {"adaptations": []}}]
+        return _empty_creator_sb(key, path, method, body, raw)
 
     def _refund_count():
         return sum(1 for m, p in _sb_calls if p == "/rest/v1/rpc/refund_script")
@@ -519,18 +525,19 @@ check("the age-gated message carries no yt-dlp jargon",
 # measure regardless of whether the lock did anything.
 try:
     def make_fake_sb_graft(events, events_lock):
-        def fake_sb_graft(key, path, method="GET", body=None, raw=False):
+        def fake_sb_graft(key, path, method="GET", body=None, raw=False, prefer=None):
             if method == "GET":
                 cid = path.split("id=eq.")[1].split("&")[0]
                 t0 = time.monotonic()
                 time.sleep(0.05)          # a window wide enough to catch an overlap
                 with events_lock:
                     events.append((cid, t0, time.monotonic()))
-                return [{"data": {"adaptations": []}}]
+                return _empty_creator_sb(key, path, method, body, raw)
             return None
         return fake_sb_graft
 
     def run_graft(cid):
+        P.remember_entry(cid, {"id": "a1"})
         P.graft_adaptations("fake-key", cid, [{"id": "a1"}])
 
     events, events_lock = [], threading.Lock()
@@ -587,8 +594,8 @@ _ORIG_UPSERT_VIDEO = P.upsert_video
 _ORIG_FORCED = P.FORCED
 try:
     # Fed to graft_adaptations()'s re-pull inside run_entry; an empty
-    # adaptations list is fine, graft_adaptations just appends `a` back on.
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    # adaptations list models a deletion; graft_adaptations must not resurrect it.
+    P.sb = _empty_creator_sb
     # fetch_meta/upsert_source/upsert_video sit past the graft on run_entry's
     # happy path and hit the network directly (not through P.sb) — stub them
     # so this test makes zero real requests.
@@ -659,7 +666,7 @@ try:
 
     def _rec_sb_strand(key, path, method="GET", body=None, raw=False):
         _strand_calls.append((method, path))
-        return [{"data": {"adaptations": []}}]
+        return _empty_creator_sb(key, path, method, body, raw)
 
     def _strand_refund_count():
         return sum(1 for m, p in _strand_calls if p == "/rest/v1/rpc/refund_script")
@@ -725,7 +732,7 @@ _ORIG_UPSERT_SOURCE = P.upsert_source
 _ORIG_UPSERT_VIDEO = P.upsert_video
 _ORIG_STRUCTURED = P.structured
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = _empty_creator_sb
     P.fetch_meta = lambda url: {}
     P.upsert_source = lambda key, a: None
     P.upsert_video = lambda key, a: None
@@ -758,7 +765,7 @@ _ORIG_UPSERT_SOURCE = P.upsert_source
 _ORIG_UPSERT_VIDEO = P.upsert_video
 _ORIG_STRUCTURED = P.structured
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = _empty_creator_sb
     P.fetch_meta = lambda url: {}
     P.upsert_source = lambda key, a: None
     P.upsert_video = lambda key, a: None
@@ -802,7 +809,7 @@ _ORIG_UPSERT_SOURCE = P.upsert_source
 _ORIG_UPSERT_VIDEO = P.upsert_video
 _ORIG_FILL_SOURCE = P.fill_source
 try:
-    P.sb = lambda key, path, method="GET", body=None, raw=False: [{"data": {"adaptations": []}}]
+    P.sb = _empty_creator_sb
     P.fetch_meta = lambda url: {}
     P.upsert_source = lambda key, a: None
     P.upsert_video = lambda key, a: None

@@ -15,7 +15,7 @@ function routes(source) {
   return [...new Set([...source.matchAll(/VIEW\.kind\s*===\s*["']([^"']+)["']|go\(\s*\{\s*kind:\s*["']([^"']+)["']/g)].map(m=>m[1]||m[2]))].sort();
 }
 function relevant(p) {
-  return /^(?:[^/]+\.(?:js|css)|index\.html|agencyonly\/|creatorsonly\/|shared\/|supabase\/|pipeline\/process_adaptations\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
+  return /^(?:[^/]+\.(?:js|css)|index\.html|agencyonly\/|creatorsonly\/|shared\/|supabase\/|pipeline\/(?:process_adaptations|creator_revision|fixer|backfill_views_null)\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
 }
 function audit(r=root) {
   const errors=[];

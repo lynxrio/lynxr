@@ -1007,15 +1007,19 @@ async function sbRefresh(refresh_token) {
 /** Access tokens expire hourly; refresh once and retry rather than dumping the
     creator back to the login screen mid-session. */
 async function sbFetch(path, opts = {}) {
-  const attempt = () => fetch(SB_URL + path, {
-    ...opts,
-    headers: {
-      apikey: SB_KEY,
-      Authorization: `Bearer ${SB_TOKEN || SB_KEY}`,
-      "Content-Type": "application/json",
-      ...(opts.headers || {}),
-    },
-  });
+  const { ownerId, ...requestOpts } = opts;
+  const attempt = () => {
+    if (ownerId && (SB_UID !== ownerId || loadSession()?.user?.id !== ownerId)) throw new Error("Your account changed. Sign in again.");
+    return fetch(SB_URL + path, {
+      ...requestOpts,
+      headers: {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_TOKEN || SB_KEY}`,
+        "Content-Type": "application/json",
+        ...(opts.headers || {}),
+      },
+    });
+  };
   let res = await attempt();
   if (res.status === 401 && loadSession()?.refresh_token) {
     try {
@@ -1065,6 +1069,12 @@ let SAVE_PENDING = false;
    below closes the gap between a script being FINISHED and being SEEN; nothing
    down there can help a send that never left the building. */
 
+let CLOUD_BASE = null;
+let CLOUD_OWNER = null;
+let SYNC_CONFLICT = false;
+let SAVE_FLYING = null;
+let SAVE_AGAIN = false;
+const revisionCopy = value => JSON.parse(JSON.stringify(value));
 let DIRTY = false;      // an edit the server has not acknowledged
 let RETRY_T = null;
 let RETRY_N = 0;
@@ -1079,7 +1089,7 @@ const meKey = () => `lynxr_creator_row_${SB_UID || "anon"}`;
 function saveLocalMe() {
   // Private mode and quota both throw. Losing the mirror is survivable — the
   // network path still runs — so this must never take the send down with it.
-  try { localStorage.setItem(meKey(), JSON.stringify({ data: ME, dirty: DIRTY })); } catch {}
+  try { localStorage.setItem(meKey(), JSON.stringify({ data: ME, dirty: DIRTY, base: CLOUD_OWNER === SB_UID ? CLOUD_BASE : null })); } catch {}
 }
 function clearLocalMe() { try { localStorage.removeItem(meKey()); } catch {} }
 
@@ -1124,6 +1134,8 @@ function restoreLocalMe() {
   try { saved = JSON.parse(localStorage.getItem(meKey())); } catch { return false; }
   if (!saved?.data) return false;
   ME = { ...BLANK_ME, ...saved.data };
+  CLOUD_OWNER = SB_UID;
+  CLOUD_BASE = saved.base && typeof saved.base === "object" && !Array.isArray(saved.base) ? saved.base : null;
   if (saved.dirty) DIRTY = true;
   if (applyEditDrafts()) DIRTY = true;   // autosave drafts (AUTOSAVE): the mirror may predate the last keystrokes
   if (migrateUgc()) DIRTY = true;
@@ -1134,13 +1146,10 @@ function restoreLocalMe() {
    they edit it, it saves automatically"; plan ~/.claude/plans/autosave-edits.md) ----------
    wireAdaptationCards applies every keystroke to ME and editDraftPut copies the whole edited script to this device
    (EDIT_DRAFTS, keyed per account) BEFORE anything touches the network. The device mirror (saveLocalMe) is not enough
-   on its own: pull() lets the server win for every script it knows, so an edit that never reached Supabase was erased
-   by the next pull. The drafts are laid back over every pull and over the mirror (applyEditDrafts).
+   on its own. Drafts retain their acknowledged script base so a newer cloud edit cannot be silently overwritten.
    SAVING: EDIT_SAVE_MS after the last keystroke (at least every EDIT_SAVE_MAX_MS), at once when the line is left, on a
-   view change and when the tab is hidden. flushEdits() re-reads the row first (pull), so the write carries whatever the
-   worker grafted in meanwhile instead of rolling it back; save() writes it and its outbox retries until it lands. A
-   draft is kept EDIT_HOLD_MS after its save lands: a worker graft that replaced the whole script in that window
-   (process_adaptations graft_adaptations swaps entries whole) is put right by the next pull. */
+   view change and when the tab is hidden. Conditional saves rebase independent changes and stop on a real conflict.
+   Saved drafts are held briefly for local feedback, never replayed over a newer cloud version. */
 const EDIT_SAVE_MS = 1500;
 const EDIT_SAVE_MAX_MS = 10000;
 const EDIT_HOLD_MS = 60000;
@@ -1168,7 +1177,10 @@ function editDraftsStore() {
   } catch { /* private mode or full: ME still holds the edit and save() still runs */ }
 }
 function editDraftPut(a) {
-  editDrafts()[a.id] = { rev: ++EDIT_REV, adaptation: JSON.parse(JSON.stringify(a.adaptation)),
+  const previous = editDrafts()[a.id];
+  const acknowledged = (CLOUD_OWNER === SB_UID && CLOUD_BASE?.adaptations || []).find(x=>x.id===a.id);
+  const base = previous && !previous.savedAt ? previous.base : acknowledged?.adaptation;
+  editDrafts()[a.id] = { base: base === undefined ? null : revisionCopy(base), rev: ++EDIT_REV, adaptation: JSON.parse(JSON.stringify(a.adaptation)),
     orig: a.adaptationOrig ? JSON.parse(JSON.stringify(a.adaptationOrig)) : null, editedAt: a.editedAt || null,
     at: new Date().toISOString(), savedAt: 0 };
   editDraftsStore();
@@ -1193,24 +1205,28 @@ function editStateHtml(adid) {
     + ` aria-live="polite"${st ? "" : " hidden"}>${escapeHtml(EDIT_WORDS[st] || "")}</span>`;
 }
 
-/** Lay every draft over ME (after a pull, or over the device mirror). True when the row must be written: a draft changed
-    ME, or one is not saved yet. prune: also forget drafts of scripts that are gone (only on the server's word). */
-function applyEditDrafts({ prune = false } = {}) {
-  const d = editDrafts();
-  const now = Date.now();
+/** Recover only unsaved deltas against their original acknowledged script.
+    A saved draft is never reapplied over a newer native or worker edit. */
+function applyEditDrafts() {
+  const drafts = editDrafts();
   let dirty = false;
-  for (const [adid, dr] of Object.entries(d)) {
-    if (dr.savedAt && now - dr.savedAt > EDIT_HOLD_MS) { delete d[adid]; continue; }
-    const a = (ME.adaptations || []).find((x) => x.id === adid);
-    if (!a) { if (prune) delete d[adid]; continue; }
-    if (JSON.stringify(a.adaptation || null) !== JSON.stringify(dr.adaptation)) {
-      a.adaptation = JSON.parse(JSON.stringify(dr.adaptation));
-      if (dr.editedAt) a.editedAt = dr.editedAt;
-      if (!a.adaptationOrig && dr.orig) a.adaptationOrig = JSON.parse(JSON.stringify(dr.orig));
-      if (dr.savedAt) { dr.savedAt = 0; dr.rev = ++EDIT_REV; }   // saved, then written over (a graft): save it again
-      dirty = true;
+  for (const [id, draft] of Object.entries(drafts)) {
+    if (draft.savedAt) {
+      if (Date.now() - draft.savedAt > EDIT_HOLD_MS) delete drafts[id];
+      continue;
     }
-    if (!dr.savedAt) dirty = true;
+    const job = (ME.adaptations || []).find(a=>a.id===id);
+    try {
+      if (!job || !draft.base) throw new LynxrProduct.CreatorRevisionConflict();
+      const merged = LynxrProduct.mergeCreatorRevision({adaptation:draft.base}, {adaptation:draft.adaptation}, {adaptation:job.adaptation});
+      job.adaptation = merged.adaptation;
+      if (!job.adaptationOrig && draft.orig) job.adaptationOrig = revisionCopy(draft.orig);
+      if (draft.editedAt) job.editedAt = draft.editedAt;
+      dirty = true;
+    } catch (ex) {
+      if (!(ex instanceof LynxrProduct.CreatorRevisionConflict)) throw ex;
+      markSyncConflict();
+    }
   }
   editDraftsStore();
   return dirty;
@@ -1264,74 +1280,109 @@ async function flushEdits() {
 
 function scheduleRetry() {
   clearTimeout(RETRY_T);
+  if (SYNC_CONFLICT) return;
   const wait = RETRY_MS[Math.min(RETRY_N, RETRY_MS.length - 1)];
   RETRY_N += 1;
   RETRY_T = setTimeout(() => { if (DIRTY) save({ now: true }); }, wait);
 }
 
+async function creatorRow(ownerId) {
+  const rows = await sbFetch(`/rest/v1/lynxr_creators?id=eq.${encodeURIComponent(ownerId)}&select=id,data,updated_at`, {ownerId});
+  assertCreatorOwner(ownerId);
+  if (!Array.isArray(rows) || rows.length > 1 || rows[0] &&
+      (rows[0].id !== ownerId || !rows[0].updated_at || !rows[0].data || Array.isArray(rows[0].data)))
+    throw new Error("Incompatible cloud workspace response.");
+  return rows[0] || null;
+}
+function assertCreatorOwner(ownerId) {
+  if (!ownerId || ownerId !== SB_UID || loadSession()?.user?.id !== ownerId)
+    throw new Error("Your account changed. Sign in again.");
+}
+function markSyncConflict() {
+  SYNC_CONFLICT = true;
+  SYNC_OK = false;
+  clearTimeout(RETRY_T);
+  RETRY_T = null;
+  say("Cloud edits conflict with this device. Your local changes remain here; review and copy them before changing this workspace.", "bad");
+}
 function save({ now = false } = {}) {
   SAVE_PENDING = true;
   DIRTY = true;
-  // On the device BEFORE the network is involved, so the send outlives the tab
-  // whatever the connection does next.
   saveLocalMe();
   renderSyncBadge("saving");
   clearTimeout(SAVE_T);
-  const run = async () => {
-    const revs = editRevsNow();      // the autosave drafts this write carries (AUTOSAVE)
-    try {
-      await sbFetch("/rest/v1/lynxr_creators", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates" },
-        body: JSON.stringify({ id: SB_UID, data: ME }),
-      });
-      SYNC_OK = true;
-      DIRTY = false;
-      RETRY_N = 0;
-      clearTimeout(RETRY_T);
-      RETRY_T = null;
-      saveLocalMe();                 // record that it landed
-      editSaveLanded(revs);
-    } catch (ex) {
-      SYNC_OK = false;
-      /* THE ONE FAILURE RETRYING CANNOT FIX. supabase/write_guards.sql bounds
-         a creator's row at 1 MB, and a row over it is refused identically on
-         every attempt — so the outbox above would back off, retry, back off
-         and retry for as long as the tab is open, telling the creator "offline
-         — retrying" about a connection that is fine. Say what is actually
-         wrong instead, once, and name the fix.
-
-         MATCHED TWO WAYS, AND THE SECOND IS THE ONE THAT WILL ACTUALLY FIRE.
-         PostgREST returns {"code","details","hint","message"} in that key
-         order, and sbFetch keeps only the first 160 characters of the body.
-         For a check violation Postgres fills `details` with "Failing row
-         contains (…)" — around 110 characters even after it truncates each
-         column to 64 — so the constraint NAME, which lives in `message`, sits
-         at roughly character 160 and is as likely to be cut off as not.
-         `"code":"23514"` is the 3rd character of the body and always survives;
-         23514 is check_violation, and the size guard is the only check
-         constraint on lynxr_creators, so on this request it means exactly one
-         thing. The name is matched too, for the day the slice gets longer or
-         a second constraint makes the code ambiguous.
-
-         The edit is not lost — saveLocalMe() above ran before the network was
-         touched, so it is on the device, and deleting entries makes the next
-         save() smaller and dirty again, which is exactly the remedy the
-         message names. */
-      const err = String(ex?.message || "");
-      if (/lynxr_creators_data_size/.test(err) || /"code"\s*:\s*"23514"/.test(err)) {
-        DIRTY = false;               // the badge must not claim a retry we are not making
-        clearTimeout(RETRY_T);
-        RETRY_T = null;
-        say("Your library is too large to save — delete some entries.", "bad");
-        editSaveFailed(true);
-      } else {
-        scheduleRetry();
-        editSaveFailed(false);
-      }
-    }
-    SAVE_PENDING = false;
-    renderSyncBadge();
+  const run = () => {
+    if (SAVE_FLYING) { SAVE_AGAIN = true; return SAVE_FLYING; }
+    const ownerId = SB_UID;
+    SAVE_FLYING = (async () => {
+      do {
+        SAVE_AGAIN = false;
+        const revs = editRevsNow();
+        try {
+          assertCreatorOwner(ownerId);
+          if (SYNC_CONFLICT || CLOUD_OWNER !== ownerId || CLOUD_BASE === null)
+            throw new LynxrProduct.CreatorRevisionConflict();
+          // Freeze this attempt, while later keystrokes remain in ME and its mirror.
+          const before = revisionCopy(ME), base = revisionCopy(CLOUD_BASE);
+          let landedRow = null;
+          for (let attempt=0; attempt<4; attempt++) {
+            const remote = await creatorRow(ownerId);
+            const merged = LynxrProduct.mergeCreatorRevision(base,before,{...BLANK_ME,...(remote?.data || {})});
+            assertCreatorOwner(ownerId);
+            let rows;
+            try {
+              rows = await sbFetch(remote
+                ? `/rest/v1/lynxr_creators?id=eq.${encodeURIComponent(ownerId)}&updated_at=eq.${encodeURIComponent(remote.updated_at)}&select=id,data,updated_at`
+                : "/rest/v1/lynxr_creators?select=id,data,updated_at", {
+                  ownerId, method:remote ? "PATCH" : "POST", headers:{Prefer:"return=representation"},
+                  body:JSON.stringify(remote ? {data:merged} : {id:ownerId,data:merged})
+                });
+            } catch (ex) {
+              if (/"code"\s*:\s*"23505"/.test(String(ex.message))) continue;
+              throw ex;
+            }
+            assertCreatorOwner(ownerId);
+            if (Array.isArray(rows) && rows.length === 0) continue;
+            if (!Array.isArray(rows) || rows.length !== 1 || rows[0].id !== ownerId || !rows[0].updated_at || !rows[0].data)
+              throw new Error("Couldn’t confirm this save. Your local changes remain on this device.");
+            landedRow = rows[0];
+            break;
+          }
+          if (!landedRow) throw new LynxrProduct.CreatorRevisionConflict();
+          // Rebase edits made during I/O. Never mark those newer keystrokes saved.
+          CLOUD_BASE = {...BLANK_ME,...landedRow.data};
+          ME = LynxrProduct.mergeCreatorRevision(before,ME,CLOUD_BASE);
+          DIRTY = JSON.stringify(ME) !== JSON.stringify(CLOUD_BASE);
+          SAVE_AGAIN = DIRTY;
+          SYNC_OK = true;
+          RETRY_N = 0;
+          clearTimeout(RETRY_T);
+          RETRY_T = null;
+          SERVER_IDS = new Set((CLOUD_BASE.adaptations || []).map(a=>a.id));
+          SERVER_SEEN = true;
+          saveLocalMe();
+          editSaveLanded(revs);
+        } catch (ex) {
+          if (ownerId !== SB_UID || loadSession()?.user?.id !== ownerId) break;
+          SYNC_OK = false;
+          SAVE_AGAIN = false;
+          if (ex instanceof LynxrProduct.CreatorRevisionConflict) markSyncConflict();
+          else if (/lynxr_creators_data_size|"code"\s*:\s*"23514"/.test(String(ex?.message || ""))) {
+            clearTimeout(RETRY_T);
+            RETRY_T = null;
+            SYNC_CONFLICT = true;
+            say("Your library is too large to save — your local changes remain on this device.", "bad");
+          } else scheduleRetry();
+          saveLocalMe();
+          editSaveFailed(SYNC_CONFLICT);
+        }
+      } while (SAVE_AGAIN && !SYNC_CONFLICT);
+    })().finally(() => {
+      SAVE_FLYING = null;
+      SAVE_PENDING = false;
+      renderSyncBadge();
+    });
+    return SAVE_FLYING;
   };
   if (now) return run();
   SAVE_T = setTimeout(run, 800);
@@ -1437,47 +1488,30 @@ let SERVER_SEEN = false;
     successful pull, or for something still sitting in the outbox. */
 function landed(a) { return !SERVER_SEEN || SERVER_IDS.has(a.id); }
 
-/** The server copy wins for everything it knows about — the worker owns
-    status, the script, the shots, the cover, and clobbering those with a stale
-    local copy is how a finished script would flicker back to "writing".
-
-    What the server CANNOT know about is a send that never reached it. Anything
-    local whose id is absent from the server's copy is therefore carried across
-    rather than dropped. Without this, one failed write plus one successful pull
-    silently deleted the creator's send — slot spent, nothing to show for it.
-
-    A local DELETE that never synced loses to the server and comes back. That is
-    the deliberate direction: resurrecting a script someone deleted is a
-    nuisance, losing one they are waiting on is the bug this whole block exists
-    to stop. */
-function mergeUnsent(server, local) {
-  const known = new Set((server.adaptations || []).map((a) => a.id));
-  const unsent = (local.adaptations || []).filter((a) => a.id && !known.has(a.id));
-  if (!unsent.length) return server;
-  DIRTY = true;                        // there is something here to push back
-  server.adaptations = [...unsent, ...(server.adaptations || [])];
-  // Their library entries have to come too, or the card renders with no source.
-  const libKnown = new Set((server.library || []).map((l) => l.id));
-  server.library = [...(local.library || []).filter((l) => l.id && !libKnown.has(l.id)),
-                    ...(server.library || [])];
-  return server;
-}
-
 async function pull() {
-  const rows = await sbFetch(`/rest/v1/lynxr_creators?id=eq.${SB_UID}&select=data`);
-  if (rows && rows[0]?.data) {
-    const server = { ...BLANK_ME, ...rows[0].data };
-    SERVER_IDS = new Set((server.adaptations || []).map((a) => a.id));
+  const ownerId = SB_UID;
+  if (SAVE_FLYING) return SAVE_FLYING;
+  const row = await creatorRow(ownerId);
+  assertCreatorOwner(ownerId);
+  const server = {...BLANK_ME,...(row?.data || {})};
+  try {
+    if (DIRTY) {
+      if (CLOUD_OWNER !== ownerId || CLOUD_BASE === null) throw new LynxrProduct.CreatorRevisionConflict();
+      ME = LynxrProduct.mergeCreatorRevision(CLOUD_BASE,ME,server);
+    } else ME = revisionCopy(server);
+    CLOUD_OWNER = ownerId;
+    CLOUD_BASE = revisionCopy(server);
+    SERVER_IDS = new Set((server.adaptations || []).map(a=>a.id));
     SERVER_SEEN = true;
-    ME = mergeUnsent(server, ME);
-    if (applyEditDrafts({ prune: true })) DIRTY = true;   // autosave drafts the server has not got yet, or lost to a graft (AUTOSAVE)
-    // A new device has no local choice; the row's is the only one there is.
+    if (applyEditDrafts({prune:true})) DIRTY = true;
     if (!storedTheme() && ME.theme) applyTheme(ME.theme);
+    SYNC_OK = true;
+  } catch (ex) {
+    if (!(ex instanceof LynxrProduct.CreatorRevisionConflict)) throw ex;
+    markSyncConflict();
   }
-  SYNC_OK = true;
   saveLocalMe();
-  if (normalizeMe()) save();
-  else if (DIRTY) save({ now: true });   // an unsent send survived the merge
+  if (!SYNC_CONFLICT && (normalizeMe() || DIRTY)) save({now:true});
 }
 
 function renderSyncBadge(state) {
@@ -1489,6 +1523,7 @@ function renderSyncBadge(state) {
   // "not syncing" read as a dead end. There is an outbox behind this now, so
   // say which of the two states it actually is — still trying, or nothing to do.
   el.textContent = state === "saving" ? "● saving"
+    : SYNC_CONFLICT ? "● conflict — local changes retained"
     : SYNC_OK ? "● synced"
     : DIRTY ? "● offline — retrying"
     : "● not syncing";

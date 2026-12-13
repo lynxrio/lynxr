@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import * as sharedProduct from '../../shared/product';
 import { createLynxrClient } from '../../mobile/src/client';
 import { productApi, ProductConflict } from '../../mobile/src/product-api';
 const url=process.env.LYNXR_PARITY_LOCAL_URL!;
@@ -35,7 +38,36 @@ async function run() {
   const plan=await api.entitlements();assert.ok(Number.isSafeInteger(plan.allowance.granted));assert.equal(typeof plan.plan.status,'string');
   const after=(await api.read())!;
   assert.equal(after.data.name,'Parity owner');
+  // Actual browser persistence functions, actual local REST/RLS, and a native
+  // SDK edit injected after the web read but before its conditional write.
+  const source=fs.readFileSync(new URL('../../creator.js',import.meta.url),'utf8');
+  const session=(await a.auth.getSession()).data.session!;
+  let raced=false;
+  const scope:any={LynxrProduct:sharedProduct,URL,JSON,setTimeout,clearTimeout,
+    SB_URL:url,SB_KEY:key,SB_TOKEN:session.access_token,SB_UID:owners[0],SB_REFRESHING:null,
+    BLANK_ME:{},ME:structuredClone(after.data),CLOUD_BASE:structuredClone(after.data),CLOUD_OWNER:owners[0],
+    SYNC_CONFLICT:false,SAVE_FLYING:null,SAVE_AGAIN:false,SAVE_PENDING:false,DIRTY:false,SAVE_T:null,
+    SYNC_OK:true,RETRY_T:null,RETRY_N:0,SERVER_IDS:new Set(),SERVER_SEEN:false,revisionCopy:structuredClone,
+    loadSession:()=>session,editRevsNow:()=>({}),editSaveLanded:()=>{},editSaveFailed:()=>{},say:()=>{},
+    saveLocalMe:()=>{},renderSyncBadge:()=>{},scheduleRetry:()=>{throw Error('Unexpected network retry');},
+    fetch:async(input:RequestInfo|URL,init?:RequestInit)=>{
+      if(init?.method==='PATCH'&&!raced) {
+        raced=true;
+        await api.update({kind:'brand',id:'fixture-brand',fields:{objective:'Native changed during web save'}},after.updated_at);
+      }
+      return fetch(input,init);
+    }};
+  vm.createContext(scope);
+  vm.runInContext(source.slice(source.indexOf('async function sbFetch('),source.indexOf('// ---------- persistence ----------')),scope);
+  vm.runInContext(source.slice(source.indexOf('async function creatorRow('),source.indexOf('/* The two moments')),scope);
+  scope.ME.name='Web after native';
+  await scope.save({now:true});
+  assert.equal(raced,true);assert.equal(scope.DIRTY,false);assert.equal(scope.SYNC_CONFLICT,false);
+  const coherent=(await api.read())!;
+  assert.equal(coherent.data.name,'Web after native');
+  assert.equal((coherent.data.brands as {objective:string}[])[0].objective,'Native changed during web save');
   console.log('PASS real local SDK → Auth → owner RLS → CAS brand/script/profile → entitlement contracts; foreign reads/writes and stale updates rejected.');
+  console.log('PASS actual web save retries a real stale REST revision and retains the concurrent native SDK edit.');
   await Promise.all([a.auth.stopAutoRefresh(),b.auth.stopAutoRefresh()]);
 }
 run().catch(()=>{console.error('FAIL isolated parity contract flow (details withheld to avoid session disclosure).');process.exitCode=1;});

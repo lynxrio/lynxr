@@ -83,6 +83,8 @@ from retag_with_audio import user_content
 from taxonomy import TAG_SCHEMA, TAG_SCHEMA_VISION, length_bucket
 from video_limits import MAX_SOURCE_SECONDS, as_seconds, media_duration, too_long, whole_seconds
 import envcfg  # the one place a secret or config value is read; see its docstring.
+from creator_revision import CreatorRevisionConflict, merge_revision, update_creator
+
 import brain_prompt  # pure stdlib, imports nothing from this repo: brain.py imports THIS module, so anything cyclic would break
 import untrusted  # defuses model-directed text in material lynxr did not write; identity on ordinary input
 import hook_score  # pure: rubric, prompts and scoring maths; no network; never imports this module
@@ -529,8 +531,10 @@ def load_env(path):
     return env
 
 
-def sb(key, path, method="GET", body=None, raw=False):
+def sb(key, path, method="GET", body=None, raw=False, prefer=None):
     req = urllib.request.Request(SB_URL + path, method=method)
+    if prefer:
+        req.add_header("Prefer", prefer)
     req.add_header("apikey", key)
     req.add_header("Authorization", f"Bearer {key}")
     if body is not None:
@@ -3472,6 +3476,7 @@ def run_entry(key, cid, data, a, aclient, notes, fuse):
     member of a shared-source group, so several of these can be running at
     once, both within one group (Step 7c) and across groups (Step 7a).
     """
+    remember_entry(cid, a)
     log.info("[%s] %s -> %s", data.get("name", cid[:8]),
              (a.get("sourceUrl") or "")[:52], a.get("brandName", "?"))
     prev_attempt = a.get("attemptedAt")
@@ -3688,6 +3693,7 @@ def process_group(key, aclient, group):
     # failed steps. process_group owns this because it owns the pass: it is
     # the only place that runs before every failure site in one.
     for _cid, _data, entry in group:
+        remember_entry(_cid, entry)
         begin_attempt(entry)
     # Fuse only a SOLO branded entry (Step 13): fusing skips the separate
     # format call, so a multi-sibling group would lose Step 7c's format reuse
@@ -3853,19 +3859,15 @@ def renew_claim(key, cid, aid):
     # got the second, shorter version). The heartbeat renews a claim; it must
     # never be able to write back a snapshot taken before the script landed.
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        for entry in fresh.get("adaptations") or []:
-            if entry.get("id") == aid:
-                # Already finished (or failed) between the last heartbeat and
-                # this one — renewing now would re-stamp a claim on a terminal
-                # entry for no reason. Nothing to hold.
-                if entry.get("status") in ("done", "error"):
-                    return
-                entry["claimedAt"] = now_iso()
-                break
-        else:
-            return
-        sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        def renew(fresh):
+            for entry in fresh.get("adaptations") or []:
+                if entry.get("id") == aid:
+                    if entry.get("status") in ("done", "error"):
+                        return False
+                    entry["claimedAt"] = now_iso()
+                    return True
+            return False
+        update_creator(sb, key, cid, renew)
 
 
 def apply_views(entries, canon, views, at):
@@ -3927,10 +3929,12 @@ def refresh_entry_views(key, cid, canon, views, at):
     updatedAt, claimedAt, status, phase or anything else. Returns the number
     of entries apply_views actually changed."""
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        changed = apply_views(fresh.get("adaptations") or [], canon, views, at)
-        if changed:
-            sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        changed = 0
+        def refresh(fresh):
+            nonlocal changed
+            changed = apply_views(fresh.get("adaptations") or [], canon, views, at)
+            return bool(changed)
+        update_creator(sb, key, cid, refresh)
         return changed
 
 
@@ -4270,27 +4274,46 @@ def refund(key, a, why):
                 time.sleep(1)
 
 
-def graft_adaptations(key, cid, touched):
-    """Write only the adaptations this pass touched onto the creator's CURRENT row.
+# Entry baselines contain private creator text only in worker memory. They are
+# captured BEFORE mutations and never logged or persisted to diagnostics.
+_ADAPTATION_BASES = {}
 
-    Writing `data` wholesale would roll back everything the creator did while
-    this ran — a transcript plus two model calls can take minutes, and saving
-    library entries during it is exactly what the app is for. So re-pull now and
-    graft only what changed. Anything the creator deleted mid-run stays deleted.
-    """
+
+def remember_entry(cid, entry):
+    with _GRAFT_LOCKS[cid]:
+        _ADAPTATION_BASES.setdefault((cid, entry["id"]), copy.deepcopy(entry))
+
+
+def remember_creator(cid, data):
+    with _GRAFT_LOCKS[cid]:
+        for entry in (data.get("adaptations") or []) + (data.get("trash") or []):
+            if isinstance(entry, dict) and entry.get("id"):
+                _ADAPTATION_BASES[(cid, entry["id"])] = copy.deepcopy(entry)
+
+
+def graft_adaptations(key, cid, touched, include_trash=False):
+    """CAS only this pass's entry deltas. Never resurrect a deleted entry."""
     if not touched:
         return
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        pending = {a.get("id"): a for a in touched}
-        merged = []
-        for a in fresh.get("adaptations") or []:
-            merged.append(pending.pop(a.get("id"), a))
-        for gone in pending:
-            log.info("  (adaptation %s vanished during the run — dropped)", str(gone)[:8])
-        fresh["adaptations"] = merged
-        fresh["updatedAt"] = now_iso()
-        sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        pending = {a["id"]: copy.deepcopy(a) for a in touched}
+        if any((cid, aid) not in _ADAPTATION_BASES for aid in pending):
+            raise CreatorRevisionConflict("Worker entry baseline is missing")
+        def graft(fresh):
+            changed = False
+            for collection in (("adaptations", "trash") if include_trash else ("adaptations",)):
+                for i, entry in enumerate(fresh.get(collection) or []):
+                    aid = entry.get("id")
+                    if aid in pending:
+                        fresh[collection][i] = merge_revision(_ADAPTATION_BASES[(cid, aid)], pending[aid], entry)
+                        changed = True
+            if changed:
+                fresh["updatedAt"] = now_iso()
+            return changed
+        saved = update_creator(sb, key, cid, graft)
+        for aid, entry in pending.items():
+            _ADAPTATION_BASES[(cid, aid)] = entry
+        return {a.get("id") for a in (saved or {}).get("data", {}).get("adaptations", []) if a.get("id") in pending}
 
 
 # THE FOUR THINGS A CREATOR CAN SEE HAPPENING. Deliberately coarser than
@@ -4469,6 +4492,7 @@ def main():
         done = failed = 0
         for row in sb(key, "/rest/v1/lynxr_creators?select=id,data"):
             data, touched = row["data"], []
+            remember_creator(row["id"], data)
             for a in (data.get("adaptations") or []) + (data.get("trash") or []):
                 src = a.get("source") or {}
                 if src.get("cover") or not a.get("sourceUrl"):
@@ -4493,7 +4517,7 @@ def main():
             if touched:
                 # Trash entries are grafted by id the same way; graft_adaptations
                 # matches on id and leaves everything it does not recognise.
-                graft_adaptations(key, row["id"], touched)
+                graft_adaptations(key, row["id"], touched, include_trash=True)
         log.info("backfill done: %d covered, %d failed", done, failed)
         return
 
@@ -4509,6 +4533,7 @@ def main():
         done = failed = 0
         for row in sb(key, "/rest/v1/lynxr_creators?select=id,data"):
             data, touched = row["data"], []
+            remember_creator(row["id"], data)
             for a in (data.get("adaptations") or []) + (data.get("trash") or []):
                 src = a.get("source") or {}
                 if src.get("clip") or not a.get("sourceUrl"):
@@ -4533,7 +4558,7 @@ def main():
             if touched:
                 # Trash entries are grafted by id the same way; graft_adaptations
                 # matches on id and leaves everything it does not recognise.
-                graft_adaptations(key, row["id"], touched)
+                graft_adaptations(key, row["id"], touched, include_trash=True)
         log.info("backfill done: %d clipped, %d failed", done, failed)
         return
 
@@ -4597,6 +4622,8 @@ def main():
         data = prefetched.get(cid)
         if data is None:
             data = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=id,data")[0]["data"]
+
+        remember_creator(cid, data)
 
         # FAIRNESS. The worker is serial, so draining one creator's whole queue
         # before touching the next puts everyone else behind it — 30 pasted
@@ -4700,22 +4727,17 @@ def main():
         # in-flight: status stayed "queued" for the whole 1-2 minutes of
         # processing, so two triggers firing together (GitHub's cron and the
         # launchd fallback) would both do the same adaptation and bill twice.
-        # This is a lease, not a transaction — PostgREST can't compare-and-swap
-        # inside a jsonb blob — but it narrows the overlap from the entire run
-        # to the few hundred ms between reading and claiming.
+        # The whole-row revision CAS now rejects competing claims. The lease
+        # still expires abandoned work; charge_scripts remains idempotent by ID.
         for a in batch:
             a["status"] = "running"
             a["claimedAt"] = now_iso()
             a["claimedBy"] = CLAIM_ID
-        graft_adaptations(key, cid, batch)
+        claimed_ids = graft_adaptations(key, cid, batch)
+        batch = [a for a in batch if a["id"] in claimed_ids]
 
-        # Step 10a. Not atomic — PostgREST cannot compare-and-swap inside a
-        # JSONB array — but paired with the token above it turns a near-certain
-        # double spend under two machines into a rare one. Only worth the extra
-        # GET + jittered sleep once there IS a second machine (WORKER_PEERS>1);
-        # at the default of 1 there is only one claimer and this whole block is
-        # a no-op cost. See renew_claim()'s docstring for the actually-atomic
-        # fix this stands in for.
+        # Optional second-machine observation after the atomic row revision
+        # claim. A later owner change/deletion still means do not spend on it.
         if WORKER_PEERS > 1 and batch:
             time.sleep(random.uniform(1.0, 2.0))
             fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]

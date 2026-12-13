@@ -1003,6 +1003,7 @@ def _requeue(args):
         if not entry or not requeue_candidates([{"id": cid, "data": {"adaptations": [entry]}}], canary, open_paging,
                                                {"ledger": []}, now):
             continue
+        P.remember_creator(cid, fresh)
         P.graft_adaptations(key, cid, [requeue_mutation(entry, P.now_iso(), why)])
         req_state["ledger"].append({"at": iso(now), "aid8": aid8})
         audit(key, {"incident": f"gave-up:{aid8}", "tier": 1, "action": "requeue", "outcome": "done",
