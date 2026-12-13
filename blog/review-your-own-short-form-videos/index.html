@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you review your own short-form videos?</title>
+<meta name="description" content="A repeatable way to review your own videos: watch as a stranger, test the opening, the point, the beats and the ending, then write one change for next time.">
+<meta property="og:title" content="How do you review your own short-form videos?">
+<meta property="og:description" content="A repeatable way to review your own videos: watch as a stranger, test the opening, the point, the beats and the ending, then write one change for next time.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/review-your-own-short-form-videos/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How do you review your own short-form videos?">
+<meta name="twitter:description" content="A repeatable way to review your own videos: watch as a stranger, test the opening, the point, the beats and the ending, then write one change for next time.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/review-your-own-short-form-videos/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/review-your-own-short-form-videos/#article",
+  "headline": "How do you review your own short-form videos?",
+  "description": "A repeatable way to review your own videos: watch as a stranger, test the opening, the point, the beats and the ending, then write one change for next time.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-13",
+  "dateModified": "2026-12-13",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/review-your-own-short-form-videos/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Reviewing your videos and deciding what to make next",
+      "item": "https://lynxr.io/faq/creator-coaching/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "How do you review your own short-form videos?",
+      "item": "https://lynxr.io/blog/review-your-own-short-form-videos/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/creator-coaching/">what to make next</a></nav>
+      <h1 class="lp-h1">How do you review your own short-form videos?</h1>
+      <p class="lp-lede">Review your own short-form videos in four passes, each for one job: as a stranger, with the sound off, with your eyes closed, and for the ending. Write what you notice as you watch, then turn it into one change for your next video, so the review shapes what you make.</p>
+      <p class="post-meta">Published <time datetime="2026-12-13">13 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="why-should-you-watch-your-video">Why should you watch your video more than once?</h2>
+      <p class="lp-p">One viewing tries to judge everything at once, so you end up judging nothing in particular and remember only how you felt filming it.</p>
+      <p class="lp-p">Splitting the review into passes gives each viewing one question to answer. You stop thinking about whether the video is good and start asking whether the opening is clear, whether the point lands, whether each part earns its place. Those smaller questions have answers you can write down, and written answers are what you can act on.</p>
+      <p class="lp-p">Run the passes on a phone, full screen, the way a viewer meets the video. Editing software makes everything look bigger and slower than it feels in a feed. If the video was scripted, keep the script open beside you; the parts in <a href="/short-form-script-structure/">the parts of a <span class="acr">UGC</span> video script</a> give you names for what you are checking, even on your own account.</p>
+
+      <h2 class="lp-h2" id="what-are-the-passes-in-a">What are the passes in a self-review?</h2>
+      <p class="lp-p">Use four passes: the stranger pass, the sound-off pass, the eyes-closed pass and the ending pass, each with its own question and its own note.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Pass</th><th scope="col">The one question</th><th scope="col">What to write down</th></tr></thead>
+          <tbody>
+            <tr><td>Stranger</td><td>If I had never met me, would I keep watching after the opening line?</td><td>The exact moment you would have scrolled, and what was on screen then.</td></tr>
+            <tr><td>Sound off</td><td>Can someone follow this from the picture and the text alone?</td><td>Any stretch where nothing changes on screen while you talk.</td></tr>
+            <tr><td>Eyes closed</td><td>Does the spoken version make sense without the picture?</td><td>Lines that only work if you can see what you are pointing at.</td></tr>
+            <tr><td>Ending</td><td>Does the last line pay off what the opening promised?</td><td>The promise in your own words, and whether the end delivers it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">Leave at least a few hours between filming and reviewing if you can. Straight after filming you still hear what you meant to say, not what you said.</p>
+
+      <h2 class="lp-h2" id="how-do-you-watch-your-own">How do you watch your own video like a stranger?</h2>
+      <p class="lp-p">Watch it in the feed context, right after scrolling past a few other videos, and give it only the attention you gave theirs.</p>
+      <p class="lp-p">Your own face and voice are the hardest things to judge, because you know the context behind them. Scrolling first resets your attention to a viewer's level. Then watch your opening and ask what a stranger knows by the end of the first line: who this is for, what is happening, and why they should stay. If the honest answer is nothing yet, your <a href="/glossary/#hook">hook</a> is doing setup work instead of hook work, so try a different opening shape from <a href="/how-to-write-a-hook/">the hook guide</a>.</p>
+      <ul class="lp-list">
+        <li>Say the point of the video out loud in one sentence before you watch, so you can tell whether the video says it too.</li>
+        <li>Mark the first moment your own attention drifts, even slightly, because a stranger has less reason to stay than you do.</li>
+        <li>Note any line you would skip if you were reading it, because a viewer skips it by swiping.</li>
+      </ul>
+
+      <h2 class="lp-h2" id="how-do-you-check-the-beats">How do you check the beats in the middle?</h2>
+      <p class="lp-p">Check that every <a href="/glossary/#beat">beat</a> changes something for the viewer, either what they see or what they know, and cut any beat that changes neither.</p>
+      <p class="lp-p">Write each beat as a short line on paper while you watch: what you say, then what the camera sees. A beat that repeats the one before it shows up straight away as two lines that say the same thing. So does a beat where you talk over an unchanging shot, which is the stretch your sound-off pass already flagged.</p>
+      <p class="lp-p">Then look for the <a href="/glossary/#the-turn">turn</a>, the moment the video shifts from setting things up to delivering. If you cannot point to it, the video has no middle that pulls the viewer forward. Note it as a script change for next time rather than trying to rescue this one in the edit, because a missing turn is a gap in what you say, not in how it is cut.</p>
+
+      <h2 class="lp-h2" id="what-do-you-look-for-in">What do you look for in the ending?</h2>
+      <p class="lp-p">Look for whether the ending gives the viewer the thing the opening promised, and whether it stops once it has.</p>
+      <p class="lp-p">Write the promise from your opening line in plain words, then watch only the last few seconds. If the opening promised a reveal, the end should show it. If it promised a tip, the end should leave the viewer able to use it. <a href="/blog/hook-payoff/">Hook and payoff</a> covers how to match the two when they drift apart.</p>
+      <p class="lp-p">Also listen for anything said after the <a href="/glossary/#payoff">payoff</a>. A recap, a second thank you or a trailing sentence gives the viewer a reason to leave before the video loops. End on the line that delivers, or on one short ask.</p>
+
+      <h2 class="lp-h2" id="how-do-you-turn-your-notes">How do you turn your notes into one change for next time?</h2>
+      <p class="lp-p">Pick the note from the earliest pass that flagged a problem, write it as one instruction for your next video, and leave the rest for later.</p>
+      <p class="lp-p">The earliest problem wins because a viewer who leaves at the opening never reaches your ending. Write the change as something you will do, not something to avoid: "open on the finished dish, then explain" is usable, "don't be slow" is not. Keep a single running note with the date, the video and its one change, so you can see whether the same note keeps coming back.</p>
+      <ul class="lp-list">
+        <li>Video: [NAME]. Earliest problem: the stranger pass, I would have scrolled during the setup.</li>
+        <li>Change for next time: open on the result, then explain how I got there.</li>
+        <li>Check next review: did the stranger pass get past the opening line?</li>
+      </ul>
+      <p class="lp-p">Once a video has been live a while, the numbers can tell you whether the change worked. <a href="/blog/why-a-tiktok-did-not-land/">How do you work out why a TikTok did not land?</a> covers that comparison, and <a href="/blog/decide-what-video-to-make-next/">how do you decide what video to make next?</a> turns it into a plan.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Track your posts with lynxr</h2>
+      <p class="lp-p">lynxr tracks the posts on your public TikTok and Instagram accounts on every plan, and breaks any video you paste into its hook, beats, turn and close. The lynxr coach is coming: it will match each tracked post to its script and tell you what to make next. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about Reviewing your videos and deciding what to make next</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/find-video-formats-for-your-niche/">How do you find the video formats that suit your niche?</a></b> — Find the formats that suit your niche by saving videos from your corner, naming each one's shape in a single line, and noting which shapes keep coming back.</li>
+        <li><b><a href="/blog/decide-what-video-to-make-next/">How do you decide what video to make next?</a></b> — To decide what video to make next, sort your recent posts by how well they held viewers, then repeat a winner, fix a miss, or test one new idea.</li>
+        <li><b><a href="/blog/why-a-tiktok-did-not-land/">How do you work out why a TikTok did not land?</a></b> — To work out why a TikTok did not land, compare it part by part with one of your own videos that did.</li>
+        <li><b><a href="/faq/creator-coaching/">All questions about Reviewing your videos and deciding what to make next</a></b> — reviewing your videos and planning the next.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/what-is-a-video-format/">What a <span class="acr">UGC</span> video format is</a></b></li>
+        <li><b><a href="/how-to-write-a-hook/">How to write a <span class="acr">UGC</span> hook that stops the scroll</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
+
+</body>
+</html>

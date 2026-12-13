@@ -588,7 +588,8 @@
   "q081": {
     "fails": 1,
     "last_fail": "2026-12-11",
-    "last_error": "links: no link to a guide or an earlier blog post in the first two sections"
+    "last_error": "links: no link to a guide or an earlier blog post in the first two sections",
+    "published": "2026-12-13"
   },
   "q074": {
     "fails": 0,
@@ -605,5 +606,13 @@
   "q082": {
     "fails": 0,
     "published": "2026-12-12"
+  },
+  "q067": {
+    "fails": 0,
+    "published": "2026-12-13"
+  },
+  "q076": {
+    "fails": 0,
+    "published": "2026-12-13"
   }
 }
