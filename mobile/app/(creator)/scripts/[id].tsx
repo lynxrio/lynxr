@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { Alert, Linking, Pressable, View } from 'react-native';
-import { entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
+import { canRetryJob, entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
 import { useSession } from '../../../src/auth';
 import { mobileApi, jobMessage } from '../../../src/jobs';
 import { client } from '../../../src/native-client';
@@ -56,7 +56,7 @@ export default function ScriptDetail() {
         {job.status === 'error' && <Text style={styles.body}>
           {job.mobile ? jobMessage(job.note) : job.noteKind && job.note ? job.note : job.retrying ? 'We’ll try again automatically.' : 'This script couldn’t be completed.'}
         </Text>}
-        {job.status === 'error' && job.mobile === true && <Button label={busy ? 'Retrying…' : 'Retry processing'} disabled={busy} onPress={() => {
+        {canRetryJob(job) && job.mobile === true && <Button label={busy ? 'Retrying…' : 'Retry processing'} disabled={busy} onPress={() => {
           setBusy(true); setActionError(null);
           void mobileApi(client!,session.user.id).retry(job.id).then(refresh).catch(e=>setActionError(e.message)).finally(()=>setBusy(false));
         }} />}

@@ -162,6 +162,18 @@ class LocalQueue(unittest.TestCase):
             "1",
         )
 
+    def test_retry_limit_is_not_advertised_in_mobile_snapshot(self):
+        jid = str(uuid4())
+        submit(A, jid)
+        sql(
+            f"update public.lynxr_mobile_jobs set status='error',attempt=3,error_code='retry_limit' where id='{jid}'"
+        )
+        snapshot = json.loads(as_user(A, "select public.mobile_snapshot()"))
+        job = next(item for item in snapshot["jobs"] if item["id"] == jid)
+        self.assertFalse(job["retryable"])
+        with self.assertRaisesRegex(RuntimeError, "retry_limit"):
+            as_user(A, f"select public.mobile_retry_job('{jid}')")
+
     def test_interruption_and_pending_deletion(self):
         jid = str(uuid4())
         submit(A, jid)

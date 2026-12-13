@@ -50,12 +50,8 @@ def bootstrap():
         if name == "staff_gate.sql":
             source = source.split("-- SEED.")[0]
         sql(source)
-    sql(
-        (
-            ROOT
-            / "mobile/backend/supabase/migrations/20261127054302_mobile_server_owned_jobs.sql"
-        ).read_text()
-    )
+    for migration in sorted((ROOT / "mobile/backend/supabase/migrations").glob("*.sql")):
+        sql(migration.read_text())
     print(
         "Local checked-in schema and mobile migration applied; queue remains disabled."
     )

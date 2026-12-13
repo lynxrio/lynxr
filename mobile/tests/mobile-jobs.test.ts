@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mobileTransport } from '../src/client';
 import { canRequestDeletion, deletionPending, submissionOutbox } from '../src/jobs';
+import { canRetryJob } from '../src/contracts';
 import { videoUrl } from '../src/video-url';
 
 test('supported URL shapes canonicalize while deceptive and unsupported hosts fail', () => {
@@ -59,6 +60,12 @@ test('deletion requests are allowed only after a verified clear status', () => {
   assert.equal(canRequestDeletion('clear'), true);
   for (const status of ['checking', 'pending', 'unavailable'] as const)
     assert.equal(canRequestDeletion(status), false);
+});
+
+test('terminal generation errors do not advertise retry after the worker retry limit', () => {
+  assert.equal(canRetryJob({ id: 'retryable', status: 'error' }), true);
+  assert.equal(canRetryJob({ id: 'terminal', status: 'error', retryable: false }), false);
+  assert.equal(canRetryJob({ id: 'complete', status: 'done' }), false);
 });
 
 import { creatorQueueAvailable, localTestHost } from '../src/environment';
