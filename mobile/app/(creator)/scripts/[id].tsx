@@ -1,3 +1,4 @@
+import {templateContext} from '../../../../shared/campaign';
 import {originalScript} from '../../../../shared/product';
 import {RecordScriptButton} from '../../../src/studio/RecordScriptButton';
 import { CloudScriptEditor } from '../../../src/CloudScriptEditor';
@@ -27,6 +28,7 @@ export default function ScriptDetail() {
   const owned = entries(data).find((entry) => entry.id === id);
   const job = owned && original==='1' ? originalScript(owned)??undefined : owned;
   const sections = job ? scriptSections(job) : [];
+  const campaign=templateContext(job);
   const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
   let sourceUrl: string | undefined;
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
@@ -40,6 +42,7 @@ export default function ScriptDetail() {
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
+      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
       {(source || job.brandName || job.format?.name) && <View style={styles.card}>
         {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
         {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}

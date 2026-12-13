@@ -15,7 +15,7 @@ function routes(source) {
   return [...new Set([...source.matchAll(/VIEW\.kind\s*===\s*["']([^"']+)["']|go\(\s*\{\s*kind:\s*["']([^"']+)["']/g)].map(m=>m[1]||m[2]))].sort();
 }
 function relevant(p) {
-  return /^(?:[^/]+\.(?:js|css)|index\.html|agencyonly\/|creatorsonly\/|shared\/|supabase\/|pipeline\/(?:process_adaptations|creator_revision|fixer|backfill_views_null)\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
+  return /^(?:[^/]+\.(?:js|css)|index\.html|agencyonly\/|creatorsonly\/|shared\/|integrations\/|supabase\/|pipeline\/(?:process_adaptations|creator_revision|fixer|backfill_views_null)\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
 }
 function audit(r=root) {
   const errors=[];
@@ -34,6 +34,15 @@ function audit(r=root) {
     for(const script of ['/creator.js?','/app.js?'])if(html.includes(script))check(html.indexOf('/shared/auth.js?')>=0&&html.indexOf('/shared/auth.js?')<html.indexOf(script),'Shared Auth must load before web entry: '+file);
   }
   const shared=require(path.join(r,'shared/product.js'));
+  const campaignWeb=read(r,'campaign-ui.js'),campaignNative=read(r,'mobile/app/(creator)/discover.tsx');
+  check(campaignWeb.includes('LynxrCampaign.analyzeBrief')&&campaignWeb.includes('LynxrCampaign.confirmCampaign')&&campaignWeb.includes('LynxrCampaign.createCampaignScript')&&
+    campaignNative.includes('analyzeBrief(')&&campaignNative.includes('confirmCampaign(')&&read(r,'mobile/src/product-api.ts').includes('createCampaignScript('),
+    'Web and native campaigns must execute shared extraction, confirmation and template contracts.');
+  for(const file of Object.keys(registry.pages)){
+    const html=read(r,file),entry=html.indexOf('/creator.js?');
+    if(entry>=0)check(html.indexOf('/shared/campaign.js?')>=0&&html.indexOf('/shared/campaign.js?')<entry&&html.indexOf('/campaign-ui.js?')>=0&&html.indexOf('/campaign-ui.js?')<entry,'Shared campaigns must load before creator.js: '+file);
+  }
+
   check(web.includes('LynxrProduct.queueCreatorGeneration') && web.includes('LynxrProduct.generationLinkShape(raw)') &&
     read(r,'mobile/src/video-url.ts').includes('generationVideoUrl as videoUrl') &&
     read(r,'mobile/src/product-api.ts').includes('queueCreatorGeneration') &&

@@ -29,6 +29,8 @@ def rendered_bytes(path, public_key):
     data=path.read_bytes()
     if path.suffix in {'.js','.html','.css','.webmanifest'}:
         text=data.decode().replace(PRODUCTION,LOCAL)
+        if path.name == 'campaign-ui.js':
+            text=text.replace('const CAMPAIGN_LOCAL_TEST = false;', 'const CAMPAIGN_LOCAL_TEST = true;')
         if path.name in {'home.js','creator.js','app.js'}:
             text,n=re.subn(r'const SB_KEY = "[^"]+";',lambda _: 'const SB_KEY = '+json.dumps(public_key)+';',text)
             if n != 1:raise ValueError('Public configuration contract changed')

@@ -1,12 +1,13 @@
 {
   "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
-  "webCSSSHA256": "ef69e4b382ff1c04bf49059b5d904ab04f2e128d90a7a50fe94582e39965240c",
+  "webCSSSHA256": "46abd4eb048eedff1218b06f2e5fc098de5b3b42ae7669c7361c72bb32d30f50",
   "renderedEvidence": {
     "date": "2026-12-12",
     "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",
     "webOnAction": "#f2f2f0",
     "p0Review": "Actual isolated creator renderer at 390x844 and 390x400. Palette tokens unchanged; Original Script and native handoff use approved dark ink on orange for readable contrast. See docs/revamp/p0-browser-evidence.json.",
-    "generationReview": "Actual isolated creator consent dialog at 390x844: opaque rgb(42,43,49), width358, x16, height398.12, y222.94, both buttons48px. Queue disabled before consent and enabled after; Cancel retains input without queuing. Native palette unchanged."
+    "generationReview": "Actual isolated creator consent dialog at 390x844: opaque rgb(42,43,49), width358, x16, height398.12, y222.94, both buttons48px. Queue disabled before consent and enabled after; Cancel retains input without queuing. Native palette unchanged.",
+    "campaignReview": "Actual isolated creator at 390x844: document width380, application palette retained. Menu \u2192 Campaigns & ideas \u2192 Menu \u2192 Library accepted in browser, collapsed menu state observed after navigation. Campaign primary actions use the existing dark-on-orange accessibility exception. Brief upload, reviewed cloud save and All videos authored template context accepted against local backend; no fabricated source URL or view count."
   },
   "exceptions": {
     "onAction": "Native dark text on orange retains >=4.5:1 accessibility; web white-on-orange exception remains separately documented.",

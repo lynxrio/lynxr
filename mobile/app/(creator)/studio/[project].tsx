@@ -1,3 +1,4 @@
+import {templateContext} from '../../../../shared/campaign';
 import { analytics } from '../../../src/analytics';
 import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -59,6 +60,7 @@ export default function Studio() {
     start: '0',
     end: '',
   });
+  const campaign=useMemo(()=>templateContext(p?.script.snapshot),[p?.script.snapshot]);
   const timeline=useMemo(()=>p?clipTimeline(p):null,[p]);
   const shot = p?.shots[index];
   const take = p && shot ? selected(p, shot) : undefined;
@@ -256,6 +258,7 @@ export default function Studio() {
               Example media · not recorded with your camera
             </Text>
           )}
+          {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}</View>}
           <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: color.softInk }}>
             {(['shots', 'edit', 'export'] as const).map((m) => (
               <Pressable

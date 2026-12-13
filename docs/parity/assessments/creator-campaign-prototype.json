@@ -1,0 +1,84 @@
+{
+  "base": "9fb41fb17dec4725a70ff76fee612ba276acce4f",
+  "summary": "Add reviewed creator briefs and eight authored campaign concepts using one shared web/native contract, owner-scoped CAS saves and native recording handoff.",
+  "mobileImpact": "Native Campaigns & ideas supports the same manual/forwarded/text intake, source quotes and hash, explicit review/storage consent, owned brands and template scripts. Native filming retains all local media and now displays the immutable reviewed constraints; long spoken source does not become an invalid manual caption. Gmail/live feeds remain honestly unavailable on both platforms.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Unmerged stack requires coordinated writer review, integration of newer main publication content, shared/web/native/local-backend checks and native Release acceptance. No production deployment/database changes. Physical same-identity install and preservation/capture acceptance remain separately required.",
+  "features": [
+    "campaigns.intake",
+    "campaigns.review",
+    "campaigns.concepts",
+    "scripts.library",
+    "studio.capture",
+    "social.gmail",
+    "discovery.evidence"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "1bc60eda0ea91dbff388f27a28d0f24e766ce26dbacf13049261bd4db4cc4ef0"
+    },
+    "app.css": {
+      "sha256": "46abd4eb048eedff1218b06f2e5fc098de5b3b42ae7669c7361c72bb32d30f50"
+    },
+    "campaign-ui.js": {
+      "sha256": "5eb83ffe613fb820e4769e9302a52dc04a9d1611b5fd68961aa02431d21a8e5f"
+    },
+    "creator.js": {
+      "sha256": "e5991f90b129aef2f08196a8c8512895bf3cf5047bc37c3853445a454b55bcd7"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "0f140f3432d8e022887600cf521ee9e92968f247057456ad4ebc7074f857a889"
+    },
+    "index.html": {
+      "sha256": "fa738e9f0e3ac9e6a9257a0c31334173eb22b5c191133e64caadb33dcd8c0d3f"
+    },
+    "integrations/gmail/README.md": {
+      "sha256": "8d2d0d99227e781ee3108c7e3b49f519c0305095b80e1bb11de08bc923c638d5"
+    },
+    "integrations/gmail/prototype.cjs": {
+      "sha256": "e0450e9fe2edb3c3f65b4a6b7913e1cd180847d972109d9761a0d4105015dcca"
+    },
+    "mobile/app/(creator)/discover.tsx": {
+      "sha256": "ce19e69f7ee0d91411202d1cb09349aca69e893c6b9aba1f42ce87e0e5627c82"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "ac18aa3664583c230e8db9d10b89ae29f3e84b82f3db30208543314f93c07e2a"
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "fb4ea37b7184c5d40926d53bbe7387b23af9f7ce1c4f5bbf68ea958d47c887ba"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "f691ed6efabbbc3a06dd597629e9a8b338d0fdd50b9287914306d47d37da878d"
+    },
+    "mobile/src/environment.ts": {
+      "sha256": "b3179d5d7168cec160f3b7ab425b1697e3cbe0868507c703970f12f02b31ada4"
+    },
+    "mobile/src/product-api.ts": {
+      "sha256": "ae010b6a5ecaa48f225937240055948f32bab207342dd8550185d8d6c54b3828"
+    },
+    "mobile/src/script-display.ts": {
+      "sha256": "711b74f9d45ed319cdc946b53e9dc19846ec76b998e3d353a89d9a1c29842da7"
+    },
+    "mobile/src/studio/model.ts": {
+      "sha256": "1aead188b25d669e5f25fb05e6db47e1dadb6303ea46edc860c22bd60dc50f98"
+    },
+    "shared/campaign.d.ts": {
+      "sha256": "fc08ad1c079042fd4368e857bb8b2554c8bb6bb020791dd3a7e17f9c180b4467"
+    },
+    "shared/campaign.js": {
+      "sha256": "37be567315562e251bb3a00ef122769825c2439b760b4ddf26117dc6ff1fd12f"
+    },
+    "shared/contracts.json": {
+      "sha256": "262f0509ab38714c37d3ccacfc4a947ce2b8c5abd9fd65e73af455bd5125c4cb"
+    },
+    "shared/design-tokens.json": {
+      "sha256": "9f6644f5e2b91de7816e38ae185a1ee52588ac56603a3f9fb936205ccceab5a1"
+    },
+    "shared/product.d.ts": {
+      "sha256": "3dfaef734b2c784bcb242e001cea14ff5cfd8b85cd876c1e092f03f54dcd0ca8"
+    },
+    "shared/product.js": {
+      "sha256": "d93f94beac4e8b438683cb8f9683305050037bd1a0a296b0b6451c98d04e33b3"
+    }
+  }
+}

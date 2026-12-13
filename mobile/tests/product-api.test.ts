@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {analyzeBrief,confirmCampaign,initialValues,reviewMatches} from '../../shared/campaign';
 import { createLynxrClient, mobileTransport } from '../src/client';
 import { productApi, ProductConflict } from '../src/product-api';
 import type { CreatorRow } from '../src/contracts';
 const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002';
 const origin='https://product-contract.invalid';
-function fixture() {
+function fixture(options:{campaignWrites?:boolean}={}) {
   const memory=new Map<string,string>();
   const storage={getItem:async(k:string)=>memory.get(k)??null,setItem:async(k:string,v:string)=>{memory.set(k,v);},removeItem:async(k:string)=>{memory.delete(k);}};
   let row:CreatorRow|null={id:a,updated_at:'2026-12-12T12:00:00.000001+00:00',data:{name:'Before',other:'preserved',brands:[{id:'brand',name:'Before'}]}};
@@ -37,7 +39,7 @@ function fixture() {
   };
   const client=createLynxrClient(origin,'sb_publishable_fixture',storage,request,true);
   const signin=(id=a)=>client.auth.signInWithPassword({email:id===a?'a@example.invalid':'b@example.invalid',password:'public-fixture'});
-  return {client,controls,signin,api:productApi(client,a),get row(){return row;},set row(v){row=v;}};
+  return {client,controls,signin,api:productApi(client,a,options),get row(){return row;},set row(v){row=v;}};
 }
 test('cloud edits use the owner row and preserve unrelated data through real SDK serialization',async()=>{
   const f=fixture();await f.signin();const row=await f.api.read();
@@ -111,4 +113,24 @@ test('native submission stops repeated conflicts and fences account changes duri
   await assert.rejects(f.api.submit(submission),ProductConflict);assert.equal(f.controls.writes,4);
   f.controls.race=false;f.controls.afterRead=async()=>{await f.signin(b);};
   await assert.rejects(f.api.submit(submission),/account changed/);assert.equal(f.controls.writes,4);
+});
+
+async function reviewedCampaign(){
+ const digest=async(text:string)=>createHash('sha256').update(text).digest('hex');
+ const analysis=await analyzeBrief({kind:'manual_email',text:'Brand: Authored fixture\nProduct: Cup\nDeliverables: One video'},digest);
+ return confirmCampaign(analysis,{id:'fixture-campaign',ownerId:a,brandId:'brand',values:initialValues(analysis),reviewed:true,storageConsent:true},'2026-12-13T16:00:00Z',digest);
+}
+test('campaign cloud writes are release gated before any API write',async()=>{
+ const f=fixture();await f.signin();await assert.rejects(f.api.campaignSave(await reviewedCampaign(),f.row!.updated_at),/reviewed writer release/);assert.equal(f.controls.writes,0);
+});
+test('campaign save and once-only template use the same owner revision contract',async()=>{
+ const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();
+ const saved=await f.api.campaignSave(campaign,f.row!.updated_at);assert.equal(reviewMatches(campaign,(saved.data.campaigns as unknown[])[0]),true);assert.equal(saved.data.other,'preserved');
+ const result=await f.api.campaignScript(campaign.id,'show-and-tell',saved.updated_at);assert.equal(result.row.data.adaptations!.length,1);assert.equal(result.row.data.adaptations![0]!.noteKind,'campaign_template');
+ const writes=f.controls.writes;assert.equal((await f.api.campaignScript(campaign.id,'show-and-tell',result.row.updated_at)).id,result.id);assert.equal(f.controls.writes,writes);
+ await assert.rejects(f.api.campaignSave(campaign,'stale'),ProductConflict);
+});
+test('account change during campaign read retains the form and sends no write',async()=>{
+ const f=fixture({campaignWrites:true});await f.signin();const campaign=await reviewedCampaign();f.controls.afterRead=async()=>{await f.signin(b);};
+ await assert.rejects(f.api.campaignSave(campaign,f.row!.updated_at),/account changed/);assert.equal(f.controls.writes,0);
 });

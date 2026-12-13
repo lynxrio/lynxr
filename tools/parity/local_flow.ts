@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
+import {analyzeBrief,confirmCampaign,initialValues,reviewMatches} from '../../shared/campaign';
 import * as sharedProduct from '../../shared/product';
 import { createLynxrClient } from '../../mobile/src/client';
 import { productApi, ProductConflict } from '../../mobile/src/product-api';
@@ -81,6 +83,19 @@ async function run() {
   assert.equal(queued.data.adaptations!.filter(job=>job.id===submission.id).length,1);
   assert.equal(queued.data.adaptations!.find(job=>job.id===submission.id)!.status,'queued');
   await assert.rejects(other.submit(submission),/another account/);
+  const campaignApi=productApi(a,owners[0],{campaignWrites:true});
+  const digest=async(text:string)=>createHash('sha256').update(text).digest('hex');
+  const analysis=await analyzeBrief({kind:'forwarded_brief',text:'Brand: Authored isolated fixture\nProduct: Reusable cup\nMandatory messaging: Reuse the cup.'},digest);
+  const campaign=await confirmCampaign(analysis,{id:'fixture-campaign',ownerId:owners[0],brandId:'fixture-brand',values:initialValues(analysis),reviewed:true,storageConsent:true},new Date().toISOString(),digest);
+  const savedCampaign=await campaignApi.campaignSave(campaign,queued.updated_at);
+  assert.equal(reviewMatches(campaign,(savedCampaign.data.campaigns as unknown[])[0]),true);
+  await assert.rejects(productApi(b,owners[1],{campaignWrites:true}).campaignSave(campaign,(await other.read())!.updated_at),/another account/);
+  const template=await campaignApi.campaignScript(campaign.id,'show-and-tell',savedCampaign.updated_at);
+  const repeated=await campaignApi.campaignScript(campaign.id,'show-and-tell',template.row.updated_at);
+  assert.equal(template.id,repeated.id);assert.equal(repeated.row.data.adaptations!.filter(a=>a.id===template.id).length,1);
+  assert.equal(sharedProduct.canRecordScript(template.row.data.adaptations!.find(a=>a.id===template.id)),true);
+  assert.equal((await other.read())!.data.campaigns,undefined);
+  console.log('PASS real local owner campaign review, quoted evidence and once-only authored template readback; foreign owner rejected, no inference or media upload.');
   console.log('PASS real local SDK → Auth → owner RLS → CAS brand/script/profile → entitlement contracts; foreign reads/writes and stale updates rejected.');
   console.log('PASS actual web save retries a real stale REST revision and retains the concurrent native SDK edit.');
   console.log('PASS native SDK queues once into the web worker owner document, recovers its accepted request and rejects another account. No inference or charge.');

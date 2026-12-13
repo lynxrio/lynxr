@@ -655,7 +655,7 @@ let ME = { ...BLANK_ME };
 
 const saveSession = (s) => { try { localStorage.setItem(SB_SESSION_KEY, JSON.stringify(s)); } catch {} };
 const loadSession = () => { try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY)); } catch { return null; } };
-const clearSession = () => { try { localStorage.removeItem(SB_SESSION_KEY); } catch {} };
+const clearSession = () => { try { localStorage.removeItem(SB_SESSION_KEY); } catch {} if(typeof clearCampaignForm === "function")clearCampaignForm(); };
 
 function adoptSession(sess, fallbackEmail) {
   SB_TOKEN = sess.access_token;
@@ -1846,6 +1846,7 @@ function writeRoute(view, mode) {
 }
 
 function go(view, { nav = "push" } = {}) {
+  if(VIEW.kind === "discover" && view.kind !== "discover")clearCampaignForm();
   if (EDIT_T) flushEdits();   // leaving a view: a pending autosave goes now (AUTOSAVE)
   closeAcctMenu(false);    // a route change closes the account menu; focus goes to the pane below, not back to the row
   releaseCardLanding();
@@ -2228,6 +2229,7 @@ function renderSide() {
   document.getElementById("nav-new").classList.toggle("on", VIEW.kind === "new");
   // A brand's page is a place inside the Library, so the Library row stays lit while one is open.
   document.getElementById("nav-library").classList.toggle("on", VIEW.kind === "library" || (VIEW.kind === "brand" && !activeCampKey()));
+  document.getElementById("nav-discover")?.classList.toggle("on",VIEW.kind === "discover");
   paintSideCampaigns();
   const navPosts = document.getElementById("nav-posts");
   if (navPosts) {
@@ -2426,6 +2428,7 @@ function renderPane() {
 function renderPaneInner() {
   const head = document.getElementById("pane-head");
   const body = document.getElementById("pane-body");
+  if (VIEW.kind === "discover") return renderDiscover(head, body);
   if (VIEW.kind === "new") return renderNewScript(head, body);
   if (VIEW.kind === "plan") return renderPlan(head, body);
   if (VIEW.kind === "invite") return renderInvite(head, body);
@@ -3401,10 +3404,11 @@ function renderLibrary(head, body) {
 /** A brand with no scripts yet is still a place the creator has to be able to open (the rail no longer lists brands), so
     Library shows it as a group of its own with nothing in it. */
 function bareBrandGroupHtml(b) {
+  const templates=ME.adaptations.filter(a=>a.brandId===b.id&&a.noteKind==="campaign_template").length;
   return `<details class="lib-group lib-group-bare" data-gid="${escapeHtml(b.id)}">
     <summary class="lib-group-head">
       <button type="button" class="lib-group-name linkish" data-bid="${escapeHtml(b.id)}">${escapeHtml(b.name || "Untitled company")}</button>
-      <span class="lib-group-meta">no scripts yet</span>
+      <span class="lib-group-meta">${templates?`${templates} authored template${templates===1?"":"s"}`:"no scripts yet"}</span>
     </summary>
   </details>`;
 }
@@ -3442,6 +3446,7 @@ function paintLibraryList() {
      which cannot answer "the one I wrote for Cloey" or "the one that opens with
      stop scrolling" — the two things a creator actually remembers. See libHay. */
   const q = LIB_Q.trim();
+  const templates=libMode()!=="original" ? ME.adaptations.filter(a=>a.noteKind==="campaign_template"&&(!q||findMatch([a.title,a.brandName,a.adaptation?.hook,...(a.adaptation?.beats||[]).map(b=>b.say)].filter(Boolean).join(" "),q))) : [];
   const shown = findSort(
     q ? libAll.filter((it) => findMatch(libHay(it), q)) : libAll,
     LIB_SORT, (it) => sourceLabel(it), (it) => libScripts(it).length);
@@ -3474,7 +3479,7 @@ function paintLibraryList() {
         : "";
   }
 
-  if (!shown.length) {
+  if (!shown.length&&!templates.length) {
     host.innerHTML = findEmptyHtml(q, "lib");
     const clear = document.getElementById("lib-clear");
     if (clear) clear.addEventListener("click", () => {
@@ -3560,6 +3565,7 @@ function paintLibraryList() {
   } else {
     host.innerHTML = `<div class="bp-list script-grid">${shown.map((it) => libraryItemHtml(it)).join("")}</div>`;
   }
+  if(libMode()==="all"&&templates.length)host.insertAdjacentHTML("beforeend",`<section class="section"><h2>Authored campaign templates</h2><p>Brief-based scripts · not source videos or AI output.</p><div class="ad-grid">${templates.map(a=>adaptationHtml(a,brandById(a.brandId)?.name)).join("")}</div></section>`);
   stopSummaryLinks(host);
   // The Library now renders real script cards inside its entries, so they need
   // the same Copy / Rewrite / Delete wiring the brand pages give them. Without
@@ -7251,6 +7257,7 @@ function viewsFactHtml({ item, rec } = {}) {
  *  punctuation the eye does not need is punctuation a screen reader has to
  *  skip. */
 function metaFactsHtml({ item, rec } = {}) {
+  if(rec?.noteKind === "campaign_template")return "";
   const views = viewsFactHtml({ item, rec });
   const len = lengthLabel(videoSeconds({ item, rec }));
   if (!views && !len) return "";
@@ -12930,6 +12937,7 @@ function wireRefMini(host) {
 }
 
 function referenceHtml(a, key = a.id) {
+  if(a.noteKind === "campaign_template")return "";
   const clip = (a.source || {}).clip;
   const href = safeUrl(a.sourceUrl || "");
   /* THE PANEL IS THE PLAYER NOW. The shot-list/transcript sections it used to
@@ -13542,12 +13550,13 @@ function adaptationHtml(a, liveName, opts = {}) {
         ? statusChip("bad", "couldn't write", "no script")
         : statusChip("bad", "couldn't fetch", "no video"))
     : a.status !== "done" ? statusChip("bp-wait", "writing your script", "writing", true)
+    : a.noteKind === "campaign_template" ? statusChip("", "authored template", "template")
     : asOriginal ? statusChip("good", "original script", "original")
     : lowFit ? statusChip("", "poor fit", "")
     : ad ? statusChip("good", "script ready", "ready")
     : !a.brandId ? statusChip("good", "original script", "original")
     : statusChip("bad", "no script", "");
-  const href = safeUrl(a.sourceUrl || "");
+  const href = a.noteKind === "campaign_template" ? "" : safeUrl(a.sourceUrl || "");
   const id = escapeHtml(a.id);
   // brandName was snapshotted when this was queued, so it goes stale the moment
   // the brand is renamed. Prefer what the brand is called now.
@@ -13902,6 +13911,11 @@ function adaptationHtml(a, liveName, opts = {}) {
         </button>
       </div>`;
 
+  if(a.noteKind === "campaign_template"){
+    const context=LynxrCampaign.templateContext(a);
+    body=`<section class="campaign-card"><h3>Campaign brief snapshot</h3><p>${escapeHtml(context.notice)}</p>${context.rows.map(field=>`<p>${escapeHtml(field.label)}: ${escapeHtml(field.value)}</p>`).join("")}</section>`+body;
+  }
+
   /* BARE: no summary row at all, just the script.
      Used for the ONLY script on a Library entry. Opening the entry is already
      the decision — a second disclosure underneath it, labelled with a brand
@@ -13932,7 +13946,7 @@ function adaptationHtml(a, liveName, opts = {}) {
     <summary>
       <span class="bp-caret" aria-hidden="true">▸</span>
       ${nested ? "" : thumbHtml((a.source || {}).cover, entryLabel(a), a.sourceUrl,
-        { tile: true, kind: platformLabel(a.sourceUrl || ""), dur: lengthLabel(videoSeconds({ rec: a })) })}
+        { tile: true, kind: a.noteKind === "campaign_template" ? "Template" : platformLabel(a.sourceUrl || ""), dur: lengthLabel(videoSeconds({ rec: a })) })}
       ${/* Same resolver the Trash view uses: prefers the live library entry's
             caption, falls back to the platform wording, never a permalink. */""}
       ${/* Under `asOriginal` the record's brand is irrelevant — the card is
@@ -15772,6 +15786,7 @@ document.getElementById("toggle-pw").addEventListener("click", () => {
 // Always a FRESH composer, exactly like pressing new-chat: re-rendering the
 // view is what clears the field and resets the company picker.
 document.getElementById("nav-new").addEventListener("click", () => go({ kind: "new" }));
+document.getElementById("nav-discover")?.addEventListener("click",()=>go({kind:"discover"}));
 
 // Tapping the dimmed page closes the drawer. The scrim is a ::after
 // pseudo-element on <body> so it can't carry its own handler — clicks on it

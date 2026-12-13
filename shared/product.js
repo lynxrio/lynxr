@@ -11,6 +11,14 @@
     ONBOARD_V2_LIVE: true, LINKWALL_LIVE: true, TOUR_LIVE: true,
     TP_ENABLED: false
   });
+  function localTestHost(host) {
+    if(host==='localhost'||host==='[::1]')return true;
+    const parts=host.split('.').map(Number);
+    return parts.length===4&&parts.every(x=>Number.isInteger(x)&&x>=0&&x<=255)&&(parts[0]===127||parts[0]===10||parts[0]===192&&parts[1]===168||parts[0]===172&&parts[1]>=16&&parts[1]<=31);
+  }
+  function writerReleaseAvailable(url,localTest,reviewedRelease) {
+    try {const endpoint=new URL(url);return !endpoint.username&&!endpoint.password&&(localTest&&localTestHost(endpoint.hostname)&&['http:','https:'].includes(endpoint.protocol)||reviewedRelease&&endpoint.protocol==='https:');}catch{return false;}
+  }
   const clone = value => JSON.parse(JSON.stringify(value));
   function normalizeEditText(value) { return (value || '').replace(/\s+/g, ' ').trim(); }
   function keepPristine(job) {
@@ -297,5 +305,5 @@
     const result = mergeRevision(...[base,local,remote].map(withoutClock));
     return clone(Object.fromEntries([...Object.entries(result), ...(Object.hasOwn(remote,'updatedAt') ? [['updatedAt',remote.updatedAt]] : [])]));
   }
-  return Object.freeze({ generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  return Object.freeze({ localTestHost, writerReleaseAvailable, generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

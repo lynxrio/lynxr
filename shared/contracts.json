@@ -70,5 +70,16 @@
         "returns": "void"
       }
     ]
+  },
+  "campaigns": {
+    "version": 1,
+    "storage": "Optional owner-scoped lynxr_creators.data.campaigns unique-ID array; no SQL migration",
+    "sharedModule": "shared/campaign.js",
+    "source": "SHA-256 of UTF-8 imported text; original line ending offsets, quoted UTF-16 spans; raw body excluded from saved records",
+    "confirmation": "Reviewed brief only; never agreement acceptance",
+    "generation": "Deterministic authored campaign_template in existing adaptations; idempotent, no inference or entitlement charge",
+    "productionGate": "Coordinated reviewed-writer release remains unset",
+    "gmail": "Mock contract only. No live OAuth or mailbox access; separate consent/server/verification required",
+    "trends": "No feed configured. Only permitted measured-source records qualify; 72-hour absolute live cutoff; authored concepts explicitly separate"
   }
 }

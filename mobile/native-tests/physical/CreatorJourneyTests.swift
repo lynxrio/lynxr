@@ -204,4 +204,41 @@ final class CreatorJourneyTests: XCTestCase {
     evidence("18 Native playable export after recovered edits")
   }
 
+  func test07WebCampaignToNativeTemplateAndStudio() {
+    signIn();tap("Menu");tap("Campaigns & ideas")
+    XCTAssertTrue(app.buttons["Connect Gmail · unavailable"].waitForExistence(timeout:20));XCTAssertFalse(app.buttons["Connect Gmail · unavailable"].isEnabled)
+    evidence("19 Native campaign intake with honest integration availability")
+    let reload=app.buttons["Reload cloud workspace"];revealEditor(reload);tap("Reload cloud workspace")
+    let campaign=app.buttons["Example Brand · A reusable cup"]
+    revealEditor(campaign);tap("Example Brand · A reusable cup")
+    let create=app.buttons["Create One honest question template"]
+    revealEditor(create);evidence("20 Native concepts read the same web-reviewed campaign")
+    tap("Create One honest question template")
+    XCTAssertTrue(app.buttons["Record with teleprompter"].waitForExistence(timeout:30))
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label CONTAINS[c] %@","Authored campaign template · not AI generated")).firstMatch.exists)
+    evidence("21 Shared campaign template is explicitly authored and ready for native recording")
+    tap("Record with teleprompter")
+    let spoken=app.textViews["Spoken words"];XCTAssertTrue(spoken.waitForExistence(timeout:20))
+    XCTAssertEqual(spoken.value as? String,"Here’s A reusable cup from Example Brand.")
+    XCTAssertFalse(app.buttons["Open original video"].exists)
+    evidence("22 Campaign template opens the existing native Studio without fabricating source media")
+    tap("Back to projects")
+    XCTAssertTrue(app.buttons["project-16000000-0000-4000-8000-000000000016"].waitForExistence(timeout:20))
+  }
+
+  func test08NativeLocalBriefExtractionUsesTheSharedEvidenceContract() {
+    signIn();tap("Menu");tap("Campaigns & ideas")
+    let brief=app.textViews["campaign-brief-text"];revealEditor(brief);brief.tap()
+    let source="Brand: QA Test Brand\nProduct: Cup\n"
+    for c in source {brief.typeText(String(c))}
+    XCTAssertEqual(brief.value as? String,source)
+    revealEditor(app.buttons["Analyze brief locally"]);tap("Analyze brief locally")
+    let brand=app.textViews["campaign-field-brand"]
+    XCTAssertTrue(brand.waitForExistence(timeout:20));XCTAssertEqual(brand.value as? String,"QA Test Brand")
+    XCTAssertEqual(app.textViews["campaign-field-product"].value as? String,"Cup")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@","bffac92eec5135fe11c7e786b00376bf50876d38f04d69951719e996ea926891")).firstMatch.exists)
+    revealEditor(brand);evidence("23 Native local extraction retains source quotes and missing fields")
+    XCTAssertFalse(app.buttons["Save reviewed campaign"].isEnabled,"No storage or field review consent was given")
+  }
+
 }

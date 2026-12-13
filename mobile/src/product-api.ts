@@ -3,9 +3,11 @@ import { mutateCreator, parseAllowance, parsePlan, queueCreatorGeneration } from
 import type { CreatorCommand } from '../../shared/product';
 import type { CreatorRow, Database } from './contracts';
 import type { Submission } from './jobs';
+import {saveCampaign,createCampaignScript} from '../../shared/campaign';
+import type {Campaign} from '../../shared/campaign';
 
 export class ProductConflict extends Error {}
-export function productApi(client: SupabaseClient<Database>, userId: string) {
+export function productApi(client: SupabaseClient<Database>, userId: string,options:{campaignWrites?:boolean}={}) {
   async function owner() {
     const { data, error } = await client.auth.getSession();
     if (error || !data.session || data.session.user.is_anonymous || data.session.user.id !== userId)
@@ -52,6 +54,21 @@ export function productApi(client: SupabaseClient<Database>, userId: string) {
     }
     throw new ProductConflict('Your workspace is busy. Your saved request is retained; retry to confirm its status.');
   }
+  async function campaignRow(expected:string|null) {
+    if(options.campaignWrites!==true)throw Error('Campaign cloud saves await the reviewed writer release. Your form is retained.');
+    const row=await read();
+    if((row?.updated_at??null)!==expected)throw new ProductConflict('Your workspace changed. Your brief is retained; reload and review before saving.');
+    return row;
+  }
+  async function campaignSave(campaign:Campaign,expected:string|null) {
+    const row=await campaignRow(expected);
+    return persist(row,saveCampaign(row?.data??{},campaign,userId));
+  }
+  async function campaignScript(campaignId:string,ideaId:string,expected:string|null) {
+    const row=await campaignRow(expected);
+    const result=createCampaignScript(row?.data??{},campaignId,ideaId,userId,new Date().toISOString());
+    return {row:result.created?await persist(row,result.data):row!,id:result.id};
+  }
   async function entitlements() {
     await owner();
     const [a,p] = await Promise.all([client.rpc('my_allowance'),client.rpc('my_plan')]);
@@ -59,5 +76,5 @@ export function productApi(client: SupabaseClient<Database>, userId: string) {
     if (a.error || p.error) throw new Error('Plan information is unavailable. Your saved scripts and local recordings remain available.');
     return { allowance:parseAllowance(a.data), plan:parsePlan(p.data) };
   }
-  return {read,update,submit,entitlements};
+  return {read,update,submit,entitlements,campaignSave,campaignScript};
 }

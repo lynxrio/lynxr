@@ -60,3 +60,14 @@ Native rejects writes against stale creator revisions. Deployed web still perfor
 ## Creator revamp increment
 
 `codex/creator-p0-journey`, based on draft #30, adds web Original Script/composer improvements, shared recording readiness and intent validation, native direct Record actions and meaningful asynchronous states. It also carries the two focused #24 quota/failure-card fixes and a mechanical cache-stamp update. This is unmerged source, not deployed behavior. Detailed inventory and release gates: [revamp audit](../revamp/AUDIT.md), [dependency contracts](../revamp/CONTRACTS.md).
+
+
+## Unmerged campaign prototype increment (after #34)
+
+| Capability | Web / native shared implementation | Runtime and remaining gate |
+|---|---|---|
+| Manual email / forwarded brief / text document | Same labelled-field and keyword contracts; quoted spans, SHA-256, missing/conflicting values; explicit field/storage review | Real local web review and backend template save observed. Native Release extraction/hash and web-campaign → template → Studio acceptance passed; actual screenshots retained. PDF/Word/image parsing unavailable. Raw sources are not stored in campaign cloud records. |
+| Campaign ownership / template scripts | Existing creator owner row, timestamp CAS, owned brand; eight authored concepts; once-only template ID; immutable native filming snapshot | Local actual SDK/Auth/RLS tests pass, including foreign-owner refusal. Production writes gated on coordinated reviewed release; no database migration or deployment. |
+| Gmail | Separate mock OAuth/read-consent/disconnect/deletion contract; both UIs visibly unavailable | No live OAuth, mailbox reads or send capability. Approved server transport, encrypted credential storage, retention/deletion and Google review remain prerequisites. |
+| Unified evidence / ranking | Disclosed brief wording matches and permitted measured evidence; authored structures distinct from live data | No feed configured. Publication windows 0–24/24–48/48–72h; exclude future/missing-time and >=72h live records. Inferred/authored/simulated records cannot masquerade as measured evidence. |
+| Script → native recording | Owner library templates open existing native Studio, retaining reviewed brief constraints and all original media | Camera remains native. Physical capture and latest safe in-place iPhone install still unverified for the revamp. |

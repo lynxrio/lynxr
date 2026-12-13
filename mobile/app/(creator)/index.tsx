@@ -31,7 +31,7 @@ export default function Home() {
     if (Platform.OS === 'ios' && menu) { afterDismiss.current = action || null; setMenu(false); }
     else { setMenu(false); action?.(); }
   }
-  function navigate(path: '/create' | '/projects' | '/formats' | '/settings' | '/brands' | '/plan') { closeMenu(() => router.push(path)); }
+  function navigate(path: '/discover' | '/create' | '/projects' | '/formats' | '/settings' | '/brands' | '/plan') { closeMenu(() => router.push(path)); }
   function review() {
     try { const canonical = videoUrl(url); setUrlError(null); router.push({ pathname: '/create', params: { url: canonical, brand: selected?.id || '' } }); }
     catch (e) { setUrlError((e as Error).message); }
@@ -105,6 +105,7 @@ export default function Home() {
             {nav('Brands', () => navigate('/brands'))}
             {nav('Plan and usage', () => navigate('/plan'))}
             <View style={[styles.divider, { marginVertical: 14 }]} />
+            {nav('Campaigns & ideas', () => navigate('/discover'))}
             {nav('Format Library', () => navigate('/formats'))}
             {nav('Creator projects', () => navigate('/projects'))}
           </ScrollView>

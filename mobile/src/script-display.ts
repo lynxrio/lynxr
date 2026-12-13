@@ -12,6 +12,7 @@ export function scriptDisplay(job: Adaptation | undefined, fallback = 'Untitled 
     return { title: 'Studio walkthrough', example: true };
   }
   if (job?.noteKind === 'synthetic_format_fixture') return { title: 'Format walkthrough', example: true };
+  if(job?.noteKind==='campaign_template')return {title:fallback.startsWith('Template')?fallback:'Template · '+fallback,example:false};
   const injected = 'LOCAL TEST OUTPUT — injected processor. This is not an extracted or AI-generated script.';
   if (job?.source?.script?.text === injected || job?.adaptation?.hook === injected) {
     return { title: 'Script walkthrough', example: true };

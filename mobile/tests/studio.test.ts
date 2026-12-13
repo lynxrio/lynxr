@@ -138,3 +138,8 @@ test('trim bounds, selected-take ownership and reorder are checked without delet
   assert.equal(reordered.takes.length, 1);
   assert.equal(reordered.shots[1]!.trimStart, 0.2);
 });
+test('long speech stays intact while oversized default manual captions remain disabled',()=>{
+ const spoken='Full authored speech '.repeat(40);
+ const shots=scriptShots({id:'long-template',status:'done',noteKind:'campaign_template',brandId:'owned',adaptation:{beats:[{say:spoken,do:'Visible demonstration'}]}} as Adaptation,randomUUID);
+ assert.equal(shots[0]!.spoken,spoken);assert.equal(shots[0]!.caption,'');assert.equal(shots[0]!.captionEnabled,false);assert.equal(shots[0]!.targetSeconds,null);
+});

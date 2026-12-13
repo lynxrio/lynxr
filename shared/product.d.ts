@@ -66,3 +66,6 @@ export function queueCreatorGeneration<T extends object>(document:T,request:Gene
 
 export const generationConsentText:string;
 export function generationLinkShape(raw:string):string;
+
+export function localTestHost(host:string):boolean;
+export function writerReleaseAvailable(url:string,localTest:boolean,reviewedRelease:boolean):boolean;

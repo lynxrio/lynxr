@@ -54,6 +54,11 @@
       "feature": "settings",
       "mobile": "partial",
       "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "discover": {
+      "feature": "campaign.intake",
+      "mobile": "/discover",
+      "reason": "Unmerged shared manual/forwarded/uploaded-text intake, explicit source review, eight authored concepts and template-to-native-Studio flow; live Gmail and feeds unavailable."
     }
   },
   "pages": {
@@ -293,22 +298,22 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "ba8eb802c475e30e027e42542b3c8251d2401c4d13d9a5ed44f9fd8c9e571b48",
+      "sha256": "ac18aa3664583c230e8db9d10b89ae29f3e84b82f3db30208543314f93c07e2a",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "Opening your library\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "No scripts yet"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "notApplicable": true
         }
       }
@@ -356,43 +361,43 @@
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "7d261a850ec31875482c851f4f57ddb8456aa255d2269a4da0c345176dae6954",
+      "sha256": "f691ed6efabbbc3a06dd597629e9a8b338d0fdd50b9287914306d47d37da878d",
       "states": {
         "loading": {
           "anchor": "Saving local draft",
-          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced."
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained."
         },
         "error": {
           "anchor": "Copy retained edits",
-          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately."
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained."
         },
         "empty": {
           "anchor": "take required",
-          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media."
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained."
         },
         "unavailable": {
           "anchor": "No automatic",
-          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable."
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained."
         }
       }
     },
     "mobile/app/(creator)/scripts/[id].tsx": {
-      "sha256": "83de264dbc89a42d71b7f963c7d48a01afd64c3ccdd62f87f2f5a2ad9fde7e87",
+      "sha256": "fb4ea37b7184c5d40926d53bbe7387b23af9f7ce1c4f5bbf68ea958d47c887ba",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "Loading script\u2026"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "anchor": "This script isn\u2019t"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained.",
           "notApplicable": true
         }
       }
@@ -478,6 +483,27 @@
         "unavailable": {
           "notApplicable": true,
           "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        }
+      }
+    },
+    "mobile/app/(creator)/discover.tsx": {
+      "sha256": "ce19e69f7ee0d91411202d1cb09349aca69e893c6b9aba1f42ce87e0e5627c82",
+      "states": {
+        "loading": {
+          "anchor": "Loading workspace brands",
+          "reason": "Workspace loading and each local/remote operation have visible progress; actions lock against duplicate submission."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "Extraction, import, owner/revision conflict and save failures preserve the current form; incompatible stored records remain unchanged and disclosed."
+        },
+        "empty": {
+          "anchor": "No reviewed campaigns yet",
+          "reason": "Missing brands, missing fields, unclassified messages and an empty reviewed-campaign list are explicit."
+        },
+        "unavailable": {
+          "anchor": "No permitted live",
+          "reason": "No feed or Gmail access is represented as working. Production cloud writes remain gated; unsupported binary document parsing is disclosed."
         }
       }
     }
