@@ -50,6 +50,11 @@ test('template creation is idempotent, owner-readable and never queues inference
  assert.throws(()=>api.createCampaignScript({...data,trash:[job]},c.id,'show-and-tell',owner,now));
  const conflict=structuredClone(c);conflict.fields.prohibited.value='Reuse the cup.';assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),c.id,'show-and-tell',owner,now));
 });
+test('comma-separated prohibited claims are checked individually before template creation',async()=>{
+ const {c}=await fixture(),data=api.saveCampaign({brands:[{id:brandId}],adaptations:[]},c,owner);
+ const conflict=structuredClone(c);conflict.fields.prohibited.value='Reuse the cup, guaranteed income';
+ assert.throws(()=>api.createCampaignScript(api.saveCampaign(data,conflict,owner),c.id,'show-and-tell',owner,now),/prohibited phrase/);
+});
 test('concept order responds to reviewed brief wording with disclosed deterministic relevance',async()=>{
  const {c}=await fixture();c.fields.deliverables.value='A behind the scenes preparation video';const ideas=api.concepts(c,owner,[],now);assert.equal(ideas[0].id,'behind-scenes');assert.equal(ideas[0].rank,1);assert.ok(ideas[0].rankBasis.startsWith('2 brief wording matches'));
 });
