@@ -200,7 +200,7 @@
     const accepted = ['instagram.com','www.instagram.com','m.instagram.com','tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com'];
     if (!accepted.includes(host) || generationLinkShape(u.href)!=='ok') throw new Error('Use a complete Instagram post/Reel or TikTok video/share link. Profiles and cut-off links aren’t supported.');
     const segments = u.pathname.split('/').filter(Boolean);
-    if (host.endsWith('instagram.com')) {
+    if (['instagram.com','www.instagram.com','m.instagram.com'].includes(host)) {
       const index = ['p','reel','reels','tv'].includes(segments[0]) ? 1 : 2;
       return 'https://www.instagram.com/reel/' + segments[index] + '/';
     }

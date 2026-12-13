@@ -32,7 +32,7 @@ FAILS = []
 def check(name, got, want):
     ok = got == want
     FAILS.append(name) if not ok else None
-    print(f"{'ok  ' if ok else 'FAIL'}  {name}: got {got!r}, want {want!r}")
+    print(f"{'ok  ' if ok else 'FAIL'}  {name}")
 
 
 # =============================================================================

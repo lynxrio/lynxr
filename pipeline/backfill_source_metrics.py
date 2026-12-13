@@ -140,7 +140,7 @@ def main():
             log.info("  %8s views  %s", views_s, src[:58])
         except urllib.error.HTTPError as e:
             failed += 1
-            log.warning("  write failed: %s — %s", src[:48], e.read().decode()[:120])
+            log.warning("  write failed: HTTP %s (response body withheld)", e.code)
 
     log.info("done: %d filled, %d skipped", done, failed)
     return 0

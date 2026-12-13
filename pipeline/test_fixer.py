@@ -197,6 +197,11 @@ cx_snap = copy.deepcopy(cx)
 run(al, cx, st)
 check("(m) decide leaves its inputs unchanged", (st, al, cx), (snap, al_snap, cx_snap))
 
+# Platform selection must parse authority, not trust a domain in a path/userinfo.
+for bad_url in ["https://instagram.com.attacker.invalid/reel/x", "https://attacker.invalid/instagram.com/reel/x", "https://tiktok.com@attacker.invalid/video/x", "https://www.tiktok.com:444/@x/video/123", "file://tiktok.com/x"]:
+    check("platform rejects deceptive authority", F._platform(bad_url), None)
+check("platform accepts genuine mobile host", F._platform("https://vm.tiktok.com/Zfixture/"), "tiktok")
+
 # ---- (n) requeue_candidates ----------------------------------------------------
 TT = "https://www.tiktok.com/@leenabhushan/video/6748451240264420610"
 

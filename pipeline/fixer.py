@@ -466,10 +466,16 @@ def decide(alarms, ctx, state, now, run_mode="live", brain_on=True):
 # ------------------------------------------------------------------ re-queue (pure)
 
 def _platform(url):
-    u = str(url or "")
-    if "instagram.com" in u:
+    try:
+        parsed = urllib.parse.urlsplit(str(url or ""))
+        if parsed.scheme not in ("http", "https") or parsed.username or parsed.password or parsed.port:
+            return None
+        host = (parsed.hostname or "").lower()
+    except ValueError:
+        return None
+    if host in {"instagram.com", "www.instagram.com", "m.instagram.com"}:
         return "instagram"
-    if "tiktok.com" in u:
+    if host in {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}:
         return "tiktok"
     return None
 
