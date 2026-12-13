@@ -84,6 +84,7 @@ STAMP_RE = re.compile(r'^(\d+)([a-z])$')
 WATCHED_ASSET_SPECS = [
     "app.css", "app.js", "creator.js", "site.js", "home.js", "dotgrid.js",
     "footer.js", "theme.js", "avatar.js", "fonts/*.woff2", "backdrop.js", "lynxr-guy.js",
+    "shared/*.js",
 ]
 
 SKIP_TOKEN = "[skip stamp]"

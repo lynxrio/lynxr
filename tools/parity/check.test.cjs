@@ -4,7 +4,7 @@ function fixture() {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lynxr-parity-'));
   const registry=JSON.parse(fs.readFileSync(path.join(C.root,'docs/parity/registry.json')));
   const contracts=JSON.parse(fs.readFileSync(path.join(C.root,'shared/contracts.json')));
-  const files=['creator.js','index.html','app.css','shared/product.js','shared/contracts.json','shared/design-tokens.json','docs/parity/registry.json','mobile/src/theme.ts','mobile/src/product-features.ts',...Object.keys(registry.pages),...Object.keys(registry.nativeScreens),...Object.values(contracts.rpc).map(x=>x.source)];
+  const files=['app.js','shared/auth.js','mobile/src/google-auth.ts','mobile/src/native-auth.ts','creator.js','index.html','app.css','shared/product.js','shared/contracts.json','shared/design-tokens.json','docs/parity/registry.json','mobile/src/theme.ts','mobile/src/product-features.ts',...Object.keys(registry.pages),...Object.keys(registry.nativeScreens),...Object.values(contracts.rpc).map(x=>x.source)];
   for(const p of new Set(files)){const out=path.join(dir,p);fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(path.join(C.root,p),out);}
   return dir;
 }
@@ -41,3 +41,5 @@ test('impact assessment is tied to exact changed product bytes and PR base',()=>
   fs.writeFileSync(path.join(dir,'creator.js'),'changed again');assert.ok(C.impact(dir,base).length);
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('web provider drift cannot bypass shared Auth',()=>change('creator.js',s=>s.replace('const OAUTH_ON = LynxrAuth.providers;','const OAUTH_ON = {google:false};'),/Web Auth/));

@@ -1,3 +1,5 @@
+import { CryptoDigestAlgorithm,digest,getRandomValues,randomUUID } from 'expo-crypto';
+import { ensurePKCECrypto } from './pkce-crypto';
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AESEncryptionKey, AESSealedData, aesDecryptAsync, aesEncryptAsync } from 'expo-crypto';
@@ -5,6 +7,14 @@ import * as SecureStore from 'expo-secure-store';
 import { localTestHost } from './environment';
 import { createLynxrClient } from './client';
 import { sessionStorage } from './session-storage';
+
+ensurePKCECrypto(globalThis, {getRandomValues,randomUUID,digest:async(algorithm,data)=>{
+  if(algorithm!=='SHA-256')throw Error('Unsupported digest.');
+  return digest(CryptoDigestAlgorithm.SHA256,data);
+}});
+
+export const backendUrl=process.env.EXPO_PUBLIC_SUPABASE_URL?.trim()??'';
+export const publishableKey=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()??'';
 
 const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 export const storage = sessionStorage(AsyncStorage, {
@@ -26,8 +36,8 @@ export const storage = sessionStorage(AsyncStorage, {
 });
 
 function configuredClient() {
-  const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const url = backendUrl;
+  const key = publishableKey;
   if (!url || !key?.startsWith('sb_publishable_')) return null;
   try {
     const parsed = new URL(url);

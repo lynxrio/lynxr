@@ -230,23 +230,23 @@
   },
   "nativeScreens": {
     "mobile/app/sign-in.tsx": {
-      "sha256": "e71c5f268efd211e27414e0e8c6330bb66c913337365916e50e3d25f7fbe3299",
+      "sha256": "2e0e5fdf25d2310be7725b3ee54358afda078cfed14240b386290f36506073fb",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "Signing in\u2026"
+          "anchor": "Opening Google\u2026",
+          "reason": "One action lock and busy controls cover password, system browser and reset requests."
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "<ErrorText"
+          "anchor": "<ErrorText",
+          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads."
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "!email.trim()"
+          "anchor": "Enter a valid email address first.",
+          "reason": "Empty credentials disable password submission; reset requires a valid email first."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "!client"
+          "anchor": "!client",
+          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors."
         }
       }
     },
@@ -436,6 +436,48 @@
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
           "anchor": "not available in this development build"
+        }
+      }
+    },
+    "mobile/app/auth/callback.tsx": {
+      "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
+      "states": {
+        "loading": {
+          "anchor": "Completing secure sign-in\u2026",
+          "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "Invalid, expired and rejected callbacks show a safe error with return action."
+        },
+        "empty": {
+          "notApplicable": true,
+          "reason": "A one-use Auth callback has no collection or empty content state; a missing link is an error."
+        },
+        "unavailable": {
+          "anchor": "This sign-in link is unavailable.",
+          "reason": "Missing configuration or callback fails closed and offers return to sign-in."
+        }
+      }
+    },
+    "mobile/app/+native-intent.tsx": {
+      "sha256": "3c3d29dec4cb9afd6ae6efa7bbda3e11b96114f76c24982b0e14e6f271953770",
+      "states": {
+        "loading": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "error": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "empty": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "unavailable": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
         }
       }
     }

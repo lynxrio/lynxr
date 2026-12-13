@@ -23,7 +23,7 @@ export function readOnlyTransport(origin: string, request: typeof fetch): typeof
 export function createLynxrClient(url: string, key: string,
   storage: NonNullable<SupabaseClientOptions<'public'>['auth']>['storage'], request: typeof fetch = fetch, mobile = false) {
   return createClient<Database>(url, key, {
-    auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: mobile ? 'pkce' : 'implicit' },
     global: { fetch: mobile ? mobileTransport(url, request) : readOnlyTransport(url, request) },
   });
 }
@@ -35,10 +35,11 @@ export function mobileTransport(origin: string, request: typeof fetch): typeof f
     const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
     const rpc = u.pathname.startsWith('/rest/v1/rpc/') && (mobileRPCs.has(u.pathname.slice('/rest/v1/rpc/'.length)) || webRPCs.has(u.pathname.slice('/rest/v1/rpc/'.length)));
-    const token = u.pathname === '/auth/v1/token' && u.searchParams.getAll('grant_type').length === 1 && ['password', 'refresh_token'].includes(u.searchParams.get('grant_type')!);
+    const token = u.pathname === '/auth/v1/token' && u.searchParams.getAll('grant_type').length === 1 && ['password', 'refresh_token', 'pkce'].includes(u.searchParams.get('grant_type')!);
     const logout = u.pathname === '/auth/v1/logout' && u.searchParams.getAll('scope').length === 1 && u.searchParams.get('scope') === 'local';
     const allowed = u.origin === new URL(origin).origin && !u.username && !u.password && !u.hash && (
-      method === 'GET' && (u.pathname === '/rest/v1/lynxr_creators' || u.pathname === '/auth/v1/user' && !u.search) ||
+      method === 'GET' && (u.pathname === '/rest/v1/lynxr_creators' || ['/auth/v1/user','/auth/v1/settings'].includes(u.pathname) && !u.search) ||
+      method === 'POST' && u.pathname === '/auth/v1/recover' && u.searchParams.getAll('redirect_to').length === 1 && u.searchParams.get('redirect_to') === 'https://lynxr.io/' && [...u.searchParams.keys()].every(k=>k==='redirect_to') ||
       cloudWrite(u, method, init?.body) ||
       method === 'POST' && (rpc && !u.search || token && [...u.searchParams.keys()].every(k => k === 'grant_type') || logout && [...u.searchParams.keys()].every(k => k === 'scope')));
     if (!allowed) throw new Error('Request is outside the mobile contract.');

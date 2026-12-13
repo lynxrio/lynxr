@@ -138,7 +138,7 @@ function clearInvalid(input) {
     ran, in one place so the submit refusal and the clear-when-fixed agree. */
 const ingestibleLink = (raw) => { const u = normalizeClientUrl(raw); return !!(u && platformOf(u)); };
 // Loose on purpose, and the same test the creator gate and the old wait list use.
-const emailShapeOk = (s) => /^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(s);
+const emailShapeOk = LynxrAuth.emailValid;
 let GATE_ERR_TEXT = "";
 function gateFieldError(el, text) {
   const err = document.getElementById("err");
@@ -239,7 +239,7 @@ async function saveNewPassword(submitBtn) {
   const pw = document.getElementById("pw");
   const pw2 = document.getElementById("pw2");
   const err = document.getElementById("err");
-  if (pw.value.length < 8) { gateFieldError(pw, "Use at least 8 characters for your password."); return; }
+  if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError(pw, "Use at least 8 characters for your password."); return; }
   if (pw.value !== pw2.value) { gateFieldError(pw2, "Those two passwords don't match — retype the second one."); return; }
   clearInvalid(pw); clearInvalid(pw2);
   submitBtn.disabled = true;
@@ -287,24 +287,12 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
   btn.disabled = true;
   err.textContent = "Sending…";
   try {
-    const back = encodeURIComponent(location.origin + location.pathname);
-    const res = await fetch(`${SB_URL}/auth/v1/recover?redirect_to=${back}`, {
-      method: "POST",
-      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+    err.textContent = await LynxrAuth.requestPasswordReset({
+      origin: SB_URL, key: SB_KEY, email,
+      redirectTo: location.origin + location.pathname, request: fetch,
     });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(`${res.status} ${body.msg || body.message || ""}`.trim());
-    }
-    err.textContent = "If that address has an account, a reset link is on its way.";
   } catch (ex) {
-    const m = (ex && ex.message) || "";
-    err.textContent = /429|rate|too many|for security purposes/i.test(m)
-      ? "Too many attempts — wait a minute and try again."
-      : MAILER_FAILURE.test(m)
-        ? "We couldn't send the reset email — that's a problem on our end, not your connection."
-        : "Couldn't send the reset link — check your connection and try again.";
+    err.textContent = ex.message;
   } finally {
     btn.disabled = false;
   }

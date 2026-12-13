@@ -28,6 +28,7 @@
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-video": "~58.0.14",
+    "expo-web-browser": "~58.1.0",
     "lynxr-share-inbox": "file:./modules/lynxr-share-inbox",
     "lynxr-studio": "file:./modules/lynxr-studio",
     "posthog-react-native": "5.1.0",

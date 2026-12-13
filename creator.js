@@ -15162,10 +15162,10 @@ let SENT_TO = "", SENT_T = null, SENT_LEFT = 0;
    test the old wait list used (home.js), for the reason recorded there — a
    strict pattern refuses real addresses. Named differently because home.js and
    this file share a page. */
-const emailShapeOk = (s) => /^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(s);
+const emailShapeOk = LynxrAuth.emailValid;
 const GATE_FIELD_OK = {
   email: (el) => emailShapeOk(el.value.trim()),
-  pw:    (el) => (GATE_MODE === "in" ? el.value.length > 0 : el.value.length >= 8),
+  pw:    (el) => (GATE_MODE === "in" ? el.value.length > 0 : el.value.length >= LynxrAuth.passwordMinLength),
   pw2:   (el) => el.value === document.getElementById("pw").value,
 };
 let GATE_ERR_TEXT = "";
@@ -15217,9 +15217,10 @@ function clearGateErrors() {
    and a fresh allowance. Two such accounts existed when this flipped: an empty
    one from 2026-08-28 that never signed in, and gawin@lynxr.io, invited and
    not yet accepted. Confirm or delete them before this reaches production. */
-const OAUTH_ON = { google: true, apple: false };
+const OAUTH_ON = LynxrAuth.providers;
 const OAUTH_FLAG = "lynxr_oauth";
 let OAUTH_RETURN = null;
+let OAUTH_LEAVING = false;
 let LINK_USER = null;   // /auth/v1/user from the landing link, read by resume() for the consent record
 
 /* WHAT WE LEFT ON THE DOORSTEP. sessionStorage, not localStorage: it belongs to
@@ -15245,6 +15246,7 @@ function takeOauthFlag() {
    (https://lynxr.io/** and http://localhost:8811/**) or GoTrue silently sends
    the creator to the Site URL instead — signed in, on the wrong page. */
 function oauthStart(provider) {
+  OAUTH_LEAVING = true;
   lynxLinkStash();
   try {
     sessionStorage.setItem(OAUTH_FLAG, JSON.stringify({
@@ -15292,6 +15294,18 @@ for (const p of ["google", "apple"]) {
     oauthStart(p);
   });
 }
+
+// Browser Back can restore a frozen page with its sign-in controls disabled.
+addEventListener("pageshow", (event) => {
+  if (!event.persisted || !OAUTH_LEAVING) return;
+  OAUTH_LEAVING = false;
+  try { sessionStorage.removeItem(OAUTH_FLAG); } catch {}
+  for (const id of ["oauth-google", "oauth-apple", "gate-go"]) {
+    const button = document.getElementById(id);
+    if (button) button.disabled = false;
+  }
+  document.getElementById("err").textContent = "";
+});
 
 function setGateMode(mode) {
   GATE_MODE = mode;
@@ -15515,31 +15529,12 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
   btn.disabled = true;
   err.textContent = "Sending…";
   try {
-    // Same per-request redirect as signup: the link must come back to whichever
-    // host served this page, not to the project's single Site URL.
-    const back = encodeURIComponent(withLynxLink(location.origin + CREATOR_PATH));
-    const res = await fetch(`${SB_URL}/auth/v1/recover?redirect_to=${back}`, {
-      method: "POST",
-      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+    err.textContent = await LynxrAuth.requestPasswordReset({
+      origin: SB_URL, key: SB_KEY, email,
+      redirectTo: withLynxLink(location.origin + CREATOR_PATH), request: fetch,
     });
-    if (!res.ok) {
-      // The body, not just the status — a bare "500" cannot tell a broken
-      // mailer from a dropped connection, and those need opposite advice.
-      // See MAILER_FAILURE.
-      // The status stays in front of it: the rate check below keys on "429".
-      const body = await res.json().catch(() => ({}));
-      throw new Error(`${res.status} ${body.msg || body.message || ""}`.trim());
-    }
-    err.textContent = "If that address has an account, a reset link is on its way. "
-      + "Open it on this device and you can set a new password.";
   } catch (ex) {
-    err.textContent = /429|rate|too many|for security purposes/i.test(ex.message)
-      ? "Too many attempts — wait a minute and try again."
-      : MAILER_FAILURE.test(ex.message)
-        ? "We couldn't send the reset email — that's a problem on our end, not your "
-          + "connection. Message Lynx and we'll get you back in."
-        : "Couldn't send the reset link — check your connection and try again.";
+    err.textContent = ex.message;
   } finally { btn.disabled = false; }
 });
 
@@ -15666,7 +15661,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
      below, because this mode deliberately has no email field — the link
      already said who this is. */
   if (GATE_MODE === "reset") {
-    if (pw.value.length < 8) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
+    if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
     btn.disabled = true;
@@ -15701,7 +15696,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
     // back as a 500. If the answer never arrived (SEATS_OPEN === null) the
     // signup goes ahead and the trigger decides — the check is a courtesy.
     if (SEATS_OPEN === false) { err.textContent = FULL_MSG; return; }
-    if (pw.value.length < 8) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
+    if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (!SIGNUP_ONE_PASSWORD && pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
     btn.disabled = true;
@@ -15882,13 +15877,10 @@ document.addEventListener("keydown", (e) => {
     made a decision; telling them something went wrong is a lie and it is the
     message they will read most often. Empty string, quiet card. */
 function oauthReturnError(p) {
-  const code = (p.get("error_code") || p.get("error") || "").toLowerCase();
-  const desc = decodeURIComponent(p.get("error_description") || "").replace(/\+/g, " ");
-  const both = code + " " + desc;
-  if (/access_denied|user_cancell?ed|consent_required|login_required/i.test(both)) return "";
-  if (/bad_gateway|502|503|504|timeout|temporarily unavailable|provider is not enabled|validation_failed/i.test(both))
-    return "That sign-in service didn't answer. Try again in a moment, or use your email and password.";
-  return signupError(desc || code);
+  const code = p.get("error_code") || p.get("error") || "";
+  const desc = p.get("error_description") || "";
+  const common = LynxrAuth.oauthError(code, desc);
+  return common.kind === "unknown" ? signupError(desc || code) : common.message;
 }
 
 /** A confirmation (or recovery) link comes back here with the session in the

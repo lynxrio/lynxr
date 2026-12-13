@@ -27,6 +27,12 @@ function audit(r=root) {
   for(const row of [...Object.values(registry.webViews),...Object.values(registry.pages)]) {
     check(typeof row.feature==='string'&&typeof row.mobile==='string'&&row.reason?.length>15,'Route classification needs feature, mobile disposition and reason.');
   }
+  check(web.includes('const OAUTH_ON = LynxrAuth.providers;') && web.includes('LynxrAuth.requestPasswordReset') && read(r,'app.js').includes('LynxrAuth.requestPasswordReset'),'Web Auth must execute shared providers and password recovery.');
+  check(read(r,'mobile/src/google-auth.ts').includes('providers.google') && read(r,'mobile/src/native-auth.ts').includes('requestPasswordReset'),'Native Auth must execute the shared provider and recovery policy.');
+  for(const file of Object.keys(registry.pages)) {
+    const html=read(r,file);
+    for(const script of ['/creator.js?','/app.js?'])if(html.includes(script))check(html.indexOf('/shared/auth.js?')>=0&&html.indexOf('/shared/auth.js?')<html.indexOf(script),'Shared Auth must load before web entry: '+file);
+  }
   const shared=require(path.join(r,'shared/product.js'));
   for(const name of Object.keys(shared.flags)) {
     check(new RegExp('const '+name+'\\s*=\\s*LynxrProduct.flags.'+name+'\\s*;').test(web),'Divergent web feature switch: '+name);

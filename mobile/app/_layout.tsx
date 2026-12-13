@@ -20,6 +20,7 @@ function Routes() {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+    <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />
     </Stack.Protected>

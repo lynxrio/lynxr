@@ -1,3 +1,5 @@
+import { googleSignIn,sendPasswordReset } from '../src/native-auth';
+import { emailValid } from '../../shared/auth';
 import { Text, Field as TextInput } from '../src/ui';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, View, TextInput as NativeInput } from 'react-native';
@@ -9,6 +11,8 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice,setNotice]=useState<string|null>(null);
+  const [action,setAction]=useState<'password'|'google'|'reset'|null>(null);
   const lock = useRef(false);
   const passwordInput = useRef<ComponentRef<typeof NativeInput>>(null);
 
@@ -16,7 +20,7 @@ export default function SignIn() {
     if (!client || lock.current || !email.trim() || !password) return;
     lock.current = true;
     Keyboard.dismiss();
-    setBusy(true);
+    setBusy(true);setAction('password');setNotice(null);
     setError(null);
     storage.clearIssue();
     try {
@@ -32,8 +36,19 @@ export default function SignIn() {
       setError(storage.hasIssue() ? 'Couldn’t save a secure session. Unlock your device and try again.' : 'Couldn’t sign in right now. Try again.');
     } finally {
       lock.current = false;
-      setBusy(false);
+      setBusy(false);setAction(null);
     }
+  }
+
+  async function alternate(kind:'google'|'reset') {
+    if(lock.current)return;
+    if(kind==='reset'&&!emailValid(email.trim())){setError('Enter a valid email address first.');return;}
+    lock.current=true;Keyboard.dismiss();setBusy(true);setAction(kind);setError(null);setNotice(null);
+    try {
+      if(kind==='google'){const signedIn=await googleSignIn();if(!signedIn)setNotice('Google sign-in cancelled.');}
+      else {setNotice(await sendPasswordReset(email.trim()));setPassword('');}
+    }catch(e){setError(e instanceof Error?e.message:'Couldn’t complete this request. Try again.');}
+    finally{lock.current=false;setBusy(false);setAction(null);}
   }
 
   return <Screen>
@@ -53,8 +68,12 @@ export default function SignIn() {
         secureTextEntry autoCapitalize="none" autoComplete="current-password" editable={!busy}
         returnKeyType="go" onSubmitEditing={submit} />
       <ErrorText message={error} />
-      <View style={{ paddingTop: 12 }}><Button label={busy ? 'Signing in…' : 'Sign in'} disabled={busy || !email.trim() || !password} onPress={submit} /></View>
+      {notice&&<Text accessibilityLiveRegion="polite" style={styles.dim}>{notice}</Text>}
+      <View style={{ paddingTop: 12 }}><Button label={action==='password' ? 'Signing in…' : 'Sign in'} disabled={busy || !email.trim() || !password} onPress={submit} /></View>
     </View>
+    <Button secondary label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>
+    <Button secondary compact label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
+    <Text style={styles.dim}>Reset your password through the email link on lynxr.io, then return here to sign in.</Text>
     <Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Sign in with your Lynxr account.</Text>
   </Screen>;
 }
