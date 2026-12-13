@@ -10281,6 +10281,11 @@ function renderPosts(head, body) {
   });
 
   body.innerHTML = `
+    <section class="section me-card" aria-label="Publishing availability"><h2>Create and share</h2>
+      <p>Creating scripts and recording never require a social handle or bio code. Profile tracking below is optional and does not authorize publishing.</p>
+      <p>Export your video in Lynxr for iPhone, then use the iOS share sheet or save it to Photos and finish in TikTok or Instagram. Sharing is not proof of publication.</p>
+      ${Object.values(LynxrProduct.socialCapabilities).map(item=>`<p>${escapeHtml(item.reason)}</p><button type="button" class="ghost social-unavailable" disabled>${escapeHtml(item.label)} · unavailable</button>`).join('')}
+    </section>
     <div class="section me-card" id="posts-goal"></div>
     <div class="section me-card" id="posts-coach" hidden></div>
     <div class="section me-card" id="posts-list"></div>`;

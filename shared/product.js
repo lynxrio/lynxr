@@ -8,7 +8,7 @@
     BILLING_LIVE: true, PORTAL_LIVE: true, ONBOARD_LIVE: true,
     TRACKING_LIVE: true, SHOWCASE_APP_LIVE: true, INSIGHTS_APP_LIVE: true,
     COACH_APP_LIVE: false, HOOK_CHECK_APP_LIVE: false,
-    ONBOARD_V2_LIVE: true, LINKWALL_LIVE: true, TOUR_LIVE: true,
+    ONBOARD_V2_LIVE: true, LINKWALL_LIVE: false, TOUR_LIVE: true,
     TP_ENABLED: false
   });
   function localTestHost(host) {
@@ -18,6 +18,14 @@
   }
   function writerReleaseAvailable(url,localTest,reviewedRelease) {
     try {const endpoint=new URL(url);return !endpoint.username&&!endpoint.password&&(localTest&&localTestHost(endpoint.hostname)&&['http:','https:'].includes(endpoint.protocol)||reviewedRelease&&endpoint.protocol==='https:');}catch{return false;}
+  }
+  const socialCapabilities=Object.freeze({
+    tiktokInbox:Object.freeze({enabled:false,label:'Upload to TikTok inbox',reason:'TikTok account connection and inbox upload are unavailable in this build. Use the iOS share sheet and finish in TikTok.'}),
+    tiktokDirect:Object.freeze({enabled:false,label:'Publish directly to TikTok',reason:'Direct TikTok publishing is unavailable. Choose privacy and finish posting in TikTok.'}),
+    instagramPublish:Object.freeze({enabled:false,label:'Publish with Instagram API',reason:'Instagram professional account connection and API publishing are unavailable in this build. Share the video and finish in Instagram.'})
+  });
+  function socialAvailability(destination){
+    return destination==='tiktok'?[socialCapabilities.tiktokInbox,socialCapabilities.tiktokDirect]:destination==='instagram'?[socialCapabilities.instagramPublish]:[];
   }
   const clone = value => JSON.parse(JSON.stringify(value));
   function normalizeEditText(value) { return (value || '').replace(/\s+/g, ' ').trim(); }
@@ -305,5 +313,5 @@
     const result = mergeRevision(...[base,local,remote].map(withoutClock));
     return clone(Object.fromEntries([...Object.entries(result), ...(Object.hasOwn(remote,'updatedAt') ? [['updatedAt',remote.updatedAt]] : [])]));
   }
-  return Object.freeze({ localTestHost, writerReleaseAvailable, generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  return Object.freeze({ socialCapabilities, socialAvailability, localTestHost, writerReleaseAvailable, generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

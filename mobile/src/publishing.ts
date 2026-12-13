@@ -1,3 +1,4 @@
+import {socialAvailability} from '../../shared/product';
 import type { Export, Project } from './studio/model';
 
 export type Destination = 'instagram' | 'tiktok' | 'other';
@@ -14,7 +15,7 @@ export const outcomeText: Record<HandoffResult, string> = {
 };
 // No API path is enabled by a client flag, mock account or selected destination.
 export function publishingGate(_destination: Destination) {
-  return { enabled: false as const, reason: 'Account connection and direct publishing are not configured. Finish your post in the destination app.' };
+  return { enabled: false as const, reason: socialAvailability(_destination).map(item=>item.reason).join(' ') || 'Choose an app in iOS sharing. Publication is not confirmed by sharing.' };
 }
 export function exportEligibility(project: Project, owner: string, exportID: string): Export {
   if (project.ownerId !== owner) throw new Error('This video belongs to another account.');

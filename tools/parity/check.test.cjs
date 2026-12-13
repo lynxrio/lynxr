@@ -4,7 +4,7 @@ function fixture() {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lynxr-parity-'));
   const registry=JSON.parse(fs.readFileSync(path.join(C.root,'docs/parity/registry.json')));
   const contracts=JSON.parse(fs.readFileSync(path.join(C.root,'shared/contracts.json')));
-  const files=['campaign-ui.js','mobile/src/video-url.ts','mobile/src/product-api.ts','mobile/src/auth-link.ts','app.js','shared/auth.js','mobile/src/google-auth.ts','mobile/src/native-auth.ts','creator.js','index.html','app.css','shared/product.js','shared/contracts.json','shared/design-tokens.json','docs/parity/registry.json','mobile/src/theme.ts','mobile/src/product-features.ts',...Object.keys(registry.pages),...Object.keys(registry.nativeScreens),...Object.values(contracts.rpc).map(x=>x.source)];
+  const files=['mobile/src/publishing.ts','mobile/src/PublishSheet.tsx','campaign-ui.js','mobile/src/video-url.ts','mobile/src/product-api.ts','mobile/src/auth-link.ts','app.js','shared/auth.js','mobile/src/google-auth.ts','mobile/src/native-auth.ts','creator.js','index.html','app.css','shared/product.js','shared/contracts.json','shared/design-tokens.json','docs/parity/registry.json','mobile/src/theme.ts','mobile/src/product-features.ts',...Object.keys(registry.pages),...Object.keys(registry.nativeScreens),...Object.values(contracts.rpc).map(x=>x.source)];
   for(const p of new Set(files)){const out=path.join(dir,p);fs.mkdirSync(path.dirname(out),{recursive:true});fs.copyFileSync(path.join(C.root,p),out);}
   return dir;
 }
@@ -51,3 +51,5 @@ test('web queue cannot diverge from the native shared submission contract',()=>c
 
 test('web campaign extraction cannot diverge from the native shared contract',()=>change('campaign-ui.js',s=>s.replace('LynxrCampaign.analyzeBrief','localEmailClassifier'),/shared extraction/));
 test('native template saving cannot silently move to another generation service',()=>change('mobile/src/product-api.ts',s=>s.replace('createCampaignScript(','unreviewedCampaignQueue('),/shared extraction/));
+
+test('web social API availability cannot diverge from native policy',()=>change('creator.js',s=>s.replace('Object.values(LynxrProduct.socialCapabilities)','Object.values(unreviewedPublishingFlags)'),/shared official publishing/));

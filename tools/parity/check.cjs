@@ -43,6 +43,7 @@ function audit(r=root) {
     if(entry>=0)check(html.indexOf('/shared/campaign.js?')>=0&&html.indexOf('/shared/campaign.js?')<entry&&html.indexOf('/campaign-ui.js?')>=0&&html.indexOf('/campaign-ui.js?')<entry,'Shared campaigns must load before creator.js: '+file);
   }
 
+  check(web.includes('Object.values(LynxrProduct.socialCapabilities)')&&read(r,'mobile/src/publishing.ts').includes('socialAvailability(_destination)')&&read(r,'mobile/src/PublishSheet.tsx').includes('socialAvailability(destination)'), 'Web and native must consume shared official publishing availability; OS sharing is distinct.');
   check(web.includes('LynxrProduct.queueCreatorGeneration') && web.includes('LynxrProduct.generationLinkShape(raw)') &&
     read(r,'mobile/src/video-url.ts').includes('generationVideoUrl as videoUrl') &&
     read(r,'mobile/src/product-api.ts').includes('queueCreatorGeneration') &&

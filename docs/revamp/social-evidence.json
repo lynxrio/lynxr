@@ -1,0 +1,46 @@
+{
+  "status": "unmerged isolated fixture evidence; no live social requests or phone installation",
+  "sharedTests": 69,
+  "nativeTests": 102,
+  "nativeTypecheck": "passed",
+  "socialAdapterTests": 10,
+  "webRegressions": "source links and showcase passed",
+  "revisionTests": 8,
+  "backend": "Actual local owner RLS/creator columns/timestamps/entitlements/worker contract check passed; no migration or remote provider used",
+  "cacheStamps": "173 pages normalized to 20261213d; 22 stamp self-tests passed; newer main publications remain integration gate",
+  "browser": {
+    "viewportWidth": 390,
+    "viewportHeight": 844,
+    "documentWidth": 380,
+    "disabledAPIActions": 3,
+    "controlHeights": [
+      48,
+      48,
+      48
+    ],
+    "copy": "Optional profile tracking does not authorize publishing; create/record/export require no handle or bio code",
+    "screenshot": "Inspected in conversation; browser image file export not approved and not bypassed"
+  },
+  "nativeRelease": {
+    "test": "test02SyntheticEditingAndExport",
+    "passed": true,
+    "seconds": 183.1,
+    "assertions": "Actual synthetic native MP4 export \u2192 Instagram share choice with disabled official API \u2192 TikTok share choice with disabled inbox/direct API \u2192 export playback control remains after process restart",
+    "realProviderOrOSDestinationPost": "Not attempted or claimed",
+    "resultBundle": "mobile/.build/social-handoff-release.xcresult (ignored)",
+    "screenshots": [
+      {
+        "path": "docs/revamp/screenshots/native-social-tiktok.png",
+        "sha256": "4e78d6de36e9e9681fb49737dc2a516caa20b085835177ac6c1a687f3883e4e5",
+        "content": "Actual Release Simulator UI with fictional synthetic export"
+      },
+      {
+        "path": "docs/revamp/screenshots/native-social-instagram.png",
+        "sha256": "da2852862ec2bbf1a32fdf17a8a190067cb0401a3e4466a27c59d251a451d1d6",
+        "content": "Actual Release Simulator UI with fictional synthetic export"
+      }
+    ]
+  },
+  "phone": "Currently unavailable to Xcode; waiting for USB connection before fresh Studio hashes. No install, backup modification or old-owner recovery retry.",
+  "productionChanges": false
+}

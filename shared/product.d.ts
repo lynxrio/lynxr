@@ -69,3 +69,7 @@ export function generationLinkShape(raw:string):string;
 
 export function localTestHost(host:string):boolean;
 export function writerReleaseAvailable(url:string,localTest:boolean,reviewedRelease:boolean):boolean;
+
+export type SocialCapability={readonly enabled:false;readonly label:string;readonly reason:string};
+export const socialCapabilities:Readonly<Record<'tiktokInbox'|'tiktokDirect'|'instagramPublish',SocialCapability>>;
+export function socialAvailability(destination:string):SocialCapability[];

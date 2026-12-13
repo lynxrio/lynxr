@@ -1,3 +1,4 @@
+import {socialAvailability} from '../../shared/product';
 import { analytics } from './analytics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, Pressable, View } from 'react-native';
@@ -6,7 +7,7 @@ import type { Project } from './studio/model';
 import { studioService } from './studio/service';
 import { Preview } from './studio/Preview';
 import { destinations, exportEligibility, outcomeText, publishingGate, type Destination, type HandoffResult } from './publishing';
-import { Button, color, ErrorText, Field, Icon, Screen, styles, Text, useReducedMotion } from './ui';
+import { Button, color, ErrorText, Field, Icon, LoadingCard, Screen, styles, Text, useReducedMotion } from './ui';
 
 export function PublishSheet({ project, exportID, owner, close }: {
   project: Project; exportID: string; owner: string; close: () => void;
@@ -70,6 +71,8 @@ export function PublishSheet({ project, exportID, owner, close }: {
       <Button label={shareLabel} disabled={busy || !uri} onPress={share} />
       <Text style={[styles.dim, { fontSize: 12, textAlign: 'center' }]}>Choose the app in the iOS share sheet · original retained</Text>
     </View>}>
+      {!uri&&!error&&<LoadingCard label="Preparing playable export…"/>}
+      {busy&&<LoadingCard label="Completing your requested save or share…"/>}
       {uri && <Preview uri={uri} height={220} />}
       <Text style={styles.mono}>{video?.duration?.toFixed(1)}s · {video?.width} × {video?.height} · MP4</Text>
       <Text style={styles.kicker}>Destination</Text>
@@ -94,6 +97,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
         {destination === 'tiktok' && <Text style={styles.dim}>Finish editing and choose privacy in TikTok. Sharing does not confirm a public post or an API draft upload.</Text>}
         {destination === 'instagram' && <Text style={styles.dim}>Choose Reel inside Instagram. Lynxr does not send to Stories or confirm publication.</Text>}
       </View>
+      {socialAvailability(destination).map(item=><Button key={item.label} secondary disabled label={item.label+' · unavailable'} onPress={()=>{}}/>)}
       <ErrorText message={error} />
       {outcome && <Text accessibilityLiveRegion="polite" style={styles.body}>{outcomeText[outcome]}</Text>}
       <Button secondary label={saved ? 'Saved to Photos' : 'Save video to Photos'} disabled={busy || !uri || saved} onPress={() => void perform(async () => {
