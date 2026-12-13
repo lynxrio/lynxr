@@ -138,9 +138,9 @@ def main():
             views = meta.get("views")
             views_s = f"{views:,}" if views is not None else "no count"
             log.info("  %8s views  %s", views_s, src[:58])
-        except urllib.error.HTTPError as e:
+        except urllib.error.HTTPError:
             failed += 1
-            log.warning("  write failed: HTTP %s (response body withheld)", e.code)
+            log.warning("  write failed; server response and request details withheld")
 
     log.info("done: %d filled, %d skipped", done, failed)
     return 0
