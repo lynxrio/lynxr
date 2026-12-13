@@ -25,7 +25,7 @@
       "sha256": "80c833fcf2490b00fa4c9880e3e0d163cbcf6c2cdbab0fc20658f30a54819fa5"
     },
     "pipeline/backfill_source_metrics.py": {
-      "sha256": "891c160d92395a90c3795543c527345795b8a57a7690dba6e5df861fda577c87"
+      "sha256": "1afda72be29102035c732ebce72649cc9dcda12ceb40280f9120b992b44c2d6d"
     }
   }
 }

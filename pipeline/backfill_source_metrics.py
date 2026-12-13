@@ -100,10 +100,9 @@ def main():
     except urllib.error.HTTPError as e:
         detail = e.read().decode()[:200]
         if "column" in detail and "does not exist" in detail or "PGRST204" in detail:
-            log.error("The metric columns are missing — run supabase/sources_staff_read.sql "
-                      "in the SQL editor first.\n  %s", detail)
+            log.error("The metric columns are missing; review supabase/sources_staff_read.sql before proceeding.")
         else:
-            log.error("read failed: %s — %s", e, detail)
+            log.error("read failed; server response and request details withheld")
         return 1
 
     if args.limit:
@@ -122,7 +121,7 @@ def main():
             # worth failing the run over — it simply stays NULL, which is the
             # honest value. Rerunning later costs nothing.
             failed += 1
-            log.warning("  no metadata: %s", src[:64])
+            log.warning("  no metadata; source URL withheld")
             continue
         # source_metrics() rather than a hand-built patch, so this script and
         # the pipeline cannot drift — the same reason this file imports
@@ -135,9 +134,7 @@ def main():
             sb(url, key, target, method="PATCH", body=patch,
                extra={"Prefer": "return=minimal"})
             done += 1
-            views = meta.get("views")
-            views_s = f"{views:,}" if views is not None else "no count"
-            log.info("  %8s views  %s", views_s, src[:58])
+            log.info("  source metrics updated; source URL and response values withheld")
         except urllib.error.HTTPError:
             failed += 1
             log.warning("  write failed; server response and request details withheld")
