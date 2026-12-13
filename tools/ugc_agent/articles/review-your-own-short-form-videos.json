@@ -1,0 +1,261 @@
+{
+  "question_id": "q081",
+  "slug": "review-your-own-short-form-videos",
+  "theme": "creator-coaching",
+  "title": "How do you review your own short-form videos?",
+  "description": "A repeatable way to review your own videos: watch as a stranger, test the opening, the point, the beats and the ending, then write one change for next time.",
+  "short_answer": "Review your own short-form videos in four passes, each for one job: as a stranger, with the sound off, with your eyes closed, and for the ending. Write what you notice as you watch, then turn it into one change for your next video, so the review shapes what you make.",
+  "sections": [
+    {
+      "heading": "Why should you watch your video more than once?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "One viewing tries to judge everything at once, so you end up judging nothing in particular and remember only how you felt filming it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Splitting the review into passes gives each viewing one question to answer. You stop thinking about whether the video is good and start asking whether the opening is clear, whether the point lands, whether each part earns its place. Those smaller questions have answers you can write down, and written answers are what you can act on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Run the passes on a phone, full screen, the way a viewer meets the video. Editing software makes everything look bigger and slower than it feels in a feed. If the video was scripted, keep the script open beside you; the parts in [the parts of a UGC video script](/short-form-script-structure/) give you names for what you are checking, even on your own account.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What are the passes in a self-review?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Use four passes: the stranger pass, the sound-off pass, the eyes-closed pass and the ending pass, each with its own question and its own note.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Pass",
+            "The one question",
+            "What to write down"
+          ],
+          "table_rows": [
+            [
+              "Stranger",
+              "If I had never met me, would I keep watching after the opening line?",
+              "The exact moment you would have scrolled, and what was on screen then."
+            ],
+            [
+              "Sound off",
+              "Can someone follow this from the picture and the text alone?",
+              "Any stretch where nothing changes on screen while you talk."
+            ],
+            [
+              "Eyes closed",
+              "Does the spoken version make sense without the picture?",
+              "Lines that only work if you can see what you are pointing at."
+            ],
+            [
+              "Ending",
+              "Does the last line pay off what the opening promised?",
+              "The promise in your own words, and whether the end delivers it."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Leave at least a few hours between filming and reviewing if you can. Straight after filming you still hear what you meant to say, not what you said.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you watch your own video like a stranger?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Watch it in the feed context, right after scrolling past a few other videos, and give it only the attention you gave theirs.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your own face and voice are the hardest things to judge, because you know the context behind them. Scrolling first resets your attention to a viewer's level. Then watch your opening and ask what a stranger knows by the end of the first line: who this is for, what is happening, and why they should stay. If the honest answer is nothing yet, your [hook](/glossary/#hook) is doing setup work instead of hook work, so try a different opening shape from [the hook guide](/how-to-write-a-hook/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Say the point of the video out loud in one sentence before you watch, so you can tell whether the video says it too.",
+            "Mark the first moment your own attention drifts, even slightly, because a stranger has less reason to stay than you do.",
+            "Note any line you would skip if you were reading it, because a viewer skips it by swiping."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check the beats in the middle?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Check that every [beat](/glossary/#beat) changes something for the viewer, either what they see or what they know, and cut any beat that changes neither.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write each beat as a short line on paper while you watch: what you say, then what the camera sees. A beat that repeats the one before it shows up straight away as two lines that say the same thing. So does a beat where you talk over an unchanging shot, which is the stretch your sound-off pass already flagged.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Then look for the [turn](/glossary/#the-turn), the moment the video shifts from setting things up to delivering. If you cannot point to it, the video has no middle that pulls the viewer forward. Note it as a script change for next time rather than trying to rescue this one in the edit, because a missing turn is a gap in what you say, not in how it is cut.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you look for in the ending?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Look for whether the ending gives the viewer the thing the opening promised, and whether it stops once it has.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write the promise from your opening line in plain words, then watch only the last few seconds. If the opening promised a reveal, the end should show it. If it promised a tip, the end should leave the viewer able to use it. [Hook and payoff](/blog/hook-payoff/) covers how to match the two when they drift apart.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Also listen for anything said after the [payoff](/glossary/#payoff). A recap, a second thank you or a trailing sentence gives the viewer a reason to leave before the video loops. End on the line that delivers, or on one short ask.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you turn your notes into one change for next time?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pick the note from the earliest pass that flagged a problem, write it as one instruction for your next video, and leave the rest for later.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The earliest problem wins because a viewer who leaves at the opening never reaches your ending. Write the change as something you will do, not something to avoid: \"open on the finished dish, then explain\" is usable, \"don't be slow\" is not. Keep a single running note with the date, the video and its one change, so you can see whether the same note keeps coming back.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Video: [NAME]. Earliest problem: the stranger pass, I would have scrolled during the setup.",
+            "Change for next time: open on the result, then explain how I got there.",
+            "Check next review: did the stranger pass get past the opening line?"
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Once a video has been live a while, the numbers can tell you whether the change worked. [How do you work out why a TikTok did not land?](/blog/why-a-tiktok-did-not-land/) covers that comparison, and [how do you decide what video to make next?](/blog/decide-what-video-to-make-next/) turns it into a plan.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-13",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

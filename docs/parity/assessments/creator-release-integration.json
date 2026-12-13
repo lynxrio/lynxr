@@ -1,0 +1,112 @@
+{
+  "base": "a7bf29df0556b52d984edb300e7ea381b1053e0e",
+  "summary": "Integrate three newer main publication commits while preserving authored articles, links, sitemap and agent assets; correct stale Release A contract and readiness notes.",
+  "mobileImpact": "Editorial web content has no native product route requirement. Native product behavior, APIs, flags, tokens, camera/media and identity remain unchanged. Current draft versus production/device evidence and manual account-deletion/Google login/privacy/release gaps are explicitly documented.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Review only; no GitHub merge, production deployment, database migration or store action. Physical same-identity update awaits connected phone and fresh Studio-only hashes. Production writer rollout and public submission remain approval gated.",
+  "features": [
+    "web.publication",
+    "release.readiness"
+  ],
+  "files": {
+    "blog/check-video-transcript-for-mistakes/index.html": {
+      "sha256": "610f74422cef8c317bae4f0011af26ebcbe5c296a81592bff37dbc379834618f"
+    },
+    "blog/decide-what-video-to-make-next/index.html": {
+      "sha256": "ba143a4e09df3bdb983484bd553b7ad475372e3dae487844443457a44c7f9204"
+    },
+    "blog/find-video-formats-for-your-niche/index.html": {
+      "sha256": "8d32caed0a1915bd66e65b5a34e112c9771802e873170a3c3d23982f58d0fc63"
+    },
+    "blog/get-transcript-of-tiktok-video/index.html": {
+      "sha256": "97b4ff4e38df285503f389d535e78547bbdd8b2be1debd9bd35daa3e6fc557c1"
+    },
+    "blog/how-to-write-a-tiktok-script/index.html": {
+      "sha256": "46e7dfd78dd1640ce2982de2c8b6b2b090dd61043fcb280f46d04ee05f927cbc"
+    },
+    "blog/index.html": {
+      "sha256": "e23df81bdc4cbfc4adfc3b89d4055558e3f558c424e48e744e8db7c4e0fbb2ba"
+    },
+    "blog/mistakes-i-made-ugc-video/index.html": {
+      "sha256": "29ca69901e1ed2c291b6d0da5b40f9bc80c5e839bd20f614d4b33d3f226a4a6c"
+    },
+    "blog/reaction-style-ugc-video/index.html": {
+      "sha256": "153e2cf826b40865dec2688f08dde7a1eda8600a00c1c1a8e21c0bb3666f7168"
+    },
+    "blog/remake-viral-tiktok-for-your-niche/index.html": {
+      "sha256": "e5f75716d6f8b89eee26de31bbadc14c041c7aa2414af0b12abcf54224a843e1"
+    },
+    "blog/review-your-own-short-form-videos/index.html": {
+      "sha256": "348977a0a60892a2becbab0348fbcf760e8895d1e447b15456697851213732b2"
+    },
+    "blog/script-tiktoks-or-talk-off-the-cuff/index.html": {
+      "sha256": "9229b0f0914e70151205ea3d7a4c15facfa75b8df72bfd1a7533cef510bb8d63"
+    },
+    "blog/things-i-wish-i-knew-ugc-video/index.html": {
+      "sha256": "6f55e9ee796ea7bfcb4af17263bf9928011a04d7cd4e5bcaa40e63d21fb5145b"
+    },
+    "blog/three-ways-to-use-it-ugc/index.html": {
+      "sha256": "edb40e5d01737d7668c5eaa59c05b2d743504cb4d740b976615840ca54a4625d"
+    },
+    "blog/turn-instagram-reel-into-text/index.html": {
+      "sha256": "ccd68da0c7a9e1e54f8a2da2ddc35598db31169c0b7c8c9d6d735d97cdabf8fa"
+    },
+    "blog/turn-one-idea-into-several-videos/index.html": {
+      "sha256": "10dc39c954f932b7d70f10a7aa288831560c6c90b9de9ec495d703fbd3edd5c0"
+    },
+    "blog/turn-video-transcript-into-script/index.html": {
+      "sha256": "2ef008ed50f2cad5c0d93010b87aa5e11fc52b86ea9386afed4eb2f4b3ac6ea7"
+    },
+    "blog/types-of-ugc-videos/index.html": {
+      "sha256": "2399c647dec91cc1909148660d6ff9f22f40284dd16995e732ac5ba9f4390c4e"
+    },
+    "blog/ugc-before-and-after-video/index.html": {
+      "sha256": "234a5c51aa558589824de9a144ec9c047e1a499fd9f4e8b4173259fec04e884a"
+    },
+    "blog/ugc-grwm-video/index.html": {
+      "sha256": "9c74a3cf8d4e803aceb6b9c52a450b84b4c5b9ce9ae2ca3b43b876ea831b0a9e"
+    },
+    "blog/ugc-problem-solution-video/index.html": {
+      "sha256": "0a7cf6711c9fe683fd68d73739f24b874b73618c742fb7b2ec5b3ea610348245"
+    },
+    "blog/ugc-routine-video-one-product/index.html": {
+      "sha256": "a7609d94baced97734bc30c799079f3d30116a75ecd5f7e57352b06fcff81d36"
+    },
+    "blog/ugc-testimonial-video/index.html": {
+      "sha256": "e8bc5a84afb24febdfce9efca2dd4a97624bae1388c74ca9146dad2ccabf5882"
+    },
+    "blog/ugc-unboxing-video/index.html": {
+      "sha256": "4c6698760095b02be4088e75c216b95139ea5120a5ec76fa54c38164f1de5d02"
+    },
+    "blog/ugc-video-answering-a-question/index.html": {
+      "sha256": "774909ef1c3d100ac3565f8891e0336b09a21c429c1320b8eb1caffc4f004efe"
+    },
+    "blog/what-i-ordered-ugc-video/index.html": {
+      "sha256": "daaa30f0aa0ffeae02f8d2a3400e24b6d4bb5f3d62f1c6dcbfd47341c239c888"
+    },
+    "blog/why-a-tiktok-did-not-land/index.html": {
+      "sha256": "b56526781a4f209030b7ca39b952f01a9c0acc7b32bcaef32c0d663bae2eb9b6"
+    },
+    "blog/write-script-for-instagram-reel/index.html": {
+      "sha256": "551918964fc860b1749d33106362baf1a3edff64bbf6f7466054ea3271115886"
+    },
+    "faq/creator-coaching/index.html": {
+      "sha256": "f8ba0ef502f11efe09672f4d81246f2a0d4628689add6b1c926ca1de625a4fef"
+    },
+    "faq/creator-scripts/index.html": {
+      "sha256": "07e67bb7c99f0f07874618d8c7dc791244561ef5a83ced2a14160a795a24ac1e"
+    },
+    "faq/creator-transcripts/index.html": {
+      "sha256": "8462c2c13fcb273453e042d87d293d43ccd3f59d4e509423bba0eb4c5c2c76e5"
+    },
+    "faq/index.html": {
+      "sha256": "8420c61cb12800515f6314742c1123ed92b1d97b9113c205072ac54b79f66cc6"
+    },
+    "faq/ugc-formats/index.html": {
+      "sha256": "0746912b3736eea47ccfc2b3b08cd3d2acb9a3467e0dcaf93d70d3c1ac755cbe"
+    },
+    "sitemap.xml": {
+      "sha256": "c482d386a3721b88a8fd7d2d02f28a51c6416fdebc6bf0504548b47f0f66b87b"
+    }
+  }
+}

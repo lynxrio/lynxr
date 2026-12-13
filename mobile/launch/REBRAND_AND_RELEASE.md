@@ -1,3 +1,5 @@
+> Historical public-release planning. Current evidence and blockers: [Release A assessment](../../docs/revamp/RELEASE_A.md). The current build includes Google login and native Photos export; older own-login/no-Photos statements below are historical, not current shipping claims. Preserve the installed development identity.
+
 # Rebrand and future public-release checklist
 
 Public release and App Store submission are deferred. No enrollment, TestFlight,

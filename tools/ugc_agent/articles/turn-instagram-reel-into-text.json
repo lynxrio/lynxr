@@ -1,0 +1,228 @@
+{
+  "question_id": "q066",
+  "slug": "turn-instagram-reel-into-text",
+  "theme": "creator-transcripts",
+  "title": "How do you turn an Instagram reel into text?",
+  "description": "How to turn an Instagram reel into text: capture the spoken words, the on-screen text and the caption, then tidy them into one readable page you can reuse.",
+  "short_answer": "Turn an Instagram reel into text by capturing three layers separately: what is said, what appears on screen, and the caption under the post. Then merge them into one page in the order the viewer meets them, check it against the reel once more, and tidy it into short lines you can read at a glance.",
+  "sections": [
+    {
+      "heading": "Why does a reel need more than its spoken words?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A reel tells its story through speech, on-screen text and the caption, so a text version missing any of them loses part of the video.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Plenty of reels carry their real message in text the voice never says: a line across the top that sets up the joke, a label that names each step, a punchline that only appears on screen. Some reels have no voice at all, just music and words. If you only write down the speech, your [transcript](/glossary/#transcript) reads like half a conversation, and you will misjudge why the reel worked. Treat the three layers as three sources and collect each one on its own pass, because the first step in [turning a video into a script](/turn-a-video-into-a-script/) is seeing everything the video does, not only what it says.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Layer",
+            "Where you find it",
+            "How to capture it"
+          ],
+          "table_rows": [
+            [
+              "Spoken words",
+              "The voice in the audio, on camera or voiced over",
+              "Type it out while pausing, or read the reel's captions if it shows them"
+            ],
+            [
+              "On-screen text",
+              "Words placed over the video, often for a second or two",
+              "Pause on each new line and copy it exactly, spelling and casing included"
+            ],
+            [
+              "Caption",
+              "The text under the post",
+              "Open the full caption and copy it as written"
+            ],
+            [
+              "Visual action",
+              "What the camera shows when nobody is speaking",
+              "Write one short note per shot, such as hands open the box"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you capture the spoken words accurately?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Play the reel in short stretches, type what you hear after each pause, and replay any line you are not sure of before moving on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pause at the end of each sentence rather than at a fixed point, because a sentence cut in half is where words get lost. If the reel shows captions, use them as a first draft and listen for the places they slip, such as names, slang and words spoken over music. A transcription tool can give you a draft faster, but check every line by ear, because it will guess at anything it cannot hear. [How do you get the transcript of a TikTok video?](/blog/get-transcript-of-tiktok-video/) covers checking a draft line by line, and the same checks apply here.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Keep the speaker's own words, including a casual phrase, because the voice is part of why the reel works.",
+            "Cut filler sounds such as um and uh, because they add nothing when you read it back.",
+            "Write the word unclear in place of a line you cannot make out, and come back to it, rather than guessing and forgetting you guessed.",
+            "Note where a voice-over starts and stops, because a switch from talking to camera to voice-over is a choice worth seeing later."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you catch on-screen text the voice never says?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Watch the reel once with the sound off, pausing each time new text appears, and copy it with a note of what is happening on screen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sound off matters, because with the audio on you will read the text as an echo of the voice and skip the lines that add something new. Text that flashes up for a moment is easy to miss, so step back a little each time the frame changes. Copy it exactly as shown, line breaks and capital letters included, because a creator who wrote one word in capitals did it on purpose. Put each line next to the moment it appears, not in a separate list at the bottom, so you can see whether it lands before, during or after the speech.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you merge the layers into something readable?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Lay the layers side by side in the order the viewer meets them, one row per moment, with words on one side and what is seen on the other.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The layout that works is a [two-column script](/glossary/#two-column-script): what the viewer hears and reads in one column, what they see in the other. [The two-column script](/blog/two-column-script/) explains why splitting say and do this way makes a video easy to read back. Start a new row each time the shot changes or a new idea starts. Put on-screen text in its own label, such as text on screen followed by the words, so you never confuse it with speech.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Words heard or read",
+            "What the viewer sees"
+          ],
+          "table_rows": [
+            [
+              "Text on screen: things I stopped buying this year",
+              "Creator holds up an empty bottle, no speech"
+            ],
+            [
+              "Voice: I used to get through one of these every week.",
+              "Bottle goes into a recycling bag"
+            ],
+            [
+              "Text on screen: number two surprised me",
+              "Cut to a kitchen drawer being pulled open"
+            ],
+            [
+              "Voice: this drawer was full of them, and I used maybe two.",
+              "Close shot of the drawer, hand sweeps through it"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Add the caption at the bottom under its own label, because it is read after the video, not during it. Then watch the reel once more with your page beside it and fix anything out of order.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What can you do with the text once it is tidy?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Use it to see how the reel is built, line by line, so you can borrow the shape for your own video without copying its words.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read the page and label what each row does: which line is the [hook](/glossary/#hook), where the setup ends, where the reel turns. A tidy page makes those jobs visible in a way watching never does, because you can see that the hook lived in the on-screen text while the voice was still setting the scene. Once the jobs are labelled, [how do you turn a video transcript into your own script?](/blog/turn-video-transcript-into-script/) walks through writing new lines into the same shape. If you want the shape named in general terms, [what a UGC video format is](/what-is-a-video-format/) explains how to separate a format from the reel's topic, so the idea travels to your own account.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-12",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

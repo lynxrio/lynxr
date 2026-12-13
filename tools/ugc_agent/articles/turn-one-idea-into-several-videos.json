@@ -1,0 +1,277 @@
+{
+  "question_id": "q076",
+  "slug": "turn-one-idea-into-several-videos",
+  "theme": "creator-scripts",
+  "title": "How do you turn one idea into several short videos?",
+  "description": "How to turn one idea into multiple videos: split it by angle, format and audience question into a short series, with a mini script for each part.",
+  "short_answer": "Turn one idea into several short videos by splitting it three ways: by angle, by format and by the questions your audience asks about it. Give each part one promise of its own, so every video makes sense to someone who has seen none of the others, then post them in an order where each one sets up the next.",
+  "sections": [
+    {
+      "heading": "Why split one idea instead of cramming it into one video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "One video can keep one promise well, so an idea with several parts reads better as several videos than as one rushed one.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you cram everything in, the [hook](/glossary/#hook) can only promise something vague, because it has to cover five things at once. Split the idea and each opening can promise one specific thing, which is easier to say in a line and easier for a viewer to decide on. You also stop running out of things to post, because a single idea you know well can carry a week of videos.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The key is keeping the [topic](/glossary/#topic) fixed while you change the angle or the [format](/glossary/#format). If that difference is new to you, [what a UGC video format is](/what-is-a-video-format/) explains it, and the same thinking applies on your own account.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What are the three ways to split an idea?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Split it by angle, which changes what you say; by format, which changes the video's shape; and by audience question, which changes who it is for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here is one idea, fixing a bike puncture at the side of the road, split each way.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Split by",
+            "What changes",
+            "Example part"
+          ],
+          "table_rows": [
+            [
+              "Angle",
+              "The point you make about the same idea.",
+              "The mistake that made my first roadside repair fail."
+            ],
+            [
+              "Angle",
+              "The point you make about the same idea.",
+              "Everything I now carry in a saddle bag, and why each thing earns its place."
+            ],
+            [
+              "Format",
+              "The shape of the video, not the subject.",
+              "A storytime about the evening I walked home pushing the bike."
+            ],
+            [
+              "Format",
+              "The shape of the video, not the subject.",
+              "A step-by-step repair filmed from above, start to finish."
+            ],
+            [
+              "Audience question",
+              "Who the video answers.",
+              "A reply to a comment asking whether a patch is worth it or a new tube is better."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write every split you can think of first, then keep the ones where you can state the single promise in one sentence. A part that needs two sentences to explain is two parts, or not a part yet.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you find the audience questions to answer?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Find them in the comments on your own videos, in the questions friends ask you about the idea, and in the doubts you had when you started.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Copy every question from your comments into one note, word for word, because the viewer's own wording makes a ready-made opening line.",
+            "Write down what you got wrong when you first tried the thing, because a newer viewer is about to make the same mistake.",
+            "Ask yourself what someone would need to know just before your main video and just after it, because those gaps are parts of their own.",
+            "Group questions that share an answer, and keep only one video per answer."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A reply video to a real comment also tells new viewers what the video is about before you say a word, since the question is on screen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a script for one part look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Each part gets a short script of its own, with a hook that names its single promise and an ending that pays it off.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here is the angle part about the mistake, written as a full mini script. The other parts follow the same pattern with different [beats](/glossary/#beat); [how do you write a script for a TikTok?](/blog/how-to-write-a-tiktok-script/) covers each part of the shape in more depth.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a short series on fixing a bike puncture at the roadside",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "My first roadside puncture repair went flat again before I'd even packed the tools away.",
+              "do": "Squeeze a soft tyre by the roadside, then hold the deflated wheel up to the camera."
+            },
+            {
+              "part": "setup",
+              "say": "I'd found the hole, patched it, pumped it up. Did everything right, I thought.",
+              "do": "Quick cuts of the patch going on and the pump working, filmed from above."
+            },
+            {
+              "part": "beat 1",
+              "say": "What I hadn't done was check inside the tyre for whatever made the hole.",
+              "do": "Run a fingertip slowly around the inside of the empty tyre."
+            },
+            {
+              "part": "turn",
+              "say": "And there it was. A tiny sliver of glass, still stuck in the rubber.",
+              "do": "Close shot of the glass pinched between two fingers."
+            },
+            {
+              "part": "beat 2",
+              "say": "So now, before any patch goes on, I run my finger round the whole tyre first. Slowly.",
+              "do": "Repeat the fingertip check on a different wheel, at the same angle as before."
+            },
+            {
+              "part": "close",
+              "say": "Next video is everything I carry so this never ends with a walk home.",
+              "do": "Hold up a small saddle bag, then end on the bike leaning against a wall."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What order should you post the parts in?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Post the part with the broadest promise first, then the narrower ones, so each video can point to the next without depending on the last.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "In the puncture series, the mistake video opens because anyone who rides can picture it. The kit list and the step-by-step come next, and the comment replies come last, because they need comments to reply to. End each part by naming the next one in a single line, as the script above does, and never open a part with a recap: someone who missed the earlier video should still get the full payoff from this one.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Give the series one repeated visual, such as the same wall or the same opening shot, so returning viewers recognise it.",
+            "Film every part in one session if you can, because the light, the outfit and the setting will match.",
+            "Keep a list of the parts you cut, because a strong comment can bring one back."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the series is going on Reels as well, [how do you write a script for an Instagram reel?](/blog/write-script-for-instagram-reel/) covers the adjustments worth making there.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-13",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "My first roadside puncture repair went flat again before I'd even packed the tools away."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

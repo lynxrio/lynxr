@@ -1,0 +1,242 @@
+{
+  "question_id": "q067",
+  "slug": "check-video-transcript-for-mistakes",
+  "theme": "creator-transcripts",
+  "title": "How do you check a video transcript for mistakes?",
+  "description": "How to check a short-form video transcript for mistakes, so you can transcribe accurately: names, slang, overlapping voices, music and marking what is unclear.",
+  "short_answer": "Check a video transcript for mistakes by hunting one kind of error at a time: names, slang, words that sound alike, overlapping voices, music and anything said off camera. Read the transcript cold first, then replay only the flagged moments, and mark anything you still cannot hear as unclear rather than guessing.",
+  "sections": [
+    {
+      "heading": "Which transcript mistakes are the hardest to spot?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The hardest mistakes to spot are the ones that still read as a normal sentence, because nothing on the page tells you to stop.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A garbled line catches your eye straight away. A swap like \"for the first time\" in place of \"for the worst time\" does not, and it flips what the speaker meant. That matters most when you plan to reuse the words: a wrong line in your [transcript](/glossary/#transcript) becomes a wrong line in the [script](/glossary/#script) you build from it, whether you follow [how to turn a viral video into a script](/turn-a-video-into-a-script/) or [how do you turn a video transcript into your own script?](/blog/turn-video-transcript-into-script/)",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "So the check below is built around categories, not around reading top to bottom. Each pass looks for one kind of error, which keeps you from skimming past the quiet ones.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you check for, one pass at a time?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Run one pass for each of six error types, in this order, and fix or mark each one before moving to the next.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Error type",
+            "Where it hides",
+            "How to check it"
+          ],
+          "table_rows": [
+            [
+              "Names and product words",
+              "Anything the speaker called by name: a person, a place, a dish, a product type.",
+              "Compare against the caption, the on-screen text and the account name, which the creator typed themselves."
+            ],
+            [
+              "Slang and niche terms",
+              "Words from a hobby, a job or a community that a general listener would not know.",
+              "Search the term with the topic word beside it; if the spelling you have finds nothing, the spelling is wrong."
+            ],
+            [
+              "Sound-alike words",
+              "Sentences that read fine but say something slightly odd for the moment.",
+              "Ask whether each sentence matches what the picture shows at that point."
+            ],
+            [
+              "Overlapping voices",
+              "Duets, skits, interviews and anyone talking over a reply.",
+              "Give every line one speaker and replay each overlap twice, once listening only to each voice."
+            ],
+            [
+              "Music and lyrics",
+              "Words picked up from a song or a background video.",
+              "Delete anything the speaker did not say, unless the lyric is the point of the video."
+            ],
+            [
+              "Off-camera speech",
+              "A question from behind the phone, a reply from another room, a voiceover.",
+              "Listen for a change in how close or echoey the voice sounds, then label who said it."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Names come first because they are the easiest to verify and the most embarrassing to get wrong. Sound-alike words come third, after you have fixed the vocabulary, because a corrected term often explains a sentence that looked strange.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you find the moments worth replaying?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Read the whole transcript once without the video and flag every line that makes you hesitate, then replay only those moments.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reading cold works because you have no sound to fill the gaps for you. If you hesitate as a reader, a viewer reading your captions would hesitate too. Write the rough time next to each flag, so you can jump straight to it rather than scrubbing through the whole video again.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Replay each flagged moment at a slower playback speed, because words that blur at normal speed often separate when slowed down.",
+            "Use headphones for the replay, because a phone speaker drops the quiet consonants that tell similar words apart.",
+            "Start the replay a sentence early, because the words before a tricky spot tell you what the speaker was about to say.",
+            "Look at the speaker's mouth on a hard word, because the shape of the lips can settle a choice between two sounds."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How should you mark words you cannot make out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Mark them plainly as unclear, with the time, so anyone reading later knows the gap is real and not a word you are sure of.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A guess that looks confident is worse than an honest gap, because it travels. It ends up in captions, in a script or in a quote, and nobody knows to question it. Pick one simple set of labels and use it every time, so you can search the transcript for them later.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "unclear, followed by the time: a word or phrase you replayed and still could not hear.",
+            "unclear, maybe followed by your best guess: when you have a likely word but are not certain.",
+            "crosstalk: two voices at once where neither line can be separated.",
+            "music only: a stretch with no speech, so a gap does not look like a missing line.",
+            "off camera, followed by who it seems to be: a voice the viewer hears but never sees."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the video is yours or a friend's, ask the speaker about every unclear mark before you publish captions. It takes one message and removes the guesswork entirely.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you know the transcript is finished?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The transcript is finished when one last full playback, start to end at normal speed, turns up nothing new to fix or mark.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Do this final pass with the transcript in front of you and your eyes following each line as it is spoken. If you find a new mistake, fix it and run the full pass again, because one missed error suggests others nearby. When the pass comes back clean, search the page for your unclear labels and count what is left, so you know how much of the text you can rely on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reels carry text on screen and in the caption as well as speech, and those layers need their own check; [how do you turn an Instagram reel into text?](/blog/turn-instagram-reel-into-text/) covers merging them. For the first draft itself, [how do you get the transcript of a TikTok video?](/blog/get-transcript-of-tiktok-video/) compares the ways to get one. Once the words are right, split them into [beats](/glossary/#beat) so you can reuse the shape.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-13",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

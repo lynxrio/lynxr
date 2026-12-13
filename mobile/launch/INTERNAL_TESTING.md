@@ -1,3 +1,5 @@
+> For the existing founder iPhone, the generic fresh-install instructions below do not authorize a new bundle/team. Preserve `io.lynxr.mobile.dev.mission012` and its original team/Keychain, never uninstall, and take fresh Studio-only hashes before an in-place update. Current evidence: [Release A assessment](../../docs/revamp/RELEASE_A.md).
+
 # Internal iOS MVP — no public distribution
 
 Founder revision, 2026-11-27: App Store submission, paid enrollment and TestFlight

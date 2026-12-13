@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you turn one idea into several short videos?</title>
+<meta name="description" content="How to turn one idea into multiple videos: split it by angle, format and audience question into a short series, with a mini script for each part.">
+<meta property="og:title" content="How do you turn one idea into several short videos?">
+<meta property="og:description" content="How to turn one idea into multiple videos: split it by angle, format and audience question into a short series, with a mini script for each part.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/turn-one-idea-into-several-videos/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How do you turn one idea into several short videos?">
+<meta name="twitter:description" content="How to turn one idea into multiple videos: split it by angle, format and audience question into a short series, with a mini script for each part.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/turn-one-idea-into-several-videos/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261213d">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261213d">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261213d">
+<link rel="shortcut icon" href="/favicon.ico?v=20261213d">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261213d">
+<link rel="manifest" href="/site.webmanifest?v=20261213d">
+<script src="/lynxr-guy.js?v=20261213d" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261213d">
+<script src="/theme.js?v=20261213d"></script>
+<script src="/backdrop.js?v=20261213d" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/turn-one-idea-into-several-videos/#article",
+  "headline": "How do you turn one idea into several short videos?",
+  "description": "How to turn one idea into multiple videos: split it by angle, format and audience question into a short series, with a mini script for each part.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-13",
+  "dateModified": "2026-12-13",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/turn-one-idea-into-several-videos/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Scripts for your own videos",
+      "item": "https://lynxr.io/faq/creator-scripts/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "How do you turn one idea into several short videos?",
+      "item": "https://lynxr.io/blog/turn-one-idea-into-several-videos/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/creator-scripts/">scripts</a></nav>
+      <h1 class="lp-h1">How do you turn one idea into several short videos?</h1>
+      <p class="lp-lede">Turn one idea into several short videos by splitting it three ways: by angle, by format and by the questions your audience asks about it. Give each part one promise of its own, so every video makes sense to someone who has seen none of the others, then post them in an order where each one sets up the next.</p>
+      <p class="post-meta">Published <time datetime="2026-12-13">13 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="why-split-one-idea-instead-of">Why split one idea instead of cramming it into one video?</h2>
+      <p class="lp-p">One video can keep one promise well, so an idea with several parts reads better as several videos than as one rushed one.</p>
+      <p class="lp-p">When you cram everything in, the <a href="/glossary/#hook">hook</a> can only promise something vague, because it has to cover five things at once. Split the idea and each opening can promise one specific thing, which is easier to say in a line and easier for a viewer to decide on. You also stop running out of things to post, because a single idea you know well can carry a week of videos.</p>
+      <p class="lp-p">The key is keeping the <a href="/glossary/#topic">topic</a> fixed while you change the angle or the <a href="/glossary/#format">format</a>. If that difference is new to you, <a href="/what-is-a-video-format/">what a <span class="acr">UGC</span> video format is</a> explains it, and the same thinking applies on your own account.</p>
+
+      <h2 class="lp-h2" id="what-are-the-three-ways-to">What are the three ways to split an idea?</h2>
+      <p class="lp-p">Split it by angle, which changes what you say; by format, which changes the video's shape; and by audience question, which changes who it is for.</p>
+      <p class="lp-p">Here is one idea, fixing a bike puncture at the side of the road, split each way.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Split by</th><th scope="col">What changes</th><th scope="col">Example part</th></tr></thead>
+          <tbody>
+            <tr><td>Angle</td><td>The point you make about the same idea.</td><td>The mistake that made my first roadside repair fail.</td></tr>
+            <tr><td>Angle</td><td>The point you make about the same idea.</td><td>Everything I now carry in a saddle bag, and why each thing earns its place.</td></tr>
+            <tr><td>Format</td><td>The shape of the video, not the subject.</td><td>A storytime about the evening I walked home pushing the bike.</td></tr>
+            <tr><td>Format</td><td>The shape of the video, not the subject.</td><td>A step-by-step repair filmed from above, start to finish.</td></tr>
+            <tr><td>Audience question</td><td>Who the video answers.</td><td>A reply to a comment asking whether a patch is worth it or a new tube is better.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">Write every split you can think of first, then keep the ones where you can state the single promise in one sentence. A part that needs two sentences to explain is two parts, or not a part yet.</p>
+
+      <h2 class="lp-h2" id="how-do-you-find-the-audience">How do you find the audience questions to answer?</h2>
+      <p class="lp-p">Find them in the comments on your own videos, in the questions friends ask you about the idea, and in the doubts you had when you started.</p>
+      <ul class="lp-list">
+        <li>Copy every question from your comments into one note, word for word, because the viewer's own wording makes a ready-made opening line.</li>
+        <li>Write down what you got wrong when you first tried the thing, because a newer viewer is about to make the same mistake.</li>
+        <li>Ask yourself what someone would need to know just before your main video and just after it, because those gaps are parts of their own.</li>
+        <li>Group questions that share an answer, and keep only one video per answer.</li>
+      </ul>
+      <p class="lp-p">A reply video to a real comment also tells new viewers what the video is about before you say a word, since the question is on screen.</p>
+
+      <h2 class="lp-h2" id="what-does-a-script-for-one">What does a script for one part look like?</h2>
+      <p class="lp-p">Each part gets a short script of its own, with a hook that names its single promise and an ending that pays it off.</p>
+      <p class="lp-p">Here is the angle part about the mistake, written as a full mini script. The other parts follow the same pattern with different <a href="/glossary/#beat">beats</a>; <a href="/blog/how-to-write-a-tiktok-script/">how do you write a script for a TikTok?</a> covers each part of the shape in more depth.</p>
+      <figure class="post-script">
+        <figcaption>Example script — written for this answer, for a short series on fixing a bike puncture at the roadside</figcaption>
+        <ol class="ps-beats">
+          <li><span class="ps-part">hook</span><span class="ps-say">say: &ldquo;My first roadside puncture repair went flat again before I'd even packed the tools away.&rdquo;</span><span class="ps-do">do: Squeeze a soft tyre by the roadside, then hold the deflated wheel up to the camera.</span></li>
+          <li><span class="ps-part">setup</span><span class="ps-say">say: &ldquo;I'd found the hole, patched it, pumped it up. Did everything right, I thought.&rdquo;</span><span class="ps-do">do: Quick cuts of the patch going on and the pump working, filmed from above.</span></li>
+          <li><span class="ps-part">beat 1</span><span class="ps-say">say: &ldquo;What I hadn't done was check inside the tyre for whatever made the hole.&rdquo;</span><span class="ps-do">do: Run a fingertip slowly around the inside of the empty tyre.</span></li>
+          <li><span class="ps-part">turn</span><span class="ps-say">say: &ldquo;And there it was. A tiny sliver of glass, still stuck in the rubber.&rdquo;</span><span class="ps-do">do: Close shot of the glass pinched between two fingers.</span></li>
+          <li><span class="ps-part">beat 2</span><span class="ps-say">say: &ldquo;So now, before any patch goes on, I run my finger round the whole tyre first. Slowly.&rdquo;</span><span class="ps-do">do: Repeat the fingertip check on a different wheel, at the same angle as before.</span></li>
+          <li><span class="ps-part">close</span><span class="ps-say">say: &ldquo;Next video is everything I carry so this never ends with a walk home.&rdquo;</span><span class="ps-do">do: Hold up a small saddle bag, then end on the bike leaning against a wall.</span></li>
+        </ol>
+      </figure>
+
+      <h2 class="lp-h2" id="what-order-should-you-post-the">What order should you post the parts in?</h2>
+      <p class="lp-p">Post the part with the broadest promise first, then the narrower ones, so each video can point to the next without depending on the last.</p>
+      <p class="lp-p">In the puncture series, the mistake video opens because anyone who rides can picture it. The kit list and the step-by-step come next, and the comment replies come last, because they need comments to reply to. End each part by naming the next one in a single line, as the script above does, and never open a part with a recap: someone who missed the earlier video should still get the full payoff from this one.</p>
+      <ul class="lp-list">
+        <li>Give the series one repeated visual, such as the same wall or the same opening shot, so returning viewers recognise it.</li>
+        <li>Film every part in one session if you can, because the light, the outfit and the setting will match.</li>
+        <li>Keep a list of the parts you cut, because a strong comment can bring one back.</li>
+      </ul>
+      <p class="lp-p">If the series is going on Reels as well, <a href="/blog/write-script-for-instagram-reel/">how do you write a script for an Instagram reel?</a> covers the adjustments worth making there.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">See the format under any video with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr breaks the video into its format — hook, beats, turn, close — with the transcript and shot list beside it, then writes that format as a script for the brand you name. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about Scripts for your own videos</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/write-script-for-instagram-reel/">How do you write a script for an Instagram reel?</a></b> — Write a reel script in three tracks side by side: what you say, what text appears on screen, and what the camera sees.</li>
+        <li><b><a href="/blog/script-tiktoks-or-talk-off-the-cuff/">Should you script your TikToks or talk off the cuff?</a></b> — Script a TikTok fully when the wording matters, outline it when you know the story, and talk off the cuff when the moment itself is the content.</li>
+        <li><b><a href="/blog/remake-viral-tiktok-for-your-niche/">How do you remake a viral TikTok for your own niche?</a></b> — To remake a viral TikTok for your own niche, name its format in one sentence, keep that shape, and replace the subject, the words and the footage with your own.</li>
+        <li><b><a href="/faq/creator-scripts/">All questions about Scripts for your own videos</a></b> — scripting videos for your own account.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/short-form-script-structure/">The parts of a <span class="acr">UGC</span> video script</a></b></li>
+        <li><b><a href="/remake-a-viral-video/">How to remake a viral video as <span class="acr">UGC</span> — without copying it</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261213d" defer></script>
+<script src="/footer.js?v=20261213d" defer></script>
+
+</body>
+</html>

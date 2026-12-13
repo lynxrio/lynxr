@@ -1,0 +1,229 @@
+{
+  "base": "a7bf29df0556b52d984edb300e7ea381b1053e0e",
+  "main": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "mainCommitsIntegrated": 3,
+  "productionChanged": false,
+  "note": "Local review branch only. No GitHub merge or deployment. Main-authored publication/article/FAQ/sitemap/agent assets retained; only local HTML asset cache stamps normalized.",
+  "files": [
+    {
+      "path": "blog/check-video-transcript-for-mistakes/index.html",
+      "upstreamSHA256": "096a002c73f7532666837ba4c2addb22938707706aa2f340fe9532ca2630feac",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/decide-what-video-to-make-next/index.html",
+      "upstreamSHA256": "2e63ac79433a3b0a6d66bf1837756d0bd689f2486ac00e25a7d11abdc221b65a",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/find-video-formats-for-your-niche/index.html",
+      "upstreamSHA256": "92b3d04abede2f5cc3a60469933be6209bca718ee0b54da7038589332c2d10b3",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/get-transcript-of-tiktok-video/index.html",
+      "upstreamSHA256": "443dfd5b57594b229872475fc2c3dba0274008f5510edaa75ce6bfdcac496cae",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/how-to-write-a-tiktok-script/index.html",
+      "upstreamSHA256": "cdc060261f65c2e8d1436ef26e790f3561dbd76c1c5c620f625cbdb644d9c36d",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/index.html",
+      "upstreamSHA256": "5b8b62b150959d02172b3d93d7953d120902a18673522758f00da50786abe518",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/mistakes-i-made-ugc-video/index.html",
+      "upstreamSHA256": "1a18a31346aa6e455cb440344953f4755fe107701a0c6eb54cb9f2a8f2962f5a",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/reaction-style-ugc-video/index.html",
+      "upstreamSHA256": "ed9b693542a771d0c65aa7b32c027e0eb7e5ed8013ec5328515c58be4c13a1c2",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/remake-viral-tiktok-for-your-niche/index.html",
+      "upstreamSHA256": "42089a5338033bde580323beb196f7edfefc97c3ef51623319a96dccc1e598a0",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/review-your-own-short-form-videos/index.html",
+      "upstreamSHA256": "9fde6fd8c5a9f9859fe0cf61a1949f39d861f23f65c4a893eb7dea545ad80629",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/script-tiktoks-or-talk-off-the-cuff/index.html",
+      "upstreamSHA256": "009b319d6b5bfbf60f628ae0de72ac60c7d59ab66ef8504cc749545d1a1d5a20",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/things-i-wish-i-knew-ugc-video/index.html",
+      "upstreamSHA256": "f018d7c5ea31ea8efa4b06b12b4e78fab017a997e9d932906a8135b841b2daca",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/three-ways-to-use-it-ugc/index.html",
+      "upstreamSHA256": "ea7666b18913241a34cc27c76336d1434fdd58105facd8b9a516ace4540987bf",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/turn-instagram-reel-into-text/index.html",
+      "upstreamSHA256": "cb362360ad0f077615f1ef7c47f3cec2c486581699005cb749df9ff4c2b4b156",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/turn-one-idea-into-several-videos/index.html",
+      "upstreamSHA256": "03957a1968a45950a1c626cf67b2f2b3ffeaa534bc2316bc69eb080ffd0c3836",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/turn-video-transcript-into-script/index.html",
+      "upstreamSHA256": "2fc02de05fbbdd6e0af24b5993b32e55ac627664f338ca1e13013f2fc851dd51",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/types-of-ugc-videos/index.html",
+      "upstreamSHA256": "ec0d44d0d60446bcbfa864628e838139af84e3f1eae8a3ec568991f0c0eff330",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-before-and-after-video/index.html",
+      "upstreamSHA256": "0551f4aebc89a83d2be162fcd2a4f63beb490beea06cd2646f68ebdaf96b5d17",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-grwm-video/index.html",
+      "upstreamSHA256": "fe72184c1cad50dc1730aa829fa3fd60928c4ecaba3441cbdec87275c9f0965a",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-problem-solution-video/index.html",
+      "upstreamSHA256": "f9f7123bcaf44e22d0c7d19516189ad99eb770038996b3cb8b73ea74611c2d19",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-routine-video-one-product/index.html",
+      "upstreamSHA256": "4e3239091666fa5abbefeffb2d6b65f182e1852baecd83b8f6b9e950d0b782d6",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-testimonial-video/index.html",
+      "upstreamSHA256": "f4c24e9b220274e4504bad3254ceb7f53c92b14b79726a8443c803a073ebf91f",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-unboxing-video/index.html",
+      "upstreamSHA256": "cc3c8c1513e80a7b838ef10341123fac30816eef6d3d0f5ade6f1da1d7e66b1c",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/ugc-video-answering-a-question/index.html",
+      "upstreamSHA256": "f6a101195b7ee9fc4349df8433611bfd6ab7afcf589d1571a2e46f5c7996b077",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/what-i-ordered-ugc-video/index.html",
+      "upstreamSHA256": "57330fcf20002a21c2e3d8fc1bcb75bb450daae767bc0dd9a38843b46a2087b1",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/why-a-tiktok-did-not-land/index.html",
+      "upstreamSHA256": "ff0b0d932dfc28be55a285ce845ac4abb014b1eb452be8eef92abdf7f2d3c7a4",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "blog/write-script-for-instagram-reel/index.html",
+      "upstreamSHA256": "bd95aa126947f65d112f7d46d8eea0f7fd2c72c2fd0b031a0aeb0b67cb2b60af",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "faq/creator-coaching/index.html",
+      "upstreamSHA256": "f8345d6286b6433c9dc260942017b27aea763d6d1674328db517be10ba993ee6",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "faq/creator-scripts/index.html",
+      "upstreamSHA256": "3c7d63fb8e2aa51a769564e89063aaab6f02188effcfa8e269fd03285b2bdb29",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "faq/creator-transcripts/index.html",
+      "upstreamSHA256": "109d34f2d9d870f6de4c3aba3f617e0a1ad133bad28e4a63c5daa974c204619c",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "faq/index.html",
+      "upstreamSHA256": "0a05327395adf626ffe5cd968dc7dee761a345e024611e07322c4c1fef3e806e",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "faq/ugc-formats/index.html",
+      "upstreamSHA256": "be56ef6087a107a3b3d15235caffcc3284f752725d88ce7835e55cdb66961625",
+      "verification": "verbatim, except local HTML asset cache stamps"
+    },
+    {
+      "path": "llms.txt",
+      "upstreamSHA256": "fa0c6f500ac2eeba6b2b7d880dce15c1560f22fcddc79be1b0a3ba1cefe92e7a",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "sitemap.xml",
+      "upstreamSHA256": "c482d386a3721b88a8fd7d2d02f28a51c6416fdebc6bf0504548b47f0f66b87b",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/check-video-transcript-for-mistakes.json",
+      "upstreamSHA256": "02886ac00a4ac4b329120534be065fa3a153e134e3447cfa1f562fe8830e6d81",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/find-video-formats-for-your-niche.json",
+      "upstreamSHA256": "c1376ee48c9e5aa6e360d45562eee1b3d97cfe5bae1306f9a2ba245455c055c2",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/mistakes-i-made-ugc-video.json",
+      "upstreamSHA256": "9999e84514d3aa36de5affcb234371995a2cda7e25d2b4e65d52cb1c988b80b1",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/review-your-own-short-form-videos.json",
+      "upstreamSHA256": "fb908d0f3e96568d7306c7602452346b624b2c9821f9ebab462d45b5c008a0fb",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/script-tiktoks-or-talk-off-the-cuff.json",
+      "upstreamSHA256": "195de2ce11be2617ab08fd136f141b4cc191aa3fd04c706f90cb3cabf540d3fb",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/turn-instagram-reel-into-text.json",
+      "upstreamSHA256": "fb0ea98456f1bc2182aedab2d63c2cfb5f774060083a8f3201e18b3afc9d93ae",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/turn-one-idea-into-several-videos.json",
+      "upstreamSHA256": "ce43449c1670c0bad6ebbaadbfcb61551dbfb93c09420183e7eaa29a79afb711",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/turn-video-transcript-into-script.json",
+      "upstreamSHA256": "03ff3fa23dc7234a381ecb295ec1cf2f937ccdbf4036a5f73b038e759b8e106c",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/articles/write-script-for-instagram-reel.json",
+      "upstreamSHA256": "535a46910174a3cdfa12228ef67beb1b1874567dc3834f51aa64cca8a59a4ab5",
+      "verification": "byte-identical"
+    },
+    {
+      "path": "tools/ugc_agent/attempts.json",
+      "upstreamSHA256": "6225a8b2ab1d042bc8d3af04d6e149b2e22d796861a72d7a7ab44c640e4945ca",
+      "verification": "byte-identical"
+    }
+  ]
+}

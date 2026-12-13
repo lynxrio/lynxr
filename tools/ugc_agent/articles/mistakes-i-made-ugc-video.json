@@ -1,0 +1,242 @@
+{
+  "question_id": "a082",
+  "slug": "mistakes-i-made-ugc-video",
+  "theme": "ugc-formats",
+  "title": "How do you script a 'mistakes I made' UGC video for a brand?",
+  "description": "How to script a mistakes I made UGC video: real mistakes in order, the product as the fix you found last, honest wording and an example script to adapt.",
+  "short_answer": "Script a mistakes I made UGC video as a short run of real mistakes you made with the problem, ending on the product as the fix you found last. Each mistake gets one beat, the product appears only at the final one, and you describe what you do now rather than what it does for everyone.",
+  "sections": [
+    {
+      "heading": "What makes a mistakes video different from a problem-solution video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A mistakes video builds trust by showing what you got wrong first, so the product arrives as the end of a story, not the answer to a question.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a [problem-solution video](/blog/ugc-problem-solution-video/) the problem is stated and fixed in one move. A mistakes video stretches the middle: you try things, they fall short, and the viewer recognises themselves in each attempt. That recognition is what keeps them watching, so the mistakes are the content and the product is the last [beat](/glossary/#beat). It also differs from [a things I wish I knew video](/blog/things-i-wish-i-knew-ugc-video/), which hands out lessons, because here you act them out.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ask the brand whether a confession angle suits them before you write. Some will want the product earlier, and that changes the shape.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose which mistakes to include?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Choose mistakes you really made, that a viewer could plausibly be making right now, and that lead in a straight line to the product.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write down every wrong turn you took with the problem, then cut to the two or three that build on each other. The video works best when each mistake teaches you something that points to the next attempt. Use the structure in [the parts of a UGC video script](/short-form-script-structure/) to check that the run of mistakes has a clear [turn](/glossary/#the-turn) where you find the fix.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Keep the mistake if",
+            "Cut the mistake if"
+          ],
+          "table_rows": [
+            [
+              "You can show it on camera, not just describe it",
+              "It only makes sense with a long explanation"
+            ],
+            [
+              "A viewer could be doing it today",
+              "It is so unusual nobody will recognise it"
+            ],
+            [
+              "It leads to the next attempt",
+              "It sits on its own and breaks the chain"
+            ],
+            [
+              "It is about your habit or your setup",
+              "It mocks a rival product or another person"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Never invent a mistake to make the story tidier. If you did not make it, you cannot deliver it as a confession, and the video stops being honest.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you bring the product in without it feeling like an ad?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Bring the product in as the thing you tried after the mistakes, described by what you noticed and what you do now.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The product should solve the specific mistake the viewer just watched, which is why the order matters. Show it in use straight away, in the same place and situation as the mistakes. Say what changed in your routine, such as where it lives now or what you stopped doing, and leave the viewer to draw the conclusion. Avoid lines about what it will do for them, because you can only speak for your own use.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a mistakes I made script look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A mistakes I made script opens on the confession, runs through two or three wrong turns, and closes on the fix with one clear ask.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a self-watering plant pot",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I have drowned more houseplants than I have kept, and here is how I did it.",
+              "do": "Shelf of empty pots, then you holding up a drooping plant."
+            },
+            {
+              "part": "setup",
+              "say": "Every plant I bring home gets the same treatment, which is far too much love.",
+              "do": "You fill a full jug at the tap."
+            },
+            {
+              "part": "beat 1",
+              "say": "Mistake one: watering on a schedule, whether the soil was dry or not.",
+              "do": "Calendar reminder pops up, you pour without touching the soil."
+            },
+            {
+              "part": "beat 2",
+              "say": "Mistake two: moving it to a sunnier spot to make up for it.",
+              "do": "You carry the pot to a bright windowsill and frown at it."
+            },
+            {
+              "part": "turn",
+              "say": "What I actually needed was to stop guessing how much water it wanted.",
+              "do": "You tip the old pot and show soggy soil."
+            },
+            {
+              "part": "beat 3",
+              "say": "So this pot holds the water underneath, and I just top up the side when the little window looks low.",
+              "do": "Close shot of the water window, then a top-up from a small glass."
+            },
+            {
+              "part": "close",
+              "say": "It's linked below, if your windowsill looks like my shelf did.",
+              "do": "Wide shot of the plant on the windowsill, you stepping back."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice that the close does not promise the viewer's plants will thrive. It speaks only for your shelf and your habit, which keeps it honest and believable. For more on strong openings, [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/) covers other hook shapes you can try with the same confession.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What mistakes do creators make with this format itself?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The common traps are making the mistakes too long, too many, or too obviously staged, and letting the product turn into a miracle at the end.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Keep each mistake to one line and one image. If you need a second sentence to explain it, cut it.",
+            "Stop at three mistakes at most, because the viewer needs to reach the fix while they still care.",
+            "Film the mistakes as small, ordinary moments, not slapstick, so they look like your real life.",
+            "Keep the fix as calm as the mistakes. A sudden change of tone at the product makes it read as an ad break.",
+            "Check the brief for words you must or must not use before you write the close, and agree any changes in writing with the brand."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-11",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I have drowned more houseplants than I have kept, and here is how I did it."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 4,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

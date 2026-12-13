@@ -1,0 +1,263 @@
+{
+  "question_id": "q074",
+  "slug": "script-tiktoks-or-talk-off-the-cuff",
+  "theme": "creator-scripts",
+  "title": "Should you script your TikToks or talk off the cuff?",
+  "description": "Should you script your TikToks? Choose between a full script, a short outline or no script by the video you are making, and learn to sound natural with each.",
+  "short_answer": "Script a TikTok fully when the wording matters, outline it when you know the story, and talk off the cuff when the moment itself is the content. The choice depends on the video, not on what kind of creator you are, so you can switch between all three in the same week.",
+  "sections": [
+    {
+      "heading": "How do you decide between a script, an outline and nothing?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Decide by asking what goes wrong if you forget a line: if the video breaks, write it out; if it only wobbles, outline it; if nothing breaks, talk.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every short video still has a shape, the parts laid out in [the parts of a UGC video script](/short-form-script-structure/), which apply just as well to your own account. The question is only how much of that shape you write down before you hit record. Use this table to match the level of writing to the video in front of you.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Video type",
+            "Write this much",
+            "Why"
+          ],
+          "table_rows": [
+            [
+              "A tutorial or list where steps must come in order",
+              "Full script",
+              "A skipped or swapped step makes the video wrong, not just loose"
+            ],
+            [
+              "A story you have told friends before",
+              "Outline of beats",
+              "You know the story; you only need the order and the ending"
+            ],
+            [
+              "An opinion or reaction to something",
+              "Outline with the first and last line written",
+              "The middle can wander, but the opening and the landing cannot"
+            ],
+            [
+              "A moment as it happens, such as a first try at something",
+              "No script",
+              "Rehearsing it would remove the thing worth watching"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Why does a full script so often sound stiff?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A full script sounds stiff when it is written to be read, with long sentences and words you would never say out loud.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The fix is in the writing, not the delivery. Write the way you talk: short sentences, contractions, and the words you would use to a friend. Then say each line aloud before you keep it, and rewrite any line you trip on. A [two-column script](/glossary/#two-column-script) helps here, because putting what you say next to what the camera sees stops you writing lines that only make sense on paper. [The two-column script](/blog/two-column-script/) shows the layout.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Learn the script one line at a time and film it in short takes, rather than reading a whole page in one go.",
+            "Keep the meaning of each line and let the exact words drift a little as you say it.",
+            "If a line still sounds read after a few takes, cut it down to the half that matters."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does an outline look like, compared with a script?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "An outline is the same video as a script, but each beat is a few words that remind you what happens, not the words you will say.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here is one video idea written both ways, so you can see what each level of writing gives you. The idea is a night-shift nurse showing the first meal after waking up in the afternoon.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Outline, hook: I eat breakfast when you eat dinner.",
+            "Outline, setup: woke up at the time most people finish work.",
+            "Outline, beat: what I make and why it has to be quick.",
+            "Outline, turn: the one thing I refuse to skip, even when I am late.",
+            "Outline, close: ask what their first meal of the day is."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a video about the first meal of the day for a night-shift nurse",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "My breakfast and your dinner are happening at the same time right now.",
+              "do": "Close shot of a pan going on the hob, window behind you showing evening light."
+            },
+            {
+              "part": "setup",
+              "say": "I just woke up, and my shift starts in a little over an hour.",
+              "do": "You rub your eyes and check the clock on the oven."
+            },
+            {
+              "part": "beat 1",
+              "say": "So it has to be something I can make with one pan and no thinking.",
+              "do": "Eggs cracked straight into the pan, toast going down."
+            },
+            {
+              "part": "turn",
+              "say": "The one thing I never skip, even on a late day, is sitting down to eat it.",
+              "do": "You carry the plate past the counter to a small table."
+            },
+            {
+              "part": "close",
+              "say": "Tell me what your first meal of the day is, and what time you eat it.",
+              "do": "You sit, look at the camera, and take the first bite."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice that the outline is enough if you have made this meal a hundred times on camera in your head. The script earns its place when you want the hook to land on exactly those words.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you sound natural when you talk off the cuff?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Sound natural off the cuff by deciding your first and last line before you start, and letting everything in between come as it comes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A video with no plan at all often circles, because you are looking for the ending while the camera runs. Knowing where you will stop gives you something to aim at. Say your opening line out loud once before you record so you are not searching for the first words on camera.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Film more than you need, then cut the warm-up from the start and the trailing off from the end.",
+            "If you lose the thread, stop, take a breath and restart the sentence. The cut hides it.",
+            "Keep one prop or action in your hands, because doing something gives the talk a rhythm."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Can you mix the approaches in one video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Yes, mixing works well: script the [hook](/glossary/#hook) and the close word for word, and outline or improvise the middle.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The opening and the ending carry the most weight, so they are worth getting exactly right, while the middle benefits from sounding loose. Try writing those two lines in full on your next video and talking through the rest from an outline. For writing the full version when you need it, see [how do you write a script for a TikTok](/blog/how-to-write-a-tiktok-script/). If you are remaking a format you saw, [how do you remake a viral TikTok for your own niche](/blog/remake-viral-tiktok-for-your-niche/) shows how to keep the structure while the words become yours.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-11",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "My breakfast and your dinner are happening at the same time right now."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

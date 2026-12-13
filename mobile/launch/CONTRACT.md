@@ -1,6 +1,10 @@
+# Historical mobile queue proposal — superseded for current creator path
+
+This file records the earlier separate-queue design; it is not the current shipping contract. The current draft stack uses the existing owner creator row, shared web/native rules and timestamp CAS. Production generation/campaign writes remain gated. See [current architecture](../../docs/parity/ARCHITECTURE.md) and [Release A assessment](../../docs/revamp/RELEASE_A.md). Legacy durable requests are retained and never silently resubmitted into the new queue.
+
 # Mobile launch contract (proposed, not deployed)
 
-The free iOS MVP has no purchase, upgrade, checkout or paid-feature unlock flow.
+The earlier free iOS MVP has no purchase, upgrade, checkout or paid-feature unlock flow.
 The new queue defaults disabled. A reviewed backend deployment and operator
 activation are required before mobile generation is available.
 
