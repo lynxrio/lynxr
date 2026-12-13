@@ -42,3 +42,7 @@ Native CAS prevents its writes from replacing a newer row. The existing deployed
 ## Remaining release gates
 
 Generation queue convergence, onboarding/signup/OAuth, brand deletion/trash, immediate deletion, social connection, historical/live serving and provider integration, physical media acceptance, remain separate gates. Original-team provisioning and in-place launch are restored; see VERIFICATION.md for limits. See MATRIX.md. Compile/unit/local tests do not establish production, provider, camera, or store acceptance.
+
+## Production backend transition and local recovery proposal
+
+Production and isolated Auth use distinct session storage keys. Changing backend must not reuse or erase the local session. The existing two recording projects belong to a development fixture identity; a production sign-in alone would hide them. Add an explicitly configured device-local recovery operation gated by a fresh production Auth getUser response, the intended verified email and active account. Stage a complete copy of the old owner folder, verify all source/copy bytes, rewrite only copied JSON owner metadata, and atomically commit to an absent target owner folder. Preserve the entire original owner tree; refuse existing-target conflicts, damaged manifests, links, insufficient space or identity changes. Recovery is idempotent via a local receipt. This changes no production database or shared cloud schema and uploads no media.

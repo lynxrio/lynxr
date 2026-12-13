@@ -38,7 +38,7 @@ export function mobileTransport(origin: string, request: typeof fetch): typeof f
     const token = u.pathname === '/auth/v1/token' && u.searchParams.getAll('grant_type').length === 1 && ['password', 'refresh_token'].includes(u.searchParams.get('grant_type')!);
     const logout = u.pathname === '/auth/v1/logout' && u.searchParams.getAll('scope').length === 1 && u.searchParams.get('scope') === 'local';
     const allowed = u.origin === new URL(origin).origin && !u.username && !u.password && !u.hash && (
-      method === 'GET' && u.pathname === '/rest/v1/lynxr_creators' ||
+      method === 'GET' && (u.pathname === '/rest/v1/lynxr_creators' || u.pathname === '/auth/v1/user' && !u.search) ||
       cloudWrite(u, method, init?.body) ||
       method === 'POST' && (rpc && !u.search || token && [...u.searchParams.keys()].every(k => k === 'grant_type') || logout && [...u.searchParams.keys()].every(k => k === 'scope')));
     if (!allowed) throw new Error('Request is outside the mobile contract.');

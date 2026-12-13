@@ -272,7 +272,7 @@
       }
     },
     "mobile/app/(creator)/projects.tsx": {
-      "sha256": "6c94726dd085831957383f175f4191e3a1490787fe59801b866fa37f014e8edf",
+      "sha256": "b4f58c0f9ce6e4e82d8fdd07ed80b985f7c434c7c7176248629c844814eddee3",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",

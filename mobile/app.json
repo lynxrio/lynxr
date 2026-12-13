@@ -11,7 +11,7 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",

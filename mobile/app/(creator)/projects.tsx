@@ -1,3 +1,4 @@
+import { RecoverWorkspace } from '../../src/studio/RecoverWorkspace';
 import { Text } from '../../src/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -42,6 +43,7 @@ export default function Projects() {
       <Text style={styles.dim}>
         From first take to final cut. Your recordings stay on this iPhone.
       </Text>
+      <RecoverWorkspace onRecovered={()=>setAttempt(n=>n+1)}/>
       <ErrorText message={error} />
       {loading && <Text style={styles.dim}>Loading local recording projects…</Text>}
       {!!error && <Button secondary label="Retry projects" onPress={()=>setAttempt(n=>n+1)}/>}

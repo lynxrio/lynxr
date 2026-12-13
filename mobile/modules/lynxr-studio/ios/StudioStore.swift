@@ -98,6 +98,67 @@ final class StudioStore {
     try data.write(to: dir.appendingPathComponent("manifest.json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     return value
   }
+  // Copies a verified previous development workspace; never modifies its files.
+  func recoverLocalOwner(_ current: String, _ previous: String) throws -> Int {
+    lock.lock(); defer { lock.unlock() }
+    try check(current); try validID(previous)
+    guard current != previous, liveCaptures.isEmpty, liveExports.isEmpty else { throw StudioError("Finish recording or export before recovering local projects.") }
+    let fm = FileManager.default
+    let source = root.appendingPathComponent(previous, isDirectory: true)
+    let target = root.appendingPathComponent(current, isDirectory: true)
+    let receiptName = ".lynxr-recovery.json"
+    if fm.fileExists(atPath: target.path) {
+      if let bytes = try? Data(contentsOf: target.appendingPathComponent(receiptName)),
+         let receipt = try? JSONSerialization.jsonObject(with: bytes) as? StudioJSON,
+         receipt["sourceOwner"] as? String == previous, receipt["targetOwner"] as? String == current,
+         let count = receipt["projects"] as? Int { return count }
+      throw StudioError("This account already has local Studio data. Recovery stopped without overwriting either workspace.")
+    }
+    guard fm.fileExists(atPath: source.path), source.path == source.resolvingSymlinksInPath().path else { throw StudioError("Previous local workspace is missing or linked. No existing data was changed.") }
+    guard let enumerator = fm.enumerator(at: source, includingPropertiesForKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey]) else { throw StudioError("Couldn’t inspect the previous workspace.") }
+    var files: [String] = [], bytes: Int64 = 0
+    for case let file as URL in enumerator {
+      let attrs = try file.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey])
+      guard attrs.isSymbolicLink != true, file.path == file.resolvingSymlinksInPath().path else { throw StudioError("Linked files cannot be recovered. Originals retained.") }
+      if attrs.isRegularFile == true {
+        files.append(String(file.path.dropFirst(source.path.count + 1)))
+        bytes += Int64(attrs.fileSize ?? 0)
+      }
+    }
+    let projects = try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil)
+    guard !projects.isEmpty else { throw StudioError("No previous projects were found. Originals retained.") }
+    for project in projects {
+      try validID(project.lastPathComponent)
+      let data = try Data(contentsOf: project.appendingPathComponent("manifest.json"))
+      guard let value = try JSONSerialization.jsonObject(with: data) as? StudioJSON,
+            value["ownerId"] as? String == previous, value["id"] as? String == project.lastPathComponent,
+            value["version"] as? Int == 1, value["recording"] == nil || value["recording"] is NSNull else {
+        throw StudioError("Previous project needs recovery before account transfer. Originals retained.")
+      }
+    }
+    try space(bytes + 128 * 1024 * 1024)
+    let staging = root.appendingPathComponent(".recovery-" + UUID().uuidString, isDirectory: true)
+    defer { if fm.fileExists(atPath: staging.path) { try? fm.removeItem(at: staging) } }
+    try fm.copyItem(at: source, to: staging)
+    // Verify every byte before changing only owner metadata in the new copy.
+    for relative in files {
+      guard try Data(contentsOf: source.appendingPathComponent(relative)) == Data(contentsOf: staging.appendingPathComponent(relative)) else { throw StudioError("Copy verification failed. Originals retained.") }
+      if relative.hasSuffix(".json") {
+        let file = staging.appendingPathComponent(relative)
+        if var json = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? StudioJSON,
+           json["ownerId"] as? String == previous {
+          json["ownerId"] = current
+          try JSONSerialization.data(withJSONObject: json, options: [.sortedKeys]).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+      }
+    }
+    let receipt: StudioJSON = ["version": 1, "sourceOwner": previous, "targetOwner": current, "projects": projects.count]
+    try JSONSerialization.data(withJSONObject: receipt).write(to: staging.appendingPathComponent(receiptName), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    try check(current)
+    // Atomic rename into an absent owner folder: all projects appear together.
+    try fm.moveItem(at: staging, to: target)
+    return projects.count
+  }
   func availableBytes() -> Int64 {
     let attrs = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
     return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0

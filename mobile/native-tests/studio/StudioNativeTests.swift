@@ -119,4 +119,48 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "Validation never removes the original")
   }
 
+  func testRecoveryCopiesAllBytesAndPreservesOriginalWorkspace() throws {
+    let (store, p) = try setupProject(); let id = p["id"] as! String
+    let source = try store.folder(owner, id)
+    let media = source.appendingPathComponent("media")
+    try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
+    let fixture = Data("synthetic immutable recording".utf8)
+    try fixture.write(to: media.appendingPathComponent("fixture.mov"))
+    let original = try Data(contentsOf: source.appendingPathComponent("manifest.json"))
+    try store.setOwner(other)
+    XCTAssertEqual(try store.recoverLocalOwner(other, owner), 1)
+    XCTAssertEqual(try store.recoverLocalOwner(other, owner), 1, "Idempotent retry does not overwrite")
+    let recovered = try store.load(other, id)
+    XCTAssertEqual(recovered["ownerId"] as? String, other)
+    XCTAssertEqual(recovered["revision"] as? Int, p["revision"] as? Int)
+    XCTAssertEqual(try Data(contentsOf: store.folder(other,id).appendingPathComponent("media/fixture.mov")), fixture)
+    XCTAssertEqual(try Data(contentsOf: source.appendingPathComponent("manifest.json")), original)
+    XCTAssertEqual(try Data(contentsOf: media.appendingPathComponent("fixture.mov")), fixture)
+    try store.setOwner(owner); XCTAssertEqual(try store.list(owner).count, 1)
+  }
+  func testRecoveryRefusesExistingTargetAndAccountMismatch() throws {
+    let (store, p) = try setupProject(); let id = p["id"] as! String
+    XCTAssertThrowsError(try store.recoverLocalOwner(other, owner))
+    let original = try Data(contentsOf: store.folder(owner,id).appendingPathComponent("manifest.json"))
+    try FileManager.default.createDirectory(at: store.root.appendingPathComponent(other), withIntermediateDirectories: true)
+    try store.setOwner(other)
+    XCTAssertThrowsError(try store.recoverLocalOwner(other, owner))
+    try store.setOwner(owner)
+    XCTAssertEqual(try Data(contentsOf: store.folder(owner,id).appendingPathComponent("manifest.json")), original)
+  }
+  func testRecoveryRefusesLinksAndDamagedSourcesWithoutPartialCommit() throws {
+    let (store, p) = try setupProject(); let id = p["id"] as! String
+    let source = try store.folder(owner,id)
+    let link = source.appendingPathComponent("linked")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: FileManager.default.temporaryDirectory)
+    try store.setOwner(other)
+    XCTAssertThrowsError(try store.recoverLocalOwner(other, owner))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: store.root.appendingPathComponent(other).path))
+    try FileManager.default.removeItem(at: link)
+    try Data("damaged synthetic manifest".utf8).write(to: source.appendingPathComponent("manifest.json"))
+    XCTAssertThrowsError(try store.recoverLocalOwner(other, owner))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: store.root.appendingPathComponent(other).path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+  }
+
 }
