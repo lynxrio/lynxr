@@ -466,3 +466,96 @@ final class InterfaceReviewTests: XCTestCase {
   }
 
 }
+
+/// Physical smoke checks for the black-preview watchdog and live speech engine.
+/// Screenshots can contain camera images: keep xcresults private and out of Git.
+final class CameraVoiceAcceptanceTests: XCTestCase {
+  let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile.dev.mission012")
+  let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+  override func setUpWithError() throws {
+    #if targetEnvironment(simulator)
+    throw XCTSkip("This suite requires a physical iPhone; simulator capture is not evidence.")
+    #endif
+    continueAfterFailure = false
+    addUIInterruptionMonitor(withDescription: "Allow camera, microphone and speech recognition") { alert in
+      let text = alert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ").lowercased()
+      guard ["camera", "microphone", "speech"].contains(where: text.contains) else { return false }
+      let allow = alert.buttons["Allow"].firstMatch
+      guard allow.exists else { return false }
+      allow.tap(); return true
+    }
+  }
+
+  func allowSystemPrompts() {
+    for _ in 0..<12 {
+      let alert = springboard.alerts.firstMatch
+      if alert.waitForExistence(timeout: 1) {
+        let allow = alert.buttons["Allow"].firstMatch
+        let ok = alert.buttons["OK"].firstMatch
+        if allow.exists { allow.tap() }
+        else if ok.exists { ok.tap() }
+      }
+    }
+  }
+
+  func tap(_ label: String) {
+    if ["Creator projects", "Format Library", "New script"].contains(label), !app.buttons[label].exists, app.buttons["Menu"].exists { app.buttons["Menu"].tap() }
+    let button = app.buttons[label].firstMatch
+    XCTAssertTrue(button.waitForExistence(timeout: 20), label)
+    for _ in 0..<10 where !button.isHittable {
+      if button.frame.minY < 100 { app.swipeDown() } else { app.swipeUp() }
+    }
+    XCTAssertTrue(button.isHittable, label); button.tap()
+  }
+
+  func openShot() {
+    app.launch()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+    XCTAssertFalse(app.buttons["Sign in"].waitForExistence(timeout: 5), "Sign in on the phone before running this physical test.")
+    tap("Creator projects")
+    let project = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "project-")).firstMatch
+    XCTAssertTrue(project.waitForExistence(timeout: 25), "No local Studio project is visible for the signed-in owner.")
+    project.tap()
+    tap("Record with prompter")
+    allowSystemPrompts()
+  }
+
+  func assertNoPreviewError() {
+    let error = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@", "black frames", "No camera image", "Screen mirroring")).firstMatch
+    XCTAssertFalse(error.exists, error.exists ? error.label : "")
+  }
+
+  func testCameraPreviewIsLive() {
+    openShot()
+    let ready = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· ready")).firstMatch
+    XCTAssertTrue(ready.waitForExistence(timeout: 30), "Camera never reached ready state.")
+    Thread.sleep(forTimeInterval: 4)
+    assertNoPreviewError()
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "PRIVATE-physical-camera-preview"; shot.lifetime = .keepAlways; add(shot)
+  }
+
+  /// Adds one retained test take. Never restore over or delete existing user data.
+  func testVoiceFollowStartsDuringRecording() {
+    openShot()
+    let ready = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· ready")).firstMatch
+    XCTAssertTrue(ready.waitForExistence(timeout: 30), "Camera never reached ready state.")
+    Thread.sleep(forTimeInterval: 2)
+    assertNoPreviewError()
+    tap("Record take")
+    let recording = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· recording")).firstMatch
+    XCTAssertTrue(recording.waitForExistence(timeout: 15), "Recording did not start.")
+    XCTAssertTrue(app.staticTexts["Teleprompter"].waitForExistence(timeout: 5), "This shot has no spoken prompt; choose a shot with spoken words.")
+    Thread.sleep(forTimeInterval: 8)
+    let following = app.staticTexts["● Following"].firstMatch
+    let promptReady = app.staticTexts["● Ready"].firstMatch
+    let voiceError = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "recognition", "speech")).firstMatch
+    XCTAssertTrue(following.exists || promptReady.exists, "Speech-follow status did not appear. \(voiceError.exists ? voiceError.label : "")")
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "PRIVATE-physical-voice-follow"; shot.lifetime = .keepAlways; add(shot)
+    tap("Stop recording")
+    let saved = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "· saved")).firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 30), "Recording did not save.")
+  }
+}

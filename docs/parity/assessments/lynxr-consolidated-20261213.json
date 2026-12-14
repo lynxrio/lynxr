@@ -1,7 +1,7 @@
 {
   "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
   "summary": "Consolidate the existing web/mobile draft stack, recovered Copilot imported-media and safety fixes, and current founder main publications without duplicating source changes.",
-  "mobileImpact": "Retains native owner-keyed forms, partial cloud edits, durable deletion status, campaign evidence/provenance, validated manifest recovery, retake retention, distinct cancellation and native MOV/MP4 import. Picker intake now reconciles editing drafts before media mutation and deletes only its own temporary cache copy. Shared web policies and business contracts remain canonical; no WebView, production migration or installed identity change. Integrated local speech recognition with permission/availability gates, take-bound editable cue drafts, optional reviewed speech-gap cuts, timed native export and independent processing-time measurement. Existing local manifests and journals remain readable; sources remain retained.",
+  "mobileImpact": "Retains native owner-keyed forms, partial cloud edits, durable deletion status, campaign evidence/provenance, validated manifest recovery, retake retention, distinct cancellation and native MOV/MP4 import. Picker intake now reconciles editing drafts before media mutation and deletes only its own temporary cache copy. Shared web policies and business contracts remain canonical; no WebView, production migration or installed identity change. Integrated local speech recognition with permission/availability gates, take-bound editable cue drafts, optional reviewed speech-gap cuts, timed native export and independent processing-time measurement. Existing local manifests and journals remain readable; sources remain retained. Camera preview now owns a UIKit backing layer and waits for complete owner/project/shot props. Screen mirroring alone no longer stops the session; AVFoundation interruption and frame-health reporting remain authoritative. No media schema, ownership, backend, or identity changes.",
   "owner": "Lynxr engineering / Codex review",
   "releaseGate": "Consolidated review only. Production writes, public provider integrations, main merge/deploy, distribution/charges remain closed. Independently verify native compile/runtime, actual picker and integrated real-media speech/editing, export timing and same-identity physical preservation before release.",
   "features": [
@@ -166,7 +166,7 @@
       "sha256": "d519a9dcc03b79f70dbe8ffa592e8c266eeab3ec546ff3ace0f0c2a047beffed"
     },
     "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
-      "sha256": "bc8230f4477029791922dcf1881eb284fc755ad91495323c4d6108efdc2df482"
+      "sha256": "fb6d5522801e587976464225ba74a29a63f36087868b4d88bf56e30380781527"
     },
     "mobile/modules/lynxr-studio/ios/StudioHandoff.swift": {
       "sha256": "0f360c07971a6e9cfa4ef1ab92d6f0d1125141260929725082fbdd4cc814d39c"

@@ -2,6 +2,12 @@
 
 The coherent creator path is implemented across draft #31–#36: web script creation/library → native owner-scoped recording handoff → local shot recording/retakes → draft recovery, trim/order/manual captions/overlays/framing → playable MP4 export → explicit OS handoff. Reviewed campaign intake/concepts are paired across web/native. Optional Gmail, current trend feeds and official posting APIs are unavailable and do not block local editing/export. This is not a claim that every production feature or physical camera path has been verified.
 
+## December 14 physical repair status
+
+Build 14 compiled, installed in place and launched on Crash with the original bundle/team and all 36 existing Studio files unchanged. Production sign-in/library remained available. Preview layer ownership, initial prop timing and the unconditional screen-mirroring capture refusal were corrected; speech-follow source is included. Actual physical frames, speech, recording/playback/export remain pending, rather than inferred from a successful build. Device Hub input fails and the separate XCTest runner lacks account/profile access. Current source checks pass (126 mobile, 73 shared, typecheck, parity, isolated backend and web link/showcase).
+
+The original Personal Team development profile expires December 19, 2026 at 20:10:54 UTC. The build-14 development archive completed and passed structural/signature/configuration/dSYM checks. No Apple Distribution certificate/profile is installed; this does not satisfy App Store distribution validation. Do not change the installed identity or claim submission readiness. The table below retains historical evidence and the outstanding policy/operations gates.
+
 ## Current verification and exact release gates
 
 | Area | Measured evidence | Remaining gate |

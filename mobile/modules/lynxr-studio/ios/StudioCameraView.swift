@@ -3,6 +3,12 @@ import ExpoModulesCore
 import Speech
 import UIKit
 
+/// Keep the preview on a UIView backing layer, above Expo's background layers.
+private final class StudioPreviewView: UIView {
+  override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+  var videoLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+}
+
 /// Samples a downscaled copy of the camera stream so a black viewfinder is
 /// reported truthfully instead of looking like a working preview. This is
 /// diagnostic only: it never changes the recorded video.
@@ -138,9 +144,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
 
   let onState = EventDispatcher()
   let onVoice = EventDispatcher()
-  var ownerId = ""
-  var projectId = ""
-  var shotId = ""
+  var ownerId = "" { didSet { scheduleConfigure(force: false) } }
+  var projectId = "" { didSet { scheduleConfigure(force: false) } }
+  var shotId = "" { didSet { scheduleConfigure(force: false) } }
   var facing = "front" { didSet { if oldValue != facing { scheduleConfigure(force: true); setNeedsLayout() } } }
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
   var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
@@ -153,6 +159,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private let queue = DispatchQueue(label: "io.lynxr.studio.camera")
   private let healthQueue = DispatchQueue(label: "io.lynxr.studio.camera.health")
   private let voiceQueue = DispatchQueue(label: "io.lynxr.studio.camera.voice")
+  private let previewView = StudioPreviewView()
   private var preview: AVCaptureVideoPreviewLayer!
   private var record: StudioJSON?
   private var recordOwner = ""
@@ -167,10 +174,14 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
-    preview = AVCaptureVideoPreviewLayer(session: session)
+    previewView.frame = bounds
+    previewView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(previewView)
+    preview = previewView.videoLayer
+    preview.session = session
     preview.videoGravity = .resizeAspectFill
     preview.backgroundColor = UIColor.black.cgColor
-    layer.addSublayer(preview)
+
     let center = NotificationCenter.default
     observers = [
       center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.stop(interrupted: true) },
@@ -182,15 +193,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       },
       center.addObserver(forName: UIScreen.capturedDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
         guard let self = self else { return }
-        if self.screenCaptured {
-          self.emit("error", Self.captureBlockedMessage)
-          self.queue.async { [weak self] in
-            guard let self = self, !self.output.isRecording else { return }
-            self.interrupted = false; self.session.stopRunning()
-          }
-        } else {
-          self.scheduleConfigure(force: true)
-        }
+        // Mirroring is not an AVCapture interruption. Never disable capture
+        // merely because an authorized device viewer is connected.
+        self.scheduleConfigure(force: false)
       },
       center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in self?.scheduleConfigure(force: true) },
       center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] note in
@@ -212,7 +217,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   }
   override func layoutSubviews() {
     super.layoutSubviews()
-    preview.frame = bounds
+    previewView.frame = bounds
     updatePreviewConnection()
   }
   override func didMoveToWindow() {
@@ -250,10 +255,8 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   }
   private func scheduleConfigure(force: Bool) {
     guard window != nil else { return }
-    if screenCaptured {
-      emit("error", Self.captureBlockedMessage)
-      return
-    }
+    guard UUID(uuidString: ownerId) != nil, UUID(uuidString: projectId) != nil,
+          UUID(uuidString: shotId) != nil else { return }
     #if targetEnvironment(simulator)
     // Do not initialize an unsupported capture session: its later runtime
     // notification can overwrite the useful Simulator explanation.
@@ -272,6 +275,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     if !force, configuredFacing == facing, session.isRunning, !session.isInterrupted {
       emit("ready"); return
     }
+    do { try StudioStore.shared.check(ownerId) } catch { emit("error", "Your account changed. Reopen recording from your project."); return }
     session.beginConfiguration()
     var committed = false
     do {
@@ -332,7 +336,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   }
   private func scheduleHealthWatchdog(facing: String, generation: Double) {
     guard healthAvailable else { return }
-    queue.asyncAfter(deadline: .now() + 2.8) { [weak self] in
+    queue.asyncAfter(deadline: .now() + 5.0) { [weak self] in
       guard let self = self, !self.healthChecked, !self.output.isRecording,
             self.startedAt == generation, self.configuredFacing == facing else { return }
       self.healthChecked = true
