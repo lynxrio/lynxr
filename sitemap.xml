@@ -359,6 +359,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/learn-from-your-best-video/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/light-ugc-at-home/</loc>
     <lastmod>2026-10-24</lastmod>
     <priority>0.6</priority>
@@ -784,6 +789,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/voiceover-ugc-video/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/what-a-transcript-leaves-out/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/what-are-ugc-usage-rights/</loc>
     <lastmod>2026-10-11</lastmod>
     <priority>0.6</priority>
@@ -835,7 +850,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/creator-coaching/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -845,7 +860,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/creator-transcripts/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -865,7 +880,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-formats/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.6</priority>
   </url>
   <url>

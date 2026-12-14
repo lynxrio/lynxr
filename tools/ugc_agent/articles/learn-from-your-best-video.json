@@ -1,0 +1,241 @@
+{
+  "question_id": "q083",
+  "slug": "learn-from-your-best-video",
+  "theme": "creator-coaching",
+  "title": "How do you learn from a video that did well for you?",
+  "description": "How to learn from your best video: take apart the hook, the pacing and the comments, find the format underneath, and make the next one in that shape.",
+  "short_answer": "Learn from a video that did well by taking it apart into its hook, its shape and its subject, then changing only one of those in the next video. Write down what the opening promised, how fast it moved and what people said in the comments, so you repeat the part that worked instead of the whole video.",
+  "sections": [
+    {
+      "heading": "What should you write down first about the video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write down the opening line, the opening shot and any on-screen text exactly as they appear, before you start guessing why it worked.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Memory edits a good video. You remember the version you meant to make, not the one you posted. A general habit for [reviewing your own short-form videos](/blog/review-your-own-short-form-videos/) helps with every post; this is a narrower job, done once, on the one that stood out. Rewatch it with a blank page and capture these five things.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "The [hook](/glossary/#hook), word for word, plus what the frame showed while you said it.",
+            "The promise: one sentence on what the opening told a viewer they would get by staying.",
+            "The [payoff](/glossary/#payoff): the moment that promise was kept, and whether it came early, in the middle or right at the end.",
+            "Every cut, one line per cut, so the pacing sits on paper where you can see it. The visuals matter here as much as the words, for the reasons in [what a transcript leaves out](/blog/what-a-transcript-leaves-out/).",
+            "The ending: what the last line asked for, or what it left open."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you tell which part of the video did the work?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Split the video into its format, its topic and its delivery, then ask which one you could swap out without losing what people responded to.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The [format](/glossary/#format) is the shape: a ranking, a mistakes list, a reveal at the end. The [topic](/glossary/#topic) is what it is about. Delivery is how you said it: deadpan, fast, quiet, to camera or as a voiceover. The guide to [what a video format is](/what-is-a-video-format/) is written with brand work in mind, but the split works the same way on your own account.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Take a worked example. You posted a video ranking the cheap dinners you made in one week, worst to best, with dry commentary and quick cuts. Now run the swap test in your head. Would a ranking of something else in your niche hold you as a viewer? Would cheap dinners still work as a plain talking video with no ranking? Would the same ranking work if you delivered it warmly instead of dryly? The swap that feels flattest points at the part doing the work. If the ranking without the dry voice feels flat, your delivery is the thing to keep.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What can the comments tell you about why it worked?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Comments show which moment people reacted to and what they want next, which tells you more than the size of the audience alone.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read them with a notes page open and sort each one into a group. Ignore single comments and look at which group is biggest, because one comment is one person and a cluster is a pattern.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What the comment does",
+            "What it tells you",
+            "What to do next"
+          ],
+          "table_rows": [
+            [
+              "Quotes a line back to you",
+              "That line landed, and so did the way you said it",
+              "Keep the delivery and write the next hook in the same tone"
+            ],
+            [
+              "Asks a follow-up question",
+              "People wanted more depth than the video gave",
+              "Answer the question as your next video"
+            ],
+            [
+              "Disagrees or corrects you",
+              "The topic has some tension in it",
+              "Make a follow-up that explains your side calmly"
+            ],
+            [
+              "Tags a friend",
+              "The situation felt familiar enough to share",
+              "Keep the situation and change the details"
+            ],
+            [
+              "Asks where something in the shot is from",
+              "An object caught more attention than the idea",
+              "Decide whether that object deserves its own video"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you make the next video in the same shape without repeating it?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep the part that did the work, change one other big thing, and write a new hook that makes the same kind of promise in different words.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Change one thing at a time. If you change the topic and the format together and the next video does worse, you cannot tell which change cost you. Using the dinner ranking from earlier, here are three next videos that each change one thing.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Same format, new topic: rank the lunches you packed the night before, worst to best, same dry voice.",
+            "Same topic, new format: take the dinner that came last and make a short video about what went wrong with it.",
+            "Answer the biggest comment group: someone asked how to make the winner without an oven, so that becomes the video."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "For the hook, keep the type of promise and change every word. If the original opened with I ranked every cheap dinner I made this week, the next one might open with I packed lunch the night before all week, and one of them was a mistake. Same promise of a verdict, new sentence. When you have more ideas than time, [deciding what video to make next](/blog/decide-what-video-to-make-next/) helps you pick between them.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you avoid copying from a video that did well?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Avoid copying the exact hook line, the same joke, or anything that only worked because of when you posted it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "The exact hook line. Viewers who saw the first video recognise it, and a promise they have heard before feels used up.",
+            "The same joke or reveal. A surprise only surprises once, so build a new one on the same structure.",
+            "Anything tied to a moment, such as a seasonal joke or something everyone was talking about that week, because that moment has passed.",
+            "The running time for its own sake. Copy the pace of the cuts, and let the new idea be as long as it needs."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep a short note for every video that stands out: the promise, the format, the delivery and the biggest comment group. Over a few months those notes show what your viewers come back for. They also make the opposite job easier, because when a video falls flat you can compare it line by line and [work out why it did not land](/blog/why-a-tiktok-did-not-land/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-14",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

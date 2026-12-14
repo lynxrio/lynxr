@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does a transcript leave out of a short video?</title>
+<meta name="description" content="A transcript keeps the words of a short video and drops the shots, on-screen text, cuts and pacing. How to note them in a shot list beside the transcript.">
+<meta property="og:title" content="What does a transcript leave out of a short video?">
+<meta property="og:description" content="A transcript keeps the words of a short video and drops the shots, on-screen text, cuts and pacing. How to note them in a shot list beside the transcript.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/what-a-transcript-leaves-out/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What does a transcript leave out of a short video?">
+<meta name="twitter:description" content="A transcript keeps the words of a short video and drops the shots, on-screen text, cuts and pacing. How to note them in a shot list beside the transcript.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/what-a-transcript-leaves-out/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/what-a-transcript-leaves-out/#article",
+  "headline": "What does a transcript leave out of a short video?",
+  "description": "A transcript keeps the words of a short video and drops the shots, on-screen text, cuts and pacing. How to note them in a shot list beside the transcript.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/what-a-transcript-leaves-out/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transcripts of short-form videos",
+      "item": "https://lynxr.io/faq/creator-transcripts/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "What does a transcript leave out of a short video?",
+      "item": "https://lynxr.io/blog/what-a-transcript-leaves-out/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/creator-transcripts/">transcripts</a></nav>
+      <h1 class="lp-h1">What does a transcript leave out of a short video?</h1>
+      <p class="lp-lede">A transcript leaves out everything the viewer sees: the shots, the on-screen text, the cuts, the pauses and what happens in the frame while nobody speaks. To learn from or remake a short video, write those down in a second column beside the words, one row per cut, so the transcript and the shot list read as one record.</p>
+      <p class="post-meta">Published <time datetime="2026-12-14">14 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="what-exactly-goes-missing-when-you">What exactly goes missing when you only have the words?</h2>
+      <p class="lp-p">Five things go missing: what the camera shows, the text on screen, where the cuts fall, how long each moment holds, and any sound that is not speech.</p>
+      <p class="lp-p">Read the <a href="/glossary/#transcript">transcript</a> of a video you loved and it can feel oddly flat. That flatness is the clue. The words were one layer of the video, and the other layers were doing part of the work.</p>
+      <ul class="lp-list">
+        <li>What the camera shows: a product in a hand, a face reacting, a mess before it gets cleared. A line like and then this happened means nothing without the shot under it.</li>
+        <li>On-screen text: a caption that adds a joke, a label or a second message the creator never says out loud.</li>
+        <li>Cuts: where the video jumps. A cut in the middle of a sentence changes the rhythm even when the words stay the same.</li>
+        <li>Pacing: how long each shot holds. A pause before a reveal is invisible on the page.</li>
+        <li>Sound that is not speech: a sound effect, a music clip, the click of a lid. One sound can do the job of a whole line.</li>
+      </ul>
+      <p class="lp-p">These missing parts are where a video keeps its <a href="/glossary/#format">format</a>. That is why <a href="/turn-a-video-into-a-script/">how to turn a viral video into a <span class="acr">UGC</span> script</a> has you write down what the video does, beat by beat, rather than copy what the creator says.</p>
+
+      <h2 class="lp-h2" id="why-do-the-missing-parts-matter">Why do the missing parts matter more than the words sometimes?</h2>
+      <p class="lp-p">They matter because the picture can carry the hook and the payoff on its own, so a remake built only from the words can lose the part that held attention.</p>
+      <p class="lp-p">Picture a video where the creator says I tried it for a week while the screen shows the before and the after side by side. The sentence is ordinary. The shot is the reason anyone kept watching. Copy the words and you copy the weaker half.</p>
+      <p class="lp-p">Some videos open with no speech at all: a line of text over an action, and the first spoken word arrives a few seconds in. In that case the <a href="/glossary/#hook">hook</a> is not in the transcript at all, and neither is the moment it pays off. <a href="/blog/hook-payoff/">Hook and payoff</a> explains why that pairing decides whether a viewer stays, and you can only see it once the visuals are written down.</p>
+      <p class="lp-p">If your transcript came from automatic captions, <a href="/blog/check-video-transcript-for-mistakes/">check the transcript for mistakes</a> before you add anything to it. Fixing a misheard word first saves you from building notes on a line the creator never said.</p>
+
+      <h2 class="lp-h2" id="how-do-you-note-the-visuals">How do you note the visuals next to a transcript?</h2>
+      <p class="lp-p">Split the page into two columns: spoken words on the left, and on the right what the viewer sees and reads during each cut.</p>
+      <p class="lp-p">This is the same layout as a <a href="/glossary/#two-column-script">two-column script</a>, worked backwards from a finished video. The right column becomes a <a href="/glossary/#shot-list">shot list</a> you could film from.</p>
+      <ul class="lp-list">
+        <li>Watch once with the sound off and start a new row at every cut, describing the shot in a few words. Doing this first stops the words from steering what you notice.</li>
+        <li>Watch again with the sound on and place each line of the transcript in the row where it is spoken.</li>
+        <li>Write on-screen text in quotation marks in the right column, so you can tell it apart from speech at a glance.</li>
+        <li>Mark holds and pauses with a short note such as holds on the result, rather than trying to time them exactly.</li>
+        <li>Put any sound that is not speech on its own line, starting with the word sound.</li>
+        <li>Leave the left cell empty where nobody speaks. An empty speech cell tells you the picture carried that moment alone.</li>
+      </ul>
+
+      <h2 class="lp-h2" id="what-does-a-transcript-look-like">What does a transcript look like once the shots are added?</h2>
+      <p class="lp-p">It becomes a short table with one row per cut, and the speech column has gaps wherever the picture does the talking.</p>
+      <p class="lp-p">Here is one worked through for a described video: a nurse packing lunch before a long night shift.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Cut</th><th scope="col">Speech from the transcript</th><th scope="col">What the viewer sees and reads</th></tr></thead>
+          <tbody>
+            <tr><td>Opening</td><td>Nothing spoken</td><td>An empty lunch box on the counter. Text on screen: packing for a night shift</td></tr>
+            <tr><td>Second</td><td>I used to buy dinner from the vending machine.</td><td>Close-up of a handful of crumpled wrappers held up to the lens</td></tr>
+            <tr><td>Third</td><td>So now it's this.</td><td>Hands drop three containers into the box, fast, one after another</td></tr>
+            <tr><td>Fourth</td><td>Nothing spoken</td><td>Holds on the closed box. Sound: the lid snapping shut</td></tr>
+            <tr><td>Close</td><td>That's the whole system.</td><td>She lifts the box, grabs her keys and walks out of frame</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">Now read only the middle column. Three short lines, almost nothing to learn from. The right column holds the opening, the speed of the packing and the satisfying final sound. That is the video, and none of it was in the transcript.</p>
+
+      <h2 class="lp-h2" id="should-you-keep-the-transcript-or">Should you keep the transcript or just write a shot list?</h2>
+      <p class="lp-p">Keep both, because the shot list tells you what to film and the transcript tells you how the creator sounded while it happened.</p>
+      <p class="lp-p">The words still hold the rhythm of a line, the exact phrase that made the turn land, and how casual or tight the delivery was. Throw them away and you lose the voice. Use this rule to decide which column deserves more of your time.</p>
+      <ul class="lp-list">
+        <li>If the right column is nearly empty, it is a talking video, and the transcript alone is close to the whole thing. Spend your time on the wording.</li>
+        <li>If the left column has gaps, the visuals carry the story. Spend your time on the shot list and treat the words as captions.</li>
+        <li>If you are remaking the idea on a different subject, keep the shot list and rewrite every line in your own words.</li>
+        <li>If you are trying to learn why a video of your own worked, fill both columns, because you need to know which layer did the work before you repeat it.</li>
+      </ul>
+      <p class="lp-p">Once both columns are filled, you have the raw material for your next video. <a href="/blog/turn-video-transcript-into-script/">Turning a video transcript into your own script</a> picks up from exactly this point.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Get the transcript and the script with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr transcribes what is said, reads the video shot by shot, and shows the transcript and the shot list next to a new script written in the same format. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about Transcripts of short-form videos</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/check-video-transcript-for-mistakes/">How do you check a video transcript for mistakes?</a></b> — Check a video transcript for mistakes by hunting one kind of error at a time: names, slang, words that sound alike, overlapping voices, music and anything said off camera.</li>
+        <li><b><a href="/blog/turn-instagram-reel-into-text/">How do you turn an Instagram reel into text?</a></b> — Turn an Instagram reel into text by capturing three layers separately: what is said, what appears on screen, and the caption under the post.</li>
+        <li><b><a href="/blog/turn-video-transcript-into-script/">How do you turn a video transcript into your own script?</a></b> — Turn a transcript into your own script by labelling what each line does, then writing new lines that do the same jobs for your idea.</li>
+        <li><b><a href="/faq/creator-transcripts/">All questions about Transcripts of short-form videos</a></b> — getting and using a video's transcript.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/turn-a-video-into-a-script/">How to turn a viral video into a <span class="acr">UGC</span> script for a brand</a></b></li>
+        <li><b><a href="/what-is-a-video-format/">What a <span class="acr">UGC</span> video format is</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
+
+</body>
+</html>

@@ -526,8 +526,8 @@
     "last_error": "originality: 1 shared 12-word run(s) with blog/brief-asks-for-too-much/index.html, e.g. 'lynxr questions briefs and revisions what do you do when a brief'"
   },
   "a072": {
-    "fails": 3,
-    "last_fail": "2026-12-10",
+    "fails": 4,
+    "last_fail": "2026-12-14",
     "last_error": "originality: 1 shared 12-word run(s) with blog/hook-for-a-familiar-product/index.html, e.g. 'lynxr questions hooks how do you write a hook for a product'"
   },
   "a073": {
@@ -547,9 +547,9 @@
     "published": "2026-12-07"
   },
   "a078": {
-    "fails": 2,
-    "last_fail": "2026-12-11",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html, e.g. 'lynxr questions filming and editing how do you film a ugc video'"
+    "fails": 3,
+    "last_fail": "2026-12-14",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html, e.g. 'lynxr questions filming and editing how do you film a ugc video' (breadcrumb + question title; not fixable in the "
   },
   "a081": {
     "fails": 0,
@@ -614,5 +614,17 @@
   "q076": {
     "fails": 0,
     "published": "2026-12-13"
+  },
+  "q069": {
+    "fails": 0,
+    "published": "2026-12-14"
+  },
+  "q083": {
+    "fails": 0,
+    "published": "2026-12-14"
+  },
+  "a083": {
+    "fails": 0,
+    "published": "2026-12-14"
   }
 }

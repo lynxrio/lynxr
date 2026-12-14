@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does a voiceover UGC video work better than talking to camera?</title>
+<meta name="description" content="When a voiceover UGC video beats talking to camera, how to tell from the brief, and how to script words that fit the footage, with an example script.">
+<meta property="og:title" content="When does a voiceover UGC video work better than talking to camera?">
+<meta property="og:description" content="When a voiceover UGC video beats talking to camera, how to tell from the brief, and how to script words that fit the footage, with an example script.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/voiceover-ugc-video/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When does a voiceover UGC video work better than talking to camera?">
+<meta name="twitter:description" content="When a voiceover UGC video beats talking to camera, how to tell from the brief, and how to script words that fit the footage, with an example script.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/voiceover-ugc-video/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/voiceover-ugc-video/#article",
+  "headline": "When does a voiceover UGC video work better than talking to camera?",
+  "description": "When a voiceover UGC video beats talking to camera, how to tell from the brief, and how to script words that fit the footage, with an example script.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/voiceover-ugc-video/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "UGC video formats",
+      "item": "https://lynxr.io/faq/ugc-formats/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "When does a voiceover UGC video work better than talking to camera?",
+      "item": "https://lynxr.io/blog/voiceover-ugc-video/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/ugc-formats/">formats</a></nav>
+      <h1 class="lp-h1">When does a voiceover <span class="acr">UGC</span> video work better than talking to camera?</h1>
+      <p class="lp-lede">A voiceover <span class="acr">UGC</span> video works better than talking to camera when the product, your hands or the process is more interesting to watch than your face. Choose it when the footage tells the story and your words explain it, then write each line to fit a specific shot so the voice and the picture move together.</p>
+      <p class="post-meta">Published <time datetime="2026-12-14">14 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="how-do-you-know-if-a">How do you know if a brief suits a voiceover video?</h2>
+      <p class="lp-p">A brief suits voiceover when the important moments happen in your hands or around the product, not on your face.</p>
+      <p class="lp-p">Read the <a href="/glossary/#brief">brief</a> and find the moment the brand most wants a viewer to see. Then use this table to pick the delivery.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Choose voiceover when</th><th scope="col">Choose talking to camera when</th></tr></thead>
+          <tbody>
+            <tr><td>The product is used up close: poured, assembled, applied, cooked</td><td>The viewer needs a person to vouch for the product before they care how it works</td></tr>
+            <tr><td>The process has several steps worth seeing</td><td>Your own story is the reason to keep watching</td></tr>
+            <tr><td>You want to film somewhere you can't easily talk, such as a busy kitchen or outdoors</td><td>The brief asks for eye contact or a talking opening</td></tr>
+            <tr><td>The brand may want several versions with different first lines</td><td>A reaction on your face is the payoff</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">The last voiceover row matters more than it looks: a new first line can be recorded in minutes without refilming anything. If your face is the payoff, a <a href="/blog/reaction-style-ugc-video/">reaction-style <span class="acr">UGC</span> video</a> fits better. If the brief doesn't say which it wants, ask: would you prefer me on camera, or my hands and the product with my voice over it?</p>
+
+      <h2 class="lp-h2" id="what-does-a-voiceover-video-lose">What does a voiceover video lose compared with talking to camera?</h2>
+      <p class="lp-p">It loses your face, which carries warmth and trust, so your voice and a few glimpses of you have to carry them instead.</p>
+      <ul class="lp-list">
+        <li>Keep it first person. Say I and my, because a voice describing what it did sounds like a person, and a voice describing a product sounds like an ad.</li>
+        <li>Show a little of yourself: your hands, a glance in a mirror, a sleeve. It reminds the viewer a real person is behind the voice.</li>
+        <li>Talk to one friend, not an audience. Picture someone specific while you record.</li>
+        <li>Consider a hybrid. Open on camera for the hook, then cut to hands and product with your voice over the rest.</li>
+      </ul>
+      <p class="lp-p">Whichever you choose, the <a href="/glossary/#format">format</a> underneath stays the same, so the hook, beats and close from <a href="/short-form-script-structure/">the parts of a <span class="acr">UGC</span> video script</a> still need a place. Voiceover changes how the script is delivered, not what it has to do. <a href="/blog/types-of-ugc-videos/">The main types of <span class="acr">UGC</span> video</a> shows which formats can be shot either way.</p>
+
+      <h2 class="lp-h2" id="should-you-film-first-or-write">Should you film first or write the voiceover first?</h2>
+      <p class="lp-p">Write a rough script first, film to it, then rewrite the words to fit the footage you actually got before you record a single line.</p>
+      <p class="lp-p">Footage never matches the plan exactly. A line about the lid clicking shut has to land on the shot of the lid, and you only know where that shot sits once it is cut. A <a href="/blog/two-column-script/">two-column script</a> keeps each line beside its shot from the start.</p>
+      <ul class="lp-list">
+        <li>Turn the rough script into a <a href="/glossary/#shot-list">shot list</a>, one shot for each line.</li>
+        <li>Film every shot longer than you need, with a few seconds before and after the action, so the edit has room to breathe.</li>
+        <li>Put the clips in order and watch them with the sound off. Note how long each one feels.</li>
+        <li>Rewrite each line to fit its shot. If a line runs longer than the picture, cut words, not the shot.</li>
+        <li>Record the voice last, while watching the edit, so you speak at the pace of the pictures.</li>
+      </ul>
+
+      <h2 class="lp-h2" id="how-do-you-write-voiceover-lines">How do you write voiceover lines that match the footage?</h2>
+      <p class="lp-p">Say what the viewer cannot see or would not notice, rather than narrating what is already on screen.</p>
+      <p class="lp-p">A line like now I'm pouring the milk wastes the moment, because the viewer can see the milk. Use that second to add what the picture can't: why you do it this way, what you used to do, what you notice. Here is a full example.</p>
+      <figure class="post-script">
+        <figcaption>Example script — written for this answer, for a small handheld milk frother</figcaption>
+        <ol class="ps-beats">
+          <li><span class="ps-part">hook</span><span class="ps-say">say: &ldquo;The first drink I make every morning is just for me, and the quiet starts with this.&rdquo;</span><span class="ps-do">do: Overhead shot of an empty mug and a small frother on a counter in early light, then hands enter the frame</span></li>
+          <li><span class="ps-part">setup</span><span class="ps-say">say: &ldquo;I used to warm milk in a pan and then walk off and forget it.&rdquo;</span><span class="ps-do">do: Close-up of milk poured straight into the mug</span></li>
+          <li><span class="ps-part">beat 1</span><span class="ps-say">say: &ldquo;Now it goes in the mug, and this does its thing.&rdquo;</span><span class="ps-do">do: The frother dips into the milk and switches on, foam starting to rise</span></li>
+          <li><span class="ps-part">beat 2</span><span class="ps-say">say: &ldquo;I leave it going while the kettle boils, and that's about right for me.&rdquo;</span><span class="ps-do">do: Wider shot: kettle steaming at the back, frother whirring at the front</span></li>
+          <li><span class="ps-part">turn</span><span class="ps-say">say: &ldquo;It's not coffee shop foam. It's just enough that it feels like I made an effort.&rdquo;</span><span class="ps-do">do: Coffee poured over the foam, with a small drip on the counter left in shot</span></li>
+          <li><span class="ps-part">close</span><span class="ps-say">say: &ldquo;If you'd like your first drink to feel a bit less rushed, it's linked under this video.&rdquo;</span><span class="ps-do">do: Hand lifts the mug out of frame, leaving the frother on the counter</span></li>
+        </ol>
+      </figure>
+      <p class="lp-p">Look at beat one: the line is short because the shot is short, and the picture carries the action. The turn admits the product is modest, which makes the whole video easier to believe than a big promise would.</p>
+
+      <h2 class="lp-h2" id="how-do-you-record-a-voiceover">How do you record a voiceover so it sounds natural?</h2>
+      <p class="lp-p">Record in a small, soft room, close to the phone, speaking as if to one friend, and treat each line as its own take.</p>
+      <ul class="lp-list">
+        <li>Pick a room full of soft things, such as a bedroom with the wardrobe open, because hard walls make a voice echo.</li>
+        <li>Hold the phone about a hand's width from your mouth and slightly to one side, so your breath doesn't thump on the microphone.</li>
+        <li>Record each line two or three times, then pick the best. That is easier than chasing one perfect read of the whole script.</li>
+        <li>Leave a breath of silence between lines so each one can be trimmed cleanly.</li>
+        <li>Listen back on headphones before you send anything. Small noises like a fridge hum are easy to miss on a phone speaker.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about <span class="acr">UGC</span> video formats</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/mistakes-i-made-ugc-video/">How do you script a 'mistakes I made' <span class="acr">UGC</span> video for a brand?</a></b> — Script a mistakes I made <span class="acr">UGC</span> video as a short run of real mistakes you made with the problem, ending on the product as the fix you found last.</li>
+        <li><b><a href="/blog/what-i-ordered-ugc-video/">How do you script a 'what I ordered versus what came' video?</a></b> — A what I ordered versus what came video holds the real item up against the photo it was sold with and compares them honestly, one detail at a time.</li>
+        <li><b><a href="/blog/reaction-style-ugc-video/">What is a reaction-style <span class="acr">UGC</span> video and when does it suit a brand?</a></b> — A reaction-style <span class="acr">UGC</span> video films your genuine first response to a product as it happens: the first taste, the first try, the first look.</li>
+        <li><b><a href="/faq/ugc-formats/">All questions about <span class="acr">UGC</span> video formats</a></b> — one format at a time.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/what-is-a-video-format/">What a <span class="acr">UGC</span> video format is</a></b></li>
+        <li><b><a href="/blog/storytime-script/">How to script a storytime video for a brand</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
+
+</body>
+</html>

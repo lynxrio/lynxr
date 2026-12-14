@@ -1,0 +1,271 @@
+{
+  "question_id": "q069",
+  "slug": "what-a-transcript-leaves-out",
+  "theme": "creator-transcripts",
+  "title": "What does a transcript leave out of a short video?",
+  "description": "A transcript keeps the words of a short video and drops the shots, on-screen text, cuts and pacing. How to note them in a shot list beside the transcript.",
+  "short_answer": "A transcript leaves out everything the viewer sees: the shots, the on-screen text, the cuts, the pauses and what happens in the frame while nobody speaks. To learn from or remake a short video, write those down in a second column beside the words, one row per cut, so the transcript and the shot list read as one record.",
+  "sections": [
+    {
+      "heading": "What exactly goes missing when you only have the words?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Five things go missing: what the camera shows, the text on screen, where the cuts fall, how long each moment holds, and any sound that is not speech.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read the [transcript](/glossary/#transcript) of a video you loved and it can feel oddly flat. That flatness is the clue. The words were one layer of the video, and the other layers were doing part of the work.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "What the camera shows: a product in a hand, a face reacting, a mess before it gets cleared. A line like and then this happened means nothing without the shot under it.",
+            "On-screen text: a caption that adds a joke, a label or a second message the creator never says out loud.",
+            "Cuts: where the video jumps. A cut in the middle of a sentence changes the rhythm even when the words stay the same.",
+            "Pacing: how long each shot holds. A pause before a reveal is invisible on the page.",
+            "Sound that is not speech: a sound effect, a music clip, the click of a lid. One sound can do the job of a whole line."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "These missing parts are where a video keeps its [format](/glossary/#format). That is why [how to turn a viral video into a UGC script](/turn-a-video-into-a-script/) has you write down what the video does, beat by beat, rather than copy what the creator says.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Why do the missing parts matter more than the words sometimes?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "They matter because the picture can carry the hook and the payoff on its own, so a remake built only from the words can lose the part that held attention.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Picture a video where the creator says I tried it for a week while the screen shows the before and the after side by side. The sentence is ordinary. The shot is the reason anyone kept watching. Copy the words and you copy the weaker half.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Some videos open with no speech at all: a line of text over an action, and the first spoken word arrives a few seconds in. In that case the [hook](/glossary/#hook) is not in the transcript at all, and neither is the moment it pays off. [Hook and payoff](/blog/hook-payoff/) explains why that pairing decides whether a viewer stays, and you can only see it once the visuals are written down.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If your transcript came from automatic captions, [check the transcript for mistakes](/blog/check-video-transcript-for-mistakes/) before you add anything to it. Fixing a misheard word first saves you from building notes on a line the creator never said.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you note the visuals next to a transcript?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Split the page into two columns: spoken words on the left, and on the right what the viewer sees and reads during each cut.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "This is the same layout as a [two-column script](/glossary/#two-column-script), worked backwards from a finished video. The right column becomes a [shot list](/glossary/#shot-list) you could film from.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Watch once with the sound off and start a new row at every cut, describing the shot in a few words. Doing this first stops the words from steering what you notice.",
+            "Watch again with the sound on and place each line of the transcript in the row where it is spoken.",
+            "Write on-screen text in quotation marks in the right column, so you can tell it apart from speech at a glance.",
+            "Mark holds and pauses with a short note such as holds on the result, rather than trying to time them exactly.",
+            "Put any sound that is not speech on its own line, starting with the word sound.",
+            "Leave the left cell empty where nobody speaks. An empty speech cell tells you the picture carried that moment alone."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a transcript look like once the shots are added?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It becomes a short table with one row per cut, and the speech column has gaps wherever the picture does the talking.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here is one worked through for a described video: a nurse packing lunch before a long night shift.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Cut",
+            "Speech from the transcript",
+            "What the viewer sees and reads"
+          ],
+          "table_rows": [
+            [
+              "Opening",
+              "Nothing spoken",
+              "An empty lunch box on the counter. Text on screen: packing for a night shift"
+            ],
+            [
+              "Second",
+              "I used to buy dinner from the vending machine.",
+              "Close-up of a handful of crumpled wrappers held up to the lens"
+            ],
+            [
+              "Third",
+              "So now it's this.",
+              "Hands drop three containers into the box, fast, one after another"
+            ],
+            [
+              "Fourth",
+              "Nothing spoken",
+              "Holds on the closed box. Sound: the lid snapping shut"
+            ],
+            [
+              "Close",
+              "That's the whole system.",
+              "She lifts the box, grabs her keys and walks out of frame"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Now read only the middle column. Three short lines, almost nothing to learn from. The right column holds the opening, the speed of the packing and the satisfying final sound. That is the video, and none of it was in the transcript.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Should you keep the transcript or just write a shot list?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep both, because the shot list tells you what to film and the transcript tells you how the creator sounded while it happened.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The words still hold the rhythm of a line, the exact phrase that made the turn land, and how casual or tight the delivery was. Throw them away and you lose the voice. Use this rule to decide which column deserves more of your time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "If the right column is nearly empty, it is a talking video, and the transcript alone is close to the whole thing. Spend your time on the wording.",
+            "If the left column has gaps, the visuals carry the story. Spend your time on the shot list and treat the words as captions.",
+            "If you are remaking the idea on a different subject, keep the shot list and rewrite every line in your own words.",
+            "If you are trying to learn why a video of your own worked, fill both columns, because you need to know which layer did the work before you repeat it."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Once both columns are filled, you have the raw material for your next video. [Turning a video transcript into your own script](/blog/turn-video-transcript-into-script/) picks up from exactly this point.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-14",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 5,
+      "voice": 5
+    }
+  }
+}

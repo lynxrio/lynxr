@@ -1,0 +1,266 @@
+{
+  "question_id": "a083",
+  "slug": "voiceover-ugc-video",
+  "theme": "ugc-formats",
+  "title": "When does a voiceover UGC video work better than talking to camera?",
+  "description": "When a voiceover UGC video beats talking to camera, how to tell from the brief, and how to script words that fit the footage, with an example script.",
+  "short_answer": "A voiceover UGC video works better than talking to camera when the product, your hands or the process is more interesting to watch than your face. Choose it when the footage tells the story and your words explain it, then write each line to fit a specific shot so the voice and the picture move together.",
+  "sections": [
+    {
+      "heading": "How do you know if a brief suits a voiceover video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A brief suits voiceover when the important moments happen in your hands or around the product, not on your face.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read the [brief](/glossary/#brief) and find the moment the brand most wants a viewer to see. Then use this table to pick the delivery.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Choose voiceover when",
+            "Choose talking to camera when"
+          ],
+          "table_rows": [
+            [
+              "The product is used up close: poured, assembled, applied, cooked",
+              "The viewer needs a person to vouch for the product before they care how it works"
+            ],
+            [
+              "The process has several steps worth seeing",
+              "Your own story is the reason to keep watching"
+            ],
+            [
+              "You want to film somewhere you can't easily talk, such as a busy kitchen or outdoors",
+              "The brief asks for eye contact or a talking opening"
+            ],
+            [
+              "The brand may want several versions with different first lines",
+              "A reaction on your face is the payoff"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The last voiceover row matters more than it looks: a new first line can be recorded in minutes without refilming anything. If your face is the payoff, a [reaction-style UGC video](/blog/reaction-style-ugc-video/) fits better. If the brief doesn't say which it wants, ask: would you prefer me on camera, or my hands and the product with my voice over it?",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a voiceover video lose compared with talking to camera?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It loses your face, which carries warmth and trust, so your voice and a few glimpses of you have to carry them instead.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Keep it first person. Say I and my, because a voice describing what it did sounds like a person, and a voice describing a product sounds like an ad.",
+            "Show a little of yourself: your hands, a glance in a mirror, a sleeve. It reminds the viewer a real person is behind the voice.",
+            "Talk to one friend, not an audience. Picture someone specific while you record.",
+            "Consider a hybrid. Open on camera for the hook, then cut to hands and product with your voice over the rest."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Whichever you choose, the [format](/glossary/#format) underneath stays the same, so the hook, beats and close from [the parts of a UGC video script](/short-form-script-structure/) still need a place. Voiceover changes how the script is delivered, not what it has to do. [The main types of UGC video](/blog/types-of-ugc-videos/) shows which formats can be shot either way.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Should you film first or write the voiceover first?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write a rough script first, film to it, then rewrite the words to fit the footage you actually got before you record a single line.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Footage never matches the plan exactly. A line about the lid clicking shut has to land on the shot of the lid, and you only know where that shot sits once it is cut. A [two-column script](/blog/two-column-script/) keeps each line beside its shot from the start.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Turn the rough script into a [shot list](/glossary/#shot-list), one shot for each line.",
+            "Film every shot longer than you need, with a few seconds before and after the action, so the edit has room to breathe.",
+            "Put the clips in order and watch them with the sound off. Note how long each one feels.",
+            "Rewrite each line to fit its shot. If a line runs longer than the picture, cut words, not the shot.",
+            "Record the voice last, while watching the edit, so you speak at the pace of the pictures."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you write voiceover lines that match the footage?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Say what the viewer cannot see or would not notice, rather than narrating what is already on screen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A line like now I'm pouring the milk wastes the moment, because the viewer can see the milk. Use that second to add what the picture can't: why you do it this way, what you used to do, what you notice. Here is a full example.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a small handheld milk frother",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "The first drink I make every morning is just for me, and the quiet starts with this.",
+              "do": "Overhead shot of an empty mug and a small frother on a counter in early light, then hands enter the frame"
+            },
+            {
+              "part": "setup",
+              "say": "I used to warm milk in a pan and then walk off and forget it.",
+              "do": "Close-up of milk poured straight into the mug"
+            },
+            {
+              "part": "beat 1",
+              "say": "Now it goes in the mug, and this does its thing.",
+              "do": "The frother dips into the milk and switches on, foam starting to rise"
+            },
+            {
+              "part": "beat 2",
+              "say": "I leave it going while the kettle boils, and that's about right for me.",
+              "do": "Wider shot: kettle steaming at the back, frother whirring at the front"
+            },
+            {
+              "part": "turn",
+              "say": "It's not coffee shop foam. It's just enough that it feels like I made an effort.",
+              "do": "Coffee poured over the foam, with a small drip on the counter left in shot"
+            },
+            {
+              "part": "close",
+              "say": "If you'd like your first drink to feel a bit less rushed, it's linked under this video.",
+              "do": "Hand lifts the mug out of frame, leaving the frother on the counter"
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Look at beat one: the line is short because the shot is short, and the picture carries the action. The turn admits the product is modest, which makes the whole video easier to believe than a big promise would.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you record a voiceover so it sounds natural?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Record in a small, soft room, close to the phone, speaking as if to one friend, and treat each line as its own take.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Pick a room full of soft things, such as a bedroom with the wardrobe open, because hard walls make a voice echo.",
+            "Hold the phone about a hand's width from your mouth and slightly to one side, so your breath doesn't thump on the microphone.",
+            "Record each line two or three times, then pick the best. That is easier than chasing one perfect read of the whole script.",
+            "Leave a breath of silence between lines so each one can be trimmed cleanly.",
+            "Listen back on headphones before you send anything. Small noises like a fridge hum are easy to miss on a phone speaker."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-14",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "The first drink I make every morning is just for me, and the quiet starts with this."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}
