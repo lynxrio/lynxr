@@ -4,7 +4,7 @@ The coherent creator path is implemented across draft #31–#36: web script crea
 
 ## December 14 text-export repair
 
-The owner confirmed camera/export on build 14 and reported purple-box script text in both views. Build 15 removes automatic script captions, defaults export text off without modifying saved edits, renders opted-in text without opaque panels and adds a padded reading guide. It installed in place with all 50 current Studio files unchanged. Typecheck, 127 mobile / 73 shared tests and native rendered-pixel/source-retention acceptance pass. The new phone export/prompter is awaiting owner verification; distribution signing and the release gates below remain unresolved.
+The owner confirmed camera/export on build 14 and reported purple-box script text in both views. Build 15 removes automatic script captions, defaults export text off without modifying saved edits, renders opted-in text without opaque panels and adds a padded reading guide. It installed in place with all 50 current Studio files unchanged. Typecheck, 127 mobile / 73 shared tests and native rendered-pixel/source-retention acceptance pass. The owner accepted the new phone export/prompter flow (“looks good”). All 10 CI checks passed at `6ff7ec54`; distribution signing and the remaining release gates below remain unresolved.
 
 ## December 14 physical repair status
 
