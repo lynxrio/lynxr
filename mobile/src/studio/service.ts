@@ -73,6 +73,9 @@ export function studioService(owner: string) {
     cancel: () => studioNative?.cancelExport(),
     freeBytes: () => call<number>(() => studioNative!.freeBytes()),
     permissions: () => call<boolean>(() => studioNative!.permissions()),
+    speech: () =>
+      call<string>(() => studioNative!.speechPermission()),
+
     synthetic: (id: string, shot: string, color: string) =>
       call(async () => {
         if (!__DEV__ || process.env.EXPO_PUBLIC_LOCAL_TEST !== '1')

@@ -1,0 +1,34 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "Diagnose the black physical camera preview with screen-capture and frame-health checks, and add an on-device voice-following teleprompter fed by the existing capture audio stream.",
+  "mobileImpact": "Native iOS Studio recording only. Shared web rules, owner-scoped cloud documents, stored projects, takes, manifests and export contracts are unchanged; no bundle identifier, signing identity, backend, database or production configuration change. Physical camera and speech acceptance remain pending, so no device result is claimed.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Mobile typecheck and 126 tests, parity checker, and the LynxrStudio simulator build must pass. Physical iPhone evidence for camera preview, screen-capture blocking, interruption recovery and on-device voice following is required on the installed identity; the simulator cannot validate camera or recognition.",
+  "features": [
+    "studio.capture",
+    "studio.edit"
+  ],
+  "files": {
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "7f9ee1aa89f1724e070b5a47ff7635c03e1f4881d253413b01883ad284f5a3a5"
+    },
+    "mobile/modules/lynxr-studio/index.ts": {
+      "sha256": "de3d6e975083a26f8617e68a13efbd543114a232b727dc175d7420c101f057c8"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "8bcda866a5564994d48fa3516858629b961bf1edd69942e48d817fd486233c3c"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+      "sha256": "4ae488ea1bdc37cc5f24934ca428ea039a7583d0fcf2bfeff463b2126320831c"
+    },
+    "mobile/src/studio/Recorder.tsx": {
+      "sha256": "d8ef6398e247c8c7473fe53cb8544972330482665ba79681a5c93bda5928ba0c"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "e265e0bb6b71a0c7a50ffd42061c3e52fb7672cce496fe50046ab945776a7c00"
+    },
+    "mobile/src/studio/follow.ts": {
+      "sha256": "f0bc802d7519f8b5807f3b85c3755f2de78fb72d3f8a3b4537c97c20f9679add"
+    }
+  }
+}

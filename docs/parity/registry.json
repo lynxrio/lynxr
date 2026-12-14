@@ -361,7 +361,7 @@
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "1c6ee36a0e57d47f8760fdb61395ec862e6b6919d246649fe8b1464e0879b678",
+      "sha256": "7f9ee1aa89f1724e070b5a47ff7635c03e1f4881d253413b01883ad284f5a3a5",
       "states": {
         "loading": {
           "anchor": "Saving local draft",

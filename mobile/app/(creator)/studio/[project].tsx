@@ -196,6 +196,8 @@ export default function Studio() {
       throw new Error(
         'Camera and microphone permission are needed to record. Enable them in iOS Settings.',
       );
+    // Ask before the viewfinder mounts so the permission sheet cannot interrupt a take.
+    await api.speech().catch(() => undefined);
     setPreview(null);
     setCamera(true);
   }

@@ -1,6 +1,121 @@
 import AVFoundation
 import ExpoModulesCore
+import Speech
 import UIKit
+
+/// Samples a downscaled copy of the camera stream so a black viewfinder is
+/// reported truthfully instead of looking like a working preview. This is
+/// diagnostic only: it never changes the recorded video.
+private final class StudioFrameMonitor: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+  private let lock = NSLock()
+  private var frames = 0
+  private var lumaSamples = 0
+  private var peakLuma = 0.0
+
+  var sampleCount: Int { lock.lock(); defer { lock.unlock() }; return frames }
+  var hasLuma: Bool { lock.lock(); defer { lock.unlock() }; return lumaSamples > 0 }
+  var peak: Double { lock.lock(); defer { lock.unlock() }; return peakLuma }
+  func reset() { lock.lock(); frames = 0; lumaSamples = 0; peakLuma = 0; lock.unlock() }
+
+  func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+    guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+    var luma = 0.0
+    CVPixelBufferLockBaseAddress(buffer, .readOnly)
+    if let base = CVPixelBufferGetBaseAddress(buffer) {
+      let width = CVPixelBufferGetWidth(buffer)
+      let height = CVPixelBufferGetHeight(buffer)
+      let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
+      if CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA, width > 0, height > 0 {
+        let bytes = base.assumingMemoryBound(to: UInt8.self)
+        var total = 0.0
+        // Sample a fixed grid rather than every pixel; this is cheap and stable.
+        let stepX = max(1, width / 16), stepY = max(1, height / 16)
+        var count = 0
+        for y in stride(from: 0, to: height, by: stepY) {
+          for x in stride(from: 0, to: width, by: stepX) {
+            let offset = y * rowBytes + x * 4
+            let b = Double(bytes[offset]), g = Double(bytes[offset + 1]), r = Double(bytes[offset + 2])
+            total += 0.114 * b + 0.587 * g + 0.299 * r
+            count += 1
+          }
+        }
+        if count > 0 { luma = total / Double(count) }
+      }
+    }
+    let analysed = CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA
+    CVPixelBufferUnlockBaseAddress(buffer, .readOnly)
+    lock.lock()
+    frames += 1
+    if analysed { lumaSamples += 1; if luma > peakLuma { peakLuma = luma } }
+    lock.unlock()
+  }
+}
+
+/// Feeds the live microphone stream from the capture session into on-device
+/// speech recognition. Recognition is deliberately not a second audio session:
+/// appending capture buffers avoids interrupting the take being recorded.
+private final class StudioVoiceTranscriber: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
+  private let lock = NSLock()
+  private var request: SFSpeechAudioBufferRecognitionRequest?
+  private var task: SFSpeechRecognitionTask?
+  private var lastEmit = 0.0
+
+  func start(locale: String, handler: @escaping (_ text: String, _ final: Bool, _ error: String) -> Void) -> Bool {
+    stop()
+    guard SFSpeechRecognizer.authorizationStatus() == .authorized,
+          let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)),
+          recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { return false }
+    let request = SFSpeechAudioBufferRecognitionRequest()
+    request.requiresOnDeviceRecognition = true
+    request.shouldReportPartialResults = true
+    request.taskHint = .dictation
+    lock.lock(); self.request = request; lastEmit = 0; lock.unlock()
+    let task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+      guard let self = self else { return }
+      if let result = result {
+        let text = result.bestTranscription.formattedString
+        let final = result.isFinal
+        let now = ProcessInfo.processInfo.systemUptime
+        let emit = self.lock.withLock { () -> Bool in
+          guard final || now - self.lastEmit >= 0.15 else { return false }
+          self.lastEmit = now
+          return true
+        }
+        if emit { handler(text, final, "") }
+      }
+      if error != nil {
+        handler("", true, "On-device speech recognition stopped. Scroll manually, or reopen recording to retry.")
+        self.stop()
+      }
+    }
+    let active = lock.withLock { () -> Bool in
+      guard self.request === request else { return false }
+      self.task = task
+      return true
+    }
+    if !active { task.cancel() }
+    return true
+  }
+  func stop() {
+    let request = lock.withLock { () -> SFSpeechAudioBufferRecognitionRequest? in
+      let value = self.request; self.request = nil; return value
+    }
+    let task = lock.withLock { () -> SFSpeechRecognitionTask? in
+      let value = self.task; self.task = nil; return value
+    }
+    request?.endAudio(); task?.cancel()
+  }
+  func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+    guard let request = lock.withLock({ self.request }),
+          let description = CMSampleBufferGetFormatDescription(sampleBuffer) else { return }
+    let format = AVAudioFormat(cmAudioFormatDescription: description)
+    let frames = CMSampleBufferGetNumSamples(sampleBuffer)
+    guard frames > 0, let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)) else { return }
+    pcm.frameLength = AVAudioFrameCount(frames)
+    guard CMSampleBufferCopyPCMDataIntoAudioBufferList(sampleBuffer, at: 0, frameCount: Int32(frames), into: pcm.mutableAudioBufferList) == noErr else { return }
+    request.append(pcm)
+  }
+}
 
 final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private static let simulatorUnavailable = "A camera and microphone are required. Simulator capture is unavailable; test recording on an iPhone."
@@ -11,81 +126,267 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     return "Camera stopped. Reopen the project to recover retained media."
     #endif
   }
+  private static let captureBlockedMessage = "Screen mirroring or screen recording is active, which stops the iPhone camera. Stop Screen Mirroring / Device Hub screen sharing or Screen Recording, then this preview starts automatically."
+  private static let noFramesMessage = "No camera image arrived. Another app may be using the camera, or screen mirroring/recording may be active. Close other camera apps and stop screen sharing, then switch camera or reopen recording."
+  private static func blankFramesMessage(_ facing: String) -> String {
+    "The \(facing) camera is sending black frames. Check that its lens is not covered, or switch to the other camera. Screen mirroring can also cause this."
+  }
+
   let onState = EventDispatcher()
+  let onVoice = EventDispatcher()
   var ownerId = ""
   var projectId = ""
   var shotId = ""
-  var facing = "front" { didSet { if oldValue != facing { configure(); setNeedsLayout() } } }
+  var facing = "front" { didSet { if oldValue != facing { scheduleConfigure(force: true); setNeedsLayout() } } }
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
+  var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
   private let session = AVCaptureSession()
   private let output = AVCaptureMovieFileOutput()
+  private let health = AVCaptureVideoDataOutput()
+  private let monitor = StudioFrameMonitor()
+  private let audioOutput = AVCaptureAudioDataOutput()
+  private let voice = StudioVoiceTranscriber()
   private let queue = DispatchQueue(label: "io.lynxr.studio.camera")
+  private let healthQueue = DispatchQueue(label: "io.lynxr.studio.camera.health")
+  private let voiceQueue = DispatchQueue(label: "io.lynxr.studio.camera.voice")
   private var preview: AVCaptureVideoPreviewLayer!
   private var record: StudioJSON?
   private var recordOwner = ""
   private var recordProject = ""
   private var interrupted = false
-  private var observer: NSObjectProtocol?
-  private var accountObserver: NSObjectProtocol?
-  private var interruptionObserver: NSObjectProtocol?
-  private var runtimeObserver: NSObjectProtocol?
-  private var resumeObserver: NSObjectProtocol?
-  private var foregroundObserver: NSObjectProtocol?
+  private var configuredFacing: String?
+  private var startedAt: Double = 0
+  private var healthChecked = false
+  private var healthAvailable = false
+  private var voiceAvailable = false
+  private var observers: [NSObjectProtocol] = []
+
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
-    preview = AVCaptureVideoPreviewLayer(session: session); preview.videoGravity = .resizeAspectFill; layer.addSublayer(preview)
-    observer = NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.stop(interrupted: true) }
-    accountObserver = NotificationCenter.default.addObserver(forName: Notification.Name("LynxrStudioAccountChanged"), object: nil, queue: .main) { [weak self] note in
-      guard let self = self, self.ownerId != note.userInfo?["owner"] as? String else { return }
-      self.stop(interrupted: true); self.queue.async { [weak self] in self?.session.stopRunning() }
-    }
-    resumeObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in self?.configure() }
-    foregroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.configure() }
-    interruptionObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] _ in self?.stop(interrupted: true); self?.emit("error", "Camera interrupted. Retained takes remain in your project; reopen recording to continue.") }
-    runtimeObserver = NotificationCenter.default.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] _ in self?.stop(interrupted: true); self?.emit("error", Self.runtimeFailureMessage) }
+    preview = AVCaptureVideoPreviewLayer(session: session)
+    preview.videoGravity = .resizeAspectFill
+    preview.backgroundColor = UIColor.black.cgColor
+    layer.addSublayer(preview)
+    let center = NotificationCenter.default
+    observers = [
+      center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.stop(interrupted: true) },
+      center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.scheduleConfigure(force: true) },
+      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.suspendForBackground() },
+      center.addObserver(forName: Notification.Name("LynxrStudioAccountChanged"), object: nil, queue: .main) { [weak self] note in
+        guard let self = self, self.ownerId != note.userInfo?["owner"] as? String else { return }
+        self.stop(interrupted: true); self.queue.async { [weak self] in self?.session.stopRunning() }
+      },
+      center.addObserver(forName: UIScreen.capturedDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+        guard let self = self else { return }
+        if self.screenCaptured {
+          self.emit("error", Self.captureBlockedMessage)
+          self.queue.async { [weak self] in
+            guard let self = self, !self.output.isRecording else { return }
+            self.interrupted = false; self.session.stopRunning()
+          }
+        } else {
+          self.scheduleConfigure(force: true)
+        }
+      },
+      center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: .main) { [weak self] _ in self?.scheduleConfigure(force: true) },
+      center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: .main) { [weak self] note in
+        guard let self = self else { return }
+        self.stop(interrupted: true)
+        self.emit("error", Self.interruptionMessage(note))
+      },
+      center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: .main) { [weak self] note in
+        guard let self = self else { return }
+        self.stop(interrupted: true)
+        let code = (note.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.code
+        self.emit("error", code == AVError.deviceWasDisconnected.rawValue ? "The camera was disconnected. Reopen recording to recover retained media." : Self.runtimeFailureMessage)
+        self.scheduleConfigure(force: true)
+      },
+    ]
   }
-  deinit { if let observer = observer { NotificationCenter.default.removeObserver(observer) }; if let observer = accountObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = interruptionObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = runtimeObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = resumeObserver { NotificationCenter.default.removeObserver(observer) }; if let observer = foregroundObserver { NotificationCenter.default.removeObserver(observer) } }
+  deinit {
+    for observer in observers { NotificationCenter.default.removeObserver(observer) }
+  }
   override func layoutSubviews() {
-    super.layoutSubviews(); preview.frame = bounds
-    if let c = preview.connection, c.isVideoOrientationSupported { c.videoOrientation = .portrait; if c.isVideoMirroringSupported { c.automaticallyAdjustsVideoMirroring = false; c.isVideoMirrored = facing == "front" } }
+    super.layoutSubviews()
+    preview.frame = bounds
+    updatePreviewConnection()
   }
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    if window != nil { configure() } else { stop(interrupted: true); queue.async { [weak self] in self?.session.stopRunning() } }
+    if window != nil { setNeedsLayout(); scheduleConfigure(force: true) }
+    else { stop(interrupted: true); queue.async { [weak self] in self?.session.stopRunning() } }
   }
   private func emit(_ state: String, _ message: String? = nil) {
     DispatchQueue.main.async { [weak self] in self?.onState(["state": state, "message": message ?? ""]) }
   }
-  private func configure() {
+  private var screenCaptured: Bool {
+    window?.windowScene?.screen.isCaptured ?? false
+  }
+  private static func interruptionMessage(_ note: Notification) -> String {
+    guard let raw = note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int,
+          let reason = AVCaptureSession.InterruptionReason(rawValue: raw) else {
+      return "Camera interrupted. Retained takes remain in your project; reopen recording to continue."
+    }
+    switch reason {
+    case .videoDeviceInUseByAnotherClient: return "Another app is using the camera. Close it, then reopen recording."
+    case .audioDeviceInUseByAnotherClient: return "Another app is using the microphone. Close it, then reopen recording."
+    case .videoDeviceNotAvailableInBackground: return "The camera paused while Lynxr was in the background. Reopen recording to continue."
+    case .videoDeviceNotAvailableWithMultipleForegroundApps: return "The camera is unavailable while two apps are on screen. Return to Lynxr alone, then reopen recording."
+    case .videoDeviceNotAvailableDueToSystemPressure: return "The iPhone is too warm or busy to run the camera. Let it cool, then reopen recording."
+    default: return "Camera interrupted. Retained takes remain in your project; reopen recording to continue."
+    }
+  }
+  private func updatePreviewConnection() {
+    guard let connection = preview.connection else { return }
+    if connection.isVideoOrientationSupported { connection.videoOrientation = .portrait }
+    if connection.isVideoMirroringSupported {
+      connection.automaticallyAdjustsVideoMirroring = false
+      connection.isVideoMirrored = facing == "front"
+    }
+  }
+  private func scheduleConfigure(force: Bool) {
     guard window != nil else { return }
+    if screenCaptured {
+      emit("error", Self.captureBlockedMessage)
+      return
+    }
     #if targetEnvironment(simulator)
     // Do not initialize an unsupported capture session: its later runtime
     // notification can overwrite the useful Simulator explanation.
     emit("error", Self.simulatorUnavailable)
     #else
-    guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized, AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+    guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
+          AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
       emit("error", "Allow camera and microphone access in Settings to record."); return
     }
-    queue.async { [weak self] in
-      guard let self = self, !self.output.isRecording, self.record == nil else { return }
-      do { try StudioStore.shared.check(self.ownerId) }
-      catch { self.emit("error", "Your account changed. Reopen recording from your project."); return }
-      self.session.beginConfiguration(); self.session.sessionPreset = .hd1920x1080
-      for input in self.session.inputs { self.session.removeInput(input) }
-      do {
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: self.facing == "front" ? .front : .back), let mic = AVCaptureDevice.default(for: .audio) else { throw StudioError("A camera and microphone are required. Simulator capture is unavailable; test recording on an iPhone.") }
-        let camera = try AVCaptureDeviceInput(device: device); let audio = try AVCaptureDeviceInput(device: mic)
-        guard self.session.canAddInput(camera), self.session.canAddInput(audio) else { throw StudioError("Camera is currently unavailable.") }
-        self.session.addInput(camera); self.session.addInput(audio)
-        if !self.session.outputs.contains(self.output) {
-          guard self.session.canAddOutput(self.output) else { throw StudioError("Video recording is unavailable.") }; self.session.addOutput(self.output)
-        }
-        self.session.commitConfiguration(); self.session.startRunning()
-        if self.session.isRunning && !self.session.isInterrupted { self.emit("ready") }
-        else { self.emit("error", "Camera is unavailable or interrupted. Close other camera apps, then reopen recording.") }
-      } catch { self.session.commitConfiguration(); self.emit("error", error.localizedDescription) }
-    }
+    let target = facing
+    queue.async { [weak self] in self?.configure(force: force, facing: target) }
     #endif
+  }
+  private func configure(force: Bool, facing: String) {
+    guard !output.isRecording, record == nil else { return }
+    if !force, configuredFacing == facing, session.isRunning, !session.isInterrupted {
+      emit("ready"); return
+    }
+    session.beginConfiguration()
+    var committed = false
+    do {
+      let preset = AVCaptureSession.Preset.hd1920x1080
+      session.sessionPreset = session.canSetSessionPreset(preset) ? preset : .high
+      for input in session.inputs { session.removeInput(input) }
+      let position: AVCaptureDevice.Position = facing == "front" ? .front : .back
+      guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+            let mic = AVCaptureDevice.default(for: .audio) else {
+        throw StudioError("A camera and microphone are required. Test recording on an iPhone.")
+      }
+      let camera = try AVCaptureDeviceInput(device: device)
+      let audio = try AVCaptureDeviceInput(device: mic)
+      guard session.canAddInput(camera), session.canAddInput(audio) else { throw StudioError("Camera is currently unavailable. Close other camera apps, then reopen recording.") }
+      session.addInput(camera); session.addInput(audio)
+      if !session.outputs.contains(output) {
+        guard session.canAddOutput(output) else { throw StudioError("Video recording is unavailable.") }
+        session.addOutput(output)
+      }
+      if !session.outputs.contains(audioOutput), session.canAddOutput(audioOutput) {
+        audioOutput.setSampleBufferDelegate(voice, queue: voiceQueue)
+        session.addOutput(audioOutput)
+      }
+      voiceAvailable = session.outputs.contains(audioOutput)
+      if session.outputs.contains(health) { session.removeOutput(health) }
+      health.alwaysDiscardsLateVideoFrames = true
+      health.videoSettings = [
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferWidthKey as String: 64,
+        kCVPixelBufferHeightKey as String: 64,
+      ]
+      healthAvailable = session.canAddOutput(health)
+      if healthAvailable {
+        health.setSampleBufferDelegate(monitor, queue: healthQueue)
+        session.addOutput(health)
+      }
+      monitor.reset()
+      session.commitConfiguration(); committed = true
+      if !session.isRunning { session.startRunning() }
+      if session.isRunning && !session.isInterrupted {
+        configuredFacing = facing
+        healthChecked = false
+        startedAt = ProcessInfo.processInfo.systemUptime
+        DispatchQueue.main.async { [weak self] in self?.updatePreviewConnection() }
+        emit("ready")
+        scheduleHealthWatchdog(facing: facing, generation: startedAt)
+        DispatchQueue.main.async { [weak self] in
+          guard let self = self, self.voiceFollow else { return }
+          self.beginVoice()
+        }
+      } else {
+        emit("error", "Camera is unavailable or interrupted. Close other camera apps, then reopen recording.")
+      }
+    } catch {
+      if !committed { session.commitConfiguration() }
+      emit("error", error.localizedDescription)
+    }
+  }
+  private func scheduleHealthWatchdog(facing: String, generation: Double) {
+    guard healthAvailable else { return }
+    queue.asyncAfter(deadline: .now() + 2.8) { [weak self] in
+      guard let self = self, !self.healthChecked, !self.output.isRecording,
+            self.startedAt == generation, self.configuredFacing == facing else { return }
+      self.healthChecked = true
+      let frames = self.monitor.sampleCount, peak = self.monitor.peak
+      if frames == 0 { self.emit("error", Self.noFramesMessage) }
+      else if self.monitor.hasLuma && peak < 2.0 { self.emit("error", Self.blankFramesMessage(facing)) }
+      self.retireHealthOutput()
+    }
+  }
+  /// The viewfinder sample buffers are only needed for the startup health check.
+  private func retireHealthOutput() {
+    guard !output.isRecording, session.outputs.contains(health) else { return }
+    session.beginConfiguration(); session.removeOutput(health); session.commitConfiguration()
+  }
+  private func beginVoice() {
+    guard voiceFollow else { return }
+    guard voiceAvailable else {
+      emitVoice("", true, "Voice follow needs the microphone, which the camera has not started. Reopen recording.")
+      return
+    }
+    switch SFSpeechRecognizer.authorizationStatus() {
+    case .authorized: break
+    case .denied, .restricted:
+      emitVoice("", true, "Speech Recognition is off, so voice follow cannot start. Allow it in Settings, or scroll manually.")
+      return
+    default:
+      emitVoice("", true, "Allow Speech Recognition to follow your voice, or scroll manually.")
+      return
+    }
+    let startedAt = ProcessInfo.processInfo.systemUptime
+    let started = voice.start(locale: "en-US") { [weak self] text, final, error in
+      guard let self = self else { return }
+      guard error.isEmpty else {
+        DispatchQueue.main.async { self.voiceFollow = false }
+        self.emitVoice("", true, error)
+        return
+      }
+      self.emitVoice(text, final, "")
+      guard final else { return }
+      // On-device sessions are time limited; continue while the take is running.
+      if ProcessInfo.processInfo.systemUptime - startedAt > 5 {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+          guard let self = self, self.voiceFollow, self.wantsRecording else { return }
+          self.beginVoice()
+        }
+      } else {
+        DispatchQueue.main.async { self.voiceFollow = false }
+        self.emitVoice("", true, "Voice follow stopped because no speech was recognized. Scroll manually or use the timer.")
+      }
+    }
+    if started {
+      emitVoice("", false, "")
+    } else {
+      emitVoice("", true, "On-device English speech recognition is unavailable on this iPhone. Scroll manually or use the timer.")
+    }
+  }
+  private func emitVoice(_ text: String, _ final: Bool, _ error: String) {
+    DispatchQueue.main.async { [weak self] in self?.onVoice(["transcript": text, "final": final, "error": error]) }
   }
   private func start() {
     let owner = ownerId, project = projectId, shot = shotId
@@ -113,6 +414,15 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       if interrupted { self.interrupted = true }
       if self.output.isRecording { self.output.stopRecording() }
     }
+  }
+  private func suspendForBackground() {
+    voice.stop()
+    queue.async { [weak self] in
+      guard let self = self, !self.output.isRecording else { return }
+      self.configuredFacing = nil
+      self.session.stopRunning()
+    }
+    DispatchQueue.main.async { [weak self] in self?.onState(["state": "loading", "message": "Camera paused while Lynxr is in the background."]) }
   }
   func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) { emit("recording") }
   func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo fileURL: URL, from connections: [AVCaptureConnection], error: Error?) {

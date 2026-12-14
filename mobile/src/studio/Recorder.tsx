@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StudioCamera } from '../../modules/lynxr-studio';
 import { face } from '../theme';
 import type { Shot } from './model';
+import { followTarget, spokenWords } from './follow';
 
 // Capture is a dark viewfinder; the surrounding Studio retains the November theme.
 const ink = '#14122b', white = '#fefdff', red = '#f34361';
@@ -34,21 +35,32 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
   const [prompt, setPrompt] = useState(true);
   const [settings, setSettings] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'error'>('idle');
+  const [voiceNote, setVoiceNote] = useState('');
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0), contentHeight = useRef(0), viewport = useRef(0);
+  const script = useRef<string[]>([]), targetOffset = useRef(0);
   const maxOffset = () => Math.max(0, contentHeight.current - viewport.current);
   const resetPrompt = () => { offset.current = 0; scroll.current?.scrollTo({ y: 0, animated: false }); };
   useEffect(() => {
     if (!playing || !prompt) return;
     const timer = setInterval(() => {
+      if (voiceState === 'listening') {
+        const delta = targetOffset.current - offset.current;
+        if (Math.abs(delta) > 1) {
+          offset.current += Math.sign(delta) * Math.min(Math.abs(delta), speed / 20);
+          scroll.current?.scrollTo({ y: offset.current, animated: false });
+        }
+        return;
+      }
       offset.current = Math.min(maxOffset(), offset.current + speed / 20);
       scroll.current?.scrollTo({ y: offset.current, animated: false });
       if (offset.current >= maxOffset()) setPlaying(false);
     }, 50);
     return () => clearInterval(timer);
-  }, [playing, speed, prompt]);
+  }, [playing, speed, prompt, voiceState]);
   useEffect(() => {
     if (countdown === null) return;
     if (countdown === 0) { setCountdown(null); setRecording(true); return; }
@@ -67,7 +79,12 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
     });
     return () => sub.remove();
   }, []);
-  useEffect(() => { resetPrompt(); setPlaying(false); }, [shot.id]);
+  useEffect(() => {
+    resetPrompt(); setPlaying(false);
+    script.current = spokenWords(shot.spoken ?? '');
+    targetOffset.current = 0;
+    setVoiceState('idle'); setVoiceNote('');
+  }, [shot.id, shot.spoken]);
   const busy = recording || state === 'recording' || state === 'finishing' || countdown !== null;
   const ready = state === 'ready' || state === 'saved';
   const recordLabel = recording ? 'Stop recording' : countdown !== null ? 'Cancel countdown' : 'Record take';
@@ -79,12 +96,17 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
   }
   return <View style={s.screen}>
     <StudioCamera style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id}
-      facing={facing} recording={recording} onState={(e) => {
+      facing={facing} recording={recording} voiceFollow={state === 'recording' && prompt} onState={(e) => {
         const { state: value, message: detail } = e.nativeEvent;
         setState(value); setMessage(detail || '');
-        if (value === 'recording') { setElapsed(0); setPlaying(prompt); }
-        if (value === 'saved') { setRecording(false); setPlaying(false); analytics.capture(owner, { event: 'mobile_recording_saved' }); saved(); }
-        if (value === 'error') { setCountdown(null); setRecording(false); setPlaying(false); }
+        if (value === 'recording') { setElapsed(0); setPlaying(prompt); setVoiceState(prompt ? 'listening' : 'idle'); setVoiceNote(''); }
+        if (value === 'saved') { setRecording(false); setPlaying(false); setVoiceState('idle'); analytics.capture(owner, { event: 'mobile_recording_saved' }); saved(); }
+        if (value === 'error') { setCountdown(null); setRecording(false); setPlaying(false); setVoiceState('idle'); }
+      }} onVoice={(e) => {
+        const { transcript, error } = e.nativeEvent;
+        if (error) { setVoiceState('error'); setVoiceNote(error); return; }
+        if (!transcript) return;
+        targetOffset.current = followTarget(script.current, transcript, contentHeight.current, viewport.current);
       }} />
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={s.header}>
@@ -105,6 +127,7 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
           {prompt && <View style={[s.prompt, { maxHeight: Math.min(290, height * 0.32) }]}>
             <View style={s.promptHeading}>
               <Text style={s.eyebrow}>Teleprompter</Text>
+              {voiceState === 'listening' && <Text accessibilityLiveRegion="polite" style={s.listening}>{playing ? '● Following' : '● Ready'}</Text>}
               <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
                 <Text style={s.play}>{playing ? 'Ⅱ' : '▷'}</Text>
               </Control>
@@ -118,7 +141,9 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
                 {shot.spoken === null ? 'Add spoken words in the shot editor.' : shot.spoken || 'Silent beat — no spoken words.'}
               </Text>
             </ScrollView>
-            <Text style={s.hint}>Drag to read · controls stay out of your video</Text>
+            <Text numberOfLines={3} style={s.hint}>{voiceState === 'listening'
+              ? (playing ? 'Follows your voice · drag to pause · ▷ resumes' : 'Tap ▷ to follow your voice, or drag to read')
+              : voiceState === 'error' ? voiceNote : 'Drag to read · controls stay out of your video'}</Text>
           </View>}
         </View>
         <View style={s.rail}>
@@ -202,6 +227,7 @@ const s = StyleSheet.create({
   promptHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: { color: white, opacity: 0.8, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' },
   play: { color: white, fontSize: 24 },
+  listening: { color: '#8ef0c8', fontSize: 11, fontWeight: '700' },
   words: { color: white, fontWeight: '600' },
   hint: { color: white, opacity: 0.75, fontSize: 10, textAlign: 'center' },
   rail: { gap: 12, backgroundColor: 'rgba(20,18,43,0.5)', borderRadius: 20, paddingVertical: 6 },

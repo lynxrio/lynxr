@@ -1,3 +1,15 @@
+# Camera diagnostics and voice-following continuation — 2026-12-13
+
+Owner authorized resumption on `codex/lynxr-consolidated-20261213` (draft PR #37, base `main`). Installed phone remains build 12 with its original bundle/team and all 26 Studio files protected; no install, uninstall, reset, container read, database, deployment, signing change or production action occurred. `Crash` (`00008110-000A14D63AEA201E`) is still `unavailable`, so no physical camera/speech result is claimed.
+
+P0 source: `StudioCameraView` now detects `UIScreen.isCaptured` through the window scene and reports screen mirroring/recording as the camera blocker, stops preview while captured, and auto-reconfigures when capture ends. A diagnostic `AVCaptureVideoDataOutput` samples a 64×64 BGRA stream to distinguish no frames from black frames and is retired after the 2.8s watchdog; `configure(force:facing:)` uses facing/generation guards and a preview frame layout fix (CALayer `autoresizingMask` is unavailable on iOS). Interruption reasons and runtime errors are decoded to specific recovery text. These are hypotheses grounded in Apple's Device Hub screen-sharing behavior; they are not physical proof of the black-preview cause.
+
+P1 source: live voice-following uses `AVCaptureAudioDataOutput` → `SFSpeechAudioBufferRecognitionRequest` with `requiresOnDeviceRecognition` on the same capture audio, avoiding a second audio session that would interrupt the take. Recognition restarts across its time limit and falls back explicitly on denial/unavailability. `mobile/src/studio/follow.ts` matches recognized words against the script with bounded lookahead, tolerating skips, repeats and light mispronunciations; manual drag pauses, play resumes follow, and speed caps easing. Speech permission is requested in `openCamera` before the viewfinder mounts so the sheet cannot interrupt a take.
+
+Verified locally: mobile typecheck; 126/126 mobile tests (including new follow matcher); parity inventory and mobile-impact checks with 73/73 parity regressions; `LynxrStudio` simulator scheme build succeeded on Xcode 27.2. Not verified: full app-target build, install/launch, physical preview, capture blocking/recovery, permission-sheet flow, on-device recognition or teleprompter behavior on a phone. P2 interview-fixture finding remains: local Whisper auto-language misclassified accented English (`ml`, `ar`), not an audio-quality failure; native recognition is locale-forced en-US. Next: physical verification when `Crash` returns, then the P2 fixture/forced-English acceptance, P3 review and P4 release gates.
+
+---
+
 # Requested stopping checkpoint
 
 Owner explicitly requested a stopping point. Stop after this checkpoint; do not install another build or continue the revamp without resumption.

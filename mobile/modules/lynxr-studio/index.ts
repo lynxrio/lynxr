@@ -12,7 +12,11 @@ export const StudioCamera: ComponentType<
     shotId: string;
     facing: string;
     recording: boolean;
+    voiceFollow: boolean;
     onState: (e: { nativeEvent: { state: string; message?: string } }) => void;
+    onVoice: (e: {
+      nativeEvent: { transcript: string; final: boolean; error: string };
+    }) => void;
   }
 > =
   Platform.OS === 'ios' && studioNative

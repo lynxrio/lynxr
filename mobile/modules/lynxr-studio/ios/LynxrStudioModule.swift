@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import AVFoundation
+import Speech
 import UIKit
 
 public final class LynxrStudioModule: Module {
@@ -52,6 +53,18 @@ public final class LynxrStudioModule: Module {
       let audio = await AVCaptureDevice.requestAccess(for: .audio)
       return video && audio
     }
+    AsyncFunction("speechPermission") { () async -> String in
+      let status = await withCheckedContinuation { (c: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
+      switch status {
+      case .authorized:
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { return "unavailable" }
+        return "authorized"
+      case .denied: return "denied"
+      case .restricted: return "restricted"
+      case .notDetermined: return "notDetermined"
+      @unknown default: return "denied"
+      }
+    }
     #if DEBUG
     // Only fixed locally injected fixtures; no arbitrary filesystem importer in the shipping bridge.
     AsyncFunction("syntheticTake") { (owner: String, id: String, shot: String, color: String) async throws -> String in
@@ -66,12 +79,13 @@ public final class LynxrStudioModule: Module {
     }
     #endif
     View(StudioCameraView.self) {
-      Events("onState")
+      Events("onState", "onVoice")
       Prop("ownerId") { (view, value: String) in view.ownerId = value }
       Prop("projectId") { (view, value: String) in view.projectId = value }
       Prop("shotId") { (view, value: String) in view.shotId = value }
       Prop("facing") { (view, value: String) in view.facing = value }
       Prop("recording") { (view, value: Bool) in view.wantsRecording = value }
+      Prop("voiceFollow") { (view, value: Bool) in view.voiceFollow = value }
     }
   }
   private func json(_ value: Any) throws -> String { String(data: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), encoding: .utf8)! }
