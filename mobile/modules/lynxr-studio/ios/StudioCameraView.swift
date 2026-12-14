@@ -59,6 +59,7 @@ private final class StudioVoiceTranscriber: NSObject, AVCaptureAudioDataOutputSa
   private var request: SFSpeechAudioBufferRecognitionRequest?
   private var task: SFSpeechRecognitionTask?
   private var lastEmit = 0.0
+  private var epoch = 0
 
   func start(locale: String, handler: @escaping (_ text: String, _ final: Bool, _ error: String) -> Void) -> Bool {
     stop()
@@ -69,9 +70,12 @@ private final class StudioVoiceTranscriber: NSObject, AVCaptureAudioDataOutputSa
     request.requiresOnDeviceRecognition = true
     request.shouldReportPartialResults = true
     request.taskHint = .dictation
-    lock.lock(); self.request = request; lastEmit = 0; lock.unlock()
+    let epoch = lock.withLock { () -> Int in
+      self.epoch += 1; self.request = request; self.lastEmit = 0
+      return self.epoch
+    }
     let task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-      guard let self = self else { return }
+      guard let self = self, self.lock.withLock({ self.epoch }) == epoch else { return }
       if let result = result {
         let text = result.bestTranscription.formattedString
         let final = result.isFinal
@@ -97,11 +101,11 @@ private final class StudioVoiceTranscriber: NSObject, AVCaptureAudioDataOutputSa
     return true
   }
   func stop() {
-    let request = lock.withLock { () -> SFSpeechAudioBufferRecognitionRequest? in
-      let value = self.request; self.request = nil; return value
-    }
-    let task = lock.withLock { () -> SFSpeechRecognitionTask? in
-      let value = self.task; self.task = nil; return value
+    let (request, task) = lock.withLock { () -> (SFSpeechAudioBufferRecognitionRequest?, SFSpeechRecognitionTask?) in
+      self.epoch += 1
+      let request = self.request, task = self.task
+      self.request = nil; self.task = nil
+      return (request, task)
     }
     request?.endAudio(); task?.cancel()
   }
