@@ -33,3 +33,11 @@ test('target offset stays inside the scroll bounds and starts at the top',()=>{
  assert.equal(Math.round(followTarget(script,'Welcome',1000,300)),0);
  assert.equal(followTarget(script,'Welcome',100,300),0);
 });
+
+test('a short script moves through a padded reading guide without a fixed caption panel',()=>{
+ const short=spokenWords('One short line');
+ assert.equal(followTarget(short,'',235,200,true),0);
+ assert.ok(followTarget(short,'One',235,200,true)>0);
+ assert.equal(followTarget(short,'One short line',235,200,true),35);
+ assert.equal(followTarget(short,'One',0,0,true),0);
+});

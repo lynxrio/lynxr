@@ -361,23 +361,23 @@
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "7f9ee1aa89f1724e070b5a47ff7635c03e1f4881d253413b01883ad284f5a3a5",
+      "sha256": "9f5773d8208806939f34203c7cfd1f841ba15e32017c6deb8b84e5e87862e66c",
       "states": {
         "loading": {
           "anchor": "Saving local draft",
-          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states."
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved."
         },
         "error": {
           "anchor": "Copy retained edits",
-          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states."
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved."
         },
         "empty": {
           "anchor": "take required",
-          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states."
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved."
         },
         "unavailable": {
           "anchor": "No automatic",
-          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available."
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved."
         }
       }
     },

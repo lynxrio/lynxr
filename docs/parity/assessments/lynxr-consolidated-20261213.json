@@ -1,7 +1,7 @@
 {
   "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
   "summary": "Consolidate the existing web/mobile draft stack, recovered Copilot imported-media and safety fixes, and current founder main publications without duplicating source changes.",
-  "mobileImpact": "Retains native owner-keyed forms, partial cloud edits, durable deletion status, campaign evidence/provenance, validated manifest recovery, retake retention, distinct cancellation and native MOV/MP4 import. Picker intake now reconciles editing drafts before media mutation and deletes only its own temporary cache copy. Shared web policies and business contracts remain canonical; no WebView, production migration or installed identity change. Integrated local speech recognition with permission/availability gates, take-bound editable cue drafts, optional reviewed speech-gap cuts, timed native export and independent processing-time measurement. Existing local manifests and journals remain readable; sources remain retained. Camera preview now owns a UIKit backing layer and waits for complete owner/project/shot props. Screen mirroring alone no longer stops the session; AVFoundation interruption and frame-health reporting remain authoritative. No media schema, ownership, backend, or identity changes.",
+  "mobileImpact": "Retains native owner-keyed forms, partial cloud edits, durable deletion status, campaign evidence/provenance, validated manifest recovery, retake retention, distinct cancellation and native MOV/MP4 import. Picker intake now reconciles editing drafts before media mutation and deletes only its own temporary cache copy. Shared web policies and business contracts remain canonical; no WebView, production migration or installed identity change. Integrated local speech recognition with permission/availability gates, take-bound editable cue drafts, optional reviewed speech-gap cuts, timed native export and independent processing-time measurement. Existing local manifests and journals remain readable; sources remain retained. Camera preview now owns a UIKit backing layer and waits for complete owner/project/shot props. Screen mirroring alone no longer stops the session; AVFoundation interruption and frame-health reporting remain authoritative. No media schema, ownership, backend, or identity changes. User-confirmed camera/export work on build 14; separate prompter from opt-in export text, preserve existing caption edits, remove opaque purple text panels, and add a padded voice-follow reading guide.",
   "owner": "Lynxr engineering / Codex review",
   "releaseGate": "Consolidated review only. Production writes, public provider integrations, main merge/deploy, distribution/charges remain closed. Independently verify native compile/runtime, actual picker and integrated real-media speech/editing, export timing and same-identity physical preservation before release.",
   "features": [
@@ -88,7 +88,7 @@
       "sha256": "1ebf5c9ac0c6b83eee77447b035bb3ae03fd6b395b6a6192c8cd58bcdefbfbf3"
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "1c6ee36a0e57d47f8760fdb61395ec862e6b6919d246649fe8b1464e0879b678"
+      "sha256": "9f5773d8208806939f34203c7cfd1f841ba15e32017c6deb8b84e5e87862e66c"
     },
     "mobile/app/+native-intent.tsx": {
       "sha256": "3c3d29dec4cb9afd6ae6efa7bbda3e11b96114f76c24982b0e14e6f271953770"
@@ -163,7 +163,7 @@
       "sha256": "2b343afc308c983abbcacfddcc773ac033fb834e46a29f826fe12c46abf04a61"
     },
     "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
-      "sha256": "d519a9dcc03b79f70dbe8ffa592e8c266eeab3ec546ff3ace0f0c2a047beffed"
+      "sha256": "b19059530681eb862bdea73cef3e98c5566f77af2f6d0075822cd2fde92b7965"
     },
     "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
       "sha256": "fb6d5522801e587976464225ba74a29a63f36087868b4d88bf56e30380781527"
@@ -172,7 +172,7 @@
       "sha256": "0f360c07971a6e9cfa4ef1ab92d6f0d1125141260929725082fbdd4cc814d39c"
     },
     "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
-      "sha256": "442525e98665b662aed7656c8a25678ae04927766882e4dc8f0936c6b79fc732"
+      "sha256": "a3d23b3be85ec99ffd32e1ddfe0d3f28fe7281a5ed0ed182c9ba6dc9202f9188"
     },
     "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
       "sha256": "ffe9348b38b0af856d496d467f535ce53bc15e8d63bfb1d44c348588bc606733"
@@ -277,19 +277,19 @@
       "sha256": "113807d968bbc386b19c3f679c818bcdc38458d9d1be5369ed040379673cdc3d"
     },
     "mobile/src/studio/Recorder.tsx": {
-      "sha256": "3c13e991b265806207da2fa7d03f8a18c07331c3ed30d81feaee2af684cd2fff"
+      "sha256": "0d717b9e80509dcf8bd9fcdde296ee75aec11626a7f7ecbc0f684c10dba2095d"
     },
     "mobile/src/studio/RecoverWorkspace.tsx": {
       "sha256": "5be4ad44a1ec265b1e2dcce40854c8e1dc4e3f50decd4679c3c10b39deffaece"
     },
     "mobile/src/studio/editing.ts": {
-      "sha256": "62be3795c0e7245604a6f0be47dab8d647d477620e5e2262eb9d643fc97691ba"
+      "sha256": "1174ecf80c5328a64848d21edeebd153ae079c7ac45fa2cacc1560203c4bf3e9"
     },
     "mobile/src/studio/import.ts": {
       "sha256": "530608eedcbf95fd29ee3b683b0ff60c1bca99caa9bbc84a2de719fd407d1221"
     },
     "mobile/src/studio/model.ts": {
-      "sha256": "05ccce5d4811d2fd6483e5afa2393b242449c8a9a85e8a6fc5881b07fa5ed00b"
+      "sha256": "4b94696baaa8c76e2cc3938dc583deac57dc42c56fce7873bc7357dffe4d8e5b"
     },
     "mobile/src/studio/open-project.ts": {
       "sha256": "b6c05acdf836f8eae0810b38da23ae5db4c293d701e50d3022dc7cefb8627fc6"
@@ -298,7 +298,7 @@
       "sha256": "338befd65e9bcd1a2b08856af3c944e8a642bba84adda0d11e5ccdbc3f6c3b4d"
     },
     "mobile/src/studio/service.ts": {
-      "sha256": "ebbf546123dd30c4630333f25e616ce84c92746aa1a7f6405b244bac511c043e"
+      "sha256": "6f2231d0b24fe4abe403894ad2983d14d70a56ac493b9cd27fd6bffc68fa9700"
     },
     "mobile/src/theme.ts": {
       "sha256": "13901aea07e0466a411f640fe6216d865f91a239da2ef1504842fc7ee233f22a"
@@ -362,6 +362,9 @@
     },
     "mobile/src/studio/SpeechEditor.tsx": {
       "sha256": "af85e9b2d4c1cd14fb543b6ee4d61118f5f040dc2adea4c7b1e00dadf4468b44"
+    },
+    "mobile/src/studio/follow.ts": {
+      "sha256": "23af51491d589599e741b2a8184b8437eda69fe56181f33a442791a350a34b01"
     }
   }
 }

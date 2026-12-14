@@ -37,6 +37,8 @@ export default function Studio() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [exporting,setExporting]=useState(false);
+  const [includeExportText,setIncludeExportText]=useState(false);
+  useEffect(()=>setIncludeExportText(false),[owner,id]);
   const lock = useRef(false);
   const activeOperation=useRef<symbol|null>(null);
   const alive = useRef(true);
@@ -621,10 +623,15 @@ export default function Studio() {
             <>
               <Text style={styles.h2}>Assemble MP4</Text>
               <Text style={styles.dim}>
-                Each shot needs a playable selected take with audio. Manual
-                captions span each trimmed clip; correct them before exporting.
-                Top overlays span the trimmed clip. Enabled speech captions and reviewed speech-gap cuts follow the saved source timing. Preview the finished export before sharing.
+                The teleprompter is for your eyes only. Export is clean by default.
+                Include saved captions and text overlays only when you choose below.
+                Trims and reviewed pause removal still apply. Previous exports are retained.
               </Text>
+              <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+                <Switch accessibilityLabel="Include captions and text overlays" disabled={busy} value={includeExportText} onValueChange={setIncludeExportText}/>
+                <Text style={[styles.body,{flex:1}]}>Include captions and text overlays</Text>
+              </View>
+              <Text style={styles.dim}>{includeExportText ? 'Saved text will be burned into this MP4. Review it in Edit clips first.' : 'Export without text. Your saved captions and overlays are kept.'}</Text>
               {p.shots.map((s, i) => (
                 <Text key={s.id} style={styles.body}>
                   {i + 1}. {s.label} ·{' '}
@@ -642,7 +649,7 @@ export default function Studio() {
                     setPreview(null);
                     setExporting(true);
                     try {
-                    const result = await api.export(id);
+                    const result = await api.export(id, includeExportText);
                     setProject(result);
                     analytics.capture(owner, { event: 'mobile_export_completed' });
                     const last = result.exports.at(-1)!;

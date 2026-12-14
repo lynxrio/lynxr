@@ -34,8 +34,8 @@ export function advanceScript(script: string[], transcript: string) {
   return at;
 }
 // Keep the matched word around a third from the top so upcoming lines stay visible.
-export function followTarget(script: string[], transcript: string, contentHeight: number, viewport: number) {
+export function followTarget(script: string[], transcript: string, contentHeight: number, viewport: number, readingInsets = false) {
   const fraction = script.length ? advanceScript(script, transcript) / script.length : 0;
   const max = Math.max(0, contentHeight - viewport);
-  return Math.max(0, Math.min(max, fraction * contentHeight - viewport * 0.35));
+  return Math.max(0, Math.min(max, readingInsets ? fraction * max : fraction * contentHeight - viewport * 0.35));
 }

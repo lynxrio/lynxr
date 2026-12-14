@@ -549,9 +549,10 @@ final class CameraVoiceAcceptanceTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Teleprompter"].waitForExistence(timeout: 5), "This shot has no spoken prompt; choose a shot with spoken words.")
     Thread.sleep(forTimeInterval: 8)
     let following = app.staticTexts["● Following"].firstMatch
+    let listening = app.staticTexts["● Listening"].firstMatch
     let promptReady = app.staticTexts["● Ready"].firstMatch
     let voiceError = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "recognition", "speech")).firstMatch
-    XCTAssertTrue(following.exists || promptReady.exists, "Speech-follow status did not appear. \(voiceError.exists ? voiceError.label : "")")
+    XCTAssertTrue(following.exists || listening.exists || promptReady.exists, "Speech-follow status did not appear. \(voiceError.exists ? voiceError.label : "")")
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "PRIVATE-physical-voice-follow"; shot.lifetime = .keepAlways; add(shot)
     tap("Stop recording")

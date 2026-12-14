@@ -2,6 +2,10 @@
 
 The coherent creator path is implemented across draft #31–#36: web script creation/library → native owner-scoped recording handoff → local shot recording/retakes → draft recovery, trim/order/manual captions/overlays/framing → playable MP4 export → explicit OS handoff. Reviewed campaign intake/concepts are paired across web/native. Optional Gmail, current trend feeds and official posting APIs are unavailable and do not block local editing/export. This is not a claim that every production feature or physical camera path has been verified.
 
+## December 14 text-export repair
+
+The owner confirmed camera/export on build 14 and reported purple-box script text in both views. Build 15 removes automatic script captions, defaults export text off without modifying saved edits, renders opted-in text without opaque panels and adds a padded reading guide. It installed in place with all 50 current Studio files unchanged. Typecheck, 127 mobile / 73 shared tests and native rendered-pixel/source-retention acceptance pass. The new phone export/prompter is awaiting owner verification; distribution signing and the release gates below remain unresolved.
+
 ## December 14 physical repair status
 
 Build 14 compiled, installed in place and launched on Crash with the original bundle/team and all 36 existing Studio files unchanged. Production sign-in/library remained available. Preview layer ownership, initial prop timing and the unconditional screen-mirroring capture refusal were corrected; speech-follow source is included. Actual physical frames, speech, recording/playback/export remain pending, rather than inferred from a successful build. Device Hub input fails and the separate XCTest runner lacks account/profile access. Current source checks pass (126 mobile, 73 shared, typecheck, parity, isolated backend and web link/showcase).

@@ -39,6 +39,7 @@ public final class LynxrStudioModule: Module {
     }
     AsyncFunction("retainEditorDraft") { (owner: String, id: String, token: String) in try StudioStore.shared.retainEditorDraft(owner, id, token) }
     AsyncFunction("retainedEditorDrafts") { (owner: String, id: String) in try self.json(StudioStore.shared.retainedEditorDrafts(owner, id)) }
+    AsyncFunction("exportMovieWithOptions") { (owner: String, id: String, includeText: Bool) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id, includeText: includeText)) }
     AsyncFunction("exportMovie") { (owner: String, id: String) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id)) }
     AsyncFunction("shareVideo") { (owner: String, id: String, exportID: String) async throws -> String in
       try await StudioHandoff.shared.share(owner, id, exportID)

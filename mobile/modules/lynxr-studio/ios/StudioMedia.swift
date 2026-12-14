@@ -30,8 +30,8 @@ enum StudioMedia {
     guard let ctx = CGContext(data: nil, width: 940, height: 380, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw StudioError("Cannot prepare captions.") }
     let y: CGFloat = upper ? 1390 : 150
-    ctx.setFillColor(CGColor(red: 0.08, green: 0.07, blue: 0.17, alpha: 0.82)); ctx.fill(CGRect(x: 0, y: 0, width: 940, height: 380))
-    let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica-Bold" as CFString, 44, nil), NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.99, green: 0.97, blue: 1, alpha: 1)]
+    ctx.clear(CGRect(x: 0, y: 0, width: 940, height: 380))
+    let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica-Bold" as CFString, 44, nil), NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.99, green: 0.97, blue: 1, alpha: 1), NSAttributedString.Key(kCTStrokeColorAttributeName as String): UIColor.black.cgColor, NSAttributedString.Key(kCTStrokeWidthAttributeName as String): -3.0]
     let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
     let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 20, y: 20, width: 900, height: 340), transform: nil), nil)
     let visible = CTFrameGetVisibleStringRange(frame)
@@ -52,7 +52,7 @@ enum StudioMedia {
       }
     }
   }
-  static func export(_ store: StudioStore, _ owner: String, _ projectID: String) async throws -> StudioJSON {
+  static func export(_ store: StudioStore, _ owner: String, _ projectID: String, includeText: Bool = true) async throws -> StudioJSON {
     let processingStarted = ProcessInfo.processInfo.systemUptime
     let epoch = lock.withLock { cancellationEpoch }
     var p = try await store.recover(owner, projectID)
@@ -66,17 +66,18 @@ enum StudioMedia {
       let start = (shot["trimStart"] as? NSNumber)?.doubleValue ?? 0
       let end = (shot["trimEnd"] as? NSNumber)?.doubleValue ?? (info["duration"] as! Double)
       guard start.isFinite, end.isFinite, start >= 0, end - start >= 0.1, end <= (info["duration"] as! Double) + 0.001 else { throw StudioError("A trim is outside the source clip.") }
-      let caption = shot["captionEnabled"] as? Bool == true ? shot["caption"] as? String ?? "" : ""
+      let caption = includeText && shot["captionEnabled"] as? Bool == true ? shot["caption"] as? String ?? "" : ""
       guard caption.utf16.count <= 280 else { throw StudioError("Shorten each manual caption to 280 characters or fewer.") }
-      let overlay = shot["overlayText"] as? String ?? ""
+      let overlay = includeText ? shot["overlayText"] as? String ?? "" : ""
       guard overlay.utf16.count <= 140 else { throw StudioError("Shorten each manual overlay to 140 characters or fewer.") }
       let speech = (shot["speechEdits"] as? StudioJSON)?[selected] as? StudioJSON
-      let timed = speech?["enabled"] as? Bool == true || speech?["removePauses"] as? Bool == true
+      let captionsEnabled = includeText && speech?["enabled"] as? Bool == true
+      let timed = captionsEnabled || speech?["removePauses"] as? Bool == true
       if timed && speech?["takeId"] as? String != selected { throw StudioError("Speech edits belong to another take. Review the selected recording first.") }
       let cues = timed ? try StudioSpeech.cues(speech?["cues"], duration: info["duration"] as! Double) : []
       if timed && cues.isEmpty { throw StudioError("Recognize speech before enabling timed captions or pause removal.") }
       for (a, b) in try StudioSpeech.ranges(start, end, cues, remove: speech?["removePauses"] as? Bool == true) {
-        clips.append(["overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": speech?["enabled"] as? Bool == true ? "" : caption, "speechCues": speech?["enabled"] as? Bool == true ? cues : [], "kind": take["kind"] ?? "camera"])
+        clips.append(["overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": captionsEnabled ? "" : caption, "speechCues": captionsEnabled ? cues : [], "kind": take["kind"] ?? "camera"])
       }
     }
     let total = clips.reduce(0) { $0 + ($1["end"] as! Double) - ($1["start"] as! Double) }
@@ -85,7 +86,7 @@ enum StudioMedia {
     let exportID = UUID().uuidString
     let relative = "exports/\(exportID).mp4"; let destination = try store.mediaURL(owner, projectID, relative)
     try store.prepare(destination.deletingLastPathComponent())
-    let recipe: StudioJSON = ["version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
+    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
     try JSONSerialization.data(withJSONObject: recipe, options: [.sortedKeys]).write(to: try store.mediaURL(owner, projectID, "exports/\(exportID).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     var exports = p["exports"] as? [StudioJSON] ?? []
     exports.append(["id": exportID, "file": relative, "status": "running", "recipeRevision": p["revision"]!]); p["exports"] = exports

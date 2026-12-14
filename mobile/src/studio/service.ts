@@ -66,8 +66,8 @@ export function studioService(owner: string) {
     acknowledgeEditorDraft:(id:string,token:string,revision:number)=>call<boolean>(()=>studioNative!.acknowledgeEditorDraft(owner,id,token,revision)),
     retainEditorDraft:(id:string,token:string)=>call<boolean>(()=>studioNative!.retainEditorDraft(owner,id,token)),
     retainedEditorDrafts:(id:string)=>call<EditorDraft[]>(async()=>JSON.parse(await studioNative!.retainedEditorDrafts(owner,id))),
-    export: (id: string) =>
-      call(async () => decode(await studioNative!.exportMovie(owner, id))),
+    export: (id: string, includeText = false) =>
+      call(async () => decode(await studioNative!.exportMovieWithOptions(owner, id, includeText))),
     share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),
     saveVideo: (id: string, exportID: string) => call(() => handoff(() => studioNative!.saveVideo(owner, id, exportID))),
     cancel: () => studioNative?.cancelExport(),

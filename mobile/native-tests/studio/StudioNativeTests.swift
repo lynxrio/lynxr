@@ -322,8 +322,8 @@ final class StudioNativeTests: XCTestCase {
     context.draw(image,in:CGRect(x:0,y:0,width:1080,height:1920))
     func red(_ y:Int)->Int {Int(pixels[(y*1080+80)*4])}
     XCTAssertGreaterThan(red(960),180,"Untouched center retains synthetic red")
-    XCTAssertLessThan(red(200),red(960)*7/10,"Bottom caption panel is rendered")
-    XCTAssertLessThan(red(1500),red(960)*7/10,"Top overlay panel is rendered simultaneously")
+    XCTAssertGreaterThan(red(200),180,"Caption has no opaque purple panel")
+    XCTAssertGreaterThan(red(1500),180,"Overlay background stays transparent")
     func brightPixels(_ lower:Int,_ upper:Int)->Int {
       var count=0
       for y in lower..<upper {for x in 90..<990 {let offset=(y*1080+x)*4;if pixels[offset]>190 && pixels[offset+1]>190 && pixels[offset+2]>190 {count+=1}}}
@@ -331,6 +331,23 @@ final class StudioNativeTests: XCTestCase {
     }
     XCTAssertGreaterThan(brightPixels(150,530),100,"Bottom caption includes visible glyphs")
     XCTAssertGreaterThan(brightPixels(1390,1770),100,"Upper overlay includes visible glyphs")
+    for (i,t) in takes.enumerated(){XCTAssertEqual(try Data(contentsOf:store.mediaURL(owner,id,t["file"] as! String)),sourceBytes[i])}
+    // Existing saved caption choices stay intact when exporting without text.
+    let savedShots=p["shots"] as! [StudioJSON]
+    p=try await StudioMedia.export(store,owner,id,includeText:false)
+    let clean=(p["exports"] as! [StudioJSON]).last!
+    let cleanRecipe=try JSONSerialization.jsonObject(with:Data(contentsOf:store.mediaURL(owner,id,"exports/\(clean["id"] as! String).json"))) as! StudioJSON
+    XCTAssertEqual(cleanRecipe["includeText"] as? Bool,false)
+    for clip in cleanRecipe["clips"] as! [StudioJSON] {
+      XCTAssertEqual(clip["caption"] as? String,"");XCTAssertEqual(clip["overlayText"] as? String,"")
+      XCTAssertTrue((clip["speechCues"] as! [StudioJSON]).isEmpty)
+    }
+    XCTAssertEqual(try JSONSerialization.data(withJSONObject:p["shots"]!,options:.sortedKeys),try JSONSerialization.data(withJSONObject:savedShots,options:.sortedKeys))
+    let cleanGenerator=AVAssetImageGenerator(asset:AVURLAsset(url:try store.mediaURL(owner,id,clean["file"] as! String)));cleanGenerator.appliesPreferredTrackTransform=true
+    let cleanImage=try cleanGenerator.copyCGImage(at:CMTime(seconds:1,preferredTimescale:600),actualTime:nil)
+    context.draw(cleanImage,in:CGRect(x:0,y:0,width:1080,height:1920))
+    XCTAssertEqual(brightPixels(150,530),0,"Clean output has no caption glyphs")
+    XCTAssertEqual(brightPixels(1390,1770),0,"Clean output has no overlay glyphs")
     for (i,t) in takes.enumerated(){XCTAssertEqual(try Data(contentsOf:store.mediaURL(owner,id,t["file"] as! String)),sourceBytes[i])}
     var invalid=p;shots[0]["overlayText"]=String(repeating:"😀",count:71);invalid["shots"]=shots
     _=try store.save(owner,invalid,expected:p["revision"] as! Int)

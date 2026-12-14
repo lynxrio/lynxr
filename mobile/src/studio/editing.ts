@@ -14,15 +14,9 @@ export function applyShotDraft(project:Project,shot:Shot,draft:ShotDraft):Projec
   const target=draft.target.trim() ? Number(draft.target) : null;
   if(target!==null && (!Number.isFinite(target)||target<=0||target>180))throw Error('Target duration must be blank or between 0 and 180 seconds.');
   if(draft.caption.length>280 || draft.overlayText.length>140)throw Error('Use at most 280 caption characters and 140 overlay characters.');
-  const previousCaptionSource=shot.spoken||shot.onScreen||'';
-  const speechChanged=draft.spoken!==(shot.spoken??'');
-  const defaultCaptionUnedited=shot.caption===previousCaptionSource&&draft.caption===shot.caption;
-  const syncCaption=speechChanged&&defaultCaptionUnedited;
-  const caption=syncCaption?(draft.spoken.length<=280?draft.spoken:''):draft.caption;
-  const captionEnabled=syncCaption&&draft.spoken.length>280?false:draft.captionEnabled;
   let next=editShot(project,shot.id,{spoken:draft.spoken===''&&shot.spoken===null?null:draft.spoken,
     visual:draft.visual===''&&shot.visual===null?null:draft.visual,onScreen:draft.onScreen===''&&shot.onScreen===null?null:draft.onScreen,
-    targetSeconds:target,caption,captionEnabled,
+    targetSeconds:target,caption:draft.caption,captionEnabled:draft.captionEnabled,
     ...(draft.overlayText || shot.overlayText!==undefined ? {overlayText:draft.overlayText}: {})});
   if(selected(project,shot)) {
     const start=Number(draft.start),end=Number(draft.end);
