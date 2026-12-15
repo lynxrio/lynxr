@@ -1,0 +1,247 @@
+{
+  "question_id": "a086",
+  "slug": "reason-to-keep-watching-ugc",
+  "theme": "ugc-scripts",
+  "title": "Why does a UGC script need a reason to keep watching after the hook?",
+  "description": "What goes in a UGC script after the hook: an open question in the setup that only the close answers, so the viewer has a second reason to stay.",
+  "short_answer": "A UGC script needs a reason to keep watching because the hook only earns the first few seconds, and the setup has to give viewers something new to wait for. Plant one open question or small promise right after the hook, keep it unanswered through the middle, and answer it at the turn or the close.",
+  "sections": [
+    {
+      "heading": "Why is a strong hook not enough on its own?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A hook buys you a moment of attention, and once the viewer has understood it, they need a fresh reason to give you the next moment.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Think of the [hook](/glossary/#hook) as a door. It gets someone into the room, but it does not keep them there. If the line after it only explains who you are or what the product is, the viewer has nothing left to find out, so leaving costs them nothing. The part of the script that fixes this is the [setup](/short-form-script-structure/#setup): its job is to turn a passing interest into a question the viewer wants answered. When that question is missing, a script can feel complete after its first line, even when the best part, the product in use, comes later.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What counts as a reason to keep watching?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Anything the viewer now wants to see resolved counts: an unanswered question, a promised reveal, a problem still unsolved, or a choice not yet made.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Kind of reason",
+            "A setup line that plants it",
+            "Where it gets answered"
+          ],
+          "table_rows": [
+            [
+              "A promised reveal",
+              "The thing that sorted it is smaller than my hand.",
+              "The turn, when the product finally comes into frame."
+            ],
+            [
+              "A test with an unknown result",
+              "I'm leaving it overnight to see if it holds.",
+              "The close, with the next-morning shot."
+            ],
+            [
+              "A choice between options",
+              "I narrowed it down to two, and only one stayed.",
+              "The turn, when you put one away."
+            ],
+            [
+              "A problem that got worse first",
+              "My first fix made it worse, which is how I found this.",
+              "The middle beats, then the product at the turn."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pick one per script. Two open questions compete with each other, and the viewer cannot tell which one the video is about.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Where in the script should the reason go?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Put the reason in the first line or two after the hook, and answer it no earlier than the turn, so it carries the viewer across the middle.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The middle beats are where a script is most at risk, because the viewer has stopped being surprised and has not yet been rewarded. An open question bridges that gap. Answer it too early and the bridge is gone; answer it too late, after the call to action, and the reward arrives once the viewer has been asked to leave. The answer is the [payoff](/glossary/#payoff), and it has to match the size of what you planted. A small promise with a small, honest answer works better than a big one you cannot film. For more on that match, see [why a strong hook can still lose the viewer](/blog/hook-payoff/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a script with a reason to keep watching look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It looks like an ordinary script with one extra line in the setup that leaves something unfinished, and a turn that finishes it on camera.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a small clip-on reading light",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I keep reading the same page over and over tonight, and the book isn't the problem.",
+              "do": "Close on you in bed, squinting at a paperback in a dim room."
+            },
+            {
+              "part": "setup",
+              "say": "The big lamp has to go off when my partner sleeps. What fixed it fits between two fingers.",
+              "do": "Tilt to show your partner turned away. Reach for the lamp and switch it off."
+            },
+            {
+              "part": "beat 1",
+              "say": "First I tried my phone torch. Way too bright, and my arm got tired.",
+              "do": "Hold the phone torch over the book. The whole bed lights up."
+            },
+            {
+              "part": "beat 2",
+              "say": "So I went looking for something that just lights the page.",
+              "do": "Put the phone down on the bedside table, screen off."
+            },
+            {
+              "part": "turn",
+              "say": "This. It clips onto the cover, and the light stays on the page.",
+              "do": "Bring the small light into frame between two fingers, clip it on, and switch it on."
+            },
+            {
+              "part": "close",
+              "say": "Mine is linked, if your nights look like this too.",
+              "do": "Wide shot: the room dark, your partner asleep, only the page lit."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The setup line about two fingers is the reason to keep watching. The viewer now wants to see the small thing, and the script holds it back through the phone-torch beat until the turn.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check that your script has a reason to keep watching?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Cover everything after the setup and ask what the viewer is waiting for; if you cannot name it in a few words, the script needs one.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Underline the line that plants the question. If nothing gets underlined, write one before you change anything else.",
+            "Find the line that answers it. If the answer comes in the setup itself, move it later.",
+            "Check that the answer is something the camera shows, not only something you say, because a shown answer feels earned.",
+            "Read the middle beats and ask whether each one moves towards the answer. A beat that wanders off can be cut.",
+            "Read the whole script out loud, as in [reading a UGC script aloud to check it](/blog/read-ugc-script-aloud/), and listen for the moment the question lands."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What if the brief leaves no room for an open question?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Build the question out of one of the brief's own points, so the line you add does double duty instead of taking up extra time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the [brief](/glossary/#brief) says the product is compact, the open question can be about size, as in the example. If it says the product is quick, the question can be how long the task takes now. That way the reason to keep watching and the key point arrive together at the turn. When the list of points is long, [fitting the brand's key points into a short script](/blog/fit-key-points-into-ugc-script/) shows how to choose which ones to show, and the one you build the question from becomes the one the video is about.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-15",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I keep reading the same page over and over tonight, and the book isn't the problem."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

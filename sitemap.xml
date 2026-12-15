@@ -324,6 +324,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/hands-while-talking-to-camera/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/hook-around-everyday-annoyance/</loc>
     <lastmod>2026-12-04</lastmod>
     <priority>0.6</priority>
@@ -459,6 +464,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/reason-to-keep-watching-ugc/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/remake-viral-tiktok-for-your-niche/</loc>
     <lastmod>2026-12-10</lastmod>
     <priority>0.6</priority>
@@ -521,6 +531,11 @@
   <url>
     <loc>https://lynxr.io/blog/sending-ugc-files/</loc>
     <lastmod>2026-11-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/set-a-goal-for-short-form-videos/</loc>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -850,7 +865,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/creator-coaching/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -875,7 +890,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-filming/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -900,7 +915,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-scripts/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.6</priority>
   </url>
   <!-- END UGC AGENT -->

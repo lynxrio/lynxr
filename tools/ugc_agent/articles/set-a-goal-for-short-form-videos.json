@@ -1,0 +1,214 @@
+{
+  "question_id": "q084",
+  "slug": "set-a-goal-for-short-form-videos",
+  "theme": "creator-coaching",
+  "title": "How do you set a goal for your short-form videos?",
+  "description": "Content goals for creators that hold up: pair a goal you control with one you track, and review both on a fixed schedule instead of after every post.",
+  "short_answer": "Set two goals at once: one you fully control, like posting a set number of videos a week, and one you track, like which openings keep people watching. Write both down, decide in advance when you will review them, and change the controlled goal only at that review, never after one disappointing video.",
+  "sections": [
+    {
+      "heading": "What is the difference between a goal you control and one you track?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A goal you control is something you do, and a goal you track is something you watch, so only the first one can be met by effort alone.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Posting three videos a week, trying a new [hook](/glossary/#hook) shape in each one, or filming every video in one weekly session are all things you can finish by Sunday whatever happens after you post. How long people watch, what they comment and which videos they save depend on viewers. If your only goal sits on the viewer side, a slow week feels like failure even when you did everything right, and that feeling can make you want to stop posting. Pairing the two keeps you moving: the controlled goal tells you what to do this week, and the tracked goal tells you whether it is worth doing more of.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose a goal you control?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Choose an action you can finish in a week, that you can tick off as done or not done, and that teaches you something about your videos.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The last part matters most. Posting more of the same thing is a goal you control, but it only tells you that you can keep up. A goal that changes one thing on purpose, such as testing a different [format](/glossary/#format) or opening every video on the problem instead of the result, gives you something to compare when you review. If you are not sure which shapes to test, [what a UGC video format is](/what-is-a-video-format/) breaks a video into the parts you can change one at a time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Vague goal",
+            "Why it stalls",
+            "Goal you control instead"
+          ],
+          "table_rows": [
+            [
+              "Get better at hooks",
+              "There is no point where it is done.",
+              "Write three opening lines for every video and film the one you would stop for."
+            ],
+            [
+              "Post more",
+              "It has no limit, so any week can feel short.",
+              "Post on the same two evenings each week, filmed in one session."
+            ],
+            [
+              "Go viral",
+              "It depends entirely on viewers.",
+              "Remake one video of yours that held attention, with a new subject, every week."
+            ],
+            [
+              "Be more consistent",
+              "It describes a feeling, not an action.",
+              "Keep a list of five ready ideas so you never sit down to film with nothing."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you track alongside it?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Track one thing that tells you whether the change in your controlled goal is landing with viewers, and write it down for every video.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "If your goal is about openings, track how far into the video people stay, because that is where an opening shows up.",
+            "If your goal is about the ending, track saves and comments, because those are what a viewer does after the last line.",
+            "If your goal is about subjects, track which comments ask a follow-up question, because a question is a sign the subject has more in it.",
+            "If your goal is about posting rhythm, track how you feel at the end of each filming session, because a rhythm you dread will not last.",
+            "Whatever you track, note it the same way and at the same time after posting, so you are comparing like with like."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pick one tracked measure per goal. Watching everything makes every week look mixed, and you learn nothing you can act on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "When should you review your goals?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Review the controlled goal at the end of every week and the tracked goal every four weeks, on days you set before you start.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The weekly check takes a minute: did you do it, yes or no, and if not, what got in the way. The four-weekly review is longer, because a single video says very little and a month of them starts to show a direction. Put both in your calendar now. A review you scheduled in advance stops you from rewriting your goals the evening a video disappoints you, which is when your judgement is worst. For the review itself, [how to review your own short-form videos](/blog/review-your-own-short-form-videos/) gives you a way to look at each video without guessing.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Did I meet the controlled goal every week? If not, was the goal too big, or did something else get in the way?",
+            "Did the tracked measure move in the videos where I made the change, compared with the ones where I did not?",
+            "Is there one video I would remake tomorrow? What did it do that the others did not?",
+            "What one change will my controlled goal test for the next four weeks?"
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do when you keep missing a goal?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Shrink a controlled goal you keep missing until you can meet it every week, and only then build it back up.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Missing a controlled goal two weeks running is information about the goal, not about you. Cut it in half: three videos becomes one or two, a new hook in every video becomes a new hook in one. A goal you meet keeps the habit alive while you work out what to change. A tracked measure that does not move is different. Keep the controlled goal, and change what it tests at the next review instead, because a flat month tells you that change did not land, which is a result too.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your notes from the reviews then feed straight into planning. When you sit down to pick the next video, [how to decide what video to make next](/blog/decide-what-video-to-make-next/) shows how to turn what you tracked into a choice.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-15",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

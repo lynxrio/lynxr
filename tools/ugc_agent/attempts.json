@@ -626,5 +626,27 @@
   "a083": {
     "fails": 0,
     "published": "2026-12-14"
+  },
+  "q071": {
+    "fails": 1,
+    "last_fail": "2026-12-15",
+    "last_error": "shape: first sentence of short_answer is 31 words (max 30)"
+  },
+  "q084": {
+    "fails": 0,
+    "published": "2026-12-15"
+  },
+  "a079": {
+    "fails": 0,
+    "published": "2026-12-15"
+  },
+  "a084": {
+    "fails": 1,
+    "last_fail": "2026-12-15",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-first-word-you-or-i/index.html, e.g. 'in how to write a ugc hook that stops the scroll can'"
+  },
+  "a086": {
+    "fails": 0,
+    "published": "2026-12-15"
   }
 }
