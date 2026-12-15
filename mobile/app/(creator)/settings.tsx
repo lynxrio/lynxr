@@ -11,7 +11,7 @@ import { canRequestDeletion, deletionPending, mobileApi, submissionOutbox } from
 import type { DeletionStatus } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
 import { brand } from '../../src/branding';
-import { Back, Button, ErrorText, Screen, styles } from '../../src/ui';
+import { Back, Button, Disclosure, ErrorText, NavigationRow, Screen, styles } from '../../src/ui';
 export default function Settings() {
   const session=useSession()!;
   const router=useRouter();
@@ -48,29 +48,30 @@ export default function Settings() {
   }
   return <Screen>
     <Back onPress={()=>router.replace('/')}/>
-    <Text accessibilityRole="header" style={styles.h1}>Account</Text>
+    <Text accessibilityRole="header" style={styles.h1}>Settings</Text>
     <Text style={styles.body}>{session.user.email}</Text>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
-    <Button secondary label="Brands" onPress={()=>router.push('/brands')}/>
-    <Button secondary label="Plan and usage" onPress={()=>router.push('/plan')}/>
-    <Button secondary label="Privacy policy" onPress={()=>void Linking.openURL(brand.privacy)}/>
-    <Button secondary label="Contact support" onPress={()=>void Linking.openURL(brand.support)}/>
-    <Button secondary compact label="App information" onPress={()=>setInfo(!info)}/>
+    <Text style={styles.kicker}>Workspace</Text>
+    <NavigationRow label="Brands" icon="tag" onPress={()=>router.push('/brands')}/>
+    <NavigationRow label="Plan and usage" icon="chart.bar" onPress={()=>router.push('/plan')}/>
+    <Text style={styles.kicker}>Help & privacy</Text>
+    <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void Linking.openURL(brand.privacy)}/>
+    <NavigationRow label="Contact support" icon="questionmark.circle" onPress={()=>void Linking.openURL(brand.support)}/>
+    <NavigationRow label="App information" icon="info.circle" onPress={()=>setInfo(!info)}/>
     {info && <View style={styles.card}>
       <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} · build {Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'}</Text>
       <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
       <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
     </View>}
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.h2}>Connected accounts</Text>
+    <Disclosure label="Connected accounts" detail="Instagram and TikTok · not connected"><View style={styles.card}>
       <Text style={styles.body}>Instagram · not connected</Text>
       <Text style={styles.body}>TikTok · not connected</Text>
       <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in the destination app.</Text>
       <Text style={styles.dim}>Lynxr holds no Instagram or TikTok grant to disconnect. Manage any sharing permissions in the destination app.</Text>
-    </View>
+    </View></Disclosure>
     <AnalyticsSettings />
-    <Button label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
+    <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
     <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>
     {visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking account deletion status…</Text> :

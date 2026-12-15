@@ -99,6 +99,7 @@ final class CreatorJourneyTests: XCTestCase {
     evidence("08 Native completed playable MP4 with artificial media")
     tap("Share finished video")
     XCTAssertTrue(app.buttons["Share to Instagram"].waitForExistence(timeout: 20))
+    tap("Direct publishing unavailable")
     XCTAssertTrue(app.buttons["Publish with Instagram API · unavailable"].exists)
     XCTAssertFalse(app.buttons["Publish with Instagram API · unavailable"].isEnabled)
     evidence("24 Native Instagram handoff keeps unavailable official publishing explicit")
@@ -183,14 +184,14 @@ final class CreatorJourneyTests: XCTestCase {
   func test06EditorDraftRecoveryTrimOverlayAndExport() {
     signIn();tap("Menu");tap("Creator projects");tap("project-16000000-0000-4000-8000-000000000016");tap("Edit clips")
     let overlay=app.textViews["manual-overlay"]
-    revealEditor(overlay)
+    tap("Captions & text"); revealEditor(overlay)
     overlay.tap();overlay.typeText(String(repeating:XCUIKeyboardKey.delete.rawValue,count:(overlay.value as? String)?.count ?? 0));overlay.typeText("AUTHORED RECOVERED OVERLAY")
     XCTAssertEqual(overlay.value as? String,"AUTHORED RECOVERED OVERLAY")
     let saved=app.staticTexts.matching(NSPredicate(format:"label CONTAINS[c] %@","Local draft saved on this iPhone")).firstMatch
     revealEditor(saved);XCTAssertTrue(saved.waitForExistence(timeout:20));evidence("15 Local editor draft before process restart")
     app.terminate();app.launch();tap("Menu");tap("Creator projects");tap("project-16000000-0000-4000-8000-000000000016")
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format:"label CONTAINS[c] %@","Recovered unsaved local edits")).firstMatch.waitForExistence(timeout:20))
-    revealEditor(app.textViews["manual-overlay"])
+    tap("Captions & text"); revealEditor(app.textViews["manual-overlay"])
     XCTAssertEqual(app.textViews["manual-overlay"].value as? String,"AUTHORED RECOVERED OVERLAY")
     evidence("16 Native editor restores unsaved text without replacing recordings")
     revealEditor(app.buttons["Use full selected take"]);tap("Use full selected take")
@@ -213,7 +214,7 @@ final class CreatorJourneyTests: XCTestCase {
 
   func test07WebCampaignToNativeTemplateAndStudio() {
     signIn();tap("Menu");tap("Campaigns & ideas")
-    XCTAssertTrue(app.buttons["Connect Gmail · unavailable"].waitForExistence(timeout:20));XCTAssertFalse(app.buttons["Connect Gmail · unavailable"].isEnabled)
+    tap("Gmail import"); XCTAssertTrue(app.buttons["Connect Gmail · unavailable"].waitForExistence(timeout:20));XCTAssertFalse(app.buttons["Connect Gmail · unavailable"].isEnabled)
     evidence("19 Native campaign intake with honest integration availability")
     let reload=app.buttons["Reload cloud workspace"];revealEditor(reload);tap("Reload cloud workspace")
     let campaign=app.buttons["Example Brand · A reusable cup"]

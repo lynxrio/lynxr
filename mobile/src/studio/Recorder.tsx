@@ -1,5 +1,5 @@
 import { analytics } from '../analytics';
-import { Text } from '../ui';
+import { Icon, Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +8,8 @@ import { face } from '../theme';
 import type { Shot } from './model';
 import { advanceScript, followTarget, spokenWords } from './follow';
 
-// Capture is a dark viewfinder; the surrounding Studio retains the November theme.
-const ink = '#14122b', white = '#fefdff', red = '#f34361';
+// Capture remains a full-screen native viewfinder; controls never enter the MP4.
+const ink = '#101012', white = '#fefdff', red = '#f34361';
 function Control({ label, children, onPress, disabled = false, selected = false }: {
   label: string; children: ReactNode; onPress: () => void; disabled?: boolean; selected?: boolean;
 }) {
@@ -113,26 +113,26 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
       }} />
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={s.header}>
-        <Control label="Back to shots" disabled={busy} onPress={close}><Text style={s.close}>×</Text></Control>
+        <Control label="Back to shots" disabled={busy} onPress={close}><Icon name="xmark" fallback="×" tint={white} size={22}/></Control>
         <View style={s.heading}>
           <Text numberOfLines={1} style={s.title}>{shot.label}</Text>
           <Text style={s.small}>{position} / {total} shots</Text>
         </View>
         <View style={s.badge} accessibilityLiveRegion="polite">
           {state === 'recording' && <View style={s.dot} />}
-          <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : '3 min'}</Text>
+          <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : ready ? 'Ready' : state === 'error' ? 'Unavailable' : '0:00'}</Text>
         </View>
       </View>
       {/* Stable status text is accessible and keeps the existing acceptance selectors. */}
       <Text accessibilityLiveRegion="polite" style={s.status}>{shot.label} · {state}</Text>
       <View style={s.middle} pointerEvents="box-none">
         <View style={s.promptColumn} pointerEvents="box-none">
-          {prompt && <View style={[s.prompt, { height: Math.min(330, height * 0.38) }]}>
+          {prompt && <View style={[s.prompt, { height: Math.min(260, height * 0.31) }]}>
             <View style={s.promptHeading}>
               <Text style={s.eyebrow}>Teleprompter</Text>
               {voiceState === 'listening' && <Text accessibilityLiveRegion="polite" style={s.listening}>{playing ? (matchedWords ? '● Following' : '● Listening') : '● Ready'}</Text>}
               <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
-                <Text style={s.play}>{playing ? 'Ⅱ' : '▷'}</Text>
+                <Icon name={playing?'pause.fill':'play.fill'} fallback={playing?'Ⅱ':'▷'} size={18} tint={white}/>
               </Control>
             </View>
             <View style={{flex:1}}>
@@ -155,14 +155,14 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
         <View style={s.rail}>
           <Control label={facing === 'front' ? 'Use rear camera' : 'Use front camera'} disabled={busy}
             onPress={() => { setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); }}>
-            <Text style={s.symbol}>↻</Text><Text style={s.railLabel}>Flip</Text>
+            <Icon name="arrow.triangle.2.circlepath.camera" fallback="↻" size={24} tint={white}/><Text style={s.railLabel}>Flip</Text>
           </Control>
           <Control label={prompt ? 'Hide prompter' : 'Show prompter'} selected={prompt}
             onPress={() => { setPrompt(!prompt); setPlaying(false); }}>
             <Text style={s.typeSymbol}>Aa</Text><Text style={s.railLabel}>Prompt</Text>
           </Control>
           <Control label="Prompter settings" selected={settings} onPress={() => setSettings(!settings)}>
-            <Text style={s.symbol}>≡</Text><Text style={s.railLabel}>Adjust</Text>
+            <Icon name="slider.horizontal.3" fallback="≡" size={23} tint={white}/><Text style={s.railLabel}>Adjust</Text>
           </Control>
         </View>
       </View>
@@ -193,7 +193,7 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
         {!busy && !!shot.visual && <Text numberOfLines={2} style={s.direction}>{shot.visual}</Text>}
         <View style={s.captureRow}>
           <Control label="Previous beat" disabled={busy || !previous} onPress={() => previous?.()}>
-            <Text style={s.symbol}>‹</Text><Text style={s.railLabel}>Previous</Text>
+            <Icon name="chevron.left" fallback="‹" size={22} tint={white}/><Text style={s.railLabel}>Previous</Text>
           </Control>
           <Pressable accessibilityRole="button" accessibilityLabel={recordLabel}
             accessibilityHint={recording ? 'Saves this take into your shot.' : 'Records this shot with microphone audio.'}
@@ -203,10 +203,10 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
             <View style={[s.recordCore, recording && s.stopCore]} />
           </Pressable>
           <Control label="Next beat" disabled={busy || !next} onPress={() => next?.()}>
-            <Text style={s.symbol}>›</Text><Text style={s.railLabel}>Next</Text>
+            <Icon name="chevron.right" fallback="›" size={22} tint={white}/><Text style={s.railLabel}>Next</Text>
           </Control>
         </View>
-        <Text style={s.captureLabel}>{recording ? 'Tap to stop' : countdown !== null ? 'Tap to cancel' : state === 'finishing' ? 'Saving take…' : 'Tap to record'}</Text>
+        <Text style={s.captureLabel}>{recording ? 'Tap to stop' : countdown !== null ? 'Tap to cancel' : state === 'finishing' ? 'Saving take…' : state === 'error' ? 'Camera unavailable' : 'Tap to record'}</Text>
         <Text style={s.footer}>Studio · {facing === 'front' ? 'Front preview mirrored' : 'Rear camera'}</Text>
       </View>
     </View>
@@ -216,18 +216,18 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: ink },
   overlay: { flex: 1, paddingHorizontal: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  control: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 18, paddingHorizontal: 8, paddingVertical: 4 },
+  control: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 4 },
   selected: { backgroundColor: 'rgba(254,253,255,0.16)' },
   dimmed: { opacity: 0.4 },
   close: { color: white, fontSize: 34, lineHeight: 38 },
   heading: { flex: 1 },
   title: { color: white, fontSize: 17, fontWeight: '700', textShadowColor: ink, textShadowRadius: 4 },
   small: { color: white, opacity: 0.8, fontSize: 12 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 20, backgroundColor: 'rgba(20,18,43,0.65)', padding: 10 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 20, backgroundColor: 'rgba(16,16,18,0.65)', padding: 10 },
   clock: { color: white, fontSize: 13, fontFamily: face.monoStrong },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: red },
   status: { color: white, fontSize: 11, marginLeft: 60, marginTop: 2, opacity: 0.8, textShadowColor: ink, textShadowRadius: 4 },
-  middle: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 20 },
+  middle: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 12 },
   promptColumn: { flex: 1 },
   prompt: { backgroundColor: 'rgba(0,0,0,0.28)', borderRadius: 8, padding: 12, gap: 8 },
   readingGuide: {position:'absolute',left:-6,width:3,height:28,backgroundColor:white,borderRadius:2},
@@ -237,15 +237,15 @@ const s = StyleSheet.create({
   listening: { color: '#8ef0c8', fontSize: 11, fontWeight: '700' },
   words: { color: white, fontWeight: '600', textShadowColor:'#000', textShadowRadius:3, textShadowOffset:{width:0,height:1} },
   hint: { color: white, opacity: 0.75, fontSize: 10, textAlign: 'center' },
-  rail: { gap: 12, backgroundColor: 'rgba(20,18,43,0.5)', borderRadius: 20, paddingVertical: 6 },
+  rail: { gap: 8, backgroundColor: 'rgba(16,16,18,0.45)', borderRadius: 14, paddingVertical: 6 },
   symbol: { color: white, fontSize: 31, lineHeight: 32 },
   typeSymbol: { color: white, fontSize: 21, fontWeight: '600', lineHeight: 32 },
   railLabel: { color: white, fontSize: 10 },
   bottom: { gap: 8, paddingBottom: 4 },
-  message: { color: white, fontSize: 13, lineHeight: 18, padding: 12, borderRadius: 14, backgroundColor: 'rgba(20,18,43,0.8)' },
-  settings: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: 'rgba(20,18,43,0.8)', borderRadius: 20, padding: 5 },
+  message: { color: white, fontSize: 13, lineHeight: 18, padding: 12, borderRadius: 14, backgroundColor: 'rgba(16,16,18,0.8)' },
+  settings: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: 'rgba(16,16,18,0.8)', borderRadius: 20, padding: 5 },
   label: { color: white, fontSize: 13, fontWeight: '600' },
-  direction: { color: white, fontSize: 13, lineHeight: 19, textAlign: 'center', backgroundColor: 'rgba(20,18,43,0.65)', borderRadius: 12, padding: 8 },
+  direction: { color: white, fontSize: 13, lineHeight: 19, textAlign: 'center', backgroundColor: 'rgba(16,16,18,0.65)', borderRadius: 12, padding: 8 },
   captureRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', minHeight: 92 },
   recordRing: { width: 86, height: 86, borderRadius: 43, borderColor: white, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
   recordCore: { width: 68, height: 68, borderRadius: 34, backgroundColor: red },

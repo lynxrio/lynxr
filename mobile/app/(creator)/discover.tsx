@@ -12,7 +12,7 @@ import {backendUrl,client} from '../../src/native-client';
 import {productApi} from '../../src/product-api';
 import type {CreatorRow} from '../../src/contracts';
 import {useLibrary} from '../../src/library';
-import {Back,Button,ErrorText,Field,LoadingCard,Screen,styles,Text} from '../../src/ui';
+import {Back,Button,Disclosure,ErrorText,Field,JourneySteps,LoadingCard,Screen,styles,Text} from '../../src/ui';
 
 const sha256=(text:string)=>digestStringAsync(CryptoDigestAlgorithm.SHA256,text);
 export default function Discover(){
@@ -69,14 +69,16 @@ function CampaignWorkspace({owner}:{owner:string}){
   return <Screen>
     <Back disabled={busy} onPress={()=>router.replace('/')}/>
     <Text accessibilityRole="header" style={styles.h1}>Campaigns & ideas</Text>
-    <Text style={styles.dim}>Review a brief, explore concepts, then use native Creator Studio.</Text>
+    <JourneySteps steps={['Brief','Review','Concepts']} current={campaign?2:analysis?1:0}/>
     <View style={styles.card}>
-      <Text style={styles.h2}>Import a brief</Text><Text style={styles.dim}>Paste only creative brief content. Remove credentials and codes. Raw text stays in this view until you leave or clear it. Cloud saves contain reviewed values and relevant quoted evidence.</Text>
+      <Text style={styles.h2}>Import a brief</Text><Text style={styles.dim}>Paste your creative brief. Remove credentials and codes. Only reviewed fields and quoted evidence are saved to your workspace.</Text>
+      <Disclosure label="Import options" detail="Paste an email or upload a text document">
       <Button secondary compact label="Manual email paste" disabled={busy||kind==='manual_email'} onPress={()=>{invalidate();setKind('manual_email');setName('Pasted email');}}/>
       <Button secondary compact label="Forwarded brief text" disabled={busy||kind==='forwarded_brief'} onPress={()=>{invalidate();setKind('forwarded_brief');setName('Forwarded brief');}}/>
       <Button secondary label="Upload text document" disabled={busy} onPress={()=>void perform(upload)}/>
       <Text style={styles.dim}>UTF-8 .txt, .md or .eml · up to 180 KB. PDF, Word and image parsing are unavailable; paste their extracted text.</Text>
-      <Field testID="campaign-brief-text" accessibilityLabel="Brief text" multiline maxLength={60000} value={text} editable={!busy} onChangeText={value=>{invalidate();setText(value);}} style={{minHeight:180}}/>
+      </Disclosure>
+      <Field placeholder="Brand, product, deliverables, deadlines…" testID="campaign-brief-text" accessibilityLabel="Brief text" multiline maxLength={60000} value={text} editable={!busy} onChangeText={value=>{invalidate();setText(value);}} style={{minHeight:160,textAlignVertical:'top'}}/>
       <Button label={busy?'Working…':'Analyze brief locally'} busy={busy} disabled={busy||!text.trim()} onPress={()=>void perform(async()=>{const result=await analyzeBrief({kind,name,text},sha256);if(current()){setAnalysis(result);setValues(initialValues(result));}})}/>
       <Button secondary label="Clear current form" disabled={busy} onPress={()=>{invalidate();setText('');setSelected(null);setError(null);}}/>
     </View>
@@ -119,8 +121,8 @@ function CampaignWorkspace({owner}:{owner:string}){
         })}/>
       </View>)}
     </>}
-    <View style={styles.card}><Text style={styles.h2}>Intelligence availability</Text><Text style={styles.dim}>No permitted live, narrative, music, visual or meme feed is configured. Authored concepts are not live trends or virality predictions.</Text><Button secondary label="Historical format examples" onPress={()=>router.push('/formats')}/></View>
-    <View style={styles.card}><Text style={styles.h2}>Gmail</Text><Text style={styles.dim}>Gmail import is unavailable in this build. Paste or upload a brief instead. Google sign-in does not grant mailbox access; no email has been read.</Text><Button secondary disabled label="Connect Gmail · unavailable" onPress={()=>{}}/></View>
+    <Disclosure label="Intelligence availability" detail="Live feeds are not configured"><View style={styles.card}><Text style={styles.h2}>Intelligence availability</Text><Text style={styles.dim}>No permitted live, narrative, music, visual or meme feed is configured. Authored concepts are not live trends or virality predictions.</Text><Button secondary label="Historical format examples" onPress={()=>router.push('/formats')}/></View></Disclosure>
+    <Disclosure label="Gmail import" detail="Unavailable · paste a brief instead"><View style={styles.card}><Text style={styles.h2}>Gmail</Text><Text style={styles.dim}>Gmail import is unavailable in this build. Paste or upload a brief instead. Google sign-in does not grant mailbox access; no email has been read.</Text><Button secondary disabled label="Connect Gmail · unavailable" onPress={()=>{}}/></View></Disclosure>
     <Text style={styles.dim}>Campaign template scripts appear in your owner library. They are authored templates, not AI output. Review and edit before recording.</Text>
   </Screen>;
 }

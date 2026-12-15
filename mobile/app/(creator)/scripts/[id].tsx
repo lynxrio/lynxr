@@ -14,7 +14,7 @@ import { client } from '../../../src/native-client';
 import { useLibrary } from '../../../src/library';
 import { brandDisplay, scriptDisplay } from '../../../src/script-display';
 import { videoUrl } from '../../../src/video-url';
-import { Back, Button, ErrorText, Screen, styles } from '../../../src/ui';
+import { Back, Button, Disclosure, ErrorText, Screen, styles } from '../../../src/ui';
 
 export default function ScriptDetail() {
   const { id, original } = useLocalSearchParams<{ id: string; original?: string }>();
@@ -42,13 +42,13 @@ export default function ScriptDetail() {
     <ErrorText message={error || actionError} />
     {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
-      {campaign&&<View style={styles.card}><Text style={styles.h2}>Campaign brief snapshot</Text><Text style={styles.dim}>{campaign.notice}</Text><Text selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View>}
-      {(source || job.brandName || job.format?.name) && <View style={styles.card}>
+      {campaign&&<Disclosure label="Campaign brief snapshot" detail={campaign.notice}><View style={styles.spread}><Text selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View></Disclosure>}
+      {(source || job.brandName || job.format?.name) && <Disclosure label="Source & brand" detail={job.brandName ? brandDisplay({id:job.brandId||'',name:job.brandName}) : 'Original reference'}><View style={styles.spread}>
         {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
         {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}
         {source && <Text selectable style={styles.dim}>{source}</Text>}
         {sourceUrl && <Button secondary label="Open original video" onPress={() => { void Linking.openURL(sourceUrl!).catch(() => setActionError('Couldn’t open this source.')); }} />}
-      </View>}
+      </View></Disclosure>}
       {(job.status !== 'done' || sections.length === 0) && <View style={styles.card} accessibilityLiveRegion="polite">
         <Text style={styles.kicker}>{statusLabel(job)}</Text>
         {job.status === 'queued' && <Text style={styles.body}>Waiting for the worker. Check your library later.</Text>}
@@ -62,14 +62,16 @@ export default function ScriptDetail() {
         }} />}
         {job.status === 'done' && sections.length === 0 && <Text style={styles.dim}>There is no script text available for this video.</Text>}
       </View>}
+      <View style={styles.bar}>
       {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
         void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
       }} />}
       {job.status === 'done' && job.brandId && job.adaptation && job.mobile !== true && !editing && <Button secondary label="Edit cloud script" onPress={()=>setEditing(true)}/>}
+      </View>
       {editing && <CloudScriptEditor key={session.user.id+job.id} owner={session.user.id} id={job.id} onSaved={refresh} onClose={()=>setEditing(false)}/>}
-      {job.status === 'done' && <Text style={styles.dim}>Creator Studio edits stay with your local recording project. Cloud edits are saved separately to your web library.</Text>}
-      {sections.map(({ title, lines }) => <View key={title} style={styles.card}>
-        <Text accessibilityRole="header" style={styles.h2}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
+      {job.status === 'done' && <Text style={styles.dim}>Studio edits stay on this iPhone. Cloud edits update your web library.</Text>}
+      {sections.map(({ title, lines }) => <View key={title} style={{gap:10,paddingVertical:12,borderBottomWidth:1,borderBottomColor:'#ffffff14'}}>
+        <Text accessibilityRole="header" style={[styles.kicker,{fontSize:15}]}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
         {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}
       </View>)}
       {job.mobile === true && job.status === 'done' && <Pressable accessibilityRole="button" accessibilityLabel="Report an unsafe or inappropriate script" style={{ minHeight: 44, justifyContent: 'center' }} onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])}><Text style={styles.dim}>Report this script</Text></Pressable>}

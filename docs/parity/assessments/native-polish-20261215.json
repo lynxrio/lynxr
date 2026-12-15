@@ -1,0 +1,64 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "Polish the existing native creator journey for launch with compact shared controls, readable script hierarchy, footage progress, native previews, focused trim and optional text settings.",
+  "mobileImpact": "Native-only presentation changes consume the existing shared palette and owner-scoped media/auth/cloud contracts. New layout constants, list rows, disclosures, progress and stage scroll resets preserve mounted form drafts. Existing clips and export behavior remain native; captions stay explicitly off per export. No shared data schema, AVFoundation pipeline, backend contract, deployed web, entitlement or account identity is changed.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Draft PR review and physical acceptance of build 16 remain required. Build 15 source/tag and development archive are retained. Simulator fixture screenshots and tests do not prove physical camera/audio, provider generation or App Store approval. No phone installation, production deployment, merge or submission is authorized by this assessment.",
+  "features": [
+    "native.design",
+    "scripts",
+    "campaigns",
+    "studio.capture",
+    "studio.edit",
+    "studio.export",
+    "settings",
+    "release"
+  ],
+  "files": {
+    "mobile/app.json": {
+      "sha256": "636ad01db3b7e665f7108856fd7598febc0440145f0c65d9f7b10ccb7cfbc1c7"
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "254eb3abc57df8c155cfac4b1f68e68e89ae30bbe2b3ea74585b61a6ed6c075a"
+    },
+    "mobile/app/(creator)/discover.tsx": {
+      "sha256": "8eedc3355a9cbfce19d3ee0dc77ea87b83076445d2b04104b488df5d0bc98fba"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "6c5078750f50cd23cda86b9568c6361bec7f7ff8ffa7554bf8152a0cffd9afea"
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "4c3a1388891aa84acb01b9306eebe112b71c49b36baae1e6c24a7ef26c5ce84c"
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "36d4804fae15c8338fd44fa4adef4c83414c573e9ec488292c70bd5432a16e7b"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "570a5580824f73bb23bf03f01b78259bd31b7a077789699a7cb1aece979d5465"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "d849a2a82805b07fa7f99980cc4c3308272763bd4f8b44b3d5b3a4f09e8e764d"
+    },
+    "mobile/src/PublishSheet.tsx": {
+      "sha256": "85aeb510f5f845c4ba020a9d6204cd1c83cca36f095d208bb384aa62c137a6e6"
+    },
+    "mobile/src/studio/Preview.tsx": {
+      "sha256": "a9e907d4c75efb621e1b5289b87f8c6ef32ebf63eb40077f474fe0a210e54279"
+    },
+    "mobile/src/studio/Recorder.tsx": {
+      "sha256": "16dd424d30da8473ee106a1c091ef1970ee87b6065dcc578cecb58d3ab6cec01"
+    },
+    "mobile/src/studio/SpeechEditor.tsx": {
+      "sha256": "2aa0eff3ffe329f108c9ae1c208225ab39bc2a944121d698e8f089d6702991f6"
+    },
+    "mobile/src/theme.ts": {
+      "sha256": "f50ced1ff4850ca6b6acbed6d151242d10463456195f21d456904e444d2c404e"
+    },
+    "mobile/src/ui.tsx": {
+      "sha256": "3307b7d899f8b964fae929174cfd4a96c9cde68e020de52f0e7082cbd7b5b3c5"
+    },
+    "mobile/src/studio/TakeCover.tsx": {
+      "sha256": "0dc77ee0fdc1ca53f71ae6697f16949bb648755e9749cef407fdb26afbefb63c"
+    }
+  }
+}

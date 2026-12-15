@@ -3,7 +3,7 @@ import {templateContext} from '../../../../shared/campaign';
 import { analytics } from '../../../src/analytics';
 import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Platform, Pressable, Switch, View } from 'react-native';
+import { Alert, AppState, Platform, Pressable, ScrollView, Switch, useWindowDimensions, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { PublishSheet } from '../../../src/PublishSheet';
 import * as DocumentPicker from 'expo-document-picker';
@@ -18,13 +18,14 @@ import * as Clipboard from 'expo-clipboard';
 import type { Project, Shot } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
 import { Recorder } from '../../../src/studio/Recorder';
-import { Preview } from '../../../src/studio/Preview';
+import { LocalPreview, Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
-import { Back, Button, color, ErrorText, LoadingCard, Screen, styles } from '../../../src/ui';
+import { Back, Button, color, Disclosure, ErrorText, Icon, LoadingCard, ToggleRow, Screen, styles } from '../../../src/ui';
 
 export default function Studio() {
   const { project: id } = useLocalSearchParams<{ project: string }>();
   const owner = useSession()!.user.id;
+  const {height: screenHeight} = useWindowDimensions();
   const api = useMemo(() => studioService(owner), [owner]);
   const router = useRouter();
   const [p, setProject] = useState<Project | null>(null);
@@ -44,6 +45,7 @@ export default function Studio() {
   const alive = useRef(true);
   const [camera, setCamera] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [playbackRequest, setPlaybackRequest] = useState(0);
   const [publishing, setPublishing] = useState<string | null>(null);
   const [free, setFree] = useState<number | null>(null);
   const [portraitPreview,setPortraitPreview]=useState(false);
@@ -70,6 +72,8 @@ export default function Studio() {
   const timeline=useMemo(()=>p?clipTimeline(p):null,[p]);
   const shot = p?.shots[index];
   const take = p && shot ? selected(p, shot) : undefined;
+  const latestExport=p?.exports.filter(e=>e.status==='done').at(-1);
+  const previewExport=p?.exports.find(e=>preview?.endsWith('/'+e.file));
   const previewTake=p?.takes.find(t=>preview?.endsWith('/'+t.file));
   const previewSelected=!!previewTake&&previewTake.id===shot?.selectedTakeId;
   const load = useCallback(async () => {
@@ -227,12 +231,13 @@ export default function Studio() {
       />
     </>);
   return (
-    <Screen footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
+    <Screen scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
       <Text accessibilityLiveRegion="polite" style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>{p.shots.filter(s => selected(p, s)).length} of {p.shots.length} shots ready · originals retained</Text>
       {mode === 'shots' && p.shots.every(s => selected(p, s)) && <Button label="Continue to edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })} />}
+      {mode==='export'&&latestExport&&<Button label="Share finished video" disabled={busy} onPress={()=>{setPreview(null);setPublishing(latestExport.id);}}/>}
       {mode === 'edit' && <Button label="Review export" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })} />}
-      <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
-        disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />
+      {mode==='shots' && <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
+        disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />}
     </View> : undefined}>
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => setPublishing(null)} />}
       <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'default' }} />
@@ -247,8 +252,7 @@ export default function Studio() {
           });
         }}
       />
-      <Text style={styles.kicker}>Creator Studio</Text>
-      <Text style={styles.h1}>{p ? scriptDisplay(p.script.snapshot, p.script.title).title : 'Opening your project…'}</Text>
+      <Text accessibilityRole="header" style={[styles.h1,{fontSize:22,lineHeight:28}]}>{p ? scriptDisplay(p.script.snapshot, p.script.title).title : 'Opening your project…'}</Text>
       <ErrorText message={error} />
       {!p&&!error&&<LoadingCard label="Preparing your recording project…"/>}
       {p && (
@@ -286,6 +290,8 @@ export default function Studio() {
               ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.onFill : color.dim }}>{m === 'shots' ? 'shots' : m === 'edit' ? 'edit clips' : 'export'}</Text></Pressable>
             ))}
           </View>
+          {mode==='edit'&&take&&!preview&&<LocalPreview key={owner+id+take.id} owner={owner} project={id} file={take.file} start={shot?.trimStart} end={shot?.trimEnd??take.duration??undefined} height={Math.min(280,screenHeight*0.33)}/>}
+          {mode==='export'&&latestExport&&!publishing&&<LocalPreview key={owner+id+(previewExport?.id??latestExport.id)} owner={owner} project={id} file={previewExport?.file??latestExport.file} height={Math.min(300,screenHeight*0.35)}/>}
           {mode !== 'export' && shot && (
             <>
               <View style={styles.bar}>
@@ -319,10 +325,16 @@ export default function Studio() {
               </View>}
               {retainedDrafts.length>0&&<View style={styles.card}><Text style={styles.h2}>Retained edits · {retainedDrafts.length}</Text><Text style={styles.dim}>These edits were kept separately and have not been applied.</Text>
                 {retainedDrafts.map((entry,i)=><Button key={entry.id} secondary label={`Copy retained draft ${i+1}`} onPress={()=>void Clipboard.setStringAsync(JSON.stringify(entry.fields,null,2)).catch(()=>setError('Couldn’t copy these retained edits. The original remains on this iPhone.'))}/>)}</View>}
-              {mode==='edit'&&<View style={styles.card}><Text style={styles.h2}>Clip overview</Text>
-                <Text style={styles.dim}>{timeline!.total===null?'Some clips still need a playable take':`${timeline!.total!.toFixed(2)}s assembled`}</Text>
-                {timeline!.clips.map((clip,i)=><Button key={clip.id} secondary compact label={`${i===index?'✓ ':''}Clip ${i+1}: ${clip.label} · ${clip.duration===null?'take required':clip.duration.toFixed(2)+'s'}`}
-                  disabled={busy||i===index} onPress={()=>void perform(async()=>{await saveDraft();setIndex(i);setPreview(null);})}/>)}</View>}
+              {mode==='edit'&&<View style={{gap:10}}><View style={styles.bar}><Text style={styles.kicker}>Clip overview</Text><Text style={styles.mono}>{timeline!.total===null?'Take required':`${timeline!.total!.toFixed(2)}s assembled`}</Text></View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingBottom:4}}>
+                  {timeline!.clips.map((clip,i)=>{const media=selected(p,p.shots[i]!);return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={`${i===index?'✓ ':''}Clip ${i+1}: ${clip.label} · ${clip.duration===null?'take required':clip.duration.toFixed(2)+'s'}`} accessibilityState={{selected:i===index,disabled:busy||i===index}} disabled={busy||i===index}
+                    onPress={()=>void perform(async()=>{await saveDraft();setIndex(i);setPreview(null);})}
+                    style={{width:112,minHeight:80,padding:12,gap:6,borderRadius:12,borderWidth:1,borderColor:i===index?'#ff9f2e':color.edge,backgroundColor:color.panel}}>
+                    <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={styles.mono}>{String(i+1).padStart(2,'0')}</Text><Icon name={media?.kind==='camera'?'video':media?'film':'plus'} fallback="▷" size={16} tint={color.dim}/></View>
+                    <Text numberOfLines={1} style={{fontSize:14,fontWeight:'600'}}>{clip.label}</Text><Text style={styles.pillText}>{clip.duration===null?'Pending':`${clip.duration.toFixed(2)}s · ${media?.kind==='imported'?'Imported':media?.kind==='synthetic_fixture'?'Example':'Recorded'}`}</Text>
+                  </Pressable>;})}
+                </ScrollView>
+              </View>}
               <Text style={styles.h2}>{shot.label}</Text>
               <Text style={styles.mono}>
                 Script timing ·{' '}
@@ -342,6 +354,8 @@ export default function Studio() {
                     onChangeText={(v) => updateDraft({ spoken: v })}
                     placeholder="Add your spoken words"
                   />
+                  <Disclosure label="Filming notes & timing" detail={draft.visual || 'Optional directions for this shot'}>
+                  <View style={styles.spread}>
                   <Text style={styles.kicker}>Filming notes</Text>
                   <TextInput
                     editable={!busy&&!draftIssue}
@@ -370,6 +384,7 @@ export default function Studio() {
                     onChangeText={(v) => updateDraft({ target: v })}
                     placeholder="Target length in seconds (optional)"
                   />
+                  </View></Disclosure>
                   {__DEV__ && process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && (
                     <Button
                       secondary
@@ -415,30 +430,22 @@ export default function Studio() {
               ) : (
                 <View style={styles.card}>
                   <Text style={styles.dim}>
-                    Trim the selected take in seconds. Output is center-cropped
-                    to 9:16. Choose source or 9:16 framing; exported playback
-                    reflects trims and order.
+                    Trim your clip. Final output is cropped to 9:16.
                   </Text>
-                  <Text style={styles.kicker}>Quick trim · 0.25 second steps</Text>
-                  <View style={styles.bar}><Button compact secondary label="Start earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',-0.25)}/><Button compact secondary label="Start later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',0.25)}/></View>
-                  <View style={styles.bar}><Button compact secondary label="End earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',-0.25)}/><Button compact secondary label="End later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',0.25)}/></View>
+                  <View style={{flexDirection:'row',gap:12}}>
+                    <View style={{flex:1,gap:8}}><Text style={styles.kicker}>Start · seconds</Text>
+                      <TextInput editable={!busy&&!draftIssue} accessibilityLabel="Trim start seconds" style={[styles.input,styles.mono,{fontSize:16}]} keyboardType="decimal-pad" value={draft.start} onChangeText={v=>updateDraft({start:v})}/>
+                      <View style={{flexDirection:'row',gap:8}}><Button compact secondary label="−" accessibilityLabel="Start earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',-0.25)}/><Button compact secondary label="+" accessibilityLabel="Start later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('start',0.25)}/></View>
+                    </View>
+                    <View style={{flex:1,gap:8}}><Text style={styles.kicker}>End · seconds</Text>
+                      <TextInput editable={!busy&&!draftIssue} accessibilityLabel="Trim end seconds" style={[styles.input,styles.mono,{fontSize:16}]} keyboardType="decimal-pad" value={draft.end} onChangeText={v=>updateDraft({end:v})}/>
+                      <View style={{flexDirection:'row',gap:8}}><Button compact secondary label="−" accessibilityLabel="End earlier −0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',-0.25)}/><Button compact secondary label="+" accessibilityLabel="End later +0.25s" disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim('end',0.25)}/></View>
+                    </View>
+                  </View>
+                  <Text style={styles.dim}>Adjust in 0.25-second steps.</Text>
                   <Button compact secondary label="Use full selected take" disabled={busy||!take?.duration||!!draftIssue} onPress={()=>updateDraft({start:'0',end:String(take!.duration)})}/>
-                  <TextInput
-                    editable={!busy&&!draftIssue}
-                    accessibilityLabel="Trim start seconds"
-                    style={[styles.input, styles.mono]}
-                    keyboardType="decimal-pad"
-                    value={draft.start}
-                    onChangeText={(v) => updateDraft({ start: v })}
-                  />
-                  <TextInput
-                    editable={!busy&&!draftIssue}
-                    accessibilityLabel="Trim end seconds"
-                    style={[styles.input, styles.mono]}
-                    keyboardType="decimal-pad"
-                    value={draft.end}
-                    onChangeText={(v) => updateDraft({ end: v })}
-                  />
+                  <Disclosure label="Captions & text" detail="Optional · export stays clean unless you include text">
+                  <View style={styles.spread}>
                   <SpeechEditor draft={draft} disabled={busy||!!draftIssue} available={!!take&&take.state==='ready'} latest={take?.speech?.cues} update={updateDraft} transcribe={()=>void perform(async()=>{
                     const saved=await saveDraft(),chosen=saved.shots.find(s=>s.id===shot.id)?.selectedTakeId;
                     if(!chosen)throw Error('Select a playable take first.');
@@ -468,9 +475,11 @@ export default function Studio() {
                   <Text style={styles.kicker}>Manual top text overlay · rendered in MP4</Text>
                   <TextInput editable={!busy&&!draftIssue} testID="manual-overlay" accessibilityLabel="Manual top text overlay" multiline style={styles.input} value={draft.overlayText} onChangeText={overlayText=>updateDraft({overlayText})} placeholder="Optional top text, up to 140 characters"/>
                   <Text style={styles.dim}>Manual captions and top text span the trimmed clip. Enabled speech captions replace the manual caption using reviewed timing. Filming directions remain notes.</Text>
+                  </View></Disclosure>
                   <View style={styles.bar}>
                     <Button
                       secondary
+                      compact
                       label="Move clip earlier"
                       disabled={busy || index === 0}
                       onPress={() =>
@@ -483,6 +492,7 @@ export default function Studio() {
                     />
                     <Button
                       secondary
+                      compact
                       label="Move clip later"
                       disabled={busy || index === p.shots.length - 1}
                       onPress={() =>
@@ -506,7 +516,9 @@ export default function Studio() {
                   })
                 }
               />
-              <Text style={styles.dim}>Drafts are saved locally while editing. Save shot edits applies them to this project. Switching shots or stages also applies valid edits.</Text>
+              <Text style={styles.dim}>Drafts save on this iPhone. Save or switch clips to apply valid edits.</Text>
+              <Disclosure label={`Takes · ${p.takes.filter(t=>t.shotId===shot.id).length}`} detail={take ? 'Selected take retained · preview or change takes' : 'Record or import footage for this shot'} initialOpen={mode==='shots'}>
+              <View style={styles.spread}>
               <Text style={styles.h2}>
                 Takes · {p.takes.filter((t) => t.shotId === shot.id).length}
               </Text>
@@ -612,6 +624,7 @@ export default function Studio() {
                     )}
                   </View>
                 ))}
+              </View></Disclosure>
               {preview && <>
                 <View style={styles.bar}><Button compact secondary label="Source framing" disabled={!portraitPreview} onPress={()=>setPortraitPreview(false)}/><Button compact secondary label="9:16 center crop" disabled={portraitPreview} onPress={()=>setPortraitPreview(true)}/></View>
                 <Text style={styles.dim}>Framing preview only. The selected take uses its saved trim; other takes play in full. Manual captions and overlays appear in finished MP4 playback.</Text>
@@ -621,17 +634,13 @@ export default function Studio() {
           )}
           {mode === 'export' && (
             <>
-              <Text style={styles.h2}>Assemble MP4</Text>
+              <Text style={styles.h2}>Your finished video</Text>
+              <Text style={styles.kicker}>MP4 · 1080 × 1920 · 9:16</Text>
               <Text style={styles.dim}>
-                The teleprompter is for your eyes only. Export is clean by default.
-                Include saved captions and text overlays only when you choose below.
-                Trims and reviewed pause removal still apply. Previous exports are retained.
+                Clean by default. Your trims and reviewed pause cuts are included. Previous exports stay on this iPhone.
               </Text>
-              <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
-                <Switch accessibilityLabel="Include captions and text overlays" disabled={busy} value={includeExportText} onValueChange={setIncludeExportText}/>
-                <Text style={[styles.body,{flex:1}]}>Include captions and text overlays</Text>
-              </View>
-              <Text style={styles.dim}>{includeExportText ? 'Saved text will be burned into this MP4. Review it in Edit clips first.' : 'Export without text. Your saved captions and overlays are kept.'}</Text>
+              <ToggleRow label="Include captions and text overlays" disabled={busy} value={includeExportText} onValueChange={setIncludeExportText}
+                detail={includeExportText?'Saved text is included. Review it in Edit clips first.':'Off · your saved text edits are kept.'}/>
               {p.shots.map((s, i) => (
                 <Text key={s.id} style={styles.body}>
                   {i + 1}. {s.label} ·{' '}
@@ -665,6 +674,8 @@ export default function Studio() {
                   onPress={() => void api.cancel()}
                 />
               )}
+              <Disclosure label="Saved exports" detail={`${p.exports.filter(e=>e.status==='done').length} finished · previous versions retained`} initialOpen>
+              <View style={styles.spread}>
               {[...p.exports].reverse().map((e) => (
                 <View key={e.id} style={styles.card}>
                   <Text style={styles.body}>
@@ -680,9 +691,10 @@ export default function Studio() {
                         label="Play finished MP4"
                         disabled={busy}
                         onPress={() =>
-                          void perform(async () =>
-                            setPreview(await api.uri(id, e.file)),
-                          )
+                          void perform(async () => {
+                            setPreview(await api.uri(id, e.file));
+                            setPlaybackRequest(n => n + 1);
+                          })
                         }
                       />
                       <Button label="Share finished video" disabled={busy}
@@ -691,7 +703,8 @@ export default function Studio() {
                   )}
                 </View>
               ))}
-              {preview && <Preview key={preview} uri={preview} />}
+              </View></Disclosure>
+              {preview && !previewExport && <Preview key={preview} uri={preview} />}
             </>
           )}
           <Button

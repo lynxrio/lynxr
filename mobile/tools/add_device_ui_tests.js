@@ -8,6 +8,7 @@ const existing = Object.values(p.pbxNativeTargetSection()).some(t => t && typeof
 const folder = path.join(base, 'ios', name); fs.mkdirSync(folder, {recursive:true});
 fs.copyFileSync(path.join(base, 'native-tests/physical/DeviceStudioTests.swift'), path.join(folder, 'DeviceStudioTests.swift'));
 fs.appendFileSync(path.join(folder, 'DeviceStudioTests.swift'), '\n' + fs.readFileSync(path.join(base, 'native-tests/physical/CreatorJourneyTests.swift'), 'utf8'));
+fs.appendFileSync(path.join(folder, 'DeviceStudioTests.swift'), '\n' + fs.readFileSync(path.join(base, 'native-tests/physical/PolishJourneyTests.swift'), 'utf8'));
 if (!existing) {
   const t = p.addTarget(name, 'unit_test_bundle', name, 'io.lynxr.mobile.dev.mission012.acceptance');
   t.pbxNativeTarget.productType = '"com.apple.product-type.bundle.ui-testing"';

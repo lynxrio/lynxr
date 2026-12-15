@@ -7,7 +7,7 @@ import type { Project } from './studio/model';
 import { studioService } from './studio/service';
 import { Preview } from './studio/Preview';
 import { destinations, exportEligibility, outcomeText, publishingGate, type Destination, type HandoffResult } from './publishing';
-import { Button, color, ErrorText, Field, Icon, LoadingCard, Screen, styles, Text, useReducedMotion } from './ui';
+import { Button, color, Disclosure, ErrorText, Field, Icon, LoadingCard, Screen, styles, Text, useReducedMotion } from './ui';
 
 export function PublishSheet({ project, exportID, owner, close }: {
   project: Project; exportID: string; owner: string; close: () => void;
@@ -97,7 +97,9 @@ export function PublishSheet({ project, exportID, owner, close }: {
         {destination === 'tiktok' && <Text style={styles.dim}>Finish editing and choose privacy in TikTok. Sharing does not confirm a public post or an API draft upload.</Text>}
         {destination === 'instagram' && <Text style={styles.dim}>Choose Reel inside Instagram. Lynxr does not send to Stories or confirm publication.</Text>}
       </View>
+      <Disclosure label="Direct publishing unavailable" detail="Use iOS sharing or save your video instead">
       {socialAvailability(destination).map(item=><Button key={item.label} secondary disabled label={item.label+' · unavailable'} onPress={()=>{}}/>)}
+      </Disclosure>
       <ErrorText message={error} />
       {outcome && <Text accessibilityLiveRegion="polite" style={styles.body}>{outcomeText[outcome]}</Text>}
       <Button secondary label={saved ? 'Saved to Photos' : 'Save video to Photos'} disabled={busy || !uri || saved} onPress={() => void perform(async () => {
