@@ -344,6 +344,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/hook-sounds-good-reads-flat/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/hook-that-starts-mid-action/</loc>
     <lastmod>2026-11-27</lastmod>
     <priority>0.6</priority>
@@ -371,6 +376,11 @@
   <url>
     <loc>https://lynxr.io/blog/light-ugc-at-home/</loc>
     <lastmod>2026-10-24</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/list-style-ugc-video/</loc>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -839,6 +849,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/what-to-leave-out-of-ugc-script/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/what-to-put-in-a-ugc-portfolio/</loc>
     <lastmod>2026-10-15</lastmod>
     <priority>0.6</priority>
@@ -895,7 +910,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-formats/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -905,7 +920,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-hooks/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -915,7 +930,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-scripts/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.6</priority>
   </url>
   <!-- END UGC AGENT -->

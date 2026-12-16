@@ -1,0 +1,270 @@
+{
+  "question_id": "a087",
+  "slug": "what-to-leave-out-of-ugc-script",
+  "theme": "ugc-scripts",
+  "title": "What should you leave out of a UGC script on purpose?",
+  "description": "What to leave out of a UGC script on purpose: feature lists, repeated points, lines the camera already shows and claims you cannot film, with a worked example.",
+  "short_answer": "Leave out of a UGC script anything the viewer cannot see, has already heard, or would only hear in an advert. That means feature lists, the same point said twice, lines that narrate what the camera shows, claims you cannot film, and a second ask. Decide this before you draft, and the script starts short instead of being cut down later.",
+  "sections": [
+    {
+      "heading": "What belongs on your leave-out list before you write a line?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Five kinds of line belong on the list: features, repeats, narration, unfilmable claims and extra asks.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Cutting a finished draft hurts, because every line already sounds like it belongs. Deciding what never goes in is easier, so write the list on the same page as your notes from the [brief](/glossary/#brief) before you start the [script](/glossary/#script).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Feature lists. Pick the one or two features you can show in use and drop the rest from the spoken lines.",
+            "Repeats. If the hook already names the problem, the setup does not name it again.",
+            "Narration. If the camera shows you folding something, you do not also say that you are folding it.",
+            "Claims you cannot film. If nothing on screen backs a line up, the line stays out or goes back to the brand.",
+            "A second ask. One call to action at the end, and nothing that asks the viewer to do something earlier."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Greetings and introductions belong on the list too. Opening with your name delays the [hook](/glossary/#hook), and the viewer has no reason yet to care who you are.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you decide which brief points to leave out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep the points the brief marks as required, and leave out the ones that are background for you rather than lines for the viewer.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A brief can carry more than one video can hold: materials, sizes, the founder's story, every colour. Mark each point as fixed or optional, as shown in [how to turn a brand brief into a script](/blog/brief-to-script/). The fixed points go in. The optional ones go in only if you can show them. If two required points fight for the same few seconds, [how to fit the brand's key points into a short UGC script](/blog/fit-key-points-into-ugc-script/) covers merging them, and if you are unsure whether a point is required, ask the brand before you drop it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What the brief gives you",
+            "Leave out of the script",
+            "Keep instead"
+          ],
+          "table_rows": [
+            [
+              "A paragraph on materials",
+              "The full list of materials",
+              "One shot of the material doing its job, such as fabric folding flat"
+            ],
+            [
+              "Every colour it comes in",
+              "Naming each colour",
+              "The one you have, on screen"
+            ],
+            [
+              "The brand's origin story",
+              "The story itself",
+              "Nothing, unless the brief marks it as required"
+            ],
+            [
+              "Several benefits",
+              "The benefits you cannot film",
+              "The one benefit your day actually shows"
+            ],
+            [
+              "A discount and a link",
+              "Mentioning the offer in the middle",
+              "The offer once, in the close, if the brief asks for it"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Why leave out lines that describe what the camera shows?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Because a line that repeats the picture spends seconds telling the viewer something they already know.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a [two-column script](/blog/two-column-script/), read the say column against the do column line by line. Where the words describe the action, cut the words and keep the action. Use the freed space for what the picture cannot carry: why you did it, what you were annoyed by, what surprised you. Now I'm opening the lid can go; I kept losing the lid to the old one cannot, because no shot shows that.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you do with a claim you cannot show?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Leave it out of your own words, and if the brief requires it, use the brand's exact wording instead of improving it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A line such as lasts for years or works for everyone asks the viewer to trust something the video never shows, and you cannot film it either. Replace it with what you noticed: it folded flat, it fit behind the door. If the brief insists on a claim you have not seen for yourself, send the brand a short question about how it wants that line said, and keep a copy of the reply with the job.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a script look like with those lines left out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It is a hook, a few filmed moments and one ask, with every spoken line adding something the picture cannot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "This one leaves out the materials, the colours, the size options and any claim about how long it lasts. Each [beat](/glossary/#beat) says only what the shot cannot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a collapsible laundry basket",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "My laundry basket has the best spot in the bedroom, and it's empty half the week.",
+              "do": "Wide shot of a small bedroom with a bulky empty basket in front of the wardrobe door."
+            },
+            {
+              "part": "setup",
+              "say": "I can't open that door all the way while it's there.",
+              "do": "Creator tugs the wardrobe door, which bumps the basket and stops."
+            },
+            {
+              "part": "beat 1",
+              "say": "This one goes flat when there's nothing in it.",
+              "do": "Hands press the collapsible basket down until it sits flat."
+            },
+            {
+              "part": "beat 2",
+              "say": "So it lives here now.",
+              "do": "Flat basket slid into the gap behind the door, door swung fully open."
+            },
+            {
+              "part": "beat 3",
+              "say": "Wash day, it pops back up and the handles still take a full load.",
+              "do": "Basket pulled open, filled with towels, carried out by its handles."
+            },
+            {
+              "part": "close",
+              "say": "It's linked below if your basket is in the way too.",
+              "do": "Creator closes the wardrobe door with the empty space in front of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "How do you keep track of what you left out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep a short note of every brief point you left out and why, and send it with the script.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A brand that reads its own list and cannot find half the points may think you skipped the brief. A note such as left out the colour range because only one colour is on screen shows the choice was deliberate and lets the brand put a point back before you film. If a point comes back after filming, the methods in [how to cut a UGC script that runs too long](/blog/cut-a-ugc-script-that-runs-long/) help you make room for it without losing the hook.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-16",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "My laundry basket has the best spot in the bedroom, and it's empty half the week."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

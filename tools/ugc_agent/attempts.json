@@ -547,9 +547,9 @@
     "published": "2026-12-07"
   },
   "a078": {
-    "fails": 3,
-    "last_fail": "2026-12-14",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html, e.g. 'lynxr questions filming and editing how do you film a ugc video' (breadcrumb + question title; not fixable in the "
+    "fails": 4,
+    "last_fail": "2026-12-16",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html (breadcrumb plus question title 'how do you film a ugc video')"
   },
   "a081": {
     "fails": 0,
@@ -648,5 +648,17 @@
   "a086": {
     "fails": 0,
     "published": "2026-12-15"
+  },
+  "a085": {
+    "fails": 0,
+    "published": "2026-12-16"
+  },
+  "a087": {
+    "fails": 0,
+    "published": "2026-12-16"
+  },
+  "a089": {
+    "fails": 0,
+    "published": "2026-12-16"
   }
 }

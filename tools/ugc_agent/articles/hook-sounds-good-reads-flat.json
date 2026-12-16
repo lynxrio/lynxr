@@ -1,0 +1,255 @@
+{
+  "question_id": "a089",
+  "slug": "hook-sounds-good-reads-flat",
+  "theme": "ugc-hooks",
+  "title": "Why does a hook that works out loud fall flat on screen?",
+  "description": "Why a UGC hook falls flat on screen when it sounded good read aloud, how to test the first frame against the line, and how to fix the shot instead of the words.",
+  "short_answer": "A hook falls flat on screen when the first frame does not show what the words are about, so the line has to work alone. Read aloud, you picture the scene for yourself; the viewer only gets what the camera shows. Pause on your opening frame, check that it matches the line, and fix the shot before you rewrite the words.",
+  "sections": [
+    {
+      "heading": "Why does a hook sound better read aloud than on screen?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Reading a hook aloud, you fill in the picture from memory, and the viewer has no memory of your kitchen or your morning.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you say the tap in my bathroom sprays everywhere, you see the tap, the wet mirror, the towel on the floor. A viewer who scrolls in sees whatever is in your first frame. If that frame is your face against a plain wall, the line has to carry the whole scene with words alone, and a [hook](/glossary/#hook) that leans on a picture nobody can see sounds thin.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Writing the words is covered in [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/). Here the job comes after the words are done: making sure the opening shot gives the line something to stand on.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you test whether the first frame matches the line?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pause your draft on its first frame and ask whether a stranger could guess what the line is about from the picture alone.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "The frame test. Pause on the very first frame, before anything moves. Write down in a few words what it shows. If those words share nothing with your hook, the two are pulling apart.",
+            "The swap test. Read your hook over a different first frame from your footage. If it sounds just as good over any shot, the shot is doing no work.",
+            "The stranger test. Show the first moment to someone without telling them the product, then ask what the video is about. Their answer tells you what the picture actually says.",
+            "The tone test. Watch the take back with sound on. If the line only lands when you hear it in your head with more energy than you gave on camera, film it again with the energy you imagined."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "These tests sit next to the checks in [how to write a hook that works with the sound off](/blog/ugc-hook-with-sound-off/). That answer asks whether the picture works without the words; this one asks whether the words and the picture agree.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which mismatches make a hook fall flat?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Four mismatches cause this: the picture is empty, it shows the wrong thing, it shows the answer too early, or it arrives late.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What you say",
+            "What the first frame shows",
+            "Fix"
+          ],
+          "table_rows": [
+            [
+              "My bathroom tap sprays everywhere",
+              "Your face, plain wall behind you",
+              "Open on the tap spraying, then cut to you"
+            ],
+            [
+              "I almost sent this back",
+              "The product already in use and working",
+              "Open on the box, unopened, with a doubtful look"
+            ],
+            [
+              "You've been folding these wrong",
+              "A neatly folded pile",
+              "Open on a messy pile mid-fold"
+            ],
+            [
+              "This is the worst part of my morning",
+              "Your face for a beat before the problem appears",
+              "Cut the lead-in so the problem is in the first frame"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The second row is the one to watch for. Showing the product already solving the problem gives the [payoff](/glossary/#payoff) away before the viewer has a reason to wait for it, which is the gap explained in [hook and payoff](/blog/hook-payoff/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Should you rewrite the line or reshoot the first frame?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Change the shot first, because a line that sounded good aloud already has a clear picture behind it, and that picture may never have made it on camera.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Put the thing the line names in the first frame: the tap, the pile, the unopened box.",
+            "Start the shot a moment into the action, so something is already happening when the viewer arrives. [A hook that starts mid-action](/blog/hook-that-starts-mid-action/) shows how to plan that.",
+            "Cut any frames before the first word. Even a breath of you looking at the lens before speaking puts an empty picture under the line.",
+            "Rewrite the words only if no shot you can film matches them. Then write the new line from the shot you can get, not the other way round."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write the first frame into your [shot list](/glossary/#shot-list) next to the hook, in the same words, so the match is planned before you film rather than hoped for in the edit.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a matched hook look like in a full script?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "In a matched script, the first frame shows exactly what the hook names, and each later beat shows what its line describes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Here the hook is about juice on the counter, so the first frame is juice on the counter, not the creator explaining it. The product does not appear until the problem has been seen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a wooden chopping board with a groove around the edge",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "Every tomato I slice ends up more on the counter than in the salad.",
+              "do": "Open tight on red juice running off a flat board and pooling on the worktop, knife still moving."
+            },
+            {
+              "part": "setup",
+              "say": "And then I'm wiping the cupboard doors too.",
+              "do": "Hand wipes a drip running down the front of a cupboard door."
+            },
+            {
+              "part": "beat 1",
+              "say": "This board has a groove all the way round the edge.",
+              "do": "Close shot of a finger tracing the groove on the new board."
+            },
+            {
+              "part": "beat 2",
+              "say": "Same tomato, same knife.",
+              "do": "Tomato sliced on the new board, juice running into the groove and staying there."
+            },
+            {
+              "part": "beat 3",
+              "say": "I tip what's left into the bowl instead of onto the floor.",
+              "do": "Board tilted over a salad bowl, juice poured in from one corner."
+            },
+            {
+              "part": "close",
+              "say": "I've linked it below, if your counter gets the tomato too.",
+              "do": "Creator sets the board down on a dry worktop and looks up at the camera."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-16",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "Every tomato I slice ends up more on the counter than in the salad."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
