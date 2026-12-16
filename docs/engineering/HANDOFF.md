@@ -1,3 +1,20 @@
+# Native launch polish checkpoint — 2026-12-15
+
+The native creator UI polish is implemented at `2f0d941a` on draft PR #37. It retains
+the shared palette, native capture/export implementation, owner/auth fences and
+captions-off export behavior. Build 15 remains the accepted phone baseline and
+rollback archive; no physical installation or media/backup changes occurred.
+
+Review [design, screenshots and exact acceptance limits](../polish/VERIFICATION.md)
+and the [before/after comparison index](../polish/COMPARISON.md). Final development
+candidate: `/Users/sadius/.lynxr-builds/20261215/Lynxr-build16-polish-final-development.xcarchive`,
+with adjacent `build16-validation.json`. Original-team signature/configuration and
+dSYM checks passed. Development signing is not App Store distribution approval.
+Physical acceptance of build 16 and existing release gates remain open. The older
+build-15 and earlier checkpoints below retain their original evidence scope.
+
+---
+
 # Export text / teleprompter repair — 2026-12-14
 
 Build **15** is now installed and launched with the same original bundle, Team and Keychain identity. The owner confirmed build 14 camera and export work, then clarified that purple-box script text appeared in the export and camera view. That confirmation does not independently certify audio, playback quality or voice-follow accuracy.

@@ -29,6 +29,9 @@ final class PolishJourneyTests: XCTestCase {
     XCTAssertTrue(button.waitForExistence(timeout: 20), name)
     for _ in 0..<12 {
       if button.isHittable { break }
+      if name == "All videos", button.frame.minY > 70, button.frame.maxY < app.frame.maxY - 140 {
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return
+      }
       if button.frame.minY < 70 { app.swipeDown() } else { app.swipeUp() }
     }
     if !button.isHittable { evidence("Blocked " + name); print(button.debugDescription) }; XCTAssertTrue(button.isHittable, name); button.tap()
@@ -61,17 +64,25 @@ final class PolishJourneyTests: XCTestCase {
       if surface.staticTexts["Save Password?"].exists && surface.buttons["Not Now"].exists { surface.buttons["Not Now"].tap() }
     }
   }
+  func findFixture() {
+    let search = app.textFields["Search library"]
+    search.tap()
+    for c in "QA fixture" { search.typeText(String(c)) }
+    XCTAssertEqual(search.value as? String, "QA fixture")
+    search.typeText("\n")
+    tap("script-creator-p0-script-a")
+  }
   func test01PrimaryScreens() {
     signIn(); evidence("01 Library initial"); tap("All videos"); evidence("01 Library")
-    tap("script-creator-p0-script-a"); XCTAssertTrue(app.buttons["Record with teleprompter"].waitForExistence(timeout: 15)); evidence("02 Script")
+    findFixture(); XCTAssertTrue(app.buttons["Record with teleprompter"].waitForExistence(timeout: 15)); evidence("02 Script")
     tap("Record with teleprompter"); XCTAssertTrue(app.buttons["record-shot"].waitForExistence(timeout: 15)); evidence("03 Shots")
     tap("Back to projects"); evidence("06 Projects")
   }
   func test03OtherScreens() {
     signIn()
     open("create"); XCTAssertTrue(app.textFields["Video URL"].waitForExistence(timeout: 15)); evidence("07 Create")
-    let url = app.textFields["Video URL"]; url.tap(); for c in "https://www.instagram.com/reel/PolishQA/" { url.typeText(String(c)) }; XCTAssertEqual(url.value as? String,"https://www.instagram.com/reel/PolishQA/"); url.typeText("\n"); evidence("08 Create keyboard")
-    tap("Review source and brand"); evidence("09 Create review")
+    let url = app.textFields["Video URL"]; url.tap(); for c in "https://www.instagram.com/reel/PolishQA1234/" { url.typeText(String(c)) }; XCTAssertEqual(url.value as? String,"https://www.instagram.com/reel/PolishQA1234/"); XCTAssertTrue(app.keyboards.firstMatch.exists); evidence("08 Create keyboard"); url.typeText("\n")
+    tap("Review source and brand"); XCTAssertTrue(app.buttons["Generate script"].waitForExistence(timeout: 10)); XCTAssertEqual(app.switches["Content rights and AI processing consent"].value as? String, "0"); evidence("09 Create review")
     open("discover"); XCTAssertTrue(app.buttons["Analyze brief locally"].waitForExistence(timeout: 15)); evidence("10 Campaigns")
     open("settings"); XCTAssertTrue(app.buttons["Privacy policy"].waitForExistence(timeout: 15)); evidence("11 Settings")
     tap("App information"); evidence("12 App information")
@@ -114,7 +125,7 @@ final class PolishJourneyTests: XCTestCase {
     tap("Share finished video"); XCTAssertTrue(app.buttons["Share to Instagram"].waitForExistence(timeout: 15)); waitForPreview(); evidence("18 Sharing"); tap("Done")
   }
   func test04RecorderControls() {
-    signIn(); tap("All videos"); tap("script-creator-p0-script-a"); tap("Record with teleprompter"); tap("record-shot")
+    signIn(); tap("All videos"); findFixture(); tap("Record with teleprompter"); tap("record-shot")
     XCTAssertTrue(app.buttons["Prompter settings"].waitForExistence(timeout: 20))
     evidence("04 Recorder")
     tap("Prompter settings"); tap("Text 27"); tap("Speed 24")

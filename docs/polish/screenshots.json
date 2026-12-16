@@ -1,0 +1,677 @@
+{
+  "evidence": "Unedited Simulator captures; local fixtures, synthetic media; scope in VERIFICATION.md",
+  "screenshots": [
+    {
+      "path": "screenshots/after-large/00 Sign in.png",
+      "sha256": "30c033ec307a0ec285eabc61396ee7e7f62846a914140f8cb07b9468efc1083e",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/01 Library initial.png",
+      "sha256": "dd728022daa15e62ae284f01d03183c19bd64029632bc819adb410923b611474",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/01 Library.png",
+      "sha256": "35d4ec0ddb89f181538b7118ae171c7efcd8f0e7e619331a5278f3bc3dc7cb06",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/02 Script.png",
+      "sha256": "6b22b0a659288961d333326c227bc22af9513bf132365e9d02ab17faef4bb027",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/03 Shots.png",
+      "sha256": "23297fc258d54317e973993907e1b37636f981c572cfedb05fb9018a61486a6c",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/04 Recorder.png",
+      "sha256": "67ba0e841ab25d6c7693632a1baed920297999aba0b613966bd934e1edbb1e05",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/05 Recorder controls.png",
+      "sha256": "c68560b841b2d921ae79949a1e7eb895fc44dfaf7aec005568cc375e2631b2d4",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/06 Projects.png",
+      "sha256": "1ff7973f2a7286b0059a4c8409064ba882b013e25b2a588f3b0ade2f63214113",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/07 Create.png",
+      "sha256": "808ea17952d9002589597dc88ec94e7f5de015f80341522208bab8127fb81c37",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/08 Create keyboard.png",
+      "sha256": "0261f28f3bfc735e689b4616b67fbcec1d42a93df3075e3cfd5b3ffc27832181",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/09 Create review.png",
+      "sha256": "98bfb20643f74314cf457e7bb5e52132db23ed140698e7cc487ecb7f6c6d4337",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/10 Campaigns.png",
+      "sha256": "9b122430682c3ab014651befd504769de0144f6aa9aab350c2fb7ac8abaeeede",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/11 Settings.png",
+      "sha256": "c6f10b165e5a1a83a5fb984811ff9f556ba05758a50557249655ec8a8d60eae6",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/12 App information.png",
+      "sha256": "bf88785c66406c187c74cea4b19f3c678bcc91eb2694378f200c29be2c2504ea",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/13 Editor.png",
+      "sha256": "2a556ced85326be09ce2c0c6fbeb194ff5da4179a975a1aadac6fb61c7fafdd6",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/14 Editor preview.png",
+      "sha256": "84ad754589ab387830db2982542c1c2f5bac4059e311af16bbbf345c29dc1475",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/15 Export.png",
+      "sha256": "a8466effe5ded8f7960e05500743c65cd473b1e8dd39df46b64ac35d7d41a2cc",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/16 Finished export.png",
+      "sha256": "28ebd2086d590bc61cb82bc37a79df4d1824536fe35a760e4a2e4402a9d14743",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/17 Playback.png",
+      "sha256": "28ebd2086d590bc61cb82bc37a79df4d1824536fe35a760e4a2e4402a9d14743",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/18 Sharing.png",
+      "sha256": "8e8fe1268d44c41ea37086be144fa0bde03bcc6c7918f32b8d13cf15a9fcaa3b",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/19 Labeled trim controls.png",
+      "sha256": "24e77627a036bd09e64ffc2b1ec1510641cfcea97886535fa00a9e3abec56975",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-large/20 Optional captions.png",
+      "sha256": "ba5a3970af8c39fbc09542ed7bf641dd047db641b015fa54438bc294d6b45dd6",
+      "pixels": [
+        1320,
+        2868
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/01 Library initial.png",
+      "sha256": "73f113d65888a16300d833474aa8e8b2ee265d92d8200112ec872773839db616",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/01 Library.png",
+      "sha256": "b1ef0fc026ef0bc8f56aa6b19e5e7adac2a7e5ba0f545d1b0d3b263ede373cac",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/02 Script.png",
+      "sha256": "8b369efd4548aa0560acfe5a5cd3fb3bf9cb233a455547d2a62efb0335e93385",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/03 Shots.png",
+      "sha256": "b7c702ac614ac1c26cd26d7d5f2f1d6c52556a5ca3d725752d711dbb0506d317",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/04 Recorder.png",
+      "sha256": "190387b48fe5c22c9710dbf54ae6d365e55c32dd0c5c0800112fbecf896d2acb",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/05 Recorder controls.png",
+      "sha256": "daf96597f5f330a2eda0aaaec9f05ff2a82ee854d8ae53523fc13a67e1c8323b",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/06 Projects.png",
+      "sha256": "d36570f637ec5b724e19c39a4290bbe31e5c8774cce8b85f523d11528b827708",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/07 Create.png",
+      "sha256": "434805b6cf3f080b7b09213226a7cf35e7db78cb667356f17af48c9b212b4a39",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/08 Create keyboard.png",
+      "sha256": "833d61a336697fbfdb7eea6c130cf71ace177a1a782c8c31cc81471d0f545d45",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/09 Create review.png",
+      "sha256": "169d383a606ccd6e042d9774e89efea2537cc30383ca0aaf8b1a343a5b4c92a6",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/10 Campaigns.png",
+      "sha256": "74c2f0b707d800eedef222df02b8a525ffb76a10d3f05e5865130402b32f1847",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/11 Settings.png",
+      "sha256": "dc0c646abf9330a563fa9d83dc2a7d38d00ebc17a3e86c77415fa58052085f51",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/12 App information.png",
+      "sha256": "dfbe74b26cd4b0d6622d89cf8ec3a89911e5d9365e5224521317f32cab2088c3",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/13 Editor.png",
+      "sha256": "5819705b0d5715bbfd695b5e4904b97c1bc5f68fb3eb14c419a46862712360f5",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/14 Editor preview.png",
+      "sha256": "4e6c9e5777dcc108549b626029a5bc69b4aa49907217692d9c0a460bf9cb778c",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/15 Export.png",
+      "sha256": "4241d2bd72283df750bea090507ec8f570d4772fedfdaf75b8301387ffc09621",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/16 Finished export.png",
+      "sha256": "4241d2bd72283df750bea090507ec8f570d4772fedfdaf75b8301387ffc09621",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/17 Playback.png",
+      "sha256": "3100ac61c4a2c69e67a7d8edbeb3b5111b1e39d87a365b56b800cbcf65ff5ab5",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/18 Sharing.png",
+      "sha256": "9e24ad2ba7e508dd64c88d17582fa538a039c1dfaf2a611b6dbc360d0c17669f",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/19 Labeled trim controls.png",
+      "sha256": "cebed5264977105018c10cc1b2b2e5ee343ef6ab4112d7cb7b67a1181b3b8974",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-medium/20 Optional captions.png",
+      "sha256": "324e64ef928b929fdc66d676c2cfa019b0bef8286b28bafacb206a8bed2b5256",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/after-small/00 Sign in.png",
+      "sha256": "4d9c56404be9704ed40347692177e3cf59b9aaebce64d8e0b01db48852249015",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/01 Library initial.png",
+      "sha256": "fdb0dd12d7429efed8872ba99b0889e733e760099291546b02b4b8aa07e7de19",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/01 Library.png",
+      "sha256": "e37fdbb567e9e9ccd11e9ecc19a24bdd3a2486d5aaa200b7b33113c5b03e82d2",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/02 Script.png",
+      "sha256": "f9248be1351b46839c12727a1185679a7f0d7f8a99d6d7b360e14917d93f9f92",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/03 Shots.png",
+      "sha256": "b4eb7f7f76c56305020c8b3cb872fc1405cb1c3390dbddf0d618c4559ac58723",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/04 Recorder.png",
+      "sha256": "3ed7e7ed93effd47a321f8eb5aa1a043c67a7c64d1cdda5d7a1254fc62464a27",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/05 Recorder controls.png",
+      "sha256": "8991770365986f72d588688c9fef6c4eb88c8159d4caedff02bc9693870ade9b",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/06 Projects.png",
+      "sha256": "afc5926a0a582b86e6eb3b88ec15bef994a63a3ae2c35ade8e0a75c298ef17d9",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/07 Create.png",
+      "sha256": "ce6cd40db3fb74069bb769b41325f29e432e7bc21e4cbbe03bb29ec98cd9181c",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/08 Create keyboard.png",
+      "sha256": "ab2f03a59418b407e0fe7ef9b4329750e4dec608df6c6c10a111cbf221ac0060",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/09 Create review.png",
+      "sha256": "d3695be79b7bb555aad12047d5e0df55184c012be47c32c6a125706efe36b7ec",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/10 Campaigns.png",
+      "sha256": "a81d0929c5b320531f508292d55c19bd1402cf7738ad062c5fbd2d52413bd649",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/11 Settings.png",
+      "sha256": "9afa666cd20e929066584de3b560c6c2587091d46e5b4e7d6977c78a3791b6a5",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/12 App information.png",
+      "sha256": "c1e6fc8d798475a4c697120edefbc20bb8ab68d19a89eb5b5a9092aae03408d3",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/13 Editor.png",
+      "sha256": "52d817b7e2f079aa7fabe102252a13a1975c360d37b01af01b902dc1edf89884",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/14 Editor preview.png",
+      "sha256": "88293d43b482eed2bd9b4737ab5dde6de14adeaade53a80ea5c5d00405aeda96",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/15 Export.png",
+      "sha256": "ea2fc3bfe1db886d1216300313c1252995167bc599b272be54948af20471a183",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/16 Finished export.png",
+      "sha256": "cd66d15147e3ad0dbbdebc767fb17495d5dbdaf2ae704f2a69232758d7c5cbcd",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/17 Playback.png",
+      "sha256": "cd66d15147e3ad0dbbdebc767fb17495d5dbdaf2ae704f2a69232758d7c5cbcd",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/18 Sharing.png",
+      "sha256": "c6219ba0452b92cd130109354c4caac61e14f422c7e8e33c297dde29a01f7149",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/19 Labeled trim controls.png",
+      "sha256": "89e9f0e3309bfd60110d7c860309ebf238e8a26ac1e267a6c205bc8e6b023eb7",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/after-small/20 Optional captions.png",
+      "sha256": "583848ff7edead3dac599a6f70260ee798ba35932bd341bf817168f23b43b9d9",
+      "pixels": [
+        750,
+        1334
+      ]
+    },
+    {
+      "path": "screenshots/before/01 Library initial.png",
+      "sha256": "42090cd2cc3bdba3c6d04771145a6a13eb9f1db3456c890c9dfb4c3d6bd872a7",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/01 Library.png",
+      "sha256": "28f48317b53b4f1d9865ab0d759f53181b06efa19598634d72f3f31df0e71b35",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/02 Script.png",
+      "sha256": "858bf84395e4b1405776f7c6607edb667071e3de1fcbbb9db9f8ee457c7cffc6",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/03 Shots.png",
+      "sha256": "16041816be464f21d4844267be665483ce2f4a50cabca475a6c524737050a2c5",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/04 Recorder.png",
+      "sha256": "a519ff327ac3bd1a3587f111e49057bc2cfaeb324eef873d79ec45c390412837",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/05 Recorder controls.png",
+      "sha256": "c588e7142785d9f7077fa4f625f6763e930a6e70e464db1eadda8c2813030e2d",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/06 Projects.png",
+      "sha256": "d5470c229ed30c57b67bae8352f1a028cea2fdf982fc0671586ce9762058146b",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/07 Create.png",
+      "sha256": "849c60c3d1015e61276f16e3130187e28f3ed5eef377d6b900541fd9a04f29bc",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/08 Create keyboard.png",
+      "sha256": "34cec5e670c0358a0fa8ed676a83969d7e10495af3a3b7b9a65c85b35cfe7457",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/09 Create review.png",
+      "sha256": "fd15bbdd2ec660f1ad30026d1b1c64e75f7cc1d2810211c4a4e8903686e55630",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/10 Campaigns.png",
+      "sha256": "004cecd2d1ccdee7737089dfb5859b8d42a71bd0304e40a5e15a27c7996a44bc",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/11 Settings.png",
+      "sha256": "70393883847ed913c72f5f6dfe49138803c3ef940ba45cab4a3830237928eb34",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/12 App information.png",
+      "sha256": "56a3281cd7ee0f154302725f72815b27224f846b8d20cca9cf20e5d3e4108c0b",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/13 Editor.png",
+      "sha256": "3844eaf6467796f39d5710f38bd83527c864091ca8650264477583bf9c2f7588",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/14 Editor preview.png",
+      "sha256": "75f46fc18436138c5daf0c5104e382472b684b2bc056f8e07875336bcf112fa3",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/15 Export.png",
+      "sha256": "7b4da05c8508b6ae766c0ab28c50f846204cc12f45e7a9870ab2c56d873fe4ee",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/16 Finished export.png",
+      "sha256": "3b0c23dd461e71a8475178902e57314ee34584787c8e862aae58730d1c8a98ad",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/17 Playback.png",
+      "sha256": "94a48d60bc165e748496cb378133209cadfecca9abb275751c8917826c683618",
+      "pixels": [
+        1170,
+        2532
+      ]
+    },
+    {
+      "path": "screenshots/before/18 Sharing.png",
+      "sha256": "e6bd95d1c19f37b9a98e5b7da77fcab1db7b28480d4e58ecf7f6ff449af13d09",
+      "pixels": [
+        1170,
+        2532
+      ]
+    }
+  ]
+}

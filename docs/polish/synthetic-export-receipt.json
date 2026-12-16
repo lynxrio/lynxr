@@ -1,0 +1,39 @@
+{
+  "evidence": "Native Simulator export; explicitly artificial RGB media; no physical audio or performance claim",
+  "sourceCommit": "2f0d941a",
+  "simulator": "7AAE354E-C523-4460-A047-1B05FCC7EE4E",
+  "sourceMediaSHA256": {
+    "media/4a20e583-71d2-4009-8147-4d1d3c58e1d0.mp4": "46ed598cb790905bb79b5b1d55de16344687e38874c7c43da8874166a245da19",
+    "media/ffd0a17e-dab1-4f97-ae49-5297cbcdc06d.mp4": "e98424ef68dc3becaded83e6b267e7d2be7b49663078510cae3cfff46d1bc6fd",
+    "media/83d24a0d-bda6-4165-87f1-27db3d2db3df.mp4": "2b29847f9454a7d347b26c4657a0dbd2df19a8ae133739d64ff4655b080e8b0c"
+  },
+  "sourceFixtureHashesMatch": true,
+  "export": {
+    "duration": 8.5,
+    "file": "exports/C8678A41-AFF8-4AB8-8265-58C3217E7575.mp4",
+    "hasAudio": true,
+    "height": 1920,
+    "id": "C8678A41-AFF8-4AB8-8265-58C3217E7575",
+    "processingSeconds": 1.1147526666754857,
+    "recipeRevision": 1,
+    "status": "done",
+    "width": 1080
+  },
+  "ffprobe": {
+    "streams": [
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      },
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920
+      }
+    ],
+    "format": {
+      "duration": "8.500000"
+    }
+  }
+}
