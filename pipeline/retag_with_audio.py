@@ -18,8 +18,8 @@ Three kinds of evidence now reach the model:
      burned into the frame has a real hook that no caption or transcript holds.
 
 Only rows with a transcript are touched; everything else keeps its current tag.
-Each retagged row records tag_source=audio so you can tell measured tags from
-inferred ones later.
+Each retagged row records tag_source=audio for transcript-derived provenance.
+These are model-inferred tags, not measured or independently human-verified labels.
 
 Usage:
     python retag_with_audio.py --dry-run    # show what would change
