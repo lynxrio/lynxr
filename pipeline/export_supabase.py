@@ -55,6 +55,11 @@ KEEP = [
     "creator_followers", "saves", "shares", "save_ratio", "views_to_followers",
     "reach_confidence_tier", "similar_format_count", "avg_views_of_similar",
 ]
+# Opt-in source-fidelity columns (requires MIGRATION_PLAN.md ALTER TABLE before enabling)
+SOURCE_FIDELITY_COLS = [
+    "published_at", "temporal_confidence",
+    "music_id", "music_author", "music_original", "music_url", "platform_sound_id",
+]
 INT_FIELDS = {"views", "likes", "comments"}
 
 

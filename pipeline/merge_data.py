@@ -35,6 +35,9 @@ MASTER_FIELDS = [
     # When the video was posted (platform timestamp) — needed to window
     # campaign posts into weekly briefs.
     "uploaded_at",
+    # Source-fidelity music & temporal fields (Trend Intelligence V2)
+    "published_at", "temporal_confidence",
+    "music_id", "music_author", "music_original", "music_url", "platform_sound_id",
 ]
 
 TAG_COLS = ["format_type", "hook_pattern", "niche_category", "target_audience"]
