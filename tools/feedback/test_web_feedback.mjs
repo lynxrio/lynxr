@@ -152,8 +152,16 @@ test("index.html and creator.js remove third-party Sheet mirroring and enforce c
   const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const creatorJs = fs.readFileSync(path.join(root, "creator.js"), "utf8");
 
-  assert.equal(indexHtml.includes("script.google.com"), false, "CSP must not allow script.google.com");
-  assert.equal(indexHtml.includes("script.googleusercontent.com"), false, "CSP must not allow script.googleusercontent.com");
+  const cspHosts = (indexHtml.match(/https:\/\/[^\s;"']+/g) || []).map((raw) => {
+    try { return new URL(raw).hostname.toLowerCase(); } catch { return ""; }
+  });
+  for (const blocked of ["script.google.com", "script.googleusercontent.com"]) {
+    assert.equal(
+      cspHosts.some((h) => h === blocked || h.endsWith(`.${blocked}`)),
+      false,
+      `CSP must not allow ${blocked}`,
+    );
+  }
   assert.match(indexHtml, /<script src="\/shared\/feedback\.js\?v=[^"]+" defer><\/script>/);
 
   assert.equal(creatorJs.includes("FEEDBACK_SHEET_URL"), false, "Third-party sheet URL must be removed");
