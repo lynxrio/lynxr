@@ -134,7 +134,7 @@
       "sha256": "5895a7d410d8b5b5bc5be9e73ecb0c68e2f50aece7906069539b67b44ea00e61"
     },
     "mobile/backend/tests/bootstrap_local.py": {
-      "sha256": "222d0a9b54bf7b5c3e543679dfca8b69848ab53243e928240888406eb2bb46e6"
+      "sha256": "e87ac8eadd0156c6711a2c3e53375ce3d4642f8f6a7862eb63899af04871412f"
     },
     "mobile/backend/tests/test_complimentary.py": {
       "sha256": "d9f6075885464fc4f6d75c379d600d8e0e66eb7767ef7577d9802321dc868a99"

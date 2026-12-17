@@ -166,3 +166,14 @@ No benchmark/model work, fine-tuning, simulated review evidence or new MVP scope
   The current-main assessment carries those reviews forward without changing
   executable input or weakening the parity checker. Other reported CI checks
   passed; the corrected complete CI result remains to be verified.
+
+### Fresh-database CI correction
+
+The current-main assessment check passed in CI. Its later fresh-local-backend
+probe then correctly rejected a missing `delete_own_account()` RPC: bootstrap
+loaded billing but omitted the feedback/deletion source contracts. Bootstrap now
+loads those two checked-in sources, preserving the compatibility probe. No live
+schema or signed native executable changed. Fresh local verification passed the
+read-only compatibility probe, real local SDK/Auth/RLS/CAS and recovery-email
+flows, 20 backend tests, 73 shared/parity tests, 132 mobile tests and typecheck.
+The clean-run CI result after this bootstrap correction remains pending.

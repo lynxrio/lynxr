@@ -73,6 +73,9 @@
     },
     "privacy/index.html": {
       "sha256": "38c063eec8d0dedd207a472301885b2835009307a71c519ad055fc0319325859"
+    },
+    "mobile/backend/tests/bootstrap_local.py": {
+      "sha256": "e87ac8eadd0156c6711a2c3e53375ce3d4642f8f6a7862eb63899af04871412f"
     }
   }
 }

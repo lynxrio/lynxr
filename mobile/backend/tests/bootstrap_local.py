@@ -46,6 +46,8 @@ def bootstrap():
         "staff_gate.sql",
         "allowance_ledger.sql",
         "billing.sql",
+        "feedback_table.sql",
+        "delete_account.sql",
     ]:
         source = (ROOT / "supabase" / name).read_text()
         if name == "staff_gate.sql":
