@@ -18,6 +18,9 @@ or performed by this source increment.
 - Existing owner-write/staff-read backend reused; linked feedback purge is added
   to the account-deletion transaction. This SQL must be deliberately rolled out;
   it is not deployed by checking it in. Existing legacy detached rows need review.
+  Privacy source now describes frame processing, account-linked feedback, separate
+  context consent and separate evaluation/training permission; publish it only with
+  the matching code and deletion operation. No published-policy change is implied.
 - [Feedback owners and workflow](FEEDBACK_REVIEW.md); [modality audit](PIPELINE_AUDIT.md); [50–100 clip benchmark protocol](MEME_BENCHMARK.md).
 
 ## Submission gates, in order
@@ -26,7 +29,9 @@ or performed by this source increment.
    access. A Personal Team development archive is not submission-ready signing.
 2. Rehearse real deletion fulfillment, subscription guard and privacy-policy alignment.
    The current native manual-request path is not established as compliant simply
-   because its button works. Apple's [account-deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
+   because its button works. `privacy/index.html` still promises instant self-service
+   deletion while native Settings promises manual fulfillment within 30 days; Junsa
+   and Kevin must resolve the release behavior and disclosures together. Apple's [account-deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
    requires an in-app deletion option and limits support-only barriers. Resolve
    this existing product/operations discrepancy before claiming submission readiness.
 3. Verify coordinated web/native/worker production revision and generation contracts;

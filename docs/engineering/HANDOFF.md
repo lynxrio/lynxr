@@ -192,3 +192,19 @@ branch; [`../../HANDOFF.md`](../../HANDOFF.md) remains the broader product histo
 3. If permitted, run local Whisper only on authorized clips; do not make a paid or network inference call. Native Studio still lacks automatic transcription, speech-aligned captions, and dead-air removal. Do not call imported-footage testing physical-camera acceptance.
 4. Resume `Crash` only after the owner confirms no recording/export is active and authorizes a Studio-only protected-storage metadata baseline. Then establish a signed candidate with installed bundle `io.lynxr.mobile.dev.mission012` and matching Team ID before considering an in-place install. Current device process/display data cannot establish inactivity; local provisioning profiles and a Team ID are unavailable. No container reads, screenshot of personal Studio content, uninstall, or reset until every gate is proven.
 5. Keep database deployment, production auth/settings, social publishing, paid inference, TestFlight/App Store submission, and unapproved charges closed. Reconcile native deletion fulfillment with the public policy and review Sign in with Apple applicability.
+
+## December 16 — MVP feedback and evaluation preparation
+
+Added collapsed native rating/correction/bug/request feedback with explicit send
+and optional context consent; reused owner INSERT/staff SELECT, narrowed native
+transport and removed web spreadsheet forwarding/automatic email. Account-deletion
+source purges still-linked feedback; local disposable SQL tests pass, no production
+migration applied. Candidate privacy copy must ship with matching code/operations.
+Gawin (CMO) owns intake/triage and creator labels; Junsa (CEO) product/UX; Kevin
+(CTO) implementation/remediation/evaluation. Existing taxonomy, retagging, script
+harness and unmerged historical rights inventories were inspected before preparing
+an eight-condition offline paired scorer and 50–100 clip rights protocol. No
+approved meme corpus is verified and no real meme scores or training were run.
+Native build 17 Simulator feedback/version receipt passed; no phone install.
+See `docs/mvp/VERIFICATION.md`, `LAUNCH.md` and `MEME_BENCHMARK.md` for evidence,
+missing conditions and ordered release gates. Build 15 remains accepted/retained.

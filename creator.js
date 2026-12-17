@@ -5546,7 +5546,7 @@ function renderFeedback(head, body) {
             placeholder="e.g. the script for my Reel came back with the wrong hook, or: I want to reorder the beats"></textarea></label>
       </div>
       <label>Generation rating (1–5, ratings only) <input id="fb-rating" type="number" min="1" max="5" value="3"></label>
-      <p>Only your message and optional reply address are sent to Lynxr support. Do not include passwords, private media or confidential client information. Feedback is not automatically used for training.</p>
+      <p>Your message and optional reply address are sent to Lynxr support, linked to your signed-in account. Do not include passwords, private media or confidential client information. Feedback is not automatically used for training.</p>
       <label><input type="checkbox" id="fb-consent"> I agree to send this feedback to Lynxr support.</label>
       <button type="button" class="btn" id="fb-send">Send it</button>
       <p class="bp-msg" id="fb-out" role="status" aria-live="polite"></p>

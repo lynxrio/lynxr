@@ -13,7 +13,7 @@
   ],
   "files": {
     "creator.js": {
-      "sha256": "c478559001570411a097dee5eef5e30a6575410355dc729f19b64e0cf1a1c209"
+      "sha256": "27b4b40cbf5935526caaa3bf28a78018bde21b3fe8d5cf66e0490be47eecc8d7"
     },
     "mobile/app.json": {
       "sha256": "089c933b9aae3b49811f7638b5355c18cc23d2136122ddbba6d15713f2943177"
@@ -46,19 +46,22 @@
       "sha256": "7d79b246c311fa55d62cece5b5115c99e4e2bf303ca59460d21068aafa1aedce"
     },
     "agencyonly/index.html": {
-      "sha256": "dd33a439329ccfca820d7b156df4b06fa347853c6935064777a9ba11f61c445f"
+      "sha256": "66c13b9650b1fbef63a46a8a55ce9588699a324cd48f4204f294c957f9de7d34"
     },
     "creatorsonly/index.html": {
-      "sha256": "60137e8c52d61049da1d186b504ba99b43b6d66c2a7d90c31b473430237b33d2"
+      "sha256": "f56174eee08f972b8807cc2a5d3231f07c8e30cf7528355d8560c2a1b4d6f068"
     },
     "index.html": {
-      "sha256": "8c158d1df3c6b239e68ea1701df12fba1147b735e3679b317c7a3201744f0723"
+      "sha256": "38acac45079d9d80c6bde03d00c1242c46207c6c8b84bad2fbbd2e48467374ea"
     },
     "supabase/feedback_table.sql": {
       "sha256": "784185abd2706270e2c2a321b8424d7edaef1935925fe16117bd498795f4dd8f"
     },
     "mobile/backend/tests/test_feedback.py": {
       "sha256": "6b5b08bf109365427d59a0a00b684029e4a89cdefaabe005ee9a4413a84de3d7"
+    },
+    "privacy/index.html": {
+      "sha256": "3d4c13bc058dcfba513d7df9e70293c5454b420083ca03f0988b1af9dad6efcd"
     }
   }
 }
