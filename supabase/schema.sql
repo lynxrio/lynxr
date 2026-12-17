@@ -381,16 +381,26 @@ alter table public.lynxr_sources enable row level security;
 -- feedback — including their own. Staff read it via is_staff(); the pipeline
 -- reads it with the service-role key.
 create table if not exists public.lynxr_feedback (
-  id          uuid primary key default gen_random_uuid(),
-  creator_id  uuid references auth.users(id) on delete set null,
-  email       text        not null default '',   -- who to reply to, if they said
-  kind        text        not null default 'idea',  -- 'broken' | 'idea'
-  message     text        not null,
-  page        text        not null default '',   -- where they were when they wrote it
-  created_at  timestamptz not null default now()
+  id              uuid primary key default gen_random_uuid(),
+  creator_id      uuid references auth.users(id) on delete set null,
+  email           text        not null default '',   -- who to reply to, if they explicitly opted in
+  kind            text        not null default 'idea',  -- 'broken' | 'idea'
+  category        text        not null default 'legacy' check (category in ('bug', 'correction', 'rating', 'request', 'legacy')),
+  status          text        not null default 'new' check (status in ('new', 'triaged', 'in_progress', 'resolved', 'wont_fix')),
+  priority        text        not null default 'normal' check (priority in ('low', 'normal', 'high', 'urgent')),
+  message         text        not null,
+  page            text        not null default '',   -- optional stage/path when opted in
+  resolution_note text        not null default '' check (char_length(resolution_note) <= 2000),
+  action_ref      text        not null default '' check (char_length(action_ref) <= 200),
+  resolved_at     timestamptz,
+  resolved_by     uuid references auth.users(id) on delete set null,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
 );
 
 create index if not exists lynxr_feedback_created_idx on public.lynxr_feedback (created_at desc);
+create index if not exists lynxr_feedback_status_created_idx on public.lynxr_feedback (status, created_at desc);
+create index if not exists lynxr_feedback_category_created_idx on public.lynxr_feedback (category, created_at desc);
 
 alter table public.lynxr_feedback enable row level security;
 
