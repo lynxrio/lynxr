@@ -313,5 +313,28 @@
     const result = mergeRevision(...[base,local,remote].map(withoutClock));
     return clone(Object.fromEntries([...Object.entries(result), ...(Object.hasOwn(remote,'updatedAt') ? [['updatedAt',remote.updatedAt]] : [])]));
   }
-  return Object.freeze({ socialCapabilities, socialAvailability, localTestHost, writerReleaseAvailable, generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
+  function feedbackEnvelope(input) {
+    if (!input || input.consent !== true) throw new Error('Confirm sending this feedback.');
+    const categories = ['rating','correction','bug','request'];
+    if (!categories.includes(input.category)) throw new Error('Choose a feedback type.');
+    const message = typeof input.message === 'string' ? input.message.trim() : '';
+    if (!message || message.length > 2000) throw new Error('Write 1–2000 characters.');
+    const result = { version: 1, category: input.category, message, consent: true };
+    if (input.category === 'rating') {
+      if (![1,2,3,4,5].includes(input.rating)) throw new Error('Choose a rating from 1 to 5.');
+      result.rating = input.rating;
+    }
+    if (input.includeContext === true) {
+      const raw = input.context || {}, context = {};
+      for (const [key, values] of Object.entries({stage:['script','record','edit','export','settings'],platform:['ios','web']})) {
+        if (values.includes(raw[key])) context[key] = raw[key];
+      }
+      for (const key of ['appVersion','build','generationId','modelVersion']) {
+        if (typeof raw[key] === 'string' && !/^(sb_|eyJ|sk[-_]|Bearer|phc_)/i.test(raw[key]) && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(raw[key])) context[key] = raw[key];
+      }
+      result.context = context;
+    }
+    return result;
+  }
+  return Object.freeze({ feedbackEnvelope, socialCapabilities, socialAvailability, localTestHost, writerReleaseAvailable, generationLinkShape, generationConsentText, generationVideoUrl, attributionCode, queueCreatorGeneration, mergeCreatorRevision, CreatorRevisionConflict, canRecordScript, hasOriginalScript, originalScript, recordingLink, recordingIntent, recordingScriptId, flags, normalizeEditText, keepPristine, parseAllowance, parsePlan, allowanceState, mutateCreator });
 });

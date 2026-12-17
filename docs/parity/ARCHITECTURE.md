@@ -124,3 +124,30 @@ Refinement before release: keep reviewed speech edits in a shot `speechEdits` di
 ## Teleprompter and exported text separation — December 14
 
 Native capture remains a justified platform capability. Spoken script text is a viewfinder aid, not an automatic export caption. New shots initialize manual captions empty/disabled; editing speech never rewrites existing caption text or choices. Preserve all legacy/manual caption data. Add a per-export `includeText` choice, initially off in the current owner/project view; only explicit opt-in renders saved manual captions, timed captions and top overlays. Reviewed pause removal remains independent. A new native `exportMovieWithOptions` entry point carries this choice while the old entry point retains its legacy behavior for compatibility; record the choice in each immutable export recipe, without migrating existing manifests or recipes. Opted-in text uses outlined glyphs over transparent pixels rather than a fixed purple panel. The viewfinder uses a neutral reading guide, measured reading insets and voice progress; it is never composited into the movie. No web recording/export implementation or backend contract changes are involved; the shelved web teleprompter remains governed by its existing release flag.
+
+## MVP feedback contract proposal — December 16, 2026
+
+Before implementation: reuse existing `lynxr_feedback` insert-only creator / staff-read
+RLS contract; no new cloud schema, recording upload or analytics identity. Encode a
+versioned, bounded feedback envelope in its existing message column. Kinds retain
+`broken`/`idea`; envelope categories distinguish rating, correction, bug and request.
+Explicit send consent is required; optional context defaults off. Context is rebuilt
+from fixed stage/platform and bounded app/build/model/generation identifiers only.
+No source URL, script/transcript, email, media, diagnostics or arbitrary object is
+attached automatically. User-written corrections are explicitly submitted text.
+No public Sheet mirror, automatic training, session replay or implicit analytics
+consent. Native reads no feedback; authorized staff retain existing dashboard access.
+Operator review consumes an explicitly exported local file and emits counts only.
+Unavailable table/permissions remain an error with the form retained, not success.
+
+Feedback retention follow-up: the existing account-deletion RPC currently detaches
+feedback and preserves its text/email. Proposed fix before implementation: purge
+feedback still linked to the deleting owner inside the existing same transaction,
+then delete Auth. Retain subscription/auth guards and no-ID RPC. This is a reviewed
+source change for local testing, not authorization to deploy or delete a real account.
+Previously detached legacy messages require a separate retention review.
+
+Feedback transport refinement (before implementation): extend the native transport
+allowlist only for POST to `/rest/v1/lynxr_feedback`, without query parameters,
+with a bounded consented envelope and exact legacy row keys. GET/PATCH/DELETE
+remain blocked. Component ownership checks and server RLS remain authoritative.

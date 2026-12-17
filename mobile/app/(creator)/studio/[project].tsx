@@ -287,7 +287,7 @@ export default function Studio() {
                     setPreview(null);
                   })
                 }
-              ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.onFill : color.dim }}>{m === 'shots' ? 'shots' : m === 'edit' ? 'edit clips' : 'export'}</Text></Pressable>
+              ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.onFill : color.dim }}>{m === 'shots' ? 'Record' : m === 'edit' ? 'Edit' : 'Export'}</Text></Pressable>
             ))}
           </View>
           {mode==='edit'&&take&&!preview&&<LocalPreview key={owner+id+take.id} owner={owner} project={id} file={take.file} start={shot?.trimStart} end={shot?.trimEnd??take.duration??undefined} height={Math.min(280,screenHeight*0.33)}/>}

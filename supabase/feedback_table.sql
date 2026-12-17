@@ -25,7 +25,7 @@ alter table public.lynxr_feedback enable row level security;
 -- A creator may write their own feedback and read NOTHING — not even their own.
 -- There is deliberately no select policy for `authenticated`, so no creator can
 -- read anyone else's. You read it with the service-role key, in the dashboard's
--- table editor, or in the Google Sheet mirror.
+-- table editor, or an authorized staff view. No public Sheet forwarding.
 drop policy if exists "creator writes own feedback" on public.lynxr_feedback;
 create policy "creator writes own feedback"
   on public.lynxr_feedback for insert

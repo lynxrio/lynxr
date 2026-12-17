@@ -4,6 +4,12 @@ export type { Beat, Adaptation, LibraryItem, CreatorData, CreatorRow } from '../
 export type Database = {
   public: {
     Tables: {
+      lynxr_feedback: {
+        Row: {id:string;creator_id:string|null;email:string;kind:string;message:string;page:string;created_at:string};
+        Insert: {id:string;creator_id:string;email:string;kind:string;message:string;page:string};
+        Update: never;
+        Relationships: [];
+      };
       lynxr_creators: {
         Row: CreatorRow;
         Insert: { id: string; data: CreatorData };

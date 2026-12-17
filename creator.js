@@ -5534,15 +5534,20 @@ function renderFeedback(head, body) {
         <label class="ce-field"><span class="lbl">What kind of thing is it?</span>
           <select id="fb-kind">
             <option value="broken">Something is broken</option>
+            <option value="rating">Generation rating</option>
+            <option value="correction">User correction</option>
             <option value="idea">Something could be better</option>
           </select></label>
         <label class="ce-field"><span class="lbl">Reply to you at</span>
-          <input type="email" id="fb-email" value="${escapeHtml(ME.contactEmail || SB_EMAIL || "")}"
+          <input type="email" id="fb-email" value="${escapeHtml("")}"
             autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="optional"></label>
         <label class="ce-field ce-wide"><span class="lbl">What happened, or what would you want instead?</span>
-          <textarea id="fb-msg" rows="5"
+          <textarea id="fb-msg" rows="5" maxlength="2000"
             placeholder="e.g. the script for my Reel came back with the wrong hook, or: I want to reorder the beats"></textarea></label>
       </div>
+      <label>Generation rating (1–5, ratings only) <input id="fb-rating" type="number" min="1" max="5" value="3"></label>
+      <p>Only your message and optional reply address are sent to Lynxr support. Do not include passwords, private media or confidential client information. Feedback is not automatically used for training.</p>
+      <label><input type="checkbox" id="fb-consent"> I agree to send this feedback to Lynxr support.</label>
       <button type="button" class="btn" id="fb-send">Send it</button>
       <p class="bp-msg" id="fb-out" role="status" aria-live="polite"></p>
     </div>`;
@@ -5572,7 +5577,7 @@ function acknowledgeFeedback(row) {
         ${row.email ? `<p class="fb-thanks-sub">If we need more detail we'll reply to
           <strong>${escapeHtml(row.email)}</strong>.</p>`
         : `<p class="fb-thanks-sub">You didn't leave an email, so we can't follow up on this one —
-          add one under You &amp; settings if you'd like us to.</p>`}
+          include a reply address with your next report if you would like a response.</p>`}
         <div class="bp-actions">
           <button type="button" class="btn" id="fb-again">Send something else</button>
         </div>
@@ -5581,59 +5586,36 @@ function acknowledgeFeedback(row) {
   document.getElementById("fb-again").addEventListener("click", () => renderPane());
 }
 
-/* Feedback is written TWICE, on purpose.
-
-   Supabase is the record: RLS-protected, always reachable, and the thing to
-   trust if the two ever disagree. The Google Sheet is a convenience mirror so
-   feedback lands somewhere you already read.
-
-   The mirror goes through a Google Apps Script web app rather than the Sheets
-   API, because this site is static and public — any Google credential shipped
-   to the browser would be readable by everyone. An Apps Script deployed as
-   "anyone can access" needs no credential at all; it just accepts a POST.
-
-   That endpoint is public, so treat the Sheet as append-only and slightly
-   spammable, and Supabase as the source of truth. Sending is fire-and-forget
-   (`no-cors`): Apps Script answers with a redirect the browser will not let us
-   read, so we cannot confirm it landed — which is exactly why the Supabase
-   write is the one whose result the creator is shown. */
-const FEEDBACK_SHEET_URL =
-  "https://script.google.com/macros/s/AKfycby65vSjjDqXCzLv_1wG49_01maywtyPHDgW1x1srdQSI36Ogg1CxHQYaEYLcRG28RrsCw/exec";
-
-function mirrorToSheet(row) {
-  if (!FEEDBACK_SHEET_URL) return;
-  try {
-    // text/plain dodges the CORS preflight Apps Script will not answer.
-    fetch(FEEDBACK_SHEET_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(row),
-    }).catch(() => {});
-  } catch { /* the Supabase row already landed; the mirror is a bonus */ }
-}
-
+// Feedback stays in the owner-protected backend; no third-party mirror.
 async function sendFeedback() {
   const btn = document.getElementById("fb-send");
   const msg = document.getElementById("fb-msg");
+  if (!btn || btn.disabled || !msg) return;
+  const ownerId = SB_UID;
   const text = (msg.value || "").trim();
   if (!text) { flashMsg("fb-out", "Write a line or two first.", "bad"); msg.focus(); return; }
 
+  if (!document.getElementById("fb-consent")?.checked) { flashMsg("fb-out", "Confirm sending this feedback first.", "bad"); return; }
+  if (document.getElementById("fb-kind").value === "rating" && ![1,2,3,4,5].includes(Number(document.getElementById("fb-rating").value))) { flashMsg("fb-out", "Choose a rating from 1 to 5.", "bad"); return; }
   const row = {
-    creator_id: SB_UID,
-    email: (document.getElementById("fb-email")?.value || "").trim() || SB_EMAIL || "",
-    kind: document.getElementById("fb-kind").value,
-    message: text.slice(0, 4000),
-    page: location.pathname,
+    id: btn.dataset.reportId || (btn.dataset.reportId = crypto.randomUUID()),
+    creator_id: ownerId,
+    email: (document.getElementById("fb-email")?.value || "").trim() || "",
+    kind: document.getElementById("fb-kind").value === "broken" ? "broken" : "idea",
+    message: JSON.stringify(LynxrProduct.feedbackEnvelope({consent:true,category:({broken:"bug",idea:"request",rating:"rating",correction:"correction"})[document.getElementById("fb-kind").value],message:text.slice(0,2000),rating:Number(document.getElementById("fb-rating").value)})),
+    page: "",
   };
 
   btn.disabled = true;
   try {
-    await sbFetch("/rest/v1/lynxr_feedback", { method: "POST", body: JSON.stringify(row) });
-    mirrorToSheet({ ...row, name: ME.name || "", created_at: new Date().toISOString() });
+    assertCreatorOwner(ownerId);
+    await sbFetch("/rest/v1/lynxr_feedback", { ownerId, method: "POST", body: JSON.stringify(row) });
+    assertCreatorOwner(ownerId);
+    if (document.getElementById("fb-send") !== btn) return;
     msg.value = "";
     acknowledgeFeedback(row);
   } catch (ex) {
+    if (SB_UID !== ownerId || document.getElementById("fb-send") !== btn) return;
     flashMsg("fb-out", /PGRST205|schema cache/i.test(ex.message || "")
       ? "Couldn't send — the feedback table isn't set up yet (run supabase/schema.sql)."
       : "Couldn't send that — check your connection and try again.", "bad");

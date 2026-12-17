@@ -1,3 +1,4 @@
+import {Feedback} from '../../src/Feedback';
 import { CloudProfile } from '../../src/CloudProfile';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
@@ -70,6 +71,7 @@ export default function Settings() {
       <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in the destination app.</Text>
       <Text style={styles.dim}>Lynxr holds no Instagram or TikTok grant to disconnect. Manage any sharing permissions in the destination app.</Text>
     </View></Disclosure>
+    <Feedback key={session.user.id} owner={session.user.id}/>
     <AnalyticsSettings />
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>

@@ -87,3 +87,15 @@ Both UIs consume shared unavailable TikTok inbox/direct-post and Instagram API c
 
 
 Stopping checkpoint: original-team build 12 is installed and launched with all 26 pre-existing files preserved. Owner reports black camera preview; camera acceptance is failed/unresolved. Voice-following prompter is requested and missing. The displayed physical export metadata (31.43s video, 14.25s processing) has not been independently checked for valid camera imagery/audio. Latest source Speech permission hardening and clarified library warning are not installed. The required real NASA simulator measurement is 281.22s processing for 43.33s output; no 90%-under-30s claim is made. Resume with physical preview diagnosis before declaring recording functional.
+
+
+## MVP feedback increment — December 16, 2026
+
+Unmerged source adds collapsed native feedback in Settings and script detail:
+rating/correction/bug/request, separate send/context opt-ins, known app/build and
+optional generation/model identifiers only. Web uses the same bounded envelope,
+requires send consent, no longer auto-adds email or forwards to a public Sheet.
+Existing INSERT-only creator / authorized staff SELECT RLS is reused; native
+transport admits bounded feedback POST only. Linked feedback is purged by the
+source account-deletion RPC, tested locally; no hosted rollout is implied.
+See [release status](../mvp/LAUNCH.md) for remaining production/policy/device gates.

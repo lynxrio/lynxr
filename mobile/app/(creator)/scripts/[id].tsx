@@ -1,3 +1,4 @@
+import {Feedback} from '../../../src/Feedback';
 import {templateContext} from '../../../../shared/campaign';
 import {originalScript} from '../../../../shared/product';
 import {RecordScriptButton} from '../../../src/studio/RecordScriptButton';
@@ -32,7 +33,7 @@ export default function ScriptDetail() {
   const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
   let sourceUrl: string | undefined;
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
-  return <Screen footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Choose a shot → record → edit → export</Text></View> : undefined}>
+  return <Screen footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Script → Record → Edit → Export</Text></View> : undefined}>
     <View style={styles.bar}>
       <Back onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
@@ -70,6 +71,7 @@ export default function ScriptDetail() {
       </View>
       {editing && <CloudScriptEditor key={session.user.id+job.id} owner={session.user.id} id={job.id} onSaved={refresh} onClose={()=>setEditing(false)}/>}
       {job.status === 'done' && <Text style={styles.dim}>Studio edits stay on this iPhone. Cloud edits update your web library.</Text>}
+      <Feedback key={session.user.id+job.id} owner={session.user.id} generationId={job.id} modelVersion={typeof job.modelVersion==='string'?job.modelVersion:undefined} stage="script"/>
       {sections.map(({ title, lines }) => <View key={title} style={{gap:10,paddingVertical:12,borderBottomWidth:1,borderBottomColor:'#ffffff14'}}>
         <Text accessibilityRole="header" style={[styles.kicker,{fontSize:15}]}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
         {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}

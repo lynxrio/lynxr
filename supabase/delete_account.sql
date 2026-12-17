@@ -21,8 +21,8 @@
 --         -> their brands, library, scripts and trash go with the account.
 --     lynxr_staff.id     references auth.users(id) ON DELETE CASCADE
 --     lynxr_feedback.creator_id references auth.users(id) ON DELETE SET NULL
---         -> feedback text survives, detached from the person who sent it.
---            That is intended: the note stays useful, the link to them does not.
+--         -> linked feedback is purged by the explicit delete below.
+--            Previously detached legacy feedback needs a separate retention review.
 --     lynxr_roster.creator_id references auth.users(id) ON DELETE CASCADE
 --         -> the roster seat goes with the account; the agency can re-invite.
 --     lynxr_agency_deliveries.creator_id references auth.users(id) ON DELETE CASCADE
@@ -79,6 +79,9 @@ begin
     raise exception 'active_subscription'
       using hint = 'Resolve past-due payments and ensure cancellation is scheduled no later than the current billing period end.';
   end if;
+  -- Feedback may contain a creator's explicitly submitted personal information.
+  -- Remove linked content before the FK can detach it permanently.
+  delete from public.lynxr_feedback where creator_id = uid;
   delete from auth.users where id = uid;
 end
 $$;

@@ -137,4 +137,24 @@ final class PolishJourneyTests: XCTestCase {
     tap("Back to shots")
   }
 
+  func test05FeedbackConsent() {
+    signIn(); tap("Account"); tap("Feedback")
+    let context = app.switches["Include technical context"]
+    XCTAssertEqual(context.value as? String, "0")
+    let field = app.textFields["Feedback message or correction"].firstMatch
+    let text = app.textViews["Feedback message or correction"].firstMatch
+    let input = text.exists ? text : field
+    XCTAssertTrue(input.exists); input.tap()
+    for c in "Synthetic MVP feedback acceptance only" { input.typeText(String(c)) }
+    for _ in 0..<8 where !context.isHittable { app.swipeUp() }
+    context.tap()
+    let consent = app.switches["I agree to send this feedback to Lynxr support"]
+    for _ in 0..<8 where !consent.isHittable { app.swipeUp() }
+    XCTAssertEqual(consent.value as? String, "0"); consent.tap()
+    evidence("21 Feedback form")
+    tap("Send feedback")
+    XCTAssertTrue(app.staticTexts["Feedback received."].waitForExistence(timeout: 30))
+    evidence("22 Feedback received")
+  }
+
 }
