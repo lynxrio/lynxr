@@ -1,0 +1,666 @@
+[
+  {
+    "id": "W-L01",
+    "control": "lynxr, back to the top",
+    "action": "click landing footer",
+    "expected": "#lp-one",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING",
+    "retest": "Painted screenshot shows full hero at top after actual footer action; no DOM-scroll-only inference."
+  },
+  {
+    "id": "W-L02",
+    "control": "home",
+    "action": "click landing footer",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L03",
+    "control": "faq",
+    "action": "click landing footer",
+    "expected": "/faq/",
+    "actual": "http://127.0.0.1:8824/faq/",
+    "heading": [
+      "questions and answers"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L04",
+    "control": "pricing",
+    "action": "click landing footer",
+    "expected": "/pricing/",
+    "actual": "http://127.0.0.1:8824/pricing/",
+    "heading": [
+      "pricing"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L05",
+    "control": "about",
+    "action": "click landing footer",
+    "expected": "/about/",
+    "actual": "http://127.0.0.1:8824/about/",
+    "heading": [
+      "About lynxr"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L06",
+    "control": "join the waitlist \u2014 lynxr opens in batches of 100",
+    "action": "click landing footer",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L07",
+    "control": "blog",
+    "action": "click landing footer",
+    "expected": "/blog/",
+    "actual": "http://127.0.0.1:8824/blog/",
+    "heading": [
+      "The lynxr blog"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L08",
+    "control": "video formats",
+    "action": "click landing footer",
+    "expected": "/what-is-a-video-format/",
+    "actual": "http://127.0.0.1:8824/what-is-a-video-format/",
+    "heading": [
+      "What a UGC video format is"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L09",
+    "control": "video to script",
+    "action": "click landing footer",
+    "expected": "/turn-a-video-into-a-script/",
+    "actual": "http://127.0.0.1:8824/turn-a-video-into-a-script/",
+    "heading": [
+      "How to turn a viral video into a UGC script for a brand"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L10",
+    "control": "script structure",
+    "action": "click landing footer",
+    "expected": "/short-form-script-structure/",
+    "actual": "http://127.0.0.1:8824/short-form-script-structure/",
+    "heading": [
+      "The parts of a UGC video script"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L11",
+    "control": "glossary",
+    "action": "click landing footer",
+    "expected": "/glossary/",
+    "actual": "http://127.0.0.1:8824/glossary/",
+    "heading": [
+      "UGC and short-form video glossary"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L13",
+    "control": "privacy policy",
+    "action": "click landing footer",
+    "expected": "/privacy/",
+    "actual": "Fetched /privacy/ into visible privacy-policy dialog; correct content and Close control",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L14",
+    "control": "terms of service",
+    "action": "click landing footer",
+    "expected": "/terms/",
+    "actual": "http://127.0.0.1:8824/terms/",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L15",
+    "control": "accessibility",
+    "action": "click landing footer",
+    "expected": "/accessibility/",
+    "actual": "http://127.0.0.1:8824/accessibility/",
+    "heading": [
+      "accessibility"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-L12",
+    "control": "Lynx Media Group",
+    "action": "click external footer link",
+    "expected": "https://lynxmediagroup.org/",
+    "actual": [
+      "https://lynxmediagroup.org/"
+    ],
+    "status": "WORKING",
+    "scope": "Browser opens source URL only; external service content/sign-in not verified"
+  },
+  {
+    "id": "W-L16",
+    "control": "Instagram",
+    "action": "click external footer link",
+    "expected": "https://www.instagram.com/lynxr.io/",
+    "actual": [
+      "https://www.instagram.com/lynxr.io/"
+    ],
+    "status": "WORKING",
+    "scope": "Browser opens source URL only; external service content/sign-in not verified"
+  },
+  {
+    "id": "W-L17",
+    "control": "TikTok",
+    "action": "click external footer link",
+    "expected": "https://www.tiktok.com/@lynxr.io",
+    "actual": [
+      "https://www.tiktok.com/@lynxr.io"
+    ],
+    "status": "WORKING",
+    "scope": "Browser opens source URL only; external service content/sign-in not verified"
+  },
+  {
+    "id": "W-L18",
+    "control": "LinkedIn",
+    "action": "click external footer link",
+    "expected": "https://www.linkedin.com/company/lynxr",
+    "actual": [
+      "https://www.linkedin.com/company/lynxr"
+    ],
+    "status": "WORKING",
+    "scope": "Browser opens source URL only; external service content/sign-in not verified"
+  },
+  {
+    "id": "W-P01",
+    "control": "lynxr",
+    "action": "click pricing link 1",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P02",
+    "control": "faq",
+    "action": "click pricing link 2",
+    "expected": "/faq/",
+    "actual": "http://127.0.0.1:8824/faq/",
+    "heading": [
+      "questions and answers"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P03",
+    "control": "get started",
+    "action": "click pricing link 3",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P04",
+    "control": "refunds",
+    "action": "click pricing link 4",
+    "expected": "/terms/#refunds",
+    "actual": "Refund section visibly reached; AX URL /terms/#refunds",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING",
+    "retest": "Initial navigation snapshot preceded the fragment jump; confirmed with painted screenshot"
+  },
+  {
+    "id": "W-P05",
+    "control": "refunds",
+    "action": "click pricing link 5",
+    "expected": "/terms/#refunds",
+    "actual": "http://127.0.0.1:8824/terms/#refunds",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P06",
+    "control": "terms of service",
+    "action": "click pricing link 6",
+    "expected": "/terms/",
+    "actual": "http://127.0.0.1:8824/terms/",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P07",
+    "control": "refunds",
+    "action": "click pricing link 7",
+    "expected": "/terms/#refunds",
+    "actual": "http://127.0.0.1:8824/terms/#refunds",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P08",
+    "control": "home",
+    "action": "click pricing link 8",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P09",
+    "control": "faq",
+    "action": "click pricing link 9",
+    "expected": "/faq/",
+    "actual": "http://127.0.0.1:8824/faq/",
+    "heading": [
+      "questions and answers"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P10",
+    "control": "pricing",
+    "action": "click pricing link 10",
+    "expected": "/pricing/",
+    "actual": "http://127.0.0.1:8824/pricing/",
+    "heading": [
+      "pricing"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P11",
+    "control": "about",
+    "action": "click pricing link 11",
+    "expected": "/about/",
+    "actual": "http://127.0.0.1:8824/about/",
+    "heading": [
+      "About lynxr"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P12",
+    "control": "get started \u2014 sign-up is open to everyone",
+    "action": "click pricing link 12",
+    "expected": "/",
+    "actual": "http://127.0.0.1:8824/",
+    "heading": [
+      "Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral scriptTurn a storytimeGRWMunboxingPOVday in my lifeproduct demobefore and afterhaultutorialreview into my viral script,"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P13",
+    "control": "blog",
+    "expected": "/blog/",
+    "actual": "http://127.0.0.1:8824/blog/",
+    "heading": [
+      "The lynxr blog"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P14",
+    "control": "video formats",
+    "expected": "/what-is-a-video-format/",
+    "actual": "http://127.0.0.1:8824/what-is-a-video-format/",
+    "heading": [
+      "What a UGC video format is"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P15",
+    "control": "video to script",
+    "expected": "/turn-a-video-into-a-script/",
+    "actual": "http://127.0.0.1:8824/turn-a-video-into-a-script/",
+    "heading": [
+      "How to turn a viral video into a UGC script for a brand"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P16",
+    "control": "script structure",
+    "expected": "/short-form-script-structure/",
+    "actual": "http://127.0.0.1:8824/short-form-script-structure/",
+    "heading": [
+      "The parts of a UGC video script"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P17",
+    "control": "glossary",
+    "expected": "/glossary/",
+    "actual": "http://127.0.0.1:8824/glossary/",
+    "heading": [
+      "UGC and short-form video glossary"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P18",
+    "control": "Lynx Media Group",
+    "expected": "https://lynxmediagroup.org/",
+    "actual": [
+      "https://lynxmediagroup.org/"
+    ],
+    "status": "WORKING",
+    "scope": "External URL handoff only"
+  },
+  {
+    "id": "W-P19",
+    "control": "privacy policy",
+    "expected": "/privacy/",
+    "actual": "http://127.0.0.1:8824/privacy/",
+    "heading": [
+      "privacy"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P20",
+    "control": "terms of service",
+    "expected": "/terms/",
+    "actual": "http://127.0.0.1:8824/terms/",
+    "heading": [
+      "terms of service"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P21",
+    "control": "accessibility",
+    "expected": "/accessibility/",
+    "actual": "http://127.0.0.1:8824/accessibility/",
+    "heading": [
+      "accessibility"
+    ],
+    "status": "WORKING"
+  },
+  {
+    "id": "W-P22",
+    "control": "Instagram",
+    "expected": "https://www.instagram.com/lynxr.io/",
+    "actual": [
+      "https://www.instagram.com/lynxr.io/"
+    ],
+    "status": "WORKING",
+    "scope": "External URL handoff only"
+  },
+  {
+    "id": "W-P23",
+    "control": "TikTok",
+    "expected": "https://www.tiktok.com/@lynxr.io",
+    "actual": [
+      "https://www.tiktok.com/@lynxr.io"
+    ],
+    "status": "WORKING",
+    "scope": "External URL handoff only"
+  },
+  {
+    "id": "W-P24",
+    "control": "LinkedIn",
+    "expected": "https://www.linkedin.com/company/lynxr",
+    "actual": [
+      "https://www.linkedin.com/company/lynxr"
+    ],
+    "status": "WORKING",
+    "scope": "External URL handoff only"
+  },
+  {
+    "id": "W-B01",
+    "control": "Delete this brand \u2014 second click",
+    "status": "WORKING",
+    "actual": "Saved QA Delete Brand removed; Library returned and brand absent",
+    "repro": "Create manual fixture \u2192 Save \u2192 Delete \u2192 wait 800ms \u2192 confirm; only approved local fixture"
+  },
+  {
+    "id": "W-B02",
+    "control": "Delete this script \u2014 second click",
+    "status": "WORKING",
+    "actual": "Script moved to Deleted scripts; original link retained"
+  },
+  {
+    "id": "W-S03",
+    "control": "Restore deleted script",
+    "status": "WORKING",
+    "actual": "Deleted scripts count 2\u21921; script restored"
+  },
+  {
+    "id": "W-S04",
+    "control": "Delete permanently",
+    "status": "WORKING",
+    "actual": "Approved QA deleted script purged after 800ms second-click confirmation"
+  },
+  {
+    "id": "W-F01",
+    "control": "Send it \u2014 valid feedback",
+    "status": "WORKING",
+    "actual": "Real local REST insert followed by Got it \u2014 thank you; external mirror prohibited by CSP"
+  },
+  {
+    "id": "W-F02",
+    "control": "Send something else",
+    "status": "WORKING",
+    "actual": "Feedback form reopened with empty message"
+  },
+  {
+    "id": "W-PL01",
+    "control": "Upgrade checkout",
+    "status": "INTENTIONALLY DISABLED",
+    "actual": "Not open for checkout right now; no purchase CTA in actual local plan response"
+  },
+  {
+    "id": "W-POST1",
+    "control": "Post external link 1",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000011",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000011"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST2",
+    "control": "Post external link 2",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000012",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000012"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST3",
+    "control": "Post external link 3",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000013",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000013"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST4",
+    "control": "Post external link 4",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000014",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000014"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST5",
+    "control": "Post external link 5",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000015",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000015"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST6",
+    "control": "Post external link 6",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000016",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000016"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST7",
+    "control": "Post external link 7",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000017",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000017"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST8",
+    "control": "Post external link 8",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000018",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000018"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-POST9",
+    "control": "Post external link 9",
+    "expected": "https://www.tiktok.com/@lynxr_qa/video/9000000000000000019",
+    "actual": [
+      "https://www.tiktok.com/@lynxr_qa/video/9000000000000000019"
+    ],
+    "status": "WORKING",
+    "scope": "Actual local persisted post row; UI URL handoff only. Deliberately unavailable QA URL, null counters; not a real video or platform integration test."
+  },
+  {
+    "id": "W-OAUTH",
+    "control": "Connected accounts \u2192 Connect",
+    "status": "BLOCKED",
+    "actual": "Real my_insights configuration loaded; UI requires an already verified platform account. No fake verified identity or OAuth success created.",
+    "dependency": "Approved disposable Instagram/TikTok account and verification worker; approved developer app/scopes; isolated insights-connect Edge Function deployment and secrets. No production function probed or deployed."
+  },
+  {
+    "id": "W-S01",
+    "control": "Sign out (Settings; also the prior Nav alias)",
+    "status": "WORKING",
+    "actual": "Authenticated app closed; signed-out account gate displayed. No private library visible."
+  },
+  {
+    "id": "W-PL02",
+    "status": "BLOCKED",
+    "control": "Paid-plan support mailto",
+    "evidence": "Synthetic local Pro entitlement reveals mailto:hello@lynxr.io. Actual click attempted; browser detached during external-protocol handoff and no composer outcome verified. Requires configured mail handler; no email sent."
+  },
+  {
+    "id": "W-AUTH",
+    "status": "WORKING",
+    "control": "Local password authentication, cold reload, sign-out and A/B isolation",
+    "evidence": "Actual local Auth sign-in. B edited pr24-script-b hook to B-only account isolation sentinel; reload retained it. Sign-out returned gate. A sign-in rendered pr24-script-a with original authored opening, no B sentinel."
+  },
+  {
+    "id": "W-S02",
+    "status": "WORKING",
+    "control": "Delete dedicated local QA account",
+    "evidence": "User approved pr24-web-delete@example.invalid. Settings #account-del armed, confirmed after800ms. Real delete_my_account RPC returned to signed-out gate; database verification recorded separately."
+  },
+  {
+    "id": "W-AG02",
+    "status": "WORKING",
+    "control": "Agency forgot password request",
+    "evidence": "Entered disposable staff address; actual local Auth request produced If that address has an account, a reset link is on its way. Local mail sink only; credential reset completion not claimed."
+  },
+  {
+    "id": "W-AG01",
+    "status": "WORKING",
+    "control": "Agency valid local staff credentials",
+    "evidence": "Disposable lynxr_staff member authenticated; UI returned signed in, but database is empty \u2014 run pipeline/export_supabase.py. Authentication verified; agency database workflow BLOCKED by absent isolated agency dataset; no production export run."
+  },
+  {
+    "id": "W-MOB01",
+    "status": "WORKING",
+    "control": "390\u00d7844 pricing menu / close menu",
+    "evidence": "Actual responsive drawer opened with FAQ and Get started; second action restored collapsed menu."
+  },
+  {
+    "id": "W-EMBED",
+    "control": "The original \u2014 inline TikTok playback",
+    "status": "BLOCKED",
+    "dependency": "A permitted working embed/media integration and an authorized real source; isolated CSP intentionally forbids third-party frames/proxies. Prior audit recorded proxy failure; not re-probed in production. Local fallback text is visible, not proof of inline playback."
+  },
+  {
+    "id": "W-WAITLIST",
+    "control": "Waitlist valid submission / delivery",
+    "status": "BLOCKED",
+    "dependency": "Isolated waitlist Edge Function and local delivery sink. Prior email-validation preview does not verify real waitlist delivery; no production address submission."
+  },
+  {
+    "id": "W-GENERATE",
+    "control": "Source extraction and completed AI script generation / provider retry",
+    "status": "BLOCKED",
+    "dependency": "Permitted source, explicit bounded inference approval and an isolated running generation worker. Workers/providers remained off; fixture scripts are authored, not generated."
+  },
+  {
+    "id": "W-SHOWCASE",
+    "control": "Showcase persistence / publication",
+    "status": "BLOCKED",
+    "dependency": "Complete isolated agency/showcase schema and explicit local publication fixture. Prior preview toggle is not real persistence evidence; no production schema/export applied."
+  },
+  {
+    "id": "W-AGDATA",
+    "control": "Agency database after staff authentication",
+    "status": "BLOCKED",
+    "dependency": "Authorized isolated agency seed dataset. Actual UI correctly reports database empty. Do not run production export to populate it."
+  }
+]

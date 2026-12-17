@@ -10694,6 +10694,7 @@ function wireComposer() {
     // only when it has not; see its definition for why this stays a courtesy.
     const room = scriptRoom();
     if (room <= 0) {
+      fieldError(input, "composer-note", quotaWallText());
       say(quotaWallText(), "bad");
       return;
     }
@@ -13889,7 +13890,8 @@ function adaptationHtml(a, liveName, opts = {}) {
   if (flash && a.status === "done" && !body.includes("bp-fail")) {
     body = `<div class="loader bp-ready" role="status">${loaderMark("done")}<div class="loader-text"><div class="loader-stage">${ad && !asOriginal ? "script ready" : "original script"}</div></div></div>` + body;
   }
-  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(a.status)}${flash ? " bp-flash" : ""}`;
+  const effectiveStatus = body.includes("bp-fail") ? "failed" : a.status;
+  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(effectiveStatus)}${flash ? " bp-flash" : ""}`;
   /* A written script carries its own copy / edit / delete icons on the actions
      row inside `body`, so it gets nothing here — rendering this as well put a
      second pencil and a second trash on every card.
