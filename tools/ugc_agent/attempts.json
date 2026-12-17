@@ -630,7 +630,8 @@
   "q071": {
     "fails": 1,
     "last_fail": "2026-12-15",
-    "last_error": "shape: first sentence of short_answer is 31 words (max 30)"
+    "last_error": "shape: first sentence of short_answer is 31 words (max 30)",
+    "published": "2026-12-17"
   },
   "q084": {
     "fails": 0,
@@ -643,7 +644,8 @@
   "a084": {
     "fails": 1,
     "last_fail": "2026-12-15",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-first-word-you-or-i/index.html, e.g. 'in how to write a ugc hook that stops the scroll can'"
+    "last_error": "originality: 1 shared 12-word run(s) with blog/hook-first-word-you-or-i/index.html, e.g. 'in how to write a ugc hook that stops the scroll can'",
+    "published": "2026-12-17"
   },
   "a086": {
     "fails": 0,
@@ -660,5 +662,14 @@
   "a089": {
     "fails": 0,
     "published": "2026-12-16"
+  },
+  "a080": {
+    "fails": 1,
+    "last_fail": "2026-12-17",
+    "last_error": "proper noun: section 2 block 2 text has DO (also: title+breadcrumb shares a 12-word run with blog/film-ugc-in-one-take)"
+  },
+  "a088": {
+    "fails": 0,
+    "published": "2026-12-17"
   }
 }

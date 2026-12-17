@@ -1,0 +1,208 @@
+{
+  "question_id": "a084",
+  "slug": "calm-asmr-style-ugc-video",
+  "theme": "ugc-formats",
+  "title": "How do you script a slow, calm UGC video that still holds attention?",
+  "description": "How to write a calm UGC video script that holds attention: change the picture often, let real sounds lead, keep lines short and save one small reveal.",
+  "short_answer": "A slow, calm UGC video holds attention when the picture keeps changing while the mood stays still. Script it as a chain of small, close actions, each with a clear sound, give every shot one new thing to notice, keep spoken lines short and spaced out, and save one small reveal for near the end.",
+  "sections": [
+    {
+      "heading": "What makes a calm video different from a slow one?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A calm video is quiet in mood but busy in detail, while a slow one simply has nothing new happening for too long.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The viewer's eye still needs somewhere to go every couple of seconds, even when the voice is soft and the music is gentle. What you lower is the energy: no fast talking, no jump cuts mid-sentence, no big gestures. What you keep is change. A new angle, a hand entering the frame, steam rising, a lid coming off. Each [beat](/glossary/#beat) in a calm script is one small action the viewer can watch from start to finish.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "That is why a calm script reads strangely on paper. It is mostly what the camera does, with very few words. Writing it as [a two-column script](/blog/two-column-script/) keeps both halves visible, so you can see at a glance where the picture stalls.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you open a calm video without a loud hook?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Open on a close, slightly unfinished action with a clear sound, so the viewer wants to see it complete.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The [hook](/glossary/#hook) in a calm video is an invitation rather than a shout. A kettle just starting to rumble, a box being slid out of its sleeve, tissue paper being folded back. The action is already moving when the video begins, and it is not finished in the first shot, which gives the viewer a reason to stay for the next one. If you say anything in the opening, make it one short, low line that sets the moment, such as the time of day or why you are doing this now.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How should sound, pace and words work together?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Let the real sounds of the product carry the video, and fit a few short spoken lines into the gaps between them.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Pick one sound per shot and plan the shot around it: a pour, a click, a rustle. One clear sound reads better than several at once.",
+            "Speak between sounds, never over them, because talking across a pour hides the very thing the video is built on.",
+            "Keep each line under one breath and leave a pause after it, so the voice feels like part of the room rather than a sales pitch.",
+            "Change the shot when the action changes, not on a timer, so the cuts feel earned instead of rushed.",
+            "Film in a quiet room with the heating, fridge or fan off if you can, since a background hum turns calm into muffled."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the brief allows a voiceover, recording the words afterwards gives you more control over the pauses. [When a voiceover UGC video works better than talking to camera](/blog/voiceover-ugc-video/) helps you decide.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a calm UGC script look like written out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It is a short run of close actions, each with one sound and one line at most, ending on a small reveal and a soft ask.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a glass teapot with a loose-leaf tea infuser",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "Last thing I do before bed, with the phone face down.",
+              "do": "Close shot of a kettle on the counter, the low rumble just starting. A hand turns a phone over next to it."
+            },
+            {
+              "part": "setup",
+              "say": "Two spoons, no more.",
+              "do": "Overhead shot. Two spoonfuls of dry leaves drop into the infuser basket. Hold on the soft rattle."
+            },
+            {
+              "part": "beat 1",
+              "say": "I like being able to see it.",
+              "do": "Side shot at teapot height. Hot water pours in and the leaves begin to unfurl behind the glass."
+            },
+            {
+              "part": "beat 2",
+              "say": "Then I leave it alone for a bit.",
+              "do": "Very close on the glass. The colour spreads slowly through the water. Speak once, softly, then let the faint clink of the lid going on be the only sound."
+            },
+            {
+              "part": "turn",
+              "say": "And this is the part I wait for.",
+              "do": "The hand lifts the infuser straight up and out. Drips fall back into the pot. Hold until they stop."
+            },
+            {
+              "part": "close",
+              "say": "The teapot is linked, if your evenings could use one slow thing.",
+              "do": "Pour into a cup next to a lamp. Hands wrap around it. End on the cup, still and steaming."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice that the infuser lifting out is the [payoff](/glossary/#payoff): it is the one moment the viewer could not see coming from the first shot. Without it, the video is pleasant but has nowhere to arrive.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check that a calm script will still hold attention?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Read the camera column alone and make sure every row shows something new, then read the spoken lines alone and cut any that explain what is already on screen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Two rows in a row that show the same thing from the same angle are where attention leaks out, so change the angle or merge them. A spoken line that repeats the picture, such as now I pour the water over a shot of water pouring, adds noise to a video that depends on quiet. Then check the end: if nothing small changes or completes in the last few shots, add a reveal, the way [a routine video built around one product](/blog/ugc-routine-video-one-product/) builds towards its final step. Finally, film one test take and watch it back with the sound on and then off, because a calm video should still make sense to someone scrolling with the sound muted.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-17",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "Last thing I do before bed, with the phone face down."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}

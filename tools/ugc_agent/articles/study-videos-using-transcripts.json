@@ -1,0 +1,260 @@
+{
+  "question_id": "q071",
+  "slug": "study-videos-using-transcripts",
+  "theme": "creator-transcripts",
+  "title": "How do you study a creator's videos using their transcripts?",
+  "description": "How to analyze TikTok transcripts side by side: pick a set, label each line by its job, spot repeated hooks and endings, and turn it into notes you can use.",
+  "short_answer": "Learn from a creator's videos by laying several of their transcripts side by side and labelling what each line does, not what it says. Patterns show up in the labels: how they open, how they move from point to point and how they end. Write those patterns down as rules for your own videos, and leave every original line behind.",
+  "sections": [
+    {
+      "heading": "Why read several transcripts instead of just one?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "One transcript shows you a video; several show you the habits behind it, which is the part you can actually borrow.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Any single video has choices that were made for that subject on that day. When the same move turns up in video after video, it is a decision the creator keeps making on purpose. That repeated move is closer to a [format](/glossary/#format) than to a line of copy, and a format can travel to your subject without dragging their words along with it. [What a UGC video format is](/what-is-a-video-format/) explains why the shape transfers when the topic does not.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Start with five or six transcripts from the same creator, all in one style, such as their talking-to-camera tips or their storytime posts. Mixing styles hides the pattern, because each style has its own shape.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you set up the transcripts so you can compare them?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Put each [transcript](/glossary/#transcript) in its own column, one sentence per row, so the opening lines of every video sit level with each other.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you still need the text, [how to get the transcript of a TikTok video](/blog/get-transcript-of-tiktok-video/) covers that step, and it is worth fixing obvious mishearings first so you are not studying a transcription error. Then work through this setup before you read for patterns.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Break each transcript into sentences and give each one its own row, because a wall of text hides where one move ends and the next begins.",
+            "Add a narrow column beside every transcript for a label, since the labels are what you will compare, not the words.",
+            "Note the video's subject at the top of each column, so you can later tell a habit apart from something the subject forced.",
+            "Mark where you think the on-screen action changes, because a new shot often lines up with a new move in the words."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you label each line as?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Label each line by its job in the video, using a short fixed set of names so the same job always gets the same label.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The parts in [the parts of a UGC video script](/short-form-script-structure/) make a good starting set: [hook](/glossary/#hook), setup, [beat](/glossary/#beat), turn and close. Add a label of your own only when a line clearly does something none of those do, such as a callback to an earlier video. Keep the list short. Ten labels make every video look different, and the point is to see what repeats.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Label",
+            "What to look for in the line",
+            "Question to write in your notes"
+          ],
+          "table_rows": [
+            [
+              "Hook",
+              "The first sentence, and anything said before the subject is clear.",
+              "Does it open on a problem, a claim, a question or the middle of an action?"
+            ],
+            [
+              "Setup",
+              "The line that tells the viewer what this video is going to be.",
+              "Does the creator say the plan out loud, or let the viewer work it out?"
+            ],
+            [
+              "Beat",
+              "Each new point, step or piece of the story.",
+              "How many beats are there, and does each one get one sentence or several?"
+            ],
+            [
+              "Turn",
+              "The moment the video shifts, reveals or changes direction.",
+              "Where does it fall, and what word signals it?"
+            ],
+            [
+              "Close",
+              "The last line or two.",
+              "Does it ask for something, loop back to the hook or just stop?"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you spot the patterns once everything is labelled?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Read across the rows instead of down the columns, so you compare every hook with every other hook, then every close with every close.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reading across turns six videos into one question at a time. For hooks, ask what kind of opening it is, how long it runs and whether the subject is named in the first sentence. For the middle, count the beats and note how the creator moves between them: a word like next, a question, or a cut with no bridge at all. For endings, sort them into ask, loop or stop.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Treat a move as a pattern only when it shows up in most of the set. Something that appears once is a one-off choice, and building a rule on it gives you a rule they do not follow either. Words carry only half the video, so check the moments you flagged against what is on screen; [what a transcript leaves out of a short video](/blog/what-a-transcript-leaves-out/) lists what to look for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you turn what you found into notes for your own videos?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write each pattern as a rule in your own words that names the move and leaves out every original sentence, then test one rule per video.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A rule sounds like this: opens on a small annoyance from the creator's own day, names the fix by the second sentence, three beats, ends by asking viewers which beat they would try first. You can apply that to your subject without remembering a single word they said. Keep the notes in a short template you can reuse for the next creator you look at.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Creator studied: [NAME], and which style of their videos you looked at.",
+            "Hook rule: the kind of opening they repeat, described in your words.",
+            "Middle rule: how many beats and how they move between them.",
+            "Ending rule: ask, loop or stop, and what they ask for if they ask.",
+            "One rule to try in my next video, and the idea I will try it on."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you write the actual script, [how to turn a video transcript into your own script](/blog/turn-video-transcript-into-script/) walks through filling one shape with new lines. Testing one rule at a time matters, because if you change the hook, the pace and the ending together, you cannot tell which change made the difference.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you keep from copying their lines by accident?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Close the transcripts before you write, and work only from your rules, so their sentences are not in front of you while yours take shape.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "After a long read, a good line can feel like your own idea. Once your script is drafted, open the transcripts again and read them next to it. If any sentence matches theirs in rhythm and most of its words, rewrite it from your own experience of the subject. Their catchphrases, sign-offs and personal stories stay theirs, because those are what make their videos recognisable as theirs, and borrowing them makes yours sound like an imitation.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-17",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

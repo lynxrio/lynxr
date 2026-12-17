@@ -164,6 +164,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/calm-asmr-style-ugc-video/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/check-ugc-footage-before-wrapping/</loc>
     <lastmod>2026-11-20</lastmod>
     <priority>0.6</priority>
@@ -399,6 +404,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lynxr.io/blog/one-ugc-script-tiktok-and-reels/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lynxr.io/blog/open-ugc-without-saying-hi/</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.6</priority>
@@ -571,6 +581,11 @@
   <url>
     <loc>https://lynxr.io/blog/spot-a-bad-ugc-deal/</loc>
     <lastmod>2026-11-08</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://lynxr.io/blog/study-videos-using-transcripts/</loc>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -890,7 +905,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/creator-transcripts/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -910,7 +925,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-formats/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -930,7 +945,7 @@
   </url>
   <url>
     <loc>https://lynxr.io/faq/ugc-scripts/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <!-- END UGC AGENT -->

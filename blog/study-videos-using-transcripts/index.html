@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you study a creator's videos using their transcripts?</title>
+<meta name="description" content="How to analyze TikTok transcripts side by side: pick a set, label each line by its job, spot repeated hooks and endings, and turn it into notes you can use.">
+<meta property="og:title" content="How do you study a creator's videos using their transcripts?">
+<meta property="og:description" content="How to analyze TikTok transcripts side by side: pick a set, label each line by its job, spot repeated hooks and endings, and turn it into notes you can use.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/study-videos-using-transcripts/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How do you study a creator's videos using their transcripts?">
+<meta name="twitter:description" content="How to analyze TikTok transcripts side by side: pick a set, label each line by its job, spot repeated hooks and endings, and turn it into notes you can use.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/study-videos-using-transcripts/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
+<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
+<link rel="manifest" href="/site.webmanifest?v=20261209g">
+<script src="/lynxr-guy.js?v=20261209g" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261209g">
+<script src="/theme.js?v=20261209g"></script>
+<script src="/backdrop.js?v=20261209g" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/study-videos-using-transcripts/#article",
+  "headline": "How do you study a creator's videos using their transcripts?",
+  "description": "How to analyze TikTok transcripts side by side: pick a set, label each line by its job, spot repeated hooks and endings, and turn it into notes you can use.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/study-videos-using-transcripts/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transcripts of short-form videos",
+      "item": "https://lynxr.io/faq/creator-transcripts/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "How do you study a creator's videos using their transcripts?",
+      "item": "https://lynxr.io/blog/study-videos-using-transcripts/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/creator-transcripts/">transcripts</a></nav>
+      <h1 class="lp-h1">How do you study a creator's videos using their transcripts?</h1>
+      <p class="lp-lede">Learn from a creator's videos by laying several of their transcripts side by side and labelling what each line does, not what it says. Patterns show up in the labels: how they open, how they move from point to point and how they end. Write those patterns down as rules for your own videos, and leave every original line behind.</p>
+      <p class="post-meta">Published <time datetime="2026-12-17">17 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="why-read-several-transcripts-instead-of">Why read several transcripts instead of just one?</h2>
+      <p class="lp-p">One transcript shows you a video; several show you the habits behind it, which is the part you can actually borrow.</p>
+      <p class="lp-p">Any single video has choices that were made for that subject on that day. When the same move turns up in video after video, it is a decision the creator keeps making on purpose. That repeated move is closer to a <a href="/glossary/#format">format</a> than to a line of copy, and a format can travel to your subject without dragging their words along with it. <a href="/what-is-a-video-format/">What a <span class="acr">UGC</span> video format is</a> explains why the shape transfers when the topic does not.</p>
+      <p class="lp-p">Start with five or six transcripts from the same creator, all in one style, such as their talking-to-camera tips or their storytime posts. Mixing styles hides the pattern, because each style has its own shape.</p>
+
+      <h2 class="lp-h2" id="how-do-you-set-up-the">How do you set up the transcripts so you can compare them?</h2>
+      <p class="lp-p">Put each <a href="/glossary/#transcript">transcript</a> in its own column, one sentence per row, so the opening lines of every video sit level with each other.</p>
+      <p class="lp-p">If you still need the text, <a href="/blog/get-transcript-of-tiktok-video/">how to get the transcript of a TikTok video</a> covers that step, and it is worth fixing obvious mishearings first so you are not studying a transcription error. Then work through this setup before you read for patterns.</p>
+      <ul class="lp-list">
+        <li>Break each transcript into sentences and give each one its own row, because a wall of text hides where one move ends and the next begins.</li>
+        <li>Add a narrow column beside every transcript for a label, since the labels are what you will compare, not the words.</li>
+        <li>Note the video's subject at the top of each column, so you can later tell a habit apart from something the subject forced.</li>
+        <li>Mark where you think the on-screen action changes, because a new shot often lines up with a new move in the words.</li>
+      </ul>
+
+      <h2 class="lp-h2" id="what-should-you-label-each-line">What should you label each line as?</h2>
+      <p class="lp-p">Label each line by its job in the video, using a short fixed set of names so the same job always gets the same label.</p>
+      <p class="lp-p">The parts in <a href="/short-form-script-structure/">the parts of a <span class="acr">UGC</span> video script</a> make a good starting set: <a href="/glossary/#hook">hook</a>, setup, <a href="/glossary/#beat">beat</a>, turn and close. Add a label of your own only when a line clearly does something none of those do, such as a callback to an earlier video. Keep the list short. Ten labels make every video look different, and the point is to see what repeats.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Label</th><th scope="col">What to look for in the line</th><th scope="col">Question to write in your notes</th></tr></thead>
+          <tbody>
+            <tr><td>Hook</td><td>The first sentence, and anything said before the subject is clear.</td><td>Does it open on a problem, a claim, a question or the middle of an action?</td></tr>
+            <tr><td>Setup</td><td>The line that tells the viewer what this video is going to be.</td><td>Does the creator say the plan out loud, or let the viewer work it out?</td></tr>
+            <tr><td>Beat</td><td>Each new point, step or piece of the story.</td><td>How many beats are there, and does each one get one sentence or several?</td></tr>
+            <tr><td>Turn</td><td>The moment the video shifts, reveals or changes direction.</td><td>Where does it fall, and what word signals it?</td></tr>
+            <tr><td>Close</td><td>The last line or two.</td><td>Does it ask for something, loop back to the hook or just stop?</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="lp-h2" id="how-do-you-spot-the-patterns">How do you spot the patterns once everything is labelled?</h2>
+      <p class="lp-p">Read across the rows instead of down the columns, so you compare every hook with every other hook, then every close with every close.</p>
+      <p class="lp-p">Reading across turns six videos into one question at a time. For hooks, ask what kind of opening it is, how long it runs and whether the subject is named in the first sentence. For the middle, count the beats and note how the creator moves between them: a word like next, a question, or a cut with no bridge at all. For endings, sort them into ask, loop or stop.</p>
+      <p class="lp-p">Treat a move as a pattern only when it shows up in most of the set. Something that appears once is a one-off choice, and building a rule on it gives you a rule they do not follow either. Words carry only half the video, so check the moments you flagged against what is on screen; <a href="/blog/what-a-transcript-leaves-out/">what a transcript leaves out of a short video</a> lists what to look for.</p>
+
+      <h2 class="lp-h2" id="how-do-you-turn-what-you">How do you turn what you found into notes for your own videos?</h2>
+      <p class="lp-p">Write each pattern as a rule in your own words that names the move and leaves out every original sentence, then test one rule per video.</p>
+      <p class="lp-p">A rule sounds like this: opens on a small annoyance from the creator's own day, names the fix by the second sentence, three beats, ends by asking viewers which beat they would try first. You can apply that to your subject without remembering a single word they said. Keep the notes in a short template you can reuse for the next creator you look at.</p>
+      <ul class="lp-list">
+        <li>Creator studied: [NAME], and which style of their videos you looked at.</li>
+        <li>Hook rule: the kind of opening they repeat, described in your words.</li>
+        <li>Middle rule: how many beats and how they move between them.</li>
+        <li>Ending rule: ask, loop or stop, and what they ask for if they ask.</li>
+        <li>One rule to try in my next video, and the idea I will try it on.</li>
+      </ul>
+      <p class="lp-p">When you write the actual script, <a href="/blog/turn-video-transcript-into-script/">how to turn a video transcript into your own script</a> walks through filling one shape with new lines. Testing one rule at a time matters, because if you change the hook, the pace and the ending together, you cannot tell which change made the difference.</p>
+
+      <h2 class="lp-h2" id="how-do-you-keep-from-copying">How do you keep from copying their lines by accident?</h2>
+      <p class="lp-p">Close the transcripts before you write, and work only from your rules, so their sentences are not in front of you while yours take shape.</p>
+      <p class="lp-p">After a long read, a good line can feel like your own idea. Once your script is drafted, open the transcripts again and read them next to it. If any sentence matches theirs in rhythm and most of its words, rewrite it from your own experience of the subject. Their catchphrases, sign-offs and personal stories stay theirs, because those are what make their videos recognisable as theirs, and borrowing them makes yours sound like an imitation.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Get the transcript and the script with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr transcribes what is said, reads the video shot by shot, and shows the transcript and the shot list next to a new script written in the same format. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about Transcripts of short-form videos</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/what-a-transcript-leaves-out/">What does a transcript leave out of a short video?</a></b> — A transcript leaves out everything the viewer sees: the shots, the on-screen text, the cuts, the pauses and what happens in the frame while nobody speaks.</li>
+        <li><b><a href="/blog/check-video-transcript-for-mistakes/">How do you check a video transcript for mistakes?</a></b> — Check a video transcript for mistakes by hunting one kind of error at a time: names, slang, words that sound alike, overlapping voices, music and anything said off camera.</li>
+        <li><b><a href="/blog/turn-instagram-reel-into-text/">How do you turn an Instagram reel into text?</a></b> — Turn an Instagram reel into text by capturing three layers separately: what is said, what appears on screen, and the caption under the post.</li>
+        <li><b><a href="/faq/creator-transcripts/">All questions about Transcripts of short-form videos</a></b> — getting and using a video's transcript.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/turn-a-video-into-a-script/">How to turn a viral video into a <span class="acr">UGC</span> script for a brand</a></b></li>
+        <li><b><a href="/what-is-a-video-format/">What a <span class="acr">UGC</span> video format is</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261209g" defer></script>
+
+</body>
+</html>

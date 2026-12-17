@@ -1,0 +1,223 @@
+{
+  "question_id": "a088",
+  "slug": "one-ugc-script-tiktok-and-reels",
+  "theme": "ugc-scripts",
+  "title": "Can one UGC script work for both TikTok and Instagram Reels?",
+  "description": "Can the same UGC script work on TikTok and Reels? Keep the spoken script, then adjust on-screen text, safe framing, the ask and the export for each app.",
+  "short_answer": "One UGC script can work on both TikTok and Instagram Reels, because the spoken lines and the order of the beats travel well. What needs a second look is everything layered on top: where on-screen text sits, how tightly you frame, the words in the ask, and whether you deliver a clean file the brand can finish for each app.",
+  "sections": [
+    {
+      "heading": "Which parts of a UGC script stay the same on both apps?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The hook, the beats, the turn and what you say out loud can stay identical, because they are about the viewer, not the app.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Both apps show a vertical video to someone scrolling, so the job of the first line is the same on each: give a reason to stay. The structure in [the parts of a UGC video script](/short-form-script-structure/) does not depend on where the video ends up. Write the script once, around the product and the person watching, and treat the app as a finishing decision rather than a writing one. That keeps you from writing two scripts when the [brief](/glossary/#brief) pays for one.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you adjust for each app?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Adjust the layer on top of the script: text placement, framing, the wording of the ask and anything that names a feature of one app.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Part of the video",
+            "Keep or adjust",
+            "What to do"
+          ],
+          "table_rows": [
+            [
+              "Spoken lines and beats",
+              "Keep",
+              "Film them once. They work on either app."
+            ],
+            [
+              "On-screen text",
+              "Adjust",
+              "Keep text in the middle band of the frame, clear of the edges, where each app lays its own caption and buttons."
+            ],
+            [
+              "Framing",
+              "Adjust slightly",
+              "Leave space above your head and below the product, so neither app's layout covers what matters."
+            ],
+            [
+              "The ask in the close",
+              "Adjust",
+              "Avoid naming a feature only one app has, and use wording that makes sense on both."
+            ],
+            [
+              "The file you deliver",
+              "Adjust",
+              "Send a version without burned-in text as well, if the brief allows, so the brand can add its own for each app."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before you film, ask the brand where the video will run and whether it wants one file or one per app. The answer changes what you deliver, not what you write, and [a UGC script template that holds up](/ugc-script-template/) has room to note it at the top.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you write on-screen text that works on both?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write short text lines that repeat or sharpen what you say, and place them in the centre of the frame rather than near any edge.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each app puts its own caption, profile name and buttons over parts of the picture, and those layouts change over time. Text in the middle band stays clear on both, whatever the layout does. Keep each text line to a few words so it can be read before the next cut. If one line only makes sense with sound on, rewrite it so the text carries the point on its own; [how to write a hook that works with the sound off](/blog/ugc-hook-with-sound-off/) shows how. Note every text line in its own column of the script, so the brand can approve the words before they are burned in.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How should the close change between the two apps?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write the close as an ask that works anywhere, such as pointing to the link, and leave app-specific wording to the brand's caption.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [call to action](/glossary/#call-to-action) that names one app's feature sounds wrong when the same video plays on the other. It is linked, or the link is below, travels further than a line about a specific button. If the brief asks for an app-specific line, film it as a separate last take, so the brand gets both versions without a reshoot. [How to write a call to action for a UGC ad](/blog/ugc-call-to-action/) has more wording to choose from.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does one script for both apps look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It reads like any UGC script, with framing and text notes in the camera column and a close that does not name an app.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a reusable silicone food bag",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I just threw away a roll of cling film, and it was the third one this month.",
+              "do": "Medium shot, head and shoulders, with space above your head. Drop an empty cling film tube into the bin. Text in the centre: the third roll this month."
+            },
+            {
+              "part": "setup",
+              "say": "So I'm trying these for a week instead.",
+              "do": "Hold up three folded silicone bags at chest height, kept in the middle of the frame."
+            },
+            {
+              "part": "beat 1",
+              "say": "Half a lemon goes in here.",
+              "do": "Close shot, product centred. Drop a cut lemon into a bag and press the seal shut along its length."
+            },
+            {
+              "part": "beat 2",
+              "say": "Leftover pasta in this one, and it stands up in the fridge.",
+              "do": "Fill a second bag and stand it upright on a fridge shelf. Text in the centre: stands up on its own."
+            },
+            {
+              "part": "turn",
+              "say": "And then it just goes in the sink with everything else.",
+              "do": "Turn a used bag inside out and rinse it under the tap. Prop it open on the drying rack."
+            },
+            {
+              "part": "close",
+              "say": "These are linked, if your bin has seen as many rolls as mine.",
+              "do": "Back to the medium shot, bags held at chest height. No text near the bottom of the frame."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every text note sits in the centre, the framing leaves room at the top and bottom, and the close works on either app. If the brand then asks for a version with its own text, you hand over the clean file and nothing needs refilming. When the ad and the organic post differ more than the app does, [how a UGC ad script differs from an organic post](/blog/ugc-ad-vs-organic/) covers that change.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-17",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I just threw away a roll of cling film, and it was the third one this month."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 4,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
