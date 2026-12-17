@@ -20,16 +20,16 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lynxr.io/og-agency-v6.png">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
-<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
-<link rel="manifest" href="/site.webmanifest?v=20261209g">
-<script src="/lynxr-guy.js?v=20261209g" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261209g">
-<script src="/theme.js?v=20261209g"></script>
-<script src="/backdrop.js?v=20261209g" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261217a">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261217a">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261217a">
+<link rel="shortcut icon" href="/favicon.ico?v=20261217a">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261217a">
+<link rel="manifest" href="/site.webmanifest?v=20261217a">
+<script src="/lynxr-guy.js?v=20261217a" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261217a">
+<script src="/theme.js?v=20261217a"></script>
+<script src="/backdrop.js?v=20261217a" defer></script>
 </head>
 <body class="agency">
 
@@ -103,6 +103,7 @@
       <button class="tab" role="tab" id="tab-database" aria-controls="panel-database" aria-selected="false">Database</button>
       <button class="tab" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false">Creators</button>
       <button class="tab" role="tab" id="tab-showcase" aria-controls="panel-showcase" aria-selected="false">Showcase</button>
+      <button class="tab" role="tab" id="tab-feedback" aria-controls="panel-feedback" aria-selected="false">Feedback</button>
       <button class="tab" role="tab" id="tab-ops" aria-controls="panel-ops" aria-selected="false">Ops</button>
     </nav>
     <div class="spacer"></div>
@@ -341,6 +342,11 @@
     <section class="panel" id="panel-showcase" role="tabpanel" aria-labelledby="tab-showcase" hidden>
       <div id="showcase-host"></div>
     </section>
+
+    <!-- Feedback: staff triage, categorize, resolve, and export creator feedback. -->
+    <section class="panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
+      <div id="feedback-admin-host"></div>
+    </section>
   </main>
 
   <footer id="site-footer">
@@ -357,6 +363,7 @@
         <button type="button" class="foot-link" data-tab="tab-briefs">Clients</button>
         <button type="button" class="foot-link" data-tab="tab-roster">Creators</button>
         <button type="button" class="foot-link" data-tab="tab-showcase">Showcase</button>
+        <button type="button" class="foot-link" data-tab="tab-feedback">Feedback</button>
         <button type="button" class="foot-link" data-tab="tab-ops">Ops</button>
       </div>
       <div class="foot-col">
@@ -382,9 +389,10 @@
   </div>
 </div>
 
-<script src="/footer.js?v=20261209g" defer></script>
-<script src="/avatar.js?v=20261209g" defer></script>
-<script src="/app.js?v=20261209g" defer></script>
+<script src="/footer.js?v=20261217a" defer></script>
+<script src="/avatar.js?v=20261217a" defer></script>
+<script src="/shared/feedback.js?v=20261217a" defer></script>
+<script src="/app.js?v=20261217a" defer></script>
 </body>
 </html>
 

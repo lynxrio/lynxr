@@ -5530,6 +5530,15 @@ function renderTrash() {
   }));
 }
 
+let FEEDBACK_LAST_STAGE = "script";
+function feedbackStageFromView(kind) {
+  if (kind === "new") return "script";
+  if (kind === "brand") return "brands";
+  if (kind === "library" || kind === "plan" || kind === "settings") return kind;
+  if (kind === "you") return "settings";
+  return "library";
+}
+
 function renderFeedback(head, body) {
   head.innerHTML = `
     ${paneBarHtml("Feedback")}
@@ -5539,38 +5548,59 @@ function renderFeedback(head, body) {
     e.currentTarget.setAttribute("aria-expanded", open);
   });
 
+  const stageLabel = escapeHtml(FEEDBACK_LAST_STAGE);
   body.innerHTML = `
     <div class="section">
-      <p class="lede"><strong>Send anything — especially the small stuff.</strong> Half a sentence
-        is fine. The tiny annoyances are the ones we can't see from the inside.</p>
+      <p class="lede"><strong>Send anything — especially the small stuff.</strong> Bug reports,
+        generation ratings, script corrections, and feature requests go straight to Lynxr support.</p>
       <div class="ce-grid">
-        <label class="ce-field"><span class="lbl">What kind of thing is it?</span>
+        <label class="ce-field"><span class="lbl">Category</span>
           <select id="fb-kind">
-            <option value="broken">Something is broken</option>
-            <option value="idea">Something could be better</option>
+            <option value="bug">Something is broken (bug)</option>
+            <option value="rating">Generation rating (1–5)</option>
+            <option value="correction">Suggest a correction</option>
+            <option value="request">Feature request</option>
           </select></label>
         <label class="ce-field"><span class="lbl">Reply to you at</span>
-          <input type="email" id="fb-email" value="${escapeHtml(ME.contactEmail || SB_EMAIL || "")}"
+          <input type="email" id="fb-email" value=""
             autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="optional"></label>
+        <label class="ce-field" id="fb-rating-wrap" hidden><span class="lbl">Generation rating</span>
+          <select id="fb-rating">
+            <option value="5">5 — Ready to film</option>
+            <option value="4">4 — Useful with minor tweaks</option>
+            <option value="3" selected>3 — Okay</option>
+            <option value="2">2 — Needs heavy rewrites</option>
+            <option value="1">1 — Unusable</option>
+          </select></label>
         <label class="ce-field ce-wide"><span class="lbl">What happened, or what would you want instead?</span>
-          <textarea id="fb-msg" rows="5"
+          <textarea id="fb-msg" rows="5" maxlength="2000"
             placeholder="e.g. the script for my Reel came back with the wrong hook, or: I want to reorder the beats"></textarea></label>
       </div>
-      <button type="button" class="btn" id="fb-send">Send it</button>
+      <div class="fb-consent-stack">
+        <label class="cb-check"><input type="checkbox" id="fb-ctx"> <span>Include safe technical context (web, <strong>${stageLabel}</strong> area — no scripts, links, or account email)</span></label>
+        <label class="cb-check"><input type="checkbox" id="fb-consent"> <span>I agree to send this feedback to Lynxr support. Feedback is not automatically used for model training.</span></label>
+      </div>
+      <p class="note">Do not include passwords, private media, or confidential client details.</p>
+      <div class="bp-actions">
+        <button type="button" class="btn" id="fb-send">Send it</button>
+      </div>
       <p class="bp-msg" id="fb-out" role="status" aria-live="polite"></p>
     </div>`;
 
+  const kindEl = document.getElementById("fb-kind");
+  const ratingWrap = document.getElementById("fb-rating-wrap");
+  const syncRating = () => { if (ratingWrap) ratingWrap.hidden = kindEl.value !== "rating"; };
+  kindEl.addEventListener("change", syncRating);
+  syncRating();
   document.getElementById("fb-send").addEventListener("click", () => sendFeedback());
 }
 
-/** Replace the form with a real acknowledgement. Someone who took the time to
-    write up a bug deserves more than a line of grey text that fades after five
-    seconds — and if they cannot tell whether it sent, they will either send it
-    twice or stop bothering. Both are worse than a panel they dismiss. */
+/** Replace the form with a real acknowledgement including the saved report ID. */
 function acknowledgeFeedback(row) {
   const body = document.getElementById("pane-body");
   if (!body) return;
-  const broken = row.kind === "broken";
+  const label = window.LynxrFeedback?.CATEGORY_LABELS?.[row.category] || (row.kind === "broken" ? "Bug report" : "Suggestion");
+  const ref = row.id ? row.id.slice(0, 8) : "";
   body.innerHTML = `
     <div class="section">
       <div class="fb-thanks">
@@ -5579,13 +5609,11 @@ function acknowledgeFeedback(row) {
                stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg>
         </div>
         <h2 class="fb-thanks-h">Got it — thank you.</h2>
-        <p class="fb-thanks-p">Your ${broken ? "bug report" : "suggestion"} has been received and
-          will be reviewed by the team. We read every one of these, and they genuinely decide what
-          gets built next.</p>
+        <p class="fb-thanks-p">Your <strong>${escapeHtml(label.toLowerCase())}</strong> has been saved${ref ? ` (ref <code>${escapeHtml(ref)}</code>)` : ""} and queued for support triage.</p>
         ${row.email ? `<p class="fb-thanks-sub">If we need more detail we'll reply to
           <strong>${escapeHtml(row.email)}</strong>.</p>`
         : `<p class="fb-thanks-sub">You didn't leave an email, so we can't follow up on this one —
-          add one under You &amp; settings if you'd like us to.</p>`}
+          include a reply address with your next report if you would like a response.</p>`}
         <div class="bp-actions">
           <button type="button" class="btn" id="fb-again">Send something else</button>
         </div>
@@ -5594,61 +5622,91 @@ function acknowledgeFeedback(row) {
   document.getElementById("fb-again").addEventListener("click", () => renderPane());
 }
 
-/* Feedback is written TWICE, on purpose.
-
-   Supabase is the record: RLS-protected, always reachable, and the thing to
-   trust if the two ever disagree. The Google Sheet is a convenience mirror so
-   feedback lands somewhere you already read.
-
-   The mirror goes through a Google Apps Script web app rather than the Sheets
-   API, because this site is static and public — any Google credential shipped
-   to the browser would be readable by everyone. An Apps Script deployed as
-   "anyone can access" needs no credential at all; it just accepts a POST.
-
-   That endpoint is public, so treat the Sheet as append-only and slightly
-   spammable, and Supabase as the source of truth. Sending is fire-and-forget
-   (`no-cors`): Apps Script answers with a redirect the browser will not let us
-   read, so we cannot confirm it landed — which is exactly why the Supabase
-   write is the one whose result the creator is shown. */
-const FEEDBACK_SHEET_URL =
-  "https://script.google.com/macros/s/AKfycby65vSjjDqXCzLv_1wG49_01maywtyPHDgW1x1srdQSI36Ogg1CxHQYaEYLcRG28RrsCw/exec";
-
-function mirrorToSheet(row) {
-  if (!FEEDBACK_SHEET_URL) return;
-  try {
-    // text/plain dodges the CORS preflight Apps Script will not answer.
-    fetch(FEEDBACK_SHEET_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(row),
-    }).catch(() => {});
-  } catch { /* the Supabase row already landed; the mirror is a bonus */ }
-}
-
+// Feedback writes strictly to owner-scoped Supabase RLS; no unauthenticated third-party mirror.
 async function sendFeedback() {
   const btn = document.getElementById("fb-send");
   const msg = document.getElementById("fb-msg");
+  if (!btn || btn.disabled || !msg) return;
+  const ownerId = SB_UID;
+  if (!ownerId) { flashMsg("fb-out", "Sign in before sending feedback.", "bad"); return; }
+
+  const category = document.getElementById("fb-kind")?.value || "bug";
   const text = (msg.value || "").trim();
-  if (!text) { flashMsg("fb-out", "Write a line or two first.", "bad"); msg.focus(); return; }
+  const consent = Boolean(document.getElementById("fb-consent")?.checked);
+  const includeContext = Boolean(document.getElementById("fb-ctx")?.checked);
+  const rating = Number(document.getElementById("fb-rating")?.value);
+
+  let envelope;
+  try {
+    envelope = window.LynxrFeedback.buildFeedbackEnvelope({
+      category,
+      message: text,
+      rating: category === "rating" ? rating : undefined,
+      consent,
+      includeContext,
+      context: includeContext ? { platform: "web", stage: FEEDBACK_LAST_STAGE } : undefined,
+    });
+  } catch (ex) {
+    flashMsg("fb-out", ex?.message || "Check your feedback fields before sending.", "bad");
+    if (!text) msg.focus();
+    return;
+  }
+
+  const emailRaw = (document.getElementById("fb-email")?.value || "").trim();
+  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+    flashMsg("fb-out", "Enter a valid reply email address or leave it blank.", "bad");
+    document.getElementById("fb-email")?.focus();
+    return;
+  }
 
   const row = {
-    creator_id: SB_UID,
-    email: (document.getElementById("fb-email")?.value || "").trim() || SB_EMAIL || "",
-    kind: document.getElementById("fb-kind").value,
-    message: text.slice(0, 4000),
-    page: location.pathname,
+    id: btn.dataset.reportId || (btn.dataset.reportId = crypto.randomUUID()),
+    creator_id: ownerId,
+    email: emailRaw,
+    kind: category === "bug" ? "broken" : "idea",
+    category,
+    message: JSON.stringify(envelope),
+    page: includeContext ? FEEDBACK_LAST_STAGE : "",
   };
 
   btn.disabled = true;
   try {
-    await sbFetch("/rest/v1/lynxr_feedback", { method: "POST", body: JSON.stringify(row) });
-    mirrorToSheet({ ...row, name: ME.name || "", created_at: new Date().toISOString() });
+    if (SB_UID !== ownerId) throw new Error("Account changed.");
+    await sbFetch("/rest/v1/lynxr_feedback", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(row),
+    });
+    if (SB_UID !== ownerId || document.getElementById("fb-send") !== btn) return;
+    delete btn.dataset.reportId;
     msg.value = "";
     acknowledgeFeedback(row);
   } catch (ex) {
-    flashMsg("fb-out", /PGRST205|schema cache/i.test(ex.message || "")
-      ? "Couldn't send — the feedback table isn't set up yet (run supabase/schema.sql)."
+    if (SB_UID !== ownerId || document.getElementById("fb-send") !== btn) return;
+    // Retry with legacy columns only if the new migration column isn't live yet.
+    const errText = ex?.message || "";
+    if (/42703|PGRST204/i.test(errText) && /category/i.test(errText)) {
+      try {
+        const legacyRow = { id: row.id, creator_id: row.creator_id, email: row.email, kind: row.kind, message: row.message, page: row.page };
+        await sbFetch("/rest/v1/lynxr_feedback", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(legacyRow),
+        });
+        if (SB_UID !== ownerId || document.getElementById("fb-send") !== btn) return;
+        delete btn.dataset.reportId;
+        msg.value = "";
+        acknowledgeFeedback(row);
+        return;
+      } catch (legacyEx) {
+        flashMsg("fb-out", /PGRST205|schema cache/i.test(legacyEx?.message || "")
+          ? "Couldn't send — the feedback table isn't set up yet (run supabase/feedback_table.sql)."
+          : "Couldn't send that — check your connection and try again.", "bad");
+        return;
+      }
+    }
+    flashMsg("fb-out", /PGRST205|schema cache/i.test(errText)
+      ? "Couldn't send — the feedback table isn't set up yet (run supabase/feedback_table.sql)."
       : "Couldn't send that — check your connection and try again.", "bad");
   } finally { btn.disabled = false; }
 }
@@ -15855,10 +15913,16 @@ document.addEventListener("lynxr-theme", (e) => {
   const sel = document.getElementById("me-theme");
   if (sel) sel.value = e.detail.theme;
 });
-document.getElementById("nav-feedback").addEventListener("click", () => go({ kind: "feedback" }));
+document.getElementById("nav-feedback").addEventListener("click", () => {
+  if (VIEW.kind !== "feedback") FEEDBACK_LAST_STAGE = feedbackStageFromView(VIEW.kind);
+  go({ kind: "feedback" });
+});
 // The footer's Feedback link is a view, not a URL, exactly like nav-feedback
 // above — it stays inside the app instead of navigating anywhere.
-document.getElementById("foot-feedback")?.addEventListener("click", () => go({ kind: "feedback" }));
+document.getElementById("foot-feedback")?.addEventListener("click", () => {
+  if (VIEW.kind !== "feedback") FEEDBACK_LAST_STAGE = feedbackStageFromView(VIEW.kind);
+  go({ kind: "feedback" });
+});
 
 // The send overlay's only three exits — the X, Escape, and "Read it" (wired
 // inside renderSendOverlay() itself, since that node is rebuilt on every

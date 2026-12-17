@@ -16302,3 +16302,35 @@ html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-legal { grid-
 }
 @media (min-width: 900px) and (pointer: fine) { html:not([data-look="v1"]) body.lp.home #site-footer.lp-foot .foot-link { min-height: 40px; } }
 @media (max-width: 899px) { html body.lp.home #lp-join .lp-join-spin { inset: 7px; } }   /* the spinner fills the smaller 34px circle */
+
+/* Web feedback consent & rating field */
+.fb-consent-stack { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; }
+#fb-rating-wrap[hidden] { display: none; }
+
+/* FEEDBACK TAB (staff triage, categorization, resolution tracking) */
+body.agency #panel-feedback .fb-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body.agency #panel-feedback .fb-controls input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+body.agency #panel-feedback .fb-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+body.agency #panel-feedback .fb-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; text-align: left; }
+body.agency #panel-feedback .fb-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+body.agency #panel-feedback .fb-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+body.agency #panel-feedback .fb-ref { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: var(--fs-115); }
+body.agency #panel-feedback .fb-time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: var(--fs-115); color: var(--text-3); }
+body.agency #panel-feedback .fb-msg-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-14); line-height: 1.55; color: var(--text); }
+body.agency #panel-feedback .fb-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-12); color: var(--text-3); overflow-wrap: anywhere; }
+body.agency #panel-feedback .fb-ctx-row { display: flex; flex-wrap: wrap; gap: 6px; }
+body.agency #panel-feedback .fb-ctx-chip { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: var(--fs-115); }
+body.agency #panel-feedback .fb-status-pill.st-new { border-color: var(--even-line); color: var(--even); }
+body.agency #panel-feedback .fb-status-pill.st-triaged,
+body.agency #panel-feedback .fb-status-pill.st-in_progress { border-color: var(--accent); color: var(--accent); }
+body.agency #panel-feedback .fb-status-pill.st-resolved { border-color: var(--good-line); color: var(--good); }
+body.agency #panel-feedback .fb-prio-pill.pr-urgent,
+body.agency #panel-feedback .fb-prio-pill.pr-high { border-color: var(--bad-line); color: var(--bad); }
+body.agency #panel-feedback .fb-form { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+body.agency #panel-feedback .fb-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+body.agency #panel-feedback .fb-form textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+body.agency #panel-feedback .fb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+body.agency #panel-feedback .fb-actions .bp-msg { margin: 0; }
+@media (max-width: 640px) {
+  body.agency #panel-feedback :is(input, select, textarea) { font-size: 16px; }
+}
