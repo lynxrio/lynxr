@@ -1,0 +1,78 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "App Store recovery: guarded production configuration, owner-safe deletion, expiring complimentary access and corrected privacy declarations; replacement source 1.0 (21), no replacement archive yet.",
+  "mobileImpact": "Separate organization bundle; original development app/data never installed over. Native media lifecycle unchanged. Only explicit account deletion invokes owner-folder removal.",
+  "owner": "Kevin (CTO); Junsa product/UX; Gawin intake",
+  "releaseGate": "Owner requested stopping checkpoint. Physical TestFlight evidence, authorized production writer/retention/privacy rollout and monetization resolution remain pending. Existing build 20 is processed but generation is compiled off; do not resubmit unchanged with generation claims.",
+  "features": [
+    "release",
+    "auth",
+    "settings",
+    "entitlements"
+  ],
+  "files": {
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "33986fa1377d61275358a99a227e4ec4ddfcbd3262f4ea6814d9c7428bf89d86"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "3ac6f84c7287d52a5a106fd25808c1cf3f1bf3e55bf3994df21177b8ce96956d"
+    },
+    "mobile/PrivacyInfo.xcprivacy": {
+      "sha256": "2c5704ec524cadeb16c04cb5313f2744b92b683121976dc220fd3471de0d4313"
+    },
+    "mobile/app.config.js": {
+      "sha256": "e7743f431635aced488fc8a1a8274f08f0194e889e14c99e56499dd50bb0036f"
+    },
+    "mobile/app.json": {
+      "sha256": "a3fea8a6829101fe4120f970dbdb862430aad4fe1b988b39c62443afb9691c2f"
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "b10e046db93fda604c6134dffaee9647bcbfbca26d65c158d92d0fcd8bd3d20d"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "f378435f0c310c4477a8138bd5c57a15463ac0c462533e19a8493c655d347b5f"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "8994057456b93d82d412d2dd7332722bb9b6f60349c4f69bba72598f2a59304e"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "4282b091f17cad3a16de1dabba705409a8535a823555293ea998e58d9044e483"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "03858019a823de35851f2423bebec9cb57b3b4b8f18d0ca796a31c7ec5a5d0e5"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "48ac17441c27ead8ac152f396976ca88e2fdead2e7746db5e783f3161875155b"
+    },
+    "mobile/plugins/with-share-inbox.js": {
+      "sha256": "4aa59097961dc54af1b42a6e3c9dfb84a0275b9c625ada87f4c108c220f186e3"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "248bbde86d144f496b307568abd66bd48c23b3a478823ffeb5d1fb5857821df8"
+    },
+    "mobile/src/contracts.ts": {
+      "sha256": "be6daa26f2b718bac7ae49275837117740ecfcbcc58903378c1615790986e336"
+    },
+    "shared/contracts.json": {
+      "sha256": "779b99cd0b7d7aa53fd71e1cdfea673ad18dc674bd0cd8a8375e03e486eb06dd"
+    },
+    "supabase/billing.sql": {
+      "sha256": "760fd46b8ab36f0dfb42e0c69eca343ee16b182bb5b48783ef4462fd7518909f"
+    },
+    "mobile/src/delete-account.ts": {
+      "sha256": "053494e264cd136af153c33683887f74f3a1cb6eae89afc09399fceeed062215"
+    },
+    "mobile/tests/delete-account.test.ts": {
+      "sha256": "2e9c519bd658f4b712cb1e547b745aaec15980b12e3302749d78814b2dd1927d"
+    },
+    "mobile/backend/tests/test_complimentary.py": {
+      "sha256": "d9f6075885464fc4f6d75c379d600d8e0e66eb7767ef7577d9802321dc868a99"
+    },
+    "supabase/migrations/20261217043745_appstore_feedback_retention_and_complimentary_access.sql": {
+      "sha256": "253a8e33150372bd5c12f195e50ad84f421c3c24fbcaee43d26dd65b0b21b8a2"
+    },
+    "privacy/index.html": {
+      "sha256": "38c063eec8d0dedd207a472301885b2835009307a71c519ad055fc0319325859"
+    }
+  }
+}

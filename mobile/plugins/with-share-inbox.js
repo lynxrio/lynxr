@@ -2,7 +2,7 @@ const { withEntitlementsPlist, withInfoPlist, withXcodeProject } = require('@exp
 const fs = require('fs');
 const path = require('path');
 module.exports = function withShareInbox(config) {
-  if (process.env.LYNXR_PERSONAL_TEAM === '1') return config;
+  if (process.env.LYNXR_PERSONAL_TEAM === '1' || process.env.LYNXR_DISABLE_SHARE_EXTENSION === '1') return config;
   const bundle = config.ios.bundleIdentifier;
   const group = `group.${bundle}.share`;
   const name = 'LynxrShare';

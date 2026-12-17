@@ -29,6 +29,7 @@ export default function Plan() {
     {!loading&&!data&&!error&&<Text style={styles.dim}>No plan information is available.</Text>}
     {data&&allowance&&<View style={styles.card}>
       <Text style={styles.h2}>{label}</Text>
+      {data.plan.features.includes('complimentary_pro')&&allowance.plan==='pro'&&<Text style={styles.body}>Complimentary access · no payment or automatic renewal</Text>}
       <Text style={styles.body}>Subscription status: {data.plan.status}</Text>
       <Text style={styles.body}>{allowance.used} / {allowance.granted} scripts{allowance.period_days?' in the rolling '+allowance.period_days+' days':' in your allowance'}</Text>
       {allowance.daily_max>0&&<Text style={styles.body}>{allowance.used_24h} / {allowance.daily_max} in the last 24 hours</Text>}
@@ -38,7 +39,7 @@ export default function Plan() {
       <Text style={styles.kicker}>Granted features</Text>
       {data.plan.features.length?data.plan.features.map(feature=><Text key={feature} style={styles.body}>{feature.replaceAll('_',' ')}</Text>):<Text style={styles.dim}>No additional feature grants.</Text>}
     </View>}
-    <Text style={styles.dim}>Plan information uses the same account contracts as the web application. Purchasing and subscription management are not available in this development build.</Text>
+    <Text style={styles.dim}>Plan information uses the same account contracts as the web application. This app has no in-app purchases or automatic renewal. Contact support with access questions.</Text>
     <Button secondary label="Refresh plan" disabled={loading} onPress={()=>setAttempt(n=>n+1)}/>
   </Screen>;
 }

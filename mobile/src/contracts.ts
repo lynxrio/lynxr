@@ -19,6 +19,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      delete_own_account: { Args: Record<string, never>; Returns: undefined };
       my_allowance: { Args: Record<string, never>; Returns: unknown };
       my_plan: { Args: Record<string, never>; Returns: unknown };
       mobile_snapshot: { Args: Record<string, never>; Returns: unknown };

@@ -27,6 +27,18 @@ final class StudioStore {
     if let id = id { try validID(id) }
     owner = id
   }
+  /// Explicit account deletion only. No capture/export lifecycle path calls this.
+  func deleteOwnerData(_ id: String) throws {
+    lock.lock(); defer { lock.unlock() }
+    try validID(id)
+    let dir = root.appendingPathComponent(id, isDirectory: true)
+    if owner == nil && !FileManager.default.fileExists(atPath: dir.path) { return }
+    try check(id)
+    guard liveCaptures.isEmpty && liveExports.isEmpty else { throw StudioError("Wait for recording or export to finish, then retry local cleanup.") }
+    guard dir.standardizedFileURL.path == dir.resolvingSymlinksInPath().path else { throw StudioError("Linked account folders cannot be deleted.") }
+    if FileManager.default.fileExists(atPath: dir.path) { try FileManager.default.removeItem(at: dir) }
+    owner = nil
+  }
   func check(_ id: String) throws {
     lock.lock(); defer { lock.unlock() }
     guard owner == id else { throw StudioError("Your account changed. Reopen this project after signing in.") }

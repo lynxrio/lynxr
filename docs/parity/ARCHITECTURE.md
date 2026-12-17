@@ -151,3 +151,40 @@ Feedback transport refinement (before implementation): extend the native transpo
 allowlist only for POST to `/rest/v1/lynxr_feedback`, without query parameters,
 with a bounded consented envelope and exact legacy row keys. GET/PATCH/DELETE
 remain blocked. Component ownership checks and server RLS remain authoritative.
+
+## App Store 1.0 release configuration — December 16
+
+User authorizes a separate production archive/upload: io.lynxr.mobile, organization
+G2JZAB7Q74, version 1.0, build 18 or higher. Preserve the installed development
+bundle/team and all Studio data. Freeze model/UI expansion. Production v1 uses
+existing email/password login and recovery; omit Google until an equivalent
+privacy-preserving login is configured. No web OAuth removal or new identity
+provider. Incoming share extension remains deferred; native export sharing stays.
+Reuse the existing owner-scoped delete_own_account RPC to align native deletion
+with web, retaining server subscription guards. Production changes require a
+concrete migration/rollback review and owner confirmation before execution.
+
+Deletion release refinement before implementation: pin the verified original
+account's access token on the no-argument deletion RPC; an account switch must not
+delete the new account. After cloud success, remove only that owner's local Studio
+folder through a validated, owner-fenced native operation, refusing live capture
+or export and symlink traversal. No existing recording/camera/export path changes.
+The destructive action requires an explicit account-deletion confirmation; this
+mission never invokes it against a real account or touches Crash's sandbox.
+
+Complimentary launch access proposal before implementation: reuse the existing
+service-only lynxr_feature_grants table with feature `complimentary_pro`; its
+existing granted_at starts a non-renewing 30-day grant. entitlement_for gives it
+Pro quotas only while unexpired, after paid entitlement and before ordinary free
+allowances. No checkout, card, billing subscription row, client grant API or new
+payment schema. Existing free/paid contracts and deletion guards remain intact.
+Gawin identifies early testers; an authorized operator grants only selected users.
+
+December 17 review recovery: uploaded build 20 compiled both generation release
+arguments false. A replacement release must fail configuration when required
+production/reviewed-writer variables are absent; this does not authorize deployment
+of those writers. Preserve the existing native media path. Reconcile account name
+and submitted-feedback analysis in the privacy manifest and ASC disclosures;
+manual consented feedback review is distinct from the disabled PostHog SDK.
+The requested physical TestFlight/deletion demonstration uses a disposable account,
+preserves the reviewer and development accounts, and requires actual device evidence.

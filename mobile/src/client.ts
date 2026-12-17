@@ -30,7 +30,7 @@ export function createLynxrClient(url: string, key: string,
 }
 
 const webRPCs = new Set(Object.entries(contracts.rpc).filter(([,c]) => c.availability === 'required-web').map(([name]) => name));
-const mobileRPCs = new Set(['mobile_snapshot', 'mobile_submit_job', 'mobile_retry_job', 'mobile_create_brand', 'mobile_request_deletion', 'mobile_report_script']);
+const mobileRPCs = new Set(['mobile_snapshot', 'mobile_submit_job', 'mobile_retry_job', 'mobile_create_brand', 'mobile_request_deletion', 'mobile_report_script', 'delete_own_account']);
 export function mobileTransport(origin: string, request: typeof fetch): typeof fetch {
   return async (input, init) => {
     const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);

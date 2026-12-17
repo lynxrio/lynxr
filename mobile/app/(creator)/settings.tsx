@@ -1,3 +1,5 @@
+import {deleteCloudAccount} from '../../src/delete-account';
+import {studioNative} from '../../modules/lynxr-studio';
 import {Feedback} from '../../src/Feedback';
 import { CloudProfile } from '../../src/CloudProfile';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
@@ -16,6 +18,9 @@ import { Back, Button, Disclosure, ErrorText, NavigationRow, Screen, styles } fr
 export default function Settings() {
   const session=useSession()!;
   const router=useRouter();
+  const storeRelease=process.env.EXPO_PUBLIC_APP_STORE_RELEASE==='1';
+  const [deletedAccount,setDeletedAccount]=useState<string|null>(null);
+  const cloudDeleted=deletedAccount===session.user.id;
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const [deletionStatus,setDeletionStatus]=useState<{owner:string;status:DeletionStatus}>({owner:session.user.id,status:'checking'});
@@ -24,6 +29,7 @@ export default function Settings() {
   const visibleDeletionStatus=deletionStatus.owner===session.user.id?deletionStatus.status:'checking';
   useEffect(()=>{
     let active=true;
+    if(storeRelease){setDeletionStatus({owner:session.user.id,status:'clear'});return ()=>{active=false;};}
     setDeletionStatus({owner:session.user.id,status:'checking'});
     setError(null);
     void mobileApi(client!,session.user.id).snapshot().then(snapshot=>{
@@ -35,7 +41,16 @@ export default function Settings() {
   },[session.user.id,deletionCheckAttempt]);
   async function deletion() {
     setBusy(true); setError(null);
-    try { await mobileApi(client!,session.user.id).deletion(); setDeletionStatus({owner:session.user.id,status:'pending'}); }
+    try {
+      if(storeRelease){
+        if(!cloudDeleted){await deleteCloudAccount(client!,session.user.id);setDeletedAccount(session.user.id);}
+        if(!studioNative)throw Error('Cloud account deleted. Local Studio cleanup is unavailable; remove this app to clear its local data.');
+        await studioNative.deleteOwnerData(session.user.id);
+        await shareInbox.setOwner(null);
+        await submissionOutbox(storage,session.user.id).clear();
+        await client!.auth.signOut({scope:'local'});
+      }else{await mobileApi(client!,session.user.id).deletion();setDeletionStatus({owner:session.user.id,status:'pending'});}
+    }
     catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
   async function signOut() {
@@ -75,8 +90,8 @@ export default function Settings() {
     <AnalyticsSettings />
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <Text style={styles.h2}>Delete account</Text>
-    <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>
-    {visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking account deletion status…</Text> :
+    {storeRelease ? <Text style={styles.body}>Permanently delete your Lynxr cloud account, scripts and associated personal data, then remove this account’s local Studio recordings and exports. This also deletes your web account. Copies you saved to Photos or shared to another app remain there.</Text> : <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>}
+    {storeRelease ? <Button secondary label={cloudDeleted?'Finish removing local data':'Delete account permanently'} disabled={busy} busy={busy} onPress={()=>Alert.alert('Permanently delete your account?', 'This deletes your cloud scripts and this account’s local Studio media. It cannot be undone. Exports already saved outside Lynxr remain there.',[{text:'Keep account',style:'cancel'},{text:'Delete permanently',style:'destructive',onPress:()=>void deletion()}])}/> : visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking account deletion status…</Text> :
     visibleDeletionStatus==='pending' ? <Text accessibilityLiveRegion="polite" style={styles.body}>Deletion requested. You may sign out now. Contact support if you have questions.</Text> :
     visibleDeletionStatus==='unavailable' ? <>
       <Text style={styles.dim}>Deletion status is unavailable. Verify it before making another request.</Text>

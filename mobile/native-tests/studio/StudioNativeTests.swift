@@ -18,6 +18,27 @@ final class StudioNativeTests: XCTestCase {
     try FileManager.default.copyItem(at: source, to: store.mediaURL(owner, id, record["file"] as! String))
     return try await store.finishCapture(owner, id, record, kind: "synthetic_fixture", interrupted: false)
   }
+  func testAccountDeletionRefusesForeignOwnerLiveWorkAndPreservesOtherFolder() throws {
+    let (store, p) = try setupProject()
+    let otherDir = store.root.appendingPathComponent(other)
+    try FileManager.default.createDirectory(at: otherDir, withIntermediateDirectories: true)
+    let preserved = otherDir.appendingPathComponent("retained.bin")
+    let bytes = Data("synthetic other-owner bytes".utf8)
+    try bytes.write(to: preserved)
+    XCTAssertThrowsError(try store.deleteOwnerData(other))
+    store.setCaptureLive("unit", true)
+    XCTAssertThrowsError(try store.deleteOwnerData(owner))
+    store.setCaptureLive("unit", false)
+    store.setExportLive("unit", true)
+    XCTAssertThrowsError(try store.deleteOwnerData(owner))
+    store.setExportLive("unit", false)
+    try store.deleteOwnerData(owner)
+    try store.deleteOwnerData(owner) // Idempotent after a later sign-out/cleanup failure.
+    XCTAssertFalse(FileManager.default.fileExists(atPath: store.root.appendingPathComponent(owner).path))
+    XCTAssertEqual(try Data(contentsOf: preserved), bytes)
+    XCTAssertThrowsError(try store.save(owner, p, expected: -1))
+    try FileManager.default.removeItem(at: store.root)
+  }
   func testOwnerCASPathsAndStoragePressure() throws {
     let (store, p) = try setupProject(); let id = p["id"] as! String
     XCTAssertThrowsError(try store.save(owner, p, expected: -1))

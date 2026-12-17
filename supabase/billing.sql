@@ -157,7 +157,8 @@ alter table public.lynxr_allowance alter column granted drop default;
 -- ---------------------------------------------------------------------------
 -- (c) entitlement_for — the one function every number is resolved through
 -- ---------------------------------------------------------------------------
--- Precedence: a live paid subscription > a lynxr_allowance row (hand grant or
+-- Precedence: a live paid subscription > an unexpired 30-day complimentary_pro grant >
+-- a lynxr_allowance row (hand grant or
 -- pin) > the free plan row. No free row at all -> the caller's coalesce(…, 0)
 -- fails closed, which refuses a script rather than handing out an unlimited
 -- one.
@@ -174,6 +175,12 @@ as $$
            coalesce(b.daily_max_override, p.daily_max) as daily_max, p.code as plan_code
       from public.lynxr_billing b join public.lynxr_billing_plans p on p.code = b.plan_code
      where b.creator_id = p_creator and b.status in ('active','trialing','past_due')
+    union all
+    select 1.5, p.granted, p.period_days, p.daily_max, p.code
+      from public.lynxr_feature_grants g cross join public.lynxr_billing_plans p
+     where g.creator_id = p_creator and g.feature = 'complimentary_pro'
+       and g.granted_at <= now() and g.granted_at > now() - interval '30 days'
+       and p.code = 'pro'
     union all
     select 2, l.granted, l.period_days, coalesce(f.daily_max, 0), 'free'
       from public.lynxr_allowance l left join public.lynxr_billing_plans f on f.code = 'free'
@@ -200,6 +207,14 @@ as $$
        where b.creator_id = p_creator and b.status in ('active','trialing','past_due')
       union
       select g.feature from public.lynxr_feature_grants g where g.creator_id = p_creator
+        and (g.feature <> 'complimentary_pro' or
+             (g.granted_at <= now() and g.granted_at > now() - interval '30 days'))
+      union
+      select unnest(p.features) from public.lynxr_feature_grants g
+        cross join public.lynxr_billing_plans p
+       where g.creator_id = p_creator and g.feature = 'complimentary_pro'
+         and g.granted_at <= now() and g.granted_at > now() - interval '30 days'
+         and p.code = 'pro'
     ) s order by f
   ), '{}');
 $$;

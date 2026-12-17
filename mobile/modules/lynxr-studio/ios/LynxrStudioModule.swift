@@ -11,6 +11,10 @@ public final class LynxrStudioModule: Module {
       try StudioStore.shared.setOwner(owner)
       DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
     }
+    AsyncFunction("deleteOwnerData") { (owner: String) in
+      try StudioStore.shared.deleteOwnerData(owner)
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": ""]) }
+    }
     AsyncFunction("recoverLocalOwner") { (owner: String, previous: String) in try StudioStore.shared.recoverLocalOwner(owner, previous) }
     AsyncFunction("list") { (owner: String) in try self.json(StudioStore.shared.list(owner)) }
     AsyncFunction("load") { (owner: String, id: String) async throws -> String in try self.json(await StudioStore.shared.recover(owner, id)) }

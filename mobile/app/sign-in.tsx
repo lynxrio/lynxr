@@ -71,7 +71,7 @@ export default function SignIn() {
       {notice&&<Text accessibilityLiveRegion="polite" style={styles.dim}>{notice}</Text>}
       <View style={{ paddingTop: 12 }}><Button busy={busy&&action==='password'} label={action==='password' ? 'Signing in…' : 'Sign in'} disabled={busy || !email.trim() || !password} onPress={submit} /></View>
     </View>
-    <Button busy={busy&&action==='google'} secondary label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>
+    {process.env.EXPO_PUBLIC_APP_STORE_RELEASE !== '1' && <Button busy={busy&&action==='google'} secondary label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
     <Button busy={busy&&action==='reset'} secondary compact label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
     <Text style={styles.dim}>Reset your password through the email link on lynxr.io, then return here to sign in.</Text>
     <Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Sign in with your Lynxr account.</Text>
