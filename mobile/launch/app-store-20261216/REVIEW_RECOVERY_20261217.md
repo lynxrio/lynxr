@@ -149,3 +149,20 @@ Project `esakjfogplfszievvabi` was explicitly selected. No hosted writes.
 
 Owners: Gawin intake/triage; Junsa product/UX; Kevin remediation/implementation.
 No benchmark/model work, fine-tuning, simulated review evidence or new MVP scope.
+
+## Owner-reported generation failure and processed replacement
+
+- Owner reports that script generation is not working during build 20 physical
+  QA. This is consistent with the independently inspected compiled-off generation
+  gate. No successful generation, complete workflow or saved recording has been
+  verified. Preserve the spare test account and any captured recording.
+- Build 21 upload completed December 17 at 14:31 America/Chicago. App Store
+  Connect lists upload processing **Complete** and build 21 under version 1.0:
+  `163e6d96-97ff-4fa6-b915-f3562fae3ec9`. No App Review build selection change
+  has been made. This is upload/processing evidence, not physical acceptance.
+- PR 38 is draft. Its first parity CI run failed because GitHub tests the merge
+  result against current main, while prior assessments name the earlier common
+  ancestor. All 124 product paths have exact byte-matching prior assessments.
+  The current-main assessment carries those reviews forward without changing
+  executable input or weakening the parity checker. Other reported CI checks
+  passed; the corrected complete CI result remains to be verified.

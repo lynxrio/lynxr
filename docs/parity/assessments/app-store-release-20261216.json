@@ -1,6 +1,6 @@
 {
   "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
-  "summary": "App Store recovery: guarded production configuration, owner-safe deletion, expiring complimentary access and corrected privacy declarations; replacement source 1.0 (21), no replacement archive yet.",
+  "summary": "App Store recovery: guarded production configuration, owner-safe deletion, expiring complimentary access and corrected privacy declarations; replacement 1.0 (21) signed, uploaded and processing complete; physical acceptance pending.",
   "mobileImpact": "Separate organization bundle; original development app/data never installed over. Native media lifecycle unchanged. Only explicit account deletion invokes owner-folder removal.",
   "owner": "Kevin (CTO); Junsa product/UX; Gawin intake",
   "releaseGate": "Owner requested stopping checkpoint. Physical TestFlight evidence, authorized production writer/retention/privacy rollout and monetization resolution remain pending. Existing build 20 is processed but generation is compiled off; do not resubmit unchanged with generation claims.",
