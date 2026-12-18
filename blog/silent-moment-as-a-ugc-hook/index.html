@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a UGC hook be a quiet moment instead of a line?</title>
+<meta name="description" content="How to build a UGC hook without talking: open on a reaction, a sound or a small action, decide when text earns its place, and script the first spoken line.">
+<meta property="og:title" content="Can a UGC hook be a quiet moment instead of a line?">
+<meta property="og:description" content="How to build a UGC hook without talking: open on a reaction, a sound or a small action, decide when text earns its place, and script the first spoken line.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/silent-moment-as-a-ugc-hook/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can a UGC hook be a quiet moment instead of a line?">
+<meta name="twitter:description" content="How to build a UGC hook without talking: open on a reaction, a sound or a small action, decide when text earns its place, and script the first spoken line.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/silent-moment-as-a-ugc-hook/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261216b">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261216b">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261216b">
+<link rel="shortcut icon" href="/favicon.ico?v=20261216b">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261216b">
+<link rel="manifest" href="/site.webmanifest?v=20261216b">
+<script src="/lynxr-guy.js?v=20261216b" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261216b">
+<script src="/theme.js?v=20261216b"></script>
+<script src="/backdrop.js?v=20261216b" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/silent-moment-as-a-ugc-hook/#article",
+  "headline": "Can a UGC hook be a quiet moment instead of a line?",
+  "description": "How to build a UGC hook without talking: open on a reaction, a sound or a small action, decide when text earns its place, and script the first spoken line.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/silent-moment-as-a-ugc-hook/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "UGC hooks",
+      "item": "https://lynxr.io/faq/ugc-hooks/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Can a UGC hook be a quiet moment instead of a line?",
+      "item": "https://lynxr.io/blog/silent-moment-as-a-ugc-hook/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/ugc-hooks/">hooks</a></nav>
+      <h1 class="lp-h1">Can a <span class="acr">UGC</span> hook be a quiet moment instead of a line?</h1>
+      <p class="lp-lede">A <span class="acr">UGC</span> hook can be a quiet moment, as long as the viewer sees or hears something that raises a question before you speak. Pick one reaction, sound or small action, hold it briefly, and make your first spoken line answer what that moment made them wonder. Add on-screen text only when the moment means nothing without it.</p>
+      <p class="post-meta">Published <time datetime="2026-12-18">18 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="what-makes-a-quiet-opening-work">What makes a quiet opening work as a hook?</h2>
+      <p class="lp-p">A quiet opening works when the moment itself raises a question the viewer wants answered, and the first line answers it. What makes it a quiet hook is the pause before your first spoken line: you still talk, just not first.</p>
+      <p class="lp-p">A spoken <a href="/glossary/#hook">hook</a> does its job with words. A quiet one has to do the same job with a picture or a sound, so the test is the same: after the moment, does the viewer want to know what happens next? A hand pausing over a sink full of dishes, then pulling out one clean pan, asks why that pan is clean. A person slowly lifting a lid and leaning in asks what is in there. A plain shot of a product on a table asks nothing, so it is not a hook, just a slow start.</p>
+      <p class="lp-p">Everything in <a href="/how-to-write-a-hook/">the guide to hooks that stop the scroll</a> carries over. You are only swapping the first line for a first moment, so judge it the way you would judge a line: specific, true to you, and connected to what comes next.</p>
+
+      <h2 class="lp-h2" id="which-kinds-of-quiet-moments-can">Which kinds of quiet moments can open a <span class="acr">UGC</span> video?</h2>
+      <p class="lp-p">Three kinds work: a reaction on your face, a sound the product makes, and a small action with your hands that looks slightly unusual.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">Kind of moment</th><th scope="col">What it looks like</th><th scope="col">Where it goes wrong</th></tr></thead>
+          <tbody>
+            <tr><td>A reaction</td><td>You taste, smell or touch something and your face changes before you say a word</td><td>A big fake reaction reads as acting, so keep it to what you would really do</td></tr>
+            <tr><td>A sound</td><td>A click, a pour, a crunch or a snap, filmed close with the room quiet</td><td>Background noise buries it, so record the sound twice and keep the cleanest take</td></tr>
+            <tr><td>A small action</td><td>Your hands do one thing a viewer does not expect, such as tipping a jar upside down</td><td>If the action needs explaining, the viewer leaves before you explain it</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">Choose the kind the product is best at. A product with a satisfying sound should open on the sound. A product whose point is how it feels to use should open on your reaction. If you are unsure, film all three as separate openings and let the brand pick; the advice on <a href="/blog/ugc-hook-variations/">filming several openings for one video</a> explains how to label and send them.</p>
+
+      <h2 class="lp-h2" id="how-long-should-the-quiet-part">How long should the quiet part last before you speak?</h2>
+      <p class="lp-p">Hold the quiet moment for one beat, the length of a breath, then speak or cut, because a longer pause reads as dead air.</p>
+      <p class="lp-p">Film it longer than you need and trim in the edit. Count the pause in your head while recording so you have room either side, then cut to the moment the action finishes. Play the opening to someone who has not seen the video and ask what they think is about to happen. If they shrug, the moment is too vague and no length will fix it; if they guess, it works.</p>
+      <p class="lp-p">Put the pause on your <a href="/glossary/#shot-list">shot list</a> as its own line, with what the camera sees and how close it is. A quiet hook that is not written down tends to get rushed on the day, because it feels like nothing is happening while you film it.</p>
+
+      <h2 class="lp-h2" id="when-does-a-quiet-hook-need">When does a quiet hook need on-screen text?</h2>
+      <p class="lp-p">Add text when the moment only makes sense with context, and leave it off when the picture already asks the question.</p>
+      <ul class="lp-list">
+        <li>Leave text off when the action is self-explanatory, such as a lid clicking shut or a pan coming out clean, because words on top compete with the thing you want watched.</li>
+        <li>Add a short line when the moment is ambiguous, such as a pause in front of an open cupboard, so the viewer knows what you are looking for.</li>
+        <li>Add text when the sound is the hook, because a viewer scrolling with the sound off sees only your hands. A line such as "the click is the whole point" carries it for them.</li>
+        <li>Keep the text to a few words and place it away from your hands, so it never covers the action.</li>
+      </ul>
+      <p class="lp-p">For wording that sits well on screen, see <a href="/blog/ugc-on-screen-text-hook/">how to write on-screen text for a <span class="acr">UGC</span> hook</a>. If the brief says which lines must appear as text, follow the brief over your own choice.</p>
+
+      <h2 class="lp-h2" id="what-does-a-full-script-with">What does a full script with a quiet hook look like?</h2>
+      <p class="lp-p">The script below opens on a sound and a small action, then lets the first spoken line explain why that moment mattered.</p>
+      <figure class="post-script">
+        <figcaption>Example script — written for this answer, for a hand-crank coffee grinder</figcaption>
+        <ol class="ps-beats">
+          <li><span class="ps-part">hook</span><span class="ps-say">say: &ldquo;That sound is the reason I get up before everyone else now.&rdquo;</span><span class="ps-do">do: No words at first. Close-up of a hand turning the crank, the grinding sound clear in a quiet kitchen. Hold one breath, then look up at the camera and speak.</span></li>
+          <li><span class="ps-part">setup</span><span class="ps-say">say: &ldquo;I used to grind coffee with a loud machine and wake the whole flat.&rdquo;</span><span class="ps-do">do: Cut to the empty counter by the window, morning light, the grinder set down in the middle.</span></li>
+          <li><span class="ps-part">beat 1</span><span class="ps-say">say: &ldquo;This one I fill the night before, so in the morning it is just the handle.&rdquo;</span><span class="ps-do">do: Pour beans into the top, screw the lid on, set it by the kettle.</span></li>
+          <li><span class="ps-part">beat 2</span><span class="ps-say">say: &ldquo;I turn it while the kettle boils, and I like having something to do with my hands.&rdquo;</span><span class="ps-do">do: Wide shot of you turning the crank as steam rises from the kettle behind.</span></li>
+          <li><span class="ps-part">turn</span><span class="ps-say">say: &ldquo;I thought I would get bored of it. It is the quietest part of my day.&rdquo;</span><span class="ps-do">do: Tap the grounds out into the filter, close-up on your hands.</span></li>
+          <li><span class="ps-part">close</span><span class="ps-say">say: &ldquo;The grinder is linked below if your mornings start too loud.&rdquo;</span><span class="ps-do">do: Pour the water, then look back at the camera with the cup in hand.</span></li>
+        </ol>
+      </figure>
+
+      <h2 class="lp-h2" id="what-should-you-send-the-brand">What should you send the brand with a quiet hook?</h2>
+      <p class="lp-p">Send the quiet version alongside a spoken opening, labelled clearly, so the brand can choose without asking for a reshoot.</p>
+      <p class="lp-p">Film the spoken alternative straight after the quiet one, in the same light, so either opening drops onto the same body of the video. Name the files plainly, such as [PRODUCT] quiet hook and [PRODUCT] spoken hook. In your message, write one sentence on why you tried the quiet version: for example, that the sound is what makes the product different and you wanted the viewer to hear it first. If the opening also has to work muted, check it against <a href="/blog/ugc-hook-with-sound-off/">how to write a hook that works with the sound off</a> before you send it.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about <span class="acr">UGC</span> hooks</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/hook-sounds-good-reads-flat/">Why does a hook that works out loud fall flat on screen?</a></b> — A hook falls flat on screen when the first frame does not show what the words are about, so the line has to work alone.</li>
+        <li><b><a href="/blog/hook-first-word-you-or-i/">Should the first word of a <span class="acr">UGC</span> hook be you or I?</a></b> — Start with you when the hook names a situation the viewer is in, and start with I when the hook is something you did or noticed.</li>
+        <li><b><a href="/blog/hook-around-everyday-annoyance/">How do you write a hook around a small everyday annoyance?</a></b> — Write a hook around an everyday annoyance by naming one small, specific moment of friction as it happens to you, in the words you would use complaining to a friend.</li>
+        <li><b><a href="/faq/ugc-hooks/">All questions about <span class="acr">UGC</span> hooks</a></b> — the first seconds of a <span class="acr">UGC</span> video.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/how-to-write-a-hook/">How to write a <span class="acr">UGC</span> hook that stops the scroll</a></b></li>
+        <li><b><a href="/blog/question-hooks/">Question hooks: asking one a viewer can't scroll past</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261216b" defer></script>
+<script src="/footer.js?v=20261216b" defer></script>
+
+</body>
+</html>

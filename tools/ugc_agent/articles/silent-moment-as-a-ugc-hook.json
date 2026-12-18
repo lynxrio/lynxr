@@ -1,0 +1,259 @@
+{
+  "question_id": "a090",
+  "slug": "silent-moment-as-a-ugc-hook",
+  "theme": "ugc-hooks",
+  "title": "Can a UGC hook be a quiet moment instead of a line?",
+  "description": "How to build a UGC hook without talking: open on a reaction, a sound or a small action, decide when text earns its place, and script the first spoken line.",
+  "short_answer": "A UGC hook can be a quiet moment, as long as the viewer sees or hears something that raises a question before you speak. Pick one reaction, sound or small action, hold it briefly, and make your first spoken line answer what that moment made them wonder. Add on-screen text only when the moment means nothing without it.",
+  "sections": [
+    {
+      "heading": "What makes a quiet opening work as a hook?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A quiet opening works when the moment itself raises a question the viewer wants answered, and the first line answers it. What makes it a quiet hook is the pause before your first spoken line: you still talk, just not first.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A spoken [hook](/glossary/#hook) does its job with words. A quiet one has to do the same job with a picture or a sound, so the test is the same: after the moment, does the viewer want to know what happens next? A hand pausing over a sink full of dishes, then pulling out one clean pan, asks why that pan is clean. A person slowly lifting a lid and leaning in asks what is in there. A plain shot of a product on a table asks nothing, so it is not a hook, just a slow start.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Everything in [the guide to hooks that stop the scroll](/how-to-write-a-hook/) carries over. You are only swapping the first line for a first moment, so judge it the way you would judge a line: specific, true to you, and connected to what comes next.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which kinds of quiet moments can open a UGC video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Three kinds work: a reaction on your face, a sound the product makes, and a small action with your hands that looks slightly unusual.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Kind of moment",
+            "What it looks like",
+            "Where it goes wrong"
+          ],
+          "table_rows": [
+            [
+              "A reaction",
+              "You taste, smell or touch something and your face changes before you say a word",
+              "A big fake reaction reads as acting, so keep it to what you would really do"
+            ],
+            [
+              "A sound",
+              "A click, a pour, a crunch or a snap, filmed close with the room quiet",
+              "Background noise buries it, so record the sound twice and keep the cleanest take"
+            ],
+            [
+              "A small action",
+              "Your hands do one thing a viewer does not expect, such as tipping a jar upside down",
+              "If the action needs explaining, the viewer leaves before you explain it"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Choose the kind the product is best at. A product with a satisfying sound should open on the sound. A product whose point is how it feels to use should open on your reaction. If you are unsure, film all three as separate openings and let the brand pick; the advice on [filming several openings for one video](/blog/ugc-hook-variations/) explains how to label and send them.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How long should the quiet part last before you speak?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Hold the quiet moment for one beat, the length of a breath, then speak or cut, because a longer pause reads as dead air.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Film it longer than you need and trim in the edit. Count the pause in your head while recording so you have room either side, then cut to the moment the action finishes. Play the opening to someone who has not seen the video and ask what they think is about to happen. If they shrug, the moment is too vague and no length will fix it; if they guess, it works.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Put the pause on your [shot list](/glossary/#shot-list) as its own line, with what the camera sees and how close it is. A quiet hook that is not written down tends to get rushed on the day, because it feels like nothing is happening while you film it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "When does a quiet hook need on-screen text?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Add text when the moment only makes sense with context, and leave it off when the picture already asks the question.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Leave text off when the action is self-explanatory, such as a lid clicking shut or a pan coming out clean, because words on top compete with the thing you want watched.",
+            "Add a short line when the moment is ambiguous, such as a pause in front of an open cupboard, so the viewer knows what you are looking for.",
+            "Add text when the sound is the hook, because a viewer scrolling with the sound off sees only your hands. A line such as \"the click is the whole point\" carries it for them.",
+            "Keep the text to a few words and place it away from your hands, so it never covers the action."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "For wording that sits well on screen, see [how to write on-screen text for a UGC hook](/blog/ugc-on-screen-text-hook/). If the brief says which lines must appear as text, follow the brief over your own choice.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a full script with a quiet hook look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The script below opens on a sound and a small action, then lets the first spoken line explain why that moment mattered.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a hand-crank coffee grinder",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "That sound is the reason I get up before everyone else now.",
+              "do": "No words at first. Close-up of a hand turning the crank, the grinding sound clear in a quiet kitchen. Hold one breath, then look up at the camera and speak."
+            },
+            {
+              "part": "setup",
+              "say": "I used to grind coffee with a loud machine and wake the whole flat.",
+              "do": "Cut to the empty counter by the window, morning light, the grinder set down in the middle."
+            },
+            {
+              "part": "beat 1",
+              "say": "This one I fill the night before, so in the morning it is just the handle.",
+              "do": "Pour beans into the top, screw the lid on, set it by the kettle."
+            },
+            {
+              "part": "beat 2",
+              "say": "I turn it while the kettle boils, and I like having something to do with my hands.",
+              "do": "Wide shot of you turning the crank as steam rises from the kettle behind."
+            },
+            {
+              "part": "turn",
+              "say": "I thought I would get bored of it. It is the quietest part of my day.",
+              "do": "Tap the grounds out into the filter, close-up on your hands."
+            },
+            {
+              "part": "close",
+              "say": "The grinder is linked below if your mornings start too loud.",
+              "do": "Pour the water, then look back at the camera with the cup in hand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What should you send the brand with a quiet hook?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Send the quiet version alongside a spoken opening, labelled clearly, so the brand can choose without asking for a reshoot.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Film the spoken alternative straight after the quiet one, in the same light, so either opening drops onto the same body of the video. Name the files plainly, such as [PRODUCT] quiet hook and [PRODUCT] spoken hook. In your message, write one sentence on why you tried the quiet version: for example, that the sound is what makes the product different and you wanted the viewer to hear it first. If the opening also has to work muted, check it against [how to write a hook that works with the sound off](/blog/ugc-hook-with-sound-off/) before you send it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-18",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "That sound is the reason I get up before everyone else now."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}
