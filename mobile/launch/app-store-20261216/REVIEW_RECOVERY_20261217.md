@@ -177,3 +177,33 @@ schema or signed native executable changed. Fresh local verification passed the
 read-only compatibility probe, real local SDK/Auth/RLS/CAS and recovery-email
 flows, 20 backend tests, 73 shared/parity tests, 132 mobile tests and typecheck.
 The clean-run CI result after this bootstrap correction remains pending.
+
+## Requested reference-media correction
+
+- Backend-only candidate supports missing audio, digital silence and non-speech
+  audio through the existing vision/OCR reference path. It uses the full media
+  duration and bounded temporal/scene sampling; descriptions identify sampled
+  timestamps and AI origin, while OCR and speech remain separate. A reused
+  evaluation delivery rule rejects incompatible generated dialogue. Unusable
+  analysis is retryable failure, not empty success. No new SQL/native dependency.
+- Uploaded build 21 is preserved. Two unchanged-consumer tests verify that its
+  existing Library reader, analysis sections and Studio adapter preserve new
+  metadata and do not turn visual/OCR text into speech. Camera/editor/export and
+  native release configuration were not changed.
+- The existing licensed NASA speech fixture was restored with its original
+  SHA-256. The real local ASR/media matrix passes dialogue, silent, synthetic
+  instrumental, text-overlay and mixed cases. Fourteen new regression tests
+  pass, with hosted vision/format/adaptation explicitly stubbed. Full NASA
+  transcription retained 130 words, 9 segments and 53.827s media duration. These
+  are harness results, never meme/transcription-accuracy benchmark claims.
+- Mobile typecheck and 134 tests, 73 shared/parity tests, 20 local backend tests,
+  real local Auth/RLS/CAS flows, source/refusal, audio-fetch, prompt-sanitizing,
+  delivery-rule, video-limit, retry, campaign and canary regressions passed.
+- Local Anthropic configuration is absent, so live hosted vision/OCR/script
+  interpretation is still unverified. No production rollout, new grants, charges
+  or customer-data backfill occurred. No music-versus-ambience classifier is
+  claimed. Live processing and physical QA follow explicit production approval.
+- Read-only device preflight finds Crash connected on iOS 27.3. No installation,
+  device screen sharing, recording or account deletion was attempted here.
+
+Detailed boundaries and next gate: REFERENCE_MEDIA_RECOVERY.md.

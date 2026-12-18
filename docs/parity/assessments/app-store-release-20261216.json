@@ -1,18 +1,21 @@
 {
   "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
-  "summary": "App Store recovery: guarded production configuration, owner-safe deletion, expiring complimentary access and corrected privacy declarations; replacement 1.0 (21) signed, uploaded and processing complete; physical acceptance pending.",
-  "mobileImpact": "Separate organization bundle; original development app/data never installed over. Native media lifecycle unchanged. Only explicit account deletion invokes owner-folder removal.",
+  "summary": "Frozen App Store recovery plus requested backend support for silent, non-speech, OCR and visual references. Preserve uploaded build 21; current changes affect worker processing, test coverage and evidence only. Prior per-file reviews are carried forward except the explicitly reviewed reference-processing changes.",
+  "mobileImpact": "Build 21 already reads separate speech and visual/text fields. Backend labels sampled AI descriptions with timestamps and retains raw OCR separately; existing reader/Studio compatibility tests require no native executable change. No camera, recording, editor, export, identity, permission or SQL schema change for reference processing.",
   "owner": "Kevin (CTO); Junsa product/UX; Gawin intake",
-  "releaseGate": "Owner requested stopping checkpoint. Physical TestFlight evidence, authorized production writer/retention/privacy rollout and monetization resolution remain pending. Existing build 20 is processed but generation is compiled off; do not resubmit unchanged with generation claims.",
+  "releaseGate": "Exact-head CI, explicit owner approval for production merge/deploy and the existing separate SQL function migration, live provider processing with permitted reference media, Crash end-to-end QA and authentic recording, commerce/privacy compliance and final submission approval. No model-quality or physical acceptance claim from stubbed tests.",
   "features": [
     "release",
     "auth",
     "settings",
-    "entitlements"
+    "entitlements",
+    "generation.queue",
+    "scripts.read",
+    "studio.sync"
   ],
   "files": {
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "33986fa1377d61275358a99a227e4ec4ddfcbd3262f4ea6814d9c7428bf89d86"
+      "sha256": "7486091434e35b2f999cc4c9c8e5f043f617c837a28679f492072146ff09c8c4"
     },
     "docs/parity/registry.json": {
       "sha256": "3ac6f84c7287d52a5a106fd25808c1cf3f1bf3e55bf3994df21177b8ce96956d"
@@ -76,6 +79,48 @@
     },
     "mobile/backend/tests/bootstrap_local.py": {
       "sha256": "e87ac8eadd0156c6711a2c3e53375ce3d4642f8f6a7862eb63899af04871412f"
+    },
+    ".github/workflows/product-parity.yml": {
+      "sha256": "844dea4dfa26eb5776ce69e047cb0431e6d794e0862cdd232295f67ff76f33c7"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "0e7a0883c2cbe2056daadee423eb787829cd6216ec0b8ebe95fdba035d5c1cc9"
+    },
+    "pipeline/analyze_visuals.py": {
+      "sha256": "cb0bdbd354dc227043cbdf3e39fce4cba6283db073dc21ffa03edaa5c73c7ec9"
+    },
+    "pipeline/canary.py": {
+      "sha256": "79de5fc230ca141562f15a8b0e3268c04b5302f6faa2074274b3bf1ae1e903c4"
+    },
+    "pipeline/process_adaptations.py": {
+      "sha256": "7160697a67bdd402fd67a04a4bb69d4a612a483beea48f5ac5e013318971a14f"
+    },
+    "pipeline/test_ai_retry.py": {
+      "sha256": "48f268b5b16edf2033b598f296960d04d144d54becc825e1897b36ef922c23f0"
+    },
+    "pipeline/test_canary.py": {
+      "sha256": "60c6e76fa04cb0ee4273399a7ac49c96ae2df65f96b85ee868f1fe26167c0cc8"
+    },
+    "pipeline/test_video_limits.py": {
+      "sha256": "c277f4c75a2b8838b111a8d34d3d5c4cc29827fc957d3feda0a62c4a24381fb9"
+    },
+    "pipeline/transcribe.py": {
+      "sha256": "78f65bd9667bf8e3c7293153d2a9a803e78cc2f827bd51250889e5a34d31a0c6"
+    },
+    "mobile/tests/reference-visual.test.ts": {
+      "sha256": "8f5460cfd253f48112170b4f0aa7d67bd489b0eb81dba6280240936b9da761b5"
+    },
+    "pipeline/test_reference_media.py": {
+      "sha256": "bd47ca08e071fab7e497add5433ec256371d16050d824bcc1b7a00a00a62c00c"
+    },
+    "mobile/launch/app-store-20261216/ENGINEERING_STATUS.md": {
+      "sha256": "63fb84f373601d61ef0f11d24f92ff4f73a3667433c1c00b7f82212abf0dae48"
+    },
+    "mobile/launch/app-store-20261216/REVIEW_RECOVERY_20261217.md": {
+      "sha256": "d33541aee433cb0abef855d2df7fbdaf46338e92e123ad0a34b561bedcb23819"
+    },
+    "mobile/launch/app-store-20261216/REFERENCE_MEDIA_RECOVERY.md": {
+      "sha256": "738314997a9b63907de8b7120a6b0f391950c44138700d979635487f93d1719a"
     }
   }
 }

@@ -188,3 +188,26 @@ and submitted-feedback analysis in the privacy manifest and ASC disclosures;
 manual consented feedback review is distinct from the disabled PostHog SDK.
 The requested physical TestFlight/deletion demonstration uses a disposable account,
 preserves the reviewer and development accounts, and requires actual device evidence.
+
+## Proposed reference-media recovery contract — December 17
+
+Keep `source.script.text` and `segments` exclusively for automatic spoken
+transcription. No-audio, silent and non-speech audio are valid inputs, not empty
+successful analyses. Do not assert music versus ambience from ASR silence alone.
+Reuse the existing multi-frame vision/OCR service and `source.shots` (`t`,
+`visual`, `onscreen_text`); OCR text stays separate and never becomes dialogue.
+Visual strings identify AI-generated, sampled-frame descriptions and their times
+so already-uploaded build 21 can disclose their origin using its existing view.
+Optional additive `source.script.reference_analysis` metadata records version,
+audio detection/basis, sampled timestamps, coverage limitations and model versions.
+This lives inside existing JSON, not a new SQL column, table or RPC. Old clients
+ignore the metadata and retain it through the existing revision merge.
+
+Use the probed full media duration for visual sampling, include scene-change and
+distributed samples within a fixed budget, and reject model-invented timestamps.
+Reprocess legacy non-speech caches without this contract; never turn a failed
+decoder/model call into proof of silence or a successful empty reference. No
+customer backfill, corpus benchmark, training, provider change or production
+deployment is authorized by this proposal. Validate actual media processing and
+separate stubbed provider contracts from measured vision/ASR quality. Preserve
+build 21, accepted native camera/export and the existing production approval gate.

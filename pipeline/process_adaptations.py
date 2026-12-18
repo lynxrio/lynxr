@@ -75,8 +75,10 @@ import urllib.request
 
 from transcribe import MODEL as WHISPER_MODEL
 from transcribe import fetch_audio, transcribe
-from analyze_visuals import analyze as analyze_frames
+from script_checks import delivery_match
+from analyze_visuals import analyze_reference as analyze_frames
 from analyze_visuals import MAX_FRAMES as SHOT_FRAMES_MAX
+from analyze_visuals import MODEL as VISUAL_MODEL, REFERENCE_MAX_FRAMES, reference_frame_times
 from analyze_visuals import download_video, extract_frames, frame_times, yt_dlp_bin
 from retag_with_audio import SYSTEM as TAG_SYSTEM
 from retag_with_audio import user_content
@@ -309,8 +311,10 @@ Rules:
 5. `show` is literal on-screen text, kept short enough to read in passing.
 6. IF THE SOURCE HAS NO SPEECH, the adaptation has no speech. Set
    delivery="silent", leave every `say` empty, and carry the whole thing on
-   `do` and `show`. A silent format works BECAUSE it is silent — it is read, not
-   heard, and it survives being watched muted.
+   `do` and, when the format uses text, `show`. Purely visual action/humor can
+   have empty `show`; never force captions or a voiceover onto that format.
+   It survives being watched muted. Visual descriptions are AI interpretations,
+   not transcribed dialogue; OCR text is text seen on screen, never speech.
    A silent beat must be more specific, not less:
      - `do` is the exact action, framing and movement for that moment, precise
        enough to film without seeing the original.
@@ -493,10 +497,11 @@ def delivery_mode_text(a):
     normal two-step path and the fused one so they read identically to the
     model."""
     silent = not ((a.get("source") or {}).get("script") or {}).get("has_speech")
-    return ("The original video has NO SPOKEN WORDS. Set delivery=\"silent\", leave every "
+    return ("The reference has NO USABLE SPOKEN TRANSCRIPTION. Set delivery=\"silent\", leave every "
             "`say` empty, and carry the whole thing on `do` and `show`. Give one beat per "
-            "shot or on-screen text change, and put a literal caption in `show` on every "
-            "single beat — that text IS the script here."
+            "observed shot or on-screen text change. Use `show` for literal on-screen "
+            "cards only when that format uses text; purely visual formats can leave it "
+            "empty. Never turn OCR text or AI visual descriptions into source dialogue."
             if silent else
             "The original is spoken to camera. Set delivery=\"spoken\".")
 
@@ -1082,6 +1087,10 @@ class FetchFailed(RuntimeError):
     process_group classifies it with fetch_class(). Anything raised AFTER the
     download (Whisper, ffprobe, frames) is NOT this, and is never blamed on the
     creator's link."""
+
+
+class ReferenceEvidenceUnavailable(RuntimeError):
+    """Media was read, but it has neither usable ASR nor visual evidence."""
 
 
 # How long a failed or silent ffprobe may wait on the caller's concurrent
@@ -2175,18 +2184,22 @@ def source_digest(a):
         parts.append("Tags: " + ", ".join(f"{k}={v}" for k, v in tags.items() if v))
     script = s.get("script") or {}
     if script.get("has_speech") and script.get("segments"):
-        parts.append("SPOKEN SCRIPT (verbatim, with timings):")
+        parts.append("SPOKEN TRANSCRIPTION (automatic ASR, with timings; may contain recognition errors):")
         for st, en, txt in script["segments"][:40]:
             parts.append(f"  [{st}-{en}s] {U(txt, 'transcript')}")
+    elif script.get("has_speech") and script.get("text"):
+        parts.append("SPOKEN TRANSCRIPTION (automatic ASR; timing unavailable): " + U(script["text"], "transcript"))
     else:
-        parts.append("No speech — the video carries meaning visually.")
+        parts.append("No meaningful spoken transcription detected. Use visual evidence; never invent source dialogue.")
     shots = s.get("shots") or []
     if shots:
-        parts.append("WHAT IS ON SCREEN:")
+        parts.append("SAMPLED VISUAL EVIDENCE — AI descriptions and separately extracted on-screen text; not speech:")
         for sh in shots:
             txt = U((sh.get("onscreen_text") or "").strip(), "onscreen text")
-            parts.append(f"  [{sh.get('t')}s] {U(str(sh.get('visual') or ''), 'shot')}"
-                         + (f" | text: \"{txt}\"" if txt else ""))
+            visual = sh.get("visual_description", sh.get("visual")) or ""
+            parts.append(f"  [{sh.get('t')}s] AI visual description: {U(str(visual), 'shot')}"
+                         + (f" | OCR-extracted on-screen text: \"{txt}\"" if txt else ""))
+        parts.append("Sampling is not exhaustive. Do not infer unheard dialogue or unseen actions/cuts between samples.")
     return "\n".join(parts)
 
 
@@ -2448,6 +2461,14 @@ def canon_url(u):
 REUSE_SOURCES = envcfg.get("REUSE_SOURCES", "1") not in ("0", "false", "False")
 
 
+def usable_visual_evidence(shots):
+    return isinstance(shots, list) and any(
+        isinstance(shot, dict) and any(
+            isinstance(shot.get(k), str) and shot[k].strip()
+            for k in ("visual_description", "onscreen_text"))
+        for shot in shots)
+
+
 def cached_source(key, url):
     """What a previous run already learned about this exact video.
 
@@ -2465,7 +2486,14 @@ def cached_source(key, url):
     rows = sb(key, f"/rest/v1/lynxr_sources?canonical_url=eq.{q}"
                    "&select=platform,script,shots,tags,format,clip,duration&limit=1")
     r = (rows or [None])[0]
-    if not r or not r.get("format") or not r.get("script"):
+    if not r or not r.get("format") or not isinstance(r.get("script"), dict):
+        return None
+    analysis = r["script"].get("reference_analysis")
+    if not r["script"].get("has_speech") and (
+        not isinstance(analysis, dict) or analysis.get("version") != 1
+        or not usable_visual_evidence(r.get("shots"))
+    ):
+        # Only newly requested reads are refreshed; no customer/corpus backfill.
         return None
     return r
 
@@ -3053,7 +3081,7 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
                 # this same row — omitting it here would null out the
                 # library's tags on the very next write.
                 "tags": cached.get("tags"),
-                "duration": (cached.get("script") or {}).get("duration"),
+                "duration": cached.get("duration") or (cached.get("script") or {}).get("duration"),
                 "cover": (f"{SB_URL}/storage/v1/object/public/{COVER_BUCKET}/"
                          + hashlib.sha1(canon_url(url).encode()).hexdigest()[:20] + ".jpg"),
                 # Read from the row, NOT synthesised from the hash like `cover`
@@ -3117,7 +3145,16 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
 
         with stage(timings, "transcribe"):
             t = transcribe(str(media), WHISPER_MODEL)
+        if probed:
+            t["duration"] = probed
         src = a.setdefault("source", {})
+        previous_script = src.get("script") if isinstance(src.get("script"), dict) else {}
+        previous_analysis = previous_script.get("reference_analysis")
+        previous_analysis = previous_analysis if isinstance(previous_analysis, dict) else {}
+        if (not t["has_speech"] and previous_script.get("has_speech") is False
+                and previous_analysis.get("version") != 1):
+            a.pop("format", None)  # legacy empty-source format must use the new evidence
+        src.pop("shots", None)  # failed fresh analysis must not masquerade as old success
         # Before anything billable: the cover is free, and a source that fails
         # at the model steps is exactly the one a creator needs to recognise.
         try:
@@ -3136,7 +3173,15 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
             "duration": t["duration"],
             "script": {"hook": t["hook_spoken"], "duration": t["duration"],
                        "language": t["language"], "has_speech": t["has_speech"],
-                       "text": t["text"], "segments": t["segments"]},
+                       "text": t["text"], "segments": t["segments"],
+                       "reference_analysis": {"version": 1,
+                           "audio_status": t.get("audio_status", "unknown"),
+                           "speech_model": t.get("speech_model", WHISPER_MODEL),
+                           "discarded_asr_segments": t.get("discarded_asr_segments", 0),
+                           "music_classification": "not_performed",
+                           "visual_model": VISUAL_MODEL,
+                           "visual_status": "not_run",
+                           "text_extraction": "vision_ocr_not_human_verified"}},
         })
 
         if not aclient:
@@ -3146,7 +3191,13 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
         if publish:
             publish("watching")
         with stage(timings, "frames"):
-            frames = extract_frames(media, (frame_plan or frame_times)(t, t["duration"]), td)
+            sampling = {}
+            times = frame_plan(t, t["duration"]) if frame_plan else reference_frame_times(media, t, t["duration"], sampling)
+            frames = extract_frames(media, times, td)
+            src["script"]["reference_analysis"]["sampling"] = {
+                **sampling, "timestamps": [ft for ft, _ in frames],
+                "requested_timestamps": times, "coverage": "sampled_not_exhaustive",
+                "frame_budget": len(times) if frame_plan else REFERENCE_MAX_FRAMES}
 
         if on_frames and frames:
             try:
@@ -3158,14 +3209,18 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
             if usage_sink is not None:
                 _USAGE_LOCAL.d = usage_sink
             if not frames:
+                src["script"]["reference_analysis"]["visual_status"] = "unavailable_no_frames"
                 notes.append("no frames (audio-only source)")
                 return
             try:
                 with stage(timings, "shots"):
                     src["shots"] = analyze_frames(MeteredClient(aclient), frames,
                                                  max_tokens=shots_max_tokens(len(frames)))["shots"]
+                src["script"]["reference_analysis"]["visual_status"] = (
+                    "completed" if usable_visual_evidence(src["shots"]) else "no_usable_evidence")
                 log.info("  shot list: %d frame(s)", len(frames))
             except Exception as e:  # noqa: BLE001
+                src["script"]["reference_analysis"]["visual_status"] = "failed"
                 notes.append(f"shot list failed: {api_reason(e)}")
                 mark_ai_fail(a, api_reason(e))
 
@@ -3262,6 +3317,11 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(lambda f: f(), (do_shots, do_tags, do_clip)))
 
+        if not t["has_speech"] and not usable_visual_evidence(src.get("shots")):
+            # A caption or an empty ASR result is not a successful reference.
+            # Existing group handling exposes a retryable processing failure.
+            raise ReferenceEvidenceUnavailable("reference analysis unavailable: no usable spoken or visual evidence")
+
     return True
 
 
@@ -3349,6 +3409,11 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
         a["diag"] = "; ".join(notes)[:300]
         raise CreatorFacing("brand_missing", retryable=False)
 
+    source = a.get("source") or {}
+    reference_analysis = (source.get("script") or {}).get("reference_analysis") or {}
+    strict_delivery = (reference_analysis.get("version") == 1
+                       and (source.get("script") or {}).get("has_speech") is False)
+
     if not a.get("format") and not fuse:
         # ONE extraction per VIDEO, not one per brand. process_group runs
         # extract_format() for the group's representative and deep-copies
@@ -3417,6 +3482,8 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
                         "filled in as the delivery requires.")
         if not (ad.get("beats") or []):
             raise RuntimeError("the model returned a script with no beats")
+        if strict_delivery and not delivery_match(ad, source):
+            raise RuntimeError("malformed model response: delivery does not match reference speech evidence")
         a["adaptation"] = ad
         # Traceability, numbers only, never a caption. Lands in the creator's own row.
         if brain_chars is not None:
@@ -3450,6 +3517,8 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
     # the failure VISIBLE to the creator rather than a quiet "done".)
     if not ((a.get("adaptation") or {}).get("beats") or []):
         raise RuntimeError(a.get("note") or "no script was produced")
+    if strict_delivery and not delivery_match(a.get("adaptation"), source):
+        raise RuntimeError("no source-compatible script was produced")
 
 
 @contextmanager

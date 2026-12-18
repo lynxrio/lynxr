@@ -99,3 +99,14 @@ Existing INSERT-only creator / authorized staff SELECT RLS is reused; native
 transport admits bounded feedback POST only. Linked feedback is purged by the
 source account-deletion RPC, tested locally; no hosted rollout is implied.
 See [release status](../mvp/LAUNCH.md) for remaining production/policy/device gates.
+
+## Reference media without speech — December 17 recovery
+
+Backend-only candidate reuses `source.script` for ASR and `source.shots` for
+timestamped, explicitly AI-labelled descriptions and separate vision OCR. Existing
+build-21 readers/Studio accept visual-only sources without moving OCR into speech.
+Full-duration/distributed/scene-change sampling is bounded; no continuous-motion,
+music-classifier or model-quality claim. Cache refresh applies to new requests
+only. No SQL migration or native camera/export change for this fix. See
+[reference recovery](../../mobile/launch/app-store-20261216/REFERENCE_MEDIA_RECOVERY.md)
+for actual media, stubbed-provider distinctions and remaining production/Crash gates.

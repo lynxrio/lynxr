@@ -477,7 +477,7 @@ try:
           P.cached_source("fake-key", "https://tiktok.com/@x/video/1"), None)
 
     P.sb = lambda key, path, method="GET", body=None, raw=False: [
-        {"platform": "tiktok", "script": {"text": "hi", "duration": 12},
+        {"platform": "tiktok", "script": {"text": "A spoken fixture", "has_speech": True, "duration": 12},
          "shots": [{"t": 0}], "tags": {"a": 1}, "format": {"name": "x"}}]
     hit = P.cached_source("fake-key", "https://tiktok.com/@x/video/1")
     check("cached_source: a hit when format AND script are both present",

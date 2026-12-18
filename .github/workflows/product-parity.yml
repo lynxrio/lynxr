@@ -34,6 +34,10 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/lynxr-worker-contracts"
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" -m pip install --disable-pip-version-check -r pipeline/requirements-contract-tests.txt
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_link_checks.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_reference_media.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_video_limits.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_canary.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_ai_retry.py
       - run: node tools/parity/check.cjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

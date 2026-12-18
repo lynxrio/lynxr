@@ -1,17 +1,20 @@
 # Engineering release status
 
 Feature freeze: f228f37b; current release checkout is this repository on
-codex/app-store-release-20261216. No model/benchmark work continues.
+codex/app-store-release-20261216. No experimental model/benchmark work continues. The requested reference-media
+correctness fix is backend-only; see REFERENCE_MEDIA_RECOVERY.md.
 
 - Candidate: io.lynxr.mobile, G2JZAB7Q74, 1.0/build 21. Archive/export/signature
-  checks passed; upload/processing and production/physical acceptance are tracked
+  checks passed; ASC reports Complete / Validated / Ready to Test. Production
+  and physical acceptance are tracked
   in REVIEW_RECOVERY_20261217.md. Crash now has TestFlight build 20 separately
   from preserved development build 15. Build 20 compiled generation off.
 - App Store v1 uses email/password + recovery only; Google omitted until an
   equivalent privacy-preserving login is available. No Sign in with Apple claim.
 - Native deletion uses the existing verified owner RPC and removes only that
   owner's local Studio data after cloud success. No manual-30-day claim in v1.
-- No checkout, IAP, automatic renewal or card collection. Temporary complimentary
+- Native has no checkout, IAP, automatic renewal or card collection. Web Stripe
+  checkout/paid-feature policy remains an unresolved release gate. Temporary complimentary
   Pro quotas use a separately reviewed server grant, expiring after 30 days;
   no subscription/billing record is created. Production approval is pending.
 - Incoming Share Extension deferred; native export sharing/Photos remain.

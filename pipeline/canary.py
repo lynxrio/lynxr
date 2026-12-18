@@ -418,9 +418,17 @@ def read_video(P, cfg, platform, aclient, sink, full):
             # A known-short video was refused: the length gate is broken.
             return done(_check(False, "length", platform, f"refused as {e.key}"))
         except Exception as e:  # noqa: BLE001
-            last = list(timings)[-1] if timings else "download"
-            stage = last if last in ("download", "length", "transcribe", "frames") else "after " + last
-            return done(_check(False, stage, platform, f"{type(e).__name__}: {e}"))
+            script = (a.get("source") or {}).get("script")
+            if v.get("speech") and isinstance(script, dict) and not script.get("has_speech"):
+                # The source can now reject unusable non-speech visuals later.
+                # For this known-spoken canary, missing speech is still the fault.
+                return done(_check(False, "transcribe", platform, "no speech from a video that has speech"))
+            media_only_skip = (isinstance(e, P.ReferenceEvidenceUnavailable) and not full
+                               and isinstance(aclient, NoModel) and rec.get("frames"))
+            if not media_only_skip:
+                last = list(timings)[-1] if timings else "download"
+                stage = last if last in ("download", "length", "transcribe", "frames") else "after " + last
+                return done(_check(False, stage, platform, f"{type(e).__name__}: {e}"))
         src = a.get("source") or {}
         s = src.get("script") or {}
         if v.get("speech") and (not s.get("has_speech") or len((s.get("text") or "").strip()) < 20):
