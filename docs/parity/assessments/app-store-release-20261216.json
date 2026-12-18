@@ -81,7 +81,7 @@
       "sha256": "e87ac8eadd0156c6711a2c3e53375ce3d4642f8f6a7862eb63899af04871412f"
     },
     ".github/workflows/product-parity.yml": {
-      "sha256": "844dea4dfa26eb5776ce69e047cb0431e6d794e0862cdd232295f67ff76f33c7"
+      "sha256": "91c75f04a2b65927a9e61128177c00226f87afe638867cbdb8bfd4c37f011d3c"
     },
     "docs/parity/MATRIX.md": {
       "sha256": "0e7a0883c2cbe2056daadee423eb787829cd6216ec0b8ebe95fdba035d5c1cc9"

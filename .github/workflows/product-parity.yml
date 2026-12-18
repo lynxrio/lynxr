@@ -29,6 +29,12 @@ jobs:
           python3 -m unittest discover -s tools/feedback -p test_review.py -v
       - name: Worker and client revision conformance (no inference)
         run: python3 -m unittest discover -s pipeline -p test_creator_revision.py -v
+      - name: Install reference-media test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - name: Worker source refusal and retry compatibility (stubbed, no inference)
         run: |
           python3 -m venv "$RUNNER_TEMP/lynxr-worker-contracts"
