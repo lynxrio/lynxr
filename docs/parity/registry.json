@@ -235,23 +235,23 @@
   },
   "nativeScreens": {
     "mobile/app/sign-in.tsx": {
-      "sha256": "8994057456b93d82d412d2dd7332722bb9b6f60349c4f69bba72598f2a59304e",
+      "sha256": "c45282c94a57d9913c5e5ca6e1d8d9f1ed44bdbf03bf9ec87fe5409b9e2dbf89",
       "states": {
         "loading": {
-          "anchor": "Opening Google…",
-          "reason": "One action lock and busy controls cover password, system browser and reset requests. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "anchor": "Creating account…",
+          "reason": "One action lock and busy controls cover password sign-in, account creation, resend confirmation, system browser OAuth and reset requests. Build 22 review: native email/password registration uses web signup/resend contract with explicit policy agreement and disabled inputs during request."
         },
         "error": {
           "anchor": "<ErrorText",
-          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "reason": "Provider, password, unconfirmed sign-in, duplicate-safe sanitized registration/resend, policy link and secure storage errors are shown without raw server payloads."
         },
         "empty": {
           "anchor": "Enter a valid email address first.",
-          "reason": "Empty credentials disable password submission; reset requires a valid email first. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "reason": "Empty or invalid email, sub-8-char password or unagreed policy switch keeps submission disabled and guides correction before sending."
         },
         "unavailable": {
           "anchor": "!client",
-          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "reason": "Unconfigured client refuses requests; Google Sign-In stays hidden in App Store release mode and registration stays available over guarded HTTPS transport."
         }
       }
     },

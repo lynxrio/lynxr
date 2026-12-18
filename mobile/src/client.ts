@@ -1,5 +1,7 @@
 import contracts from '../../shared/contracts.json';
 import {feedbackEnvelope} from '../../shared/product';
+import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/auth';
+import {registrationPolicy} from './registration';
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClientOptions } from '@supabase/supabase-js';
 import type { Database } from './contracts';
@@ -42,10 +44,26 @@ export function mobileTransport(origin: string, request: typeof fetch): typeof f
       method === 'GET' && (u.pathname === '/rest/v1/lynxr_creators' || ['/auth/v1/user','/auth/v1/settings'].includes(u.pathname) && !u.search) ||
       method === 'POST' && u.pathname === '/auth/v1/recover' && u.searchParams.getAll('redirect_to').length === 1 && u.searchParams.get('redirect_to') === 'https://lynxr.io/' && [...u.searchParams.keys()].every(k=>k==='redirect_to') ||
       feedbackWrite(u, method, init?.body) || cloudWrite(u, method, init?.body) ||
+      registrationWrite(u, method, init?.body) ||
       method === 'POST' && (rpc && !u.search || token && [...u.searchParams.keys()].every(k => k === 'grant_type') || logout && [...u.searchParams.keys()].every(k => k === 'scope')));
     if (!allowed) throw new Error('Request is outside the mobile contract.');
     return request(input, { ...init, redirect: 'error' });
   };
+}
+
+/** Match only the existing web email registration contract, never admin Auth. */
+function registrationWrite(u:URL,method:string,body:BodyInit|null|undefined){
+ if(method!=='POST'||!['/auth/v1/signup','/auth/v1/resend'].includes(u.pathname)||typeof body!=='string'||new TextEncoder().encode(body).length>16000)return false;
+ if(u.searchParams.getAll('redirect_to').length!==1||u.searchParams.get('redirect_to')!==webRecoveryRedirect||[...u.searchParams.keys()].some(k=>k!=='redirect_to'))return false;
+ try {
+  const value=JSON.parse(body);
+  if(!value||!emailValid(value.email))return false;
+  if(u.pathname==='/auth/v1/resend')return Object.keys(value).sort().join(',')==='email,type'&&value.type==='signup';
+  const c=value.data?.consent;
+  return Object.keys(value).sort().join(',')==='data,email,password'&&typeof value.password==='string'&&value.password.length>=passwordMinLength&&
+   Object.keys(value.data).join(',')==='consent'&&c&&Object.keys(c).sort().join(',')==='at,privacy,terms,via'&&
+   c.privacy===registrationPolicy.privacy&&c.terms===registrationPolicy.terms&&c.via==='password'&&typeof c.at==='string'&&Number.isFinite(Date.parse(c.at));
+ }catch{return false;}
 }
 
 /** Additional web contract writes are narrowly shaped; server RLS remains the

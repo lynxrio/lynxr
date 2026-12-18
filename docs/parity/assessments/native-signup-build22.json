@@ -1,0 +1,35 @@
+{
+  "base": "5f9a958311bf6c954e9941764edfaee42587bcf4",
+  "summary": "Build 22 native email/password account registration and email confirmation using the existing web /auth/v1/signup and /resend contracts, linked Terms/Privacy policies, guarded mobile transport, and isolated SMTP verification.",
+  "mobileImpact": "Native sign-in screen adds an explicit Create account and confirmation mode behind the existing password contract and increments iOS buildNumber to 22. No camera, recording, editing, export, Apple/Google flow or production schema changes.",
+  "owner": "Kevin (CTO); Junsa product/UX; Gawin intake",
+  "releaseGate": "Passing mobile/parity/simulator tests, local SMTP confirmation and deletion verification, signed Release Build 22 upload, physical device QA and explicit owner submission approval.",
+  "features": [
+    "release",
+    "auth",
+    "settings"
+  ],
+  "files": {
+    "mobile/app.json": {
+      "sha256": "3e223aff34d3f3f3943a5167451f1e2ea3b796e34a61ca6ebfe2353753e0ff4d"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "c45282c94a57d9913c5e5ca6e1d8d9f1ed44bdbf03bf9ec87fe5409b9e2dbf89"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "306b6d17f0a61b064daf52afcfdebd0f7c4ac6ce2865f8dfd508809c6ceb9a95"
+    },
+    "mobile/src/registration.ts": {
+      "sha256": "bf240d985082e9ee117a7063457a7d914273fb28c4f569802b3a7dcbf328fab2"
+    },
+    "mobile/backend/supabase/config.jsonc": {
+      "sha256": "7781ab239c303ae67656691657e2d2d207b44f8cea5a965482debfea56333d54"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "51d73778d7612dcf46d5f97c01368b867aa464e8d1c465981fbe5072415d9586"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "bdf162fc9f93cb288f097db0c7a6962dadd98f5db9ced7aedd1eab0fa61843f7"
+    }
+  }
+}

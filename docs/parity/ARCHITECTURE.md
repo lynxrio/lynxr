@@ -211,3 +211,18 @@ customer backfill, corpus benchmark, training, provider change or production
 deployment is authorized by this proposal. Validate actual media processing and
 separate stubbed provider contracts from measured vision/ASR quality. Preserve
 build 21, accepted native camera/export and the existing production approval gate.
+
+## Native account creation — Build 22 proposal (December 18)
+
+Reuse the web's existing email/password `/auth/v1/signup` and `/resend`
+contracts, eight-character minimum, consent metadata versions and approved
+`https://lynxr.io/` email-confirmation landing page. Native registration is an
+explicit mode of the existing sign-in screen; the user agrees to linked terms
+and privacy before sending. Confirmation stays in the email browser, then the
+user returns to native password sign-in. Do not mix native PKCE Google callbacks
+with implicit email verification. If the server returns a session immediately,
+adopt it only through the existing SDK and secure storage. Keep duplicate-account
+confirmation responses indistinguishable, sanitize service failures and prevent
+concurrent actions. Server signup/invitation limits remain authoritative. This
+adds no database schema, provider configuration or entitlement grant and changes
+no Studio, camera, recording, editing or export implementation.

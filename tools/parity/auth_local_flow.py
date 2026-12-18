@@ -1,4 +1,4 @@
-"""Real reset-email flow using one disposable LOCAL Auth user and mailbox only."""
+"""Real registration and reset using disposable LOCAL Auth users/mailboxes only."""
 import importlib.util
 import json
 import os
@@ -32,13 +32,19 @@ def run():
             return json.loads(raw) if raw else None
 
     try:
-        user = admin('/auth/v1/admin/users', 'POST', {'email': email, 'password': password, 'email_confirm': True})
-        owner = user['id']
         env = {**os.environ, 'AUTH_TEST_URL': LOCAL, 'AUTH_TEST_MAIL_URL': MAIL,
                'AUTH_TEST_KEY': status['PUBLISHABLE_KEY'], 'AUTH_TEST_EMAIL': email,
                'AUTH_TEST_OLD_PASSWORD': password, 'AUTH_TEST_NEW_PASSWORD': secrets.token_urlsafe(32)}
+        subprocess.run(['node', '--import', './mobile/node_modules/tsx/dist/loader.mjs', 'tools/parity/registration_local_flow.ts'], cwd=ROOT, env=env, check=True)
+        users = admin('/auth/v1/admin/users?page=1&per_page=1000', 'GET')['users']
+        owner = next(user['id'] for user in users if user['email'] == email)
         subprocess.run(['node', 'tools/parity/auth_local_flow.cjs'], cwd=ROOT, env=env, check=True)
+        subprocess.run(['node', '--import', './mobile/node_modules/tsx/dist/loader.mjs', 'tools/parity/registration_local_flow.ts', '--delete'], cwd=ROOT, env=env, check=True)
+        owner = None
     finally:
+        if not owner:
+            users = admin('/auth/v1/admin/users?page=1&per_page=1000', 'GET')['users']
+            owner = next((user['id'] for user in users if user['email'] == email), None)
         if owner:
             admin('/auth/v1/admin/users/' + owner, 'DELETE')
         # Remove only this test's recovery email; no existing mailbox is cleared.
