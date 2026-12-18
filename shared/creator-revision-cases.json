@@ -1,0 +1,453 @@
+[
+  {
+    "name": "independent fields preserve unknown provenance",
+    "base": {
+      "name": "A",
+      "source": {
+        "url": "x"
+      }
+    },
+    "local": {
+      "name": "B",
+      "source": {
+        "url": "x"
+      }
+    },
+    "remote": {
+      "name": "A",
+      "source": {
+        "url": "x",
+        "permission": "unknown"
+      }
+    },
+    "expected": {
+      "name": "B",
+      "source": {
+        "url": "x",
+        "permission": "unknown"
+      }
+    }
+  },
+  {
+    "name": "idempotent acknowledgement",
+    "base": {
+      "x": 0
+    },
+    "local": {
+      "x": 1
+    },
+    "remote": {
+      "x": 1
+    },
+    "expected": {
+      "x": 1
+    }
+  },
+  {
+    "name": "same field conflict",
+    "base": {
+      "x": 0
+    },
+    "local": {
+      "x": 1
+    },
+    "remote": {
+      "x": 2
+    },
+    "conflict": true
+  },
+  {
+    "name": "null differs from missing",
+    "base": {
+      "x": null
+    },
+    "local": {},
+    "remote": {
+      "x": 1
+    },
+    "conflict": true
+  },
+  {
+    "name": "remote deletion is retained",
+    "base": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 0
+        }
+      ]
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 0
+        }
+      ]
+    },
+    "remote": {
+      "jobs": []
+    },
+    "expected": {
+      "jobs": []
+    }
+  },
+  {
+    "name": "delete versus edit fails",
+    "base": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 0
+        }
+      ]
+    },
+    "local": {
+      "jobs": []
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 1
+        }
+      ]
+    },
+    "conflict": true
+  },
+  {
+    "name": "new ID collision fails",
+    "base": {
+      "jobs": []
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 1
+        }
+      ]
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "a",
+          "x": 2
+        }
+      ]
+    },
+    "conflict": true
+  },
+  {
+    "name": "concurrent additions remain",
+    "base": {
+      "jobs": [
+        {
+          "id": "a"
+        }
+      ]
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "l"
+        },
+        {
+          "id": "a"
+        }
+      ]
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "r"
+        },
+        {
+          "id": "a"
+        }
+      ]
+    },
+    "expected": {
+      "jobs": [
+        {
+          "id": "r"
+        },
+        {
+          "id": "l"
+        },
+        {
+          "id": "a"
+        }
+      ]
+    }
+  },
+  {
+    "name": "independent same job fields merge",
+    "base": {
+      "jobs": [
+        {
+          "id": "a",
+          "phase": "queued",
+          "title": "A"
+        }
+      ]
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "a",
+          "phase": "done",
+          "title": "A"
+        }
+      ]
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "a",
+          "phase": "queued",
+          "title": "B"
+        }
+      ]
+    },
+    "expected": {
+      "jobs": [
+        {
+          "id": "a",
+          "phase": "done",
+          "title": "B"
+        }
+      ]
+    }
+  },
+  {
+    "name": "local reorder with remote field",
+    "base": {
+      "jobs": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "x": 0
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "c"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "a"
+        }
+      ],
+      "x": 0
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "x": 1
+    },
+    "expected": {
+      "jobs": [
+        {
+          "id": "c"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "a"
+        }
+      ],
+      "x": 1
+    }
+  },
+  {
+    "name": "opposite concurrent reorders",
+    "base": {
+      "jobs": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ]
+    },
+    "local": {
+      "jobs": [
+        {
+          "id": "b"
+        },
+        {
+          "id": "a"
+        },
+        {
+          "id": "c"
+        }
+      ]
+    },
+    "remote": {
+      "jobs": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "c"
+        },
+        {
+          "id": "b"
+        }
+      ]
+    },
+    "conflict": true
+  },
+  {
+    "name": "non ID arrays atomic",
+    "base": {
+      "x": [
+        0,
+        0
+      ]
+    },
+    "local": {
+      "x": [
+        1,
+        0
+      ]
+    },
+    "remote": {
+      "x": [
+        0,
+        1
+      ]
+    },
+    "conflict": true
+  },
+  {
+    "name": "booleans and numbers differ",
+    "base": {
+      "x": false
+    },
+    "local": {
+      "x": 0
+    },
+    "remote": {
+      "x": true
+    },
+    "conflict": true
+  },
+  {
+    "name": "root clock is informational",
+    "base": {
+      "updatedAt": "old",
+      "name": "A"
+    },
+    "local": {
+      "updatedAt": "local",
+      "name": "B"
+    },
+    "remote": {
+      "updatedAt": "remote",
+      "name": "A"
+    },
+    "expected": {
+      "updatedAt": "remote",
+      "name": "B"
+    }
+  },
+  {
+    "name": "prototype keys remain ordinary data",
+    "base": {
+      "__proto__": {
+        "x": 0
+      },
+      "constructor": "A"
+    },
+    "local": {
+      "__proto__": {
+        "x": 1
+      },
+      "constructor": "A"
+    },
+    "remote": {
+      "__proto__": {
+        "x": 0
+      },
+      "constructor": "B"
+    },
+    "expected": {
+      "__proto__": {
+        "x": 1
+      },
+      "constructor": "B"
+    }
+  },
+  {
+    "name": "duplicate ID arrays fail closed",
+    "base": {
+      "x": [
+        {
+          "id": "a",
+          "v": 0
+        }
+      ]
+    },
+    "local": {
+      "x": [
+        {
+          "id": "a",
+          "v": 1
+        },
+        {
+          "id": "a",
+          "v": 2
+        }
+      ]
+    },
+    "remote": {
+      "x": [
+        {
+          "id": "a",
+          "v": 3
+        }
+      ]
+    },
+    "conflict": true
+  },
+  {
+    "name": "JSON numbers have one type",
+    "base": {
+      "x": 1
+    },
+    "local": {
+      "x": 1.0
+    },
+    "remote": {
+      "x": 2
+    },
+    "expected": {
+      "x": 2
+    }
+  }
+]

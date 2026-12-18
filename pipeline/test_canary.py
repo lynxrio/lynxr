@@ -199,6 +199,15 @@ try:
     c = canary.run_pass(media_plan(), CFG, "k", True, now=NOW)["checks"]["tiktok"]
     check("(e) a silent result is a hard transcribe failure", (c["ok"], c["stage"]), (False, "transcribe"))
 
+    # A media-only pass deliberately disables hosted analysis. It can validate
+    # a known-silent fixture's decode/frames without claiming vision success.
+    reset()
+    P.transcribe = lambda path, model: dict(GOOD_T, text="", has_speech=False, segments=[])
+    silent_cfg = copy.deepcopy(CFG)
+    silent_cfg["videos"]["tiktok"][0]["speech"] = False
+    c = canary.run_pass(media_plan(), silent_cfg, "k", True, now=NOW)["checks"]["tiktok"]
+    check("(e2) known-silent media-only canary validates frames with models disabled", c["ok"], True)
+
     # ---- (f) zero frames --------------------------------------------------------
     reset()
     P.extract_frames = lambda media, times, td: []
@@ -209,7 +218,7 @@ try:
     def full_stubs():
         P.analyze_frames = lambda client, frames, max_tokens=1500: {"shots": [{"t": 0, "visual": "x"}]}
         FMT = {"name": "f", "beats": [{"t": "0-3s"}], "product_entry": "", "why_it_works": "", "wrapper_removed": ""}
-        AD = {"beats": [{"t": "0-3s", "say": "x", "do": "y", "show": "z"}]}
+        AD = {"delivery": "spoken", "beats": [{"t": "0-3s", "say": "x", "do": "y", "show": "z"}]}
 
         def structured(client, system, schema, content, max_tokens=16000):
             if schema is P.FORMAT_SCHEMA:

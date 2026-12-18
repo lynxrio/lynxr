@@ -1,0 +1,11 @@
+Subject: Authored QA campaign brief — not a real offer
+Brand: QA Test Brand
+Product: Reusable cup
+Deliverables: One first look video
+Mandatory messaging: Show the cup.
+Prohibited claims: Guaranteed results
+Usage rights: QA fixture only
+Approval requirements: Author review only
+
+This is fictional local test input. Compensation and deadline are intentionally missing.
+Do not infer a paid agreement, accepted contract, measured performance or current trend.

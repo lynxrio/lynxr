@@ -31,7 +31,9 @@ import argparse
 import csv
 import json
 import logging
+import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -145,14 +147,59 @@ MIN_COMPRESSION = 2.4    # gzip ratio above this = looping text
 MIN_WORDS = 3
 
 
+def probe_audio(path):
+    """Inspect actual streams; a failed probe is not evidence of silence."""
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "format=duration:stream=codec_type", "-of", "json", str(path)],
+        capture_output=True, text=True, timeout=20)
+    if result.returncode:
+        raise RuntimeError("reference media probe failed")
+    data = json.loads(result.stdout)
+    duration = float((data.get("format") or {}).get("duration") or 0)
+    if not math.isfinite(duration) or duration < 0:
+        duration = 0
+    return {"duration": duration,
+            "has_audio": any(s.get("codec_type") == "audio" for s in data.get("streams", []))}
+
+
+def audio_peak(path):
+    """Bounded local signal check. None means unknown, never silence."""
+    try:
+        result = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path),
+             "-map", "0:a:0", "-vn", "-af", "volumedetect", "-f", "null", "-"],
+            capture_output=True, text=True, timeout=30)
+        match = re.search(r"max_volume:\s*(-?inf|-?\d+(?:\.\d+)?)\s*dB", result.stderr)
+        return float(match[1]) if result.returncode == 0 and match else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def empty_transcription(info, status):
+    return {"text": "", "hook_spoken": "", "has_speech": False,
+            "no_speech_prob": None, "language": "", "segments": [],
+            "duration": round(info["duration"], 3),
+            "audio_status": status, "speech_model": None}
+
+
 def looks_hallucinated(text, segs):
     words = text.split()
     if len(words) < MIN_WORDS:
-        return True
+        # "Stop!" / "Look here" can be the entire real dialogue. Keep short
+        # utterances only with explicit strong ASR evidence, not missing defaults.
+        if not words or not segs or not all(
+            s.get("no_speech_prob") is not None and s["no_speech_prob"] < 0.35
+            and s.get("avg_logprob") is not None and s["avg_logprob"] >= -0.7
+            for s in segs
+        ):
+            return True
     # a handful of unique words stretched over many = a loop
     if len(set(w.lower() for w in words)) / len(words) < 0.35 and len(words) > 8:
         return True
     if segs:
+        if any(s.get("avg_logprob") is not None and s["avg_logprob"] < -1.0 for s in segs):
+            return True
         avg_ns = sum(s.get("no_speech_prob", 0) for s in segs) / len(segs)
         if avg_ns > NO_SPEECH_PROB:
             return True
@@ -209,32 +256,46 @@ def _faster(path, model):
         segs, info = m.transcribe(str(path), vad_filter=True)
         segs = list(segs)
     out = [{"start": sg.start, "end": sg.end, "text": sg.text,
-            "no_speech_prob": getattr(sg, "no_speech_prob", 0.0)} for sg in segs]
+            "no_speech_prob": getattr(sg, "no_speech_prob", 0.0),
+            "avg_logprob": getattr(sg, "avg_logprob", None),
+            "compression_ratio": getattr(sg, "compression_ratio", 0.0)} for sg in segs]
     return {"segments": out,
             "text": " ".join(sg["text"].strip() for sg in out),
             "language": getattr(info, "language", "") or ""}
 
 
 def transcribe(path, model):
+    info = probe_audio(path)
+    if not info["has_audio"]:
+        return empty_transcription(info, "no_audio")
+    peak = audio_peak(path)
+    if peak is not None and peak <= -75:
+        return empty_transcription(info, "silent_or_near_silent")
     # MLX is the fast path and only exists on Apple Silicon. Falling back rather
     # than branching on platform keeps one code path everywhere.
     try:
         r = _mlx(path, model)
     except ImportError:
         r = _faster(path, model)
-    segs = r.get("segments") or []
-    text = (r.get("text") or "").strip()
+    raw_segs = r.get("segments") or []
+    segs = [s for s in raw_segs if s.get("end", 0) > s.get("start", 0) >= 0
+            and not looks_hallucinated((s.get("text") or "").strip(), [s])]
+    text = " ".join(s["text"].strip() for s in segs) if raw_segs else (r.get("text") or "").strip()
     hook = " ".join(s["text"].strip() for s in segs
                     if s.get("start", 0) < HOOK_SECONDS).strip()
     speech = not looks_hallucinated(text, segs)
-    avg_ns = round(sum(s.get("no_speech_prob", 0) for s in segs) / len(segs), 3) if segs else 1.0
+    avg_ns = round(sum(s.get("no_speech_prob", 0) for s in segs) / len(segs), 3) if segs else None
     return {
         "text": text if speech else "",
         "hook_spoken": hook if speech else "",
         "has_speech": speech,
         "no_speech_prob": avg_ns,
         "language": r.get("language", ""),
-        "duration": round(segs[-1]["end"], 1) if segs else 0,
+        # ASR's final word is not the end of a visual video. Preserve its tail.
+        "duration": round(info["duration"] or (segs[-1]["end"] if segs else 0), 3),
+        "audio_status": "speech_detected" if speech else "no_meaningful_speech_detected",
+        "speech_model": model,
+        "discarded_asr_segments": len(raw_segs) - len(segs),
         # Whisper's real segment timings — [start, end, text] — so beats in
         # tailored scripts follow the video's actual pacing, not an estimate.
         "segments": [[round(s.get("start", 0), 1), round(s.get("end", 0), 1), s["text"].strip()]

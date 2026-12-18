@@ -1,0 +1,31 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "Resolve the consolidated CodeQL findings using parsed exact provider authorities and status-only diagnostics without suppressing security rules.",
+  "mobileImpact": "The exact shared Instagram host set remains identical for web and native source intake. Worker retry classification now parses authority and rejects deceptive path, userinfo and suffix hosts. Existing source/refusal/authorization contracts remain unchanged.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Draft review only; no production deployment, writer rollout or security-rule suppression.",
+  "features": [
+    "generation",
+    "security"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "f2a5513d60fcc86a98fa9f05b7be2beccc6fb2d8f1ae5cb34ed5ffb59d494a46"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "63fd030116f077b195201c795dc175437fa04e01e2aaa30c73a5b5d8eba4ca99"
+    },
+    "index.html": {
+      "sha256": "6c7f0c2258582897bd361c7020db1b7a779458d2bcb50a23f6d6f13420c5b09e"
+    },
+    "pipeline/fixer.py": {
+      "sha256": "050b41782db8641a20d7e955eb57a3a0a4aae2bae02902baee6efec9c75eae04"
+    },
+    "shared/product.js": {
+      "sha256": "80c833fcf2490b00fa4c9880e3e0d163cbcf6c2cdbab0fc20658f30a54819fa5"
+    },
+    "pipeline/backfill_source_metrics.py": {
+      "sha256": "1afda72be29102035c732ebce72649cc9dcda12ceb40280f9120b992b44c2d6d"
+    }
+  }
+}

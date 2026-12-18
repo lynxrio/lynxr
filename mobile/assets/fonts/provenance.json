@@ -1,0 +1,61 @@
+{
+  "operation": "WOFF2 to TTF container decompression; outlines, names and license unchanged",
+  "fonts": [
+    {
+      "source": "fonts/albert-sans-latin-wght.woff2",
+      "source_sha256": "c2fb6fda415c7bf5926c15aa98f759da45cdc5ac4ac6925a72a84db4eb3862a3",
+      "output": "AlbertSans.ttf",
+      "sha256": "e21d66da5807c3e7f83245c4c1b5fe7138c410ce139071e847adf848329d3fa2",
+      "postscript_name": "AlbertSans-Regular",
+      "weights": [
+        {
+          "wght": 100.0
+        },
+        {
+          "wght": 200.0
+        },
+        {
+          "wght": 300.0
+        },
+        {
+          "wght": 400.0
+        },
+        {
+          "wght": 500.0
+        },
+        {
+          "wght": 600.0
+        },
+        {
+          "wght": 700.0
+        },
+        {
+          "wght": 800.0
+        },
+        {
+          "wght": 900.0
+        }
+      ]
+    },
+    {
+      "source": "fonts/ibm-plex-mono-latin-400.woff2",
+      "source_sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "output": "IBMPlexMono-Regular.ttf",
+      "sha256": "4d8d2564db537796df3fd0aafe8c792c9b8adcab3dbd46c39f80f41a382582f2",
+      "postscript_name": "IBMPlexMono-Regular",
+      "weights": [
+        400
+      ]
+    },
+    {
+      "source": "fonts/ibm-plex-mono-latin-600.woff2",
+      "source_sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "output": "IBMPlexMono-SemiBold.ttf",
+      "sha256": "291156f48a6debe2840fc07128f1e57656fc68ac13169a59d62e1459bf3695c0",
+      "postscript_name": "IBMPlexMono-SemiBold",
+      "weights": [
+        600
+      ]
+    }
+  ]
+}

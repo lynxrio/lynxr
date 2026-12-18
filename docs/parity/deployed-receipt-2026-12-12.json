@@ -1,0 +1,62 @@
+{
+  "main": "963ec689de9b10bff990a63830ddbc8f0a290c61",
+  "evidence": "Unauthenticated HTTP asset fetch; byte identity verifies deployed source, not runtime backend success.",
+  "assets": [
+    {
+      "path": "index.html",
+      "url": "https://lynxr.io/",
+      "http": 200,
+      "sha256": "2c2eaf388d0d0e3d788427060b1cce764662c4b14ec489bc89dd130e7dad0203",
+      "mainSHA256": "2c2eaf388d0d0e3d788427060b1cce764662c4b14ec489bc89dd130e7dad0203",
+      "matchesMain": true
+    },
+    {
+      "path": "app.js",
+      "url": "https://lynxr.io/app.js",
+      "http": 200,
+      "sha256": "2cc537b108e4e5fa37f9a983ac72fed122df3d9fb0f71f81ef25d1c0ca1d1604",
+      "mainSHA256": "2cc537b108e4e5fa37f9a983ac72fed122df3d9fb0f71f81ef25d1c0ca1d1604",
+      "matchesMain": true
+    },
+    {
+      "path": "creator.js",
+      "url": "https://lynxr.io/creator.js",
+      "http": 200,
+      "sha256": "102b042f45a2852096e7f2d2acfe51c3f2440a4680f97c14a5404b2b72c736f8",
+      "mainSHA256": "102b042f45a2852096e7f2d2acfe51c3f2440a4680f97c14a5404b2b72c736f8",
+      "matchesMain": true
+    },
+    {
+      "path": "app.css",
+      "url": "https://lynxr.io/app.css",
+      "http": 200,
+      "sha256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+      "mainSHA256": "2c2f9df2411fb091363cdff9415401dca698f3fa14bff52e7b35d62bb4879d0e",
+      "matchesMain": true
+    },
+    {
+      "path": "home.js",
+      "url": "https://lynxr.io/home.js",
+      "http": 200,
+      "sha256": "c45c131fa56072682a961e1e3b5cfc5cb2ba89b03d3c2c35b9b5aefc92cf7856",
+      "mainSHA256": "c45c131fa56072682a961e1e3b5cfc5cb2ba89b03d3c2c35b9b5aefc92cf7856",
+      "matchesMain": true
+    },
+    {
+      "path": "agencyonly/index.html",
+      "url": "https://lynxr.io/agencyonly/index.html",
+      "http": 200,
+      "sha256": "ea5a0fb8dc347287cb2ec93f70951375f10bd7cd6a3e778f56b318bc602daec3",
+      "mainSHA256": "ea5a0fb8dc347287cb2ec93f70951375f10bd7cd6a3e778f56b318bc602daec3",
+      "matchesMain": true
+    },
+    {
+      "path": "creatorsonly/index.html",
+      "url": "https://lynxr.io/creatorsonly/index.html",
+      "http": 200,
+      "sha256": "bbf316c7a5d0f554132f0792028545af949bc45fccf97989ebcba38ea22e0cd4",
+      "mainSHA256": "bbf316c7a5d0f554132f0792028545af949bc45fccf97989ebcba38ea22e0cd4",
+      "matchesMain": true
+    }
+  ]
+}

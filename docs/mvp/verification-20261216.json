@@ -1,0 +1,71 @@
+{
+  "evidenceType": "measured local tests and source hashes; no production, physical or meme-quality claim",
+  "build": "17",
+  "nativeSimulator": {
+    "tests": 1,
+    "failures": 0,
+    "durationSeconds": 81.079,
+    "resultBundle": "/tmp/lynxr-mvp-feedback-versions.xcresult",
+    "case": "PolishJourneyTests.test05FeedbackConsent",
+    "size": "375x667",
+    "sourceCommit": "2f6f4a00"
+  },
+  "screenshots": [
+    {
+      "path": "docs/mvp/screenshots/feedback-received.png",
+      "sha256": "5064f05282e6c575977baf439fce134499084fb6cca64a4639dea424e5cb016a"
+    },
+    {
+      "path": "docs/mvp/screenshots/feedback-form.png",
+      "sha256": "aea6a507bdf9eac52ff97d4de29d41c61c40da7688357ed7b2e074bc1af989f7"
+    }
+  ],
+  "localSyntheticFeedbackReceipt": {
+    "latestSubmission": {
+      "context": {
+        "build": "17",
+        "stage": "settings",
+        "platform": "ios",
+        "appVersion": "1.0.3"
+      },
+      "envelopeKeys": [
+        "consent",
+        "context",
+        "message",
+        "version",
+        "category"
+      ]
+    },
+    "assertedExpectedVersion": true,
+    "contentAndIdentifiersOmitted": true
+  },
+  "nativeMediaSourcesMatchBuild16Receipt": {
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": true,
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": true,
+    "mobile/src/studio/Recorder.tsx": true,
+    "mobile/src/studio/service.ts": true,
+    "mobile/src/studio/model.ts": true,
+    "mobile/src/studio/editing.ts": true,
+    "mobile/src/studio/follow.ts": true,
+    "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": true
+  },
+  "benchmark": {
+    "status": "not_evaluated",
+    "corpusTemplate": "meme-corpus.template.json",
+    "verifiedApprovedRealMemeClips": 0
+  },
+  "physicalInstallPerformed": false,
+  "productionDeploymentPerformed": false,
+  "localChecks": {
+    "mobile": 130,
+    "sharedParity": 73,
+    "backend": 19,
+    "offlineAblationSynthetic": 5,
+    "feedbackReview": 1,
+    "workerRevision": 8,
+    "focusedPytest": 7,
+    "ruffChangedPythonFiles": "passed",
+    "parityAndCacheStamp": "passed",
+    "webLinkShowcaseAgencyAndDeletionGuards": "passed"
+  }
+}

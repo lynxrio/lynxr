@@ -1,0 +1,511 @@
+{
+  "webViews": {
+    "brand": {
+      "feature": "brands",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "feedback": {
+      "feature": "feedback",
+      "mobile": "partial",
+      "reason": "Optional native Settings/script feedback uses existing owner-insert/staff-read RLS with separate send/context consent; no creator read or public forwarding. Local acceptance is not production rollout."
+    },
+    "invite": {
+      "feature": "invite",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "library": {
+      "feature": "scripts",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynx": {
+      "feature": "lynx",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynxbrief": {
+      "feature": "lynxbrief",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "lynxcamp": {
+      "feature": "lynxcamp",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "new": {
+      "feature": "generation",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "plan": {
+      "feature": "entitlements",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "posts": {
+      "feature": "posts",
+      "mobile": "gap",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "you": {
+      "feature": "settings",
+      "mobile": "partial",
+      "reason": "See MATRIX.md for native scope, authorization and release dependencies."
+    },
+    "discover": {
+      "feature": "campaign.intake",
+      "mobile": "/discover",
+      "reason": "Unmerged shared manual/forwarded/uploaded-text intake, explicit source review, eight authored concepts and template-to-native-Studio flow; live Gmail and feeds unavailable."
+    }
+  },
+  "pages": {
+    "index.html": {
+      "feature": "creator",
+      "mobile": "native workspace",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "waitlist/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-to-write-a-hook/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "remake-a-viral-video/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "privacy/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "join/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "what-does-caret-mean/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "turn-a-video-into-a-script/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "what-is-a-video-format/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "short-form-script-structure/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "terms/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "about/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-it-works/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "creatorsonly/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "ugc-script-template/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "data-deletion/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "glossary/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "refunds/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "accessibility/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "pricing/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "agencyonly/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "how-it-works/coach/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-getting-started/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-rates-and-pay/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-formats/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-hooks/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-scripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-transcripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-briefs/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-filming/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/creator-coaching/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-brand-deals/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "faq/ugc-scripts/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    }
+  },
+  "nativeScreens": {
+    "mobile/app/sign-in.tsx": {
+      "sha256": "8994057456b93d82d412d2dd7332722bb9b6f60349c4f69bba72598f2a59304e",
+      "states": {
+        "loading": {
+          "anchor": "Opening Google…",
+          "reason": "One action lock and busy controls cover password, system browser and reset requests. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+        },
+        "empty": {
+          "anchor": "Enter a valid email address first.",
+          "reason": "Empty credentials disable password submission; reset requires a valid email first. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+        },
+        "unavailable": {
+          "anchor": "!client",
+          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+        }
+      }
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "f378435f0c310c4477a8138bd5c57a15463ac0c462533e19a8493c655d347b5f",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "notApplicable": true
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "not connected"
+        }
+      }
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "4c3a1388891aa84acb01b9306eebe112b71c49b36baae1e6c24a7ef26c5ce84c",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "Loading local recording projects…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "Room for your next idea."
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "6c5078750f50cd23cda86b9568c6361bec7f7ff8ffa7554bf8152a0cffd9afea",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "Opening your library…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "No scripts yet"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "254eb3abc57df8c155cfac4b1f68e68e89ae30bbe2b3ea74585b61a6ed6c075a",
+      "states": {
+        "loading": {
+          "anchor": "<LoadingCard",
+          "reason": "The cloud library request and submission show explicit loading/busy states; duplicate submits are locked. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "anchor": "Original script (no brand)"
+        },
+        "unavailable": {
+          "anchor": "awaiting release verification",
+          "reason": "Shared queue production release remains gated; a legacy durable submission is retained and blocked from crossing queues. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        }
+      }
+    },
+    "mobile/app/(creator)/formats.tsx": {
+      "sha256": "9d468ab676b50707668a5051018627ffcf6e228d08b679cfa6eaf176496ddc7a",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "busy"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "No cleared research"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "anchor": "isn’t connected yet"
+        }
+      }
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "dbcb14f0606d38c6dd53259a212f16ce77f02e2110d82141b10fb069ad7a7324",
+      "states": {
+        "loading": {
+          "anchor": "Saving local draft",
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+        },
+        "error": {
+          "anchor": "Copy retained edits",
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+        },
+        "empty": {
+          "anchor": "take required",
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+        },
+        "unavailable": {
+          "anchor": "No automatic",
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+        }
+      }
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "be2cf66c7c09003cf0cd7f51188445e00f56ee15168ca8b03db194d8d563ef4d",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "anchor": "Loading script…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "anchor": "This script isn’t"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/brands.tsx": {
+      "sha256": "61f1002de7f3edb3e0429f22799632e6c2ffe95606dbdaf85c1f2b28c4f6889b",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "anchor": "Loading your brands…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "anchor": "No brands yet"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "b10e046db93fda604c6134dffaee9647bcbfbca26d65c158d92d0fcd8bd3d20d",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "Loading your server-reported plan…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "No plan information is available."
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "anchor": "Plan information is temporarily unavailable."
+        }
+      }
+    },
+    "mobile/app/auth/callback.tsx": {
+      "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
+      "states": {
+        "loading": {
+          "anchor": "Completing secure sign-in…",
+          "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "Invalid, expired and rejected callbacks show a safe error with return action."
+        },
+        "empty": {
+          "notApplicable": true,
+          "reason": "A one-use Auth callback has no collection or empty content state; a missing link is an error."
+        },
+        "unavailable": {
+          "anchor": "This sign-in link is unavailable.",
+          "reason": "Missing configuration or callback fails closed and offers return to sign-in."
+        }
+      }
+    },
+    "mobile/app/+native-intent.tsx": {
+      "sha256": "3c3d29dec4cb9afd6ae6efa7bbda3e11b96114f76c24982b0e14e6f271953770",
+      "states": {
+        "loading": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "error": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "empty": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        },
+        "unavailable": {
+          "notApplicable": true,
+          "reason": "Nonvisual URL routing hook strips one-use Auth parameters; the callback screen owns all UI states."
+        }
+      }
+    },
+    "mobile/app/(creator)/discover.tsx": {
+      "sha256": "8eedc3355a9cbfce19d3ee0dc77ea87b83076445d2b04104b488df5d0bc98fba",
+      "states": {
+        "loading": {
+          "anchor": "Loading workspace brands",
+          "reason": "Workspace loading and each local/remote operation have visible progress; actions lock against duplicate submission. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "Extraction, import, owner/revision conflict and save failures preserve the current form; incompatible stored records remain unchanged and disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        },
+        "empty": {
+          "anchor": "No reviewed campaigns yet",
+          "reason": "Missing brands, missing fields, unclassified messages and an empty reviewed-campaign list are explicit. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        },
+        "unavailable": {
+          "anchor": "No permitted live",
+          "reason": "No feed or Gmail access is represented as working. Production cloud writes remain gated; unsupported binary document parsing is disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+        }
+      }
+    }
+  }
+}

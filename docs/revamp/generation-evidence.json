@@ -1,0 +1,64 @@
+{
+  "base": "2c867467",
+  "status": "unmerged; production gate unset",
+  "web": {
+    "url": "http://127.0.0.1:8833",
+    "viewport": [
+      390,
+      844
+    ],
+    "dialog": {
+      "x": 16,
+      "y": 222.9375,
+      "width": 358,
+      "height": 398.1171875,
+      "background": "rgb(42,43,49)"
+    },
+    "buttonHeight": 48,
+    "uncheckedQueueDisabled": true,
+    "checkedQueueEnabled": true,
+    "cancelRetainedInput": true,
+    "databaseJobsAfterBrowserCancel": 0,
+    "screenshotExport": "blocked earlier by browser policy; not retried; screenshots displayed in chat"
+  },
+  "simulator": {
+    "id": "F1D06810-6A47-49B5-BC3B-50FECB7526D2",
+    "bundle": "io.lynxr.mobile",
+    "physicalInstall": false,
+    "result": "mobile/.build/shared-generation-final.xcresult",
+    "test": "CreatorJourneyTests/test05SharedGenerationReviewAndDurableQueue",
+    "outcome": "pass",
+    "durationSeconds": 50.442,
+    "source": "mobile/native-tests/physical/CreatorJourneyTests.swift",
+    "sourceSha256": "45253c45f6f5afadc8b0deab3386c52fe5af9043406758c6ddd57ef599158883",
+    "priorAttempts": "Two assertion failures from expecting the wrong AX text casing. Backend and queued detail succeeded; final run checks the actual accessible row and its unique count."
+  },
+  "checks": {
+    "sharedAuthParityTests": 37,
+    "nativeTypeScriptTests": 93,
+    "nativeTypecheck": "pass",
+    "pythonRevisionTests": 8,
+    "workerLinkRefusalRetry": "pass; stubbed providers",
+    "localFlow": "real Auth/REST/RLS/SDK, CAS concurrency, once-only queue and labelled synthetic result readback",
+    "backend": "read-only local columns/RLS/revision trigger/entitlements/service-only charge and refund signatures",
+    "webLinkShapesAndShowcase": "pass"
+  },
+  "providerFetches": 0,
+  "paidInferenceCalls": 0,
+  "charges": 0,
+  "productionWrites": 0,
+  "screenshots": {
+    "docs/revamp/screenshots/native-generation-relaunch.png": {
+      "sha256": "814e7d9c45dd23672af594179a5502c7423680e2431055d5255e85d562761c2e",
+      "evidence": "actual Simulator; isolated fixture; no inference"
+    },
+    "docs/revamp/screenshots/native-generation-queued.png": {
+      "sha256": "cbab01c99bd7628c33b3891ab3058c3700d9f72531b73bb9c1d9c1b5799d0c52",
+      "evidence": "actual Simulator; isolated fixture; no inference"
+    },
+    "docs/revamp/screenshots/native-generation-review.png": {
+      "sha256": "48f31cb04e1c081389f06060928aeb29ef71cff61dacbf60994cd0f8c3c471b4",
+      "evidence": "actual Simulator; isolated fixture; no inference"
+    }
+  }
+}

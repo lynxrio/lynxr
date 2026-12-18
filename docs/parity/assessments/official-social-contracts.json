@@ -1,0 +1,51 @@
+{
+  "base": "3585e523ee6be3a237c3be02b9c9b4f502d63a24",
+  "summary": "Make core creation independent of bio tracking and model official TikTok/Instagram publishing through testable owner-scoped fixture-only adapters.",
+  "mobileImpact": "Native export sharing consumes the same disabled official capabilities as web Posts and gains explicit export/OS-work loading states. Existing Photos/share actions, local media and identity are preserved. The shared blocking profile-link flag is disabled for all clients; optional tracking is separate from publishing authorization.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Unmerged. Provider clients/scopes/server credentials, durable idempotency, consent/hosting/privacy and live acceptance must be reviewed before enabling any official transport. No production deployment, database change or iPhone install.",
+  "features": [
+    "social.oauth",
+    "social.handoff",
+    "social.publishing",
+    "onboarding.profiles"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "5bb5bee2d6f899e5d4cdfa68e716b7906468c2a45debcb1e1b39c211b11adcd9"
+    },
+    "app.css": {
+      "sha256": "840413b3daae4c55432aac9aa680e3ce2e87299af799eb8a27cd256e166c328a"
+    },
+    "creator.js": {
+      "sha256": "e3923fc2cbbbbb47dbfb1354fd614de2016b23abfd2bed5b13076a873f58647b"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "896374cab3fcb247424c71b7c5c5152c5100fcc675549d17cbc936f2c6513bfd"
+    },
+    "index.html": {
+      "sha256": "8d41827ad7d8693e8ef3507c7b9a56295d85f35cbe45706452cc9b4ade1eb307"
+    },
+    "integrations/social/README.md": {
+      "sha256": "bbc62738fd079b61f5ecb60a7979ef981adfce33c853ec9a13dcf8e9a61e8a52"
+    },
+    "integrations/social/adapters.cjs": {
+      "sha256": "a5c7508093d80172408370dc8e5239d03cc78acf06e6cdc07d3d1c3298ed7115"
+    },
+    "mobile/src/PublishSheet.tsx": {
+      "sha256": "0562faccd701d7861df1ccda28b4961e2aea513c672908d9ec3b1859e0133250"
+    },
+    "mobile/src/publishing.ts": {
+      "sha256": "7feff675ad1d3f60f514bef12240e2ba31bf366fb4e9ee27e6d2ffb23099cdfe"
+    },
+    "shared/design-tokens.json": {
+      "sha256": "eac5423c5f3e3e7eaa9f1cd3e6bab26009b1ce6db07ca6d54a0db840d8e8062b"
+    },
+    "shared/product.d.ts": {
+      "sha256": "2cfbbfaa5815db1ad80724e50dd1489ab313663fee32cafd8beaf4322a374217"
+    },
+    "shared/product.js": {
+      "sha256": "0ed01d8ef9e6c02dc7b8a9c94561ee4c0bf1815f70ff76302b45e8b9ac3a5dc5"
+    }
+  }
+}

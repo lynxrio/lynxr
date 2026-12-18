@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "status": "not_evaluated_no_approved_corpus",
+  "targetClips": {"minimum": 50, "preferred": 80, "maximum": 100},
+  "owners": {"intakeAndLabels": "Gawin (CMO)", "productAndUX": "Junsa (CEO)", "implementationAndEvaluation": "Kevin (CTO)"},
+  "cases": [],
+  "labels": {}
+}

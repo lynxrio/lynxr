@@ -1,0 +1,20 @@
+{
+  "evidenceKind": "measured-native-export-of-synthetic-inputs",
+  "physicalCaptureVerified": false,
+  "cloudUpload": false,
+  "sourceTakesRetained": true,
+  "video": {
+    "codec_name": "h264",
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "30/1"
+  },
+  "audio": {
+    "codec_name": "aac",
+    "sample_rate": "48000",
+    "channels": 1
+  },
+  "duration": "9.000000",
+  "sha256": "e2f7d9eb41942519fdb05c1b3163940e25d4621d137ad8752569cba7f3de20f8",
+  "bytes": 315941
+}

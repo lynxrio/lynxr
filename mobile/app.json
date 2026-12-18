@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Lynxr",
+    "slug": "lynxr-mobile",
+    "icon": "./assets/icon.png",
+    "scheme": "lynxr-mobile",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "io.lynxr.mobile",
+      "buildNumber": "21",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
+        "NSMicrophoneUsageDescription": "Record sound with your video clips.",
+        "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video.",
+        "NSPhotoLibraryUsageDescription": "Access your photo library only when you choose to save or import a Creator Studio video.",
+        "NSSpeechRecognitionUsageDescription": "Create editable speech-timed captions when you choose Transcribe. Lynxr requires on-device recognition; unavailable languages or devices show an error without uploading your clip."
+      }
+    },
+    "android": {
+      "package": "io.lynxr.mobile"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "./plugins/with-share-inbox"
+    ],
+    "version": "1.0"
+  }
+}

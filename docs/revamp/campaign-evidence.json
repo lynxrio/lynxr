@@ -1,0 +1,85 @@
+{
+  "status": "unmerged isolated runtime evidence; not production or physical-phone acceptance",
+  "backend": "disposable local Supabase Auth/RLS/CAS; no inference or provider requests",
+  "sharedTests": {
+    "passed": 58,
+    "includes": "13 campaign, 6 Gmail mock, shared auth/product/generation/revision and parity regressions"
+  },
+  "nativeTypeScriptTests": {
+    "passed": 102
+  },
+  "typecheck": "passed",
+  "browser": {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 380
+    },
+    "navigation": "Menu \u2192 Campaigns & ideas \u2192 Menu \u2192 Library; collapsed menu after navigation",
+    "sources": [
+      "manual email excerpt",
+      "UTF-8 campaign-brief.txt upload"
+    ],
+    "uploadedSourceSHA256": "55c5fa966cc7d904ef5f2e5bba328018bd1a6e5c5cbad611a28f4a331df1dde3",
+    "review": "nine uniquely labelled fields; compensation/deadline remain missing; separate review and storage consent",
+    "save": "actual local cloud acknowledgement; eight concepts; first-look template persisted",
+    "library": "All videos contains separate authored templates; expanded brief snapshot; no fabricated original URL/view count",
+    "screenshotArtifact": "Browser captures inspected in conversation; file export was not approved, no bypass attempted."
+  },
+  "nativeRelease": {
+    "configuration": "Release / iPhone 14 Simulator / local backend",
+    "tests": [
+      {
+        "name": "test07WebCampaignToNativeTemplateAndStudio",
+        "result": "passed",
+        "seconds": 57.799,
+        "assertions": "Read web-reviewed campaign; create authored template; open native Studio with exact spoken source; existing synthetic project remains accessible."
+      },
+      {
+        "name": "test08NativeLocalBriefExtractionUsesTheSharedEvidenceContract",
+        "result": "passed",
+        "seconds": 114.064,
+        "assertions": "Exact brief entry and SHA-256; brand/product extraction; source quotes/missing values; save disabled without separate consent."
+      }
+    ],
+    "resultBundle": "mobile/.build/campaign-final-journeys.xcresult (ignored local evidence)",
+    "screenshots": [
+      {
+        "path": "docs/revamp/screenshots/native-campaign-concepts.png",
+        "sha256": "345cde81771d7b084a77eaef63caa2fb7235cc28902bf04e6d60d38314563a5c",
+        "content": "Actual native UI using fictional local QA content"
+      },
+      {
+        "path": "docs/revamp/screenshots/native-campaign-extraction.png",
+        "sha256": "2c05f35b7afa5a6765d0c6caa88ecedf6f57944835a8ef41b922dc7feeacb3c8",
+        "content": "Actual native UI using fictional local QA content"
+      },
+      {
+        "path": "docs/revamp/screenshots/native-campaign-intake.png",
+        "sha256": "1f566f40659d4168ce408a266990a69a991fd4ad80cb502d1edbaa7d42edda39",
+        "content": "Actual native UI using fictional local QA content"
+      },
+      {
+        "path": "docs/revamp/screenshots/native-campaign-studio.png",
+        "sha256": "650d6d61b15465f14b099b4e9eaa45444e53226bf137a6eef0cba25dcfe904ce",
+        "content": "Actual native UI using fictional local QA content"
+      },
+      {
+        "path": "docs/revamp/screenshots/native-campaign-template.png",
+        "sha256": "4c9845db1ed9d0440bbb7a5846f440297b753c94d1f8b5e2e57acc3a6f51d304",
+        "content": "Actual native UI using fictional local QA content"
+      }
+    ]
+  },
+  "physicalPhone": "Not installed by this increment; original app, identity and recordings untouched",
+  "productionChanges": false,
+  "providerRequests": false,
+  "additionalChecks": [
+    "Web source-link and showcase regressions passed",
+    "8 Python creator-revision tests passed",
+    "Actual local backend RLS, timestamps, entitlement and worker contract compatibility passed",
+    "Local shared generation/campaign CAS and foreign-owner isolation passed",
+    "Actual local password-reset delivery/recovery/new-password sign-in passed",
+    "173 HTML cache stamps consistent; main is two publication commits ahead, retained as integration gate"
+  ]
+}

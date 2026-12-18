@@ -1,0 +1,126 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "Frozen App Store recovery plus requested backend support for silent, non-speech, OCR and visual references. Preserve uploaded build 21; current changes affect worker processing, test coverage and evidence only. Prior per-file reviews are carried forward except the explicitly reviewed reference-processing changes.",
+  "mobileImpact": "Build 21 already reads separate speech and visual/text fields. Backend labels sampled AI descriptions with timestamps and retains raw OCR separately; existing reader/Studio compatibility tests require no native executable change. No camera, recording, editor, export, identity, permission or SQL schema change for reference processing.",
+  "owner": "Kevin (CTO); Junsa product/UX; Gawin intake",
+  "releaseGate": "Exact-head CI, explicit owner approval for production merge/deploy and the existing separate SQL function migration, live provider processing with permitted reference media, Crash end-to-end QA and authentic recording, commerce/privacy compliance and final submission approval. No model-quality or physical acceptance claim from stubbed tests.",
+  "features": [
+    "release",
+    "auth",
+    "settings",
+    "entitlements",
+    "generation.queue",
+    "scripts.read",
+    "studio.sync"
+  ],
+  "files": {
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "7486091434e35b2f999cc4c9c8e5f043f617c837a28679f492072146ff09c8c4"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "3ac6f84c7287d52a5a106fd25808c1cf3f1bf3e55bf3994df21177b8ce96956d"
+    },
+    "mobile/PrivacyInfo.xcprivacy": {
+      "sha256": "2c5704ec524cadeb16c04cb5313f2744b92b683121976dc220fd3471de0d4313"
+    },
+    "mobile/app.config.js": {
+      "sha256": "e7743f431635aced488fc8a1a8274f08f0194e889e14c99e56499dd50bb0036f"
+    },
+    "mobile/app.json": {
+      "sha256": "a3fea8a6829101fe4120f970dbdb862430aad4fe1b988b39c62443afb9691c2f"
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "b10e046db93fda604c6134dffaee9647bcbfbca26d65c158d92d0fcd8bd3d20d"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "f378435f0c310c4477a8138bd5c57a15463ac0c462533e19a8493c655d347b5f"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "8994057456b93d82d412d2dd7332722bb9b6f60349c4f69bba72598f2a59304e"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "4282b091f17cad3a16de1dabba705409a8535a823555293ea998e58d9044e483"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "03858019a823de35851f2423bebec9cb57b3b4b8f18d0ca796a31c7ec5a5d0e5"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "48ac17441c27ead8ac152f396976ca88e2fdead2e7746db5e783f3161875155b"
+    },
+    "mobile/plugins/with-share-inbox.js": {
+      "sha256": "4aa59097961dc54af1b42a6e3c9dfb84a0275b9c625ada87f4c108c220f186e3"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "248bbde86d144f496b307568abd66bd48c23b3a478823ffeb5d1fb5857821df8"
+    },
+    "mobile/src/contracts.ts": {
+      "sha256": "be6daa26f2b718bac7ae49275837117740ecfcbcc58903378c1615790986e336"
+    },
+    "shared/contracts.json": {
+      "sha256": "779b99cd0b7d7aa53fd71e1cdfea673ad18dc674bd0cd8a8375e03e486eb06dd"
+    },
+    "supabase/billing.sql": {
+      "sha256": "760fd46b8ab36f0dfb42e0c69eca343ee16b182bb5b48783ef4462fd7518909f"
+    },
+    "mobile/src/delete-account.ts": {
+      "sha256": "053494e264cd136af153c33683887f74f3a1cb6eae89afc09399fceeed062215"
+    },
+    "mobile/tests/delete-account.test.ts": {
+      "sha256": "2e9c519bd658f4b712cb1e547b745aaec15980b12e3302749d78814b2dd1927d"
+    },
+    "mobile/backend/tests/test_complimentary.py": {
+      "sha256": "d9f6075885464fc4f6d75c379d600d8e0e66eb7767ef7577d9802321dc868a99"
+    },
+    "supabase/migrations/20261217043745_appstore_feedback_retention_and_complimentary_access.sql": {
+      "sha256": "253a8e33150372bd5c12f195e50ad84f421c3c24fbcaee43d26dd65b0b21b8a2"
+    },
+    "privacy/index.html": {
+      "sha256": "38c063eec8d0dedd207a472301885b2835009307a71c519ad055fc0319325859"
+    },
+    "mobile/backend/tests/bootstrap_local.py": {
+      "sha256": "e87ac8eadd0156c6711a2c3e53375ce3d4642f8f6a7862eb63899af04871412f"
+    },
+    ".github/workflows/product-parity.yml": {
+      "sha256": "91c75f04a2b65927a9e61128177c00226f87afe638867cbdb8bfd4c37f011d3c"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "0e7a0883c2cbe2056daadee423eb787829cd6216ec0b8ebe95fdba035d5c1cc9"
+    },
+    "pipeline/analyze_visuals.py": {
+      "sha256": "cb0bdbd354dc227043cbdf3e39fce4cba6283db073dc21ffa03edaa5c73c7ec9"
+    },
+    "pipeline/canary.py": {
+      "sha256": "79de5fc230ca141562f15a8b0e3268c04b5302f6faa2074274b3bf1ae1e903c4"
+    },
+    "pipeline/process_adaptations.py": {
+      "sha256": "7160697a67bdd402fd67a04a4bb69d4a612a483beea48f5ac5e013318971a14f"
+    },
+    "pipeline/test_ai_retry.py": {
+      "sha256": "48f268b5b16edf2033b598f296960d04d144d54becc825e1897b36ef922c23f0"
+    },
+    "pipeline/test_canary.py": {
+      "sha256": "60c6e76fa04cb0ee4273399a7ac49c96ae2df65f96b85ee868f1fe26167c0cc8"
+    },
+    "pipeline/test_video_limits.py": {
+      "sha256": "c277f4c75a2b8838b111a8d34d3d5c4cc29827fc957d3feda0a62c4a24381fb9"
+    },
+    "pipeline/transcribe.py": {
+      "sha256": "78f65bd9667bf8e3c7293153d2a9a803e78cc2f827bd51250889e5a34d31a0c6"
+    },
+    "mobile/tests/reference-visual.test.ts": {
+      "sha256": "8f5460cfd253f48112170b4f0aa7d67bd489b0eb81dba6280240936b9da761b5"
+    },
+    "pipeline/test_reference_media.py": {
+      "sha256": "bd47ca08e071fab7e497add5433ec256371d16050d824bcc1b7a00a00a62c00c"
+    },
+    "mobile/launch/app-store-20261216/ENGINEERING_STATUS.md": {
+      "sha256": "63fb84f373601d61ef0f11d24f92ff4f73a3667433c1c00b7f82212abf0dae48"
+    },
+    "mobile/launch/app-store-20261216/REVIEW_RECOVERY_20261217.md": {
+      "sha256": "d33541aee433cb0abef855d2df7fbdaf46338e92e123ad0a34b561bedcb23819"
+    },
+    "mobile/launch/app-store-20261216/REFERENCE_MEDIA_RECOVERY.md": {
+      "sha256": "738314997a9b63907de8b7120a6b0f391950c44138700d979635487f93d1719a"
+    }
+  }
+}

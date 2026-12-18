@@ -1,0 +1,35 @@
+{
+  "base": "037c09202f3747095e05dae9951a6ac77641ed75",
+  "summary": "Connect the existing Personal Team iPhone build to production Auth while preserving all original development-owned recording files and session data.",
+  "mobileImpact": "Add fresh server-verified intended-account gating and atomic local workspace copy with byte verification, original retention and destination conflict refusal. Existing encrypted sessions remain backend scoped; no media upload or production database changes.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "72 TypeScript tests and 8 native Studio tests; signed same-team build, in-place install, pre/post original hashes and private production sign-in plus recovery acceptance. No production deployment or database change.",
+  "features": [
+    "auth",
+    "studio",
+    "release"
+  ],
+  "files": {
+    "mobile/app.json": {
+      "sha256": "832684c99cf2cec96275fa37eff7ff979633fda5c2c7fc2bc6181d64dbaaf259"
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "b4f58c0f9ce6e4e82d8fdd07ed80b985f7c434c7c7176248629c844814eddee3"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "9f068d02de208cdff53d7c12cde2f1fdc8ee03126b5bc1fda74b6ea7ac3e4970"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "3adc506ec820d579b8da781186d4e469f66feedf67ac7c8ff14e308d9621b36b"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "ac4137cff574dfe8624cda8bad8e7417ac28c23a23e680ce550957c5c98a4a4d"
+    },
+    "mobile/src/studio/RecoverWorkspace.tsx": {
+      "sha256": "5be4ad44a1ec265b1e2dcce40854c8e1dc4e3f50decd4679c3c10b39deffaece"
+    },
+    "mobile/src/studio/recovery.ts": {
+      "sha256": "338befd65e9bcd1a2b08856af3c944e8a642bba84adda0d11e5ccdbc3f6c3b4d"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "final": "test_artifacts/real_media_acceptance/output/real_media_acceptance_vertical.mp4",
+  "bytes": 9508773,
+  "sha256": "9a17b0b792e1df43364adec1f037fd5d82441e0fdbac69246fb33d65a6e7c241",
+  "duration_seconds": 42.5,
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "codec": "h264",
+    "pixel_format": "yuv420p"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate_hz": 48000,
+    "source": "Scott Kelly speech only; B-roll audio excluded",
+    "normalization": "EBU loudnorm I=-16 LUFS, TP=-1.5 dB"
+  },
+  "trim": {
+    "source": "test_artifacts/real_media_acceptance/source_media/astronaut_scott_kelly_bullying.webm",
+    "start_seconds": 5.268,
+    "end_seconds": 48.579,
+    "source_duration_seconds": 53.827,
+    "removed_edge_silence_seconds": 10.517,
+    "silence_detection": "ffmpeg silencedetect noise=-48dB duration=0.3s"
+  },
+  "transcription": {
+    "method": "pipeline/transcribe.py transcribe() -> mlx_whisper on local Apple Silicon",
+    "model": "mlx-community/whisper-small-mlx",
+    "language": "en",
+    "has_speech": true,
+    "no_speech_probability": 0.14,
+    "transcript": "Hi, I'm astronaut Scott Kelly. Growing up I saw a lot of kids get bullied and I know you see it too because it's pretty common. But like a lot of kids I often stood by and did nothing to stop it, which was wrong. Bullying is never okay. It hurts in the moment and causes harm which can last a lifetime. The good news is you can make a difference. Be more than just a bystander, take action and do something to stop bullying. October is National Bullying Prevention Awareness Month. Let's all work together to stop bullying. Pulling someone down will never take you to great heights. Teamwork makes the dream work at NASA. There is no space for bullying. Check out stopbullying.gov for more information.",
+    "caption_timestamps": "local MLX Whisper word_timestamps=True; SRT and visible image overlays generated from word timings",
+    "caption_cues": 19
+  },
+  "b_roll": [
+    {
+      "source": "test_artifacts/real_media_acceptance/source_media/excerpts/ocean_glint_7s.mp4",
+      "start_seconds": 31.0,
+      "end_seconds": 36.0,
+      "transition": "0.35s alpha dissolve"
+    },
+    {
+      "source": "test_artifacts/real_media_acceptance/source_media/excerpts/hurricane_erin_7s.mp4",
+      "start_seconds": 36.0,
+      "end_seconds": 41.0,
+      "transition": "0.35s alpha dissolve"
+    }
+  ],
+  "iss_reference_excerpt": "test_artifacts/real_media_acceptance/source_media/excerpts/iss_reference_6s.mp4",
+  "format_reference": {
+    "source": "test_artifacts/real_media_acceptance/source_media/pov_tiktok_guy_by_brian_park.webm",
+    "transcript": "test_artifacts/real_media_acceptance/reference_transcript.json",
+    "analysis": "test_artifacts/real_media_acceptance/reference_format_analysis.md",
+    "visual_evidence": "test_artifacts/real_media_acceptance/evidence/reference_frames_contact_sheet.png",
+    "license": "CC BY-SA 4.0; see LICENSE_MANIFEST.json",
+    "included_in_final": false,
+    "current_trend_claim_or_metrics": false
+  },
+  "production_make_clip_outputs": {
+    "hurricane_erin_7s.mp4": {
+      "path": "test_artifacts/real_media_acceptance/output/pipeline_clips/hurricane_erin_7s.mp4",
+      "bytes": 56243,
+      "sha256": "e8488557625b4074f4d0cc0b5f5202c5a2d77d6df260b94a96e5a6ba9ea45074"
+    },
+    "iss_reference_6s.mp4": {
+      "path": "test_artifacts/real_media_acceptance/output/pipeline_clips/iss_reference_6s.mp4",
+      "bytes": 206243,
+      "sha256": "4af8290d1d420204a3d2c5b3daf423bf47c28a396b755c3d0ddcee7aabfdb045"
+    },
+    "ocean_glint_7s.mp4": {
+      "path": "test_artifacts/real_media_acceptance/output/pipeline_clips/ocean_glint_7s.mp4",
+      "bytes": 211224,
+      "sha256": "9ab00bee903c10e4be8cf5925fe4c7ebd45daab3afa45702e4ae7c42716479fb"
+    },
+    "scott_kelly_dialogue.mp4": {
+      "path": "test_artifacts/real_media_acceptance/output/pipeline_clips/scott_kelly_dialogue.mp4",
+      "bytes": 795169,
+      "sha256": "421006a594285bfabcd56cd5778e7edf1c69c9b49727edbb8c668f75f37359f5"
+    }
+  },
+  "hosted_model_inference_calls": 0,
+  "paid_services": 0,
+  "physical_camera_input": false,
+  "source_kind": "public-domain NASA footage in final edit; separate CC BY-SA format reference excluded from final",
+  "human_listening_inspection": false,
+  "visual_evidence": [
+    "evidence/final_frame_contact_sheet_labeled.png",
+    "evidence/ab_transition_comparison.png",
+    "evidence/reference_frames_contact_sheet.png (separate format-reference review)"
+  ],
+  "audio_playback_review": "See evidence/validation.txt; local playback command is not a human listening attestation."
+}

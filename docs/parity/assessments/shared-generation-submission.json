@@ -1,0 +1,62 @@
+{
+  "base": "2c86746749c26fe39130779b4ef514f180f860f8",
+  "summary": "Execute one web/native URL intake and idempotent generation queue contract against the existing owner document and worker.",
+  "mobileImpact": "Native submits creator-v1 requests through the existing authenticated owner REST/CAS contract, preserves and blocks older mobile-RPC requests, shows real queued state, and shares rights/processing consent and URL rules with web. Production release gate remains unset; local recordings and identities remain unchanged.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Shared/Auth/parity and native tests; worker link/refusal compatibility; real local Auth/RLS/CAS once-only queue and synthetic-result readback; actual browser consent and Simulator Release queue/relaunch acceptance. Production requires the coordinated reviewed writer release and separate provider/model readiness. No merge, deployment, paid inference or physical install.",
+  "features": [
+    "generation.queue",
+    "generation.status",
+    "brands.read",
+    "scripts.read",
+    "navigation.home",
+    "studio.sync"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "3e48b0de1162c8106e5770894ca7764664b122ea2ecee910ec56e44dd94d565c"
+    },
+    "app.css": {
+      "sha256": "ef69e4b382ff1c04bf49059b5d904ab04f2e128d90a7a50fe94582e39965240c"
+    },
+    "creator.js": {
+      "sha256": "8e9264f267fa0e15753a06f9b2904a889494f50c22520adb5b83955748bf5453"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "92d455d5bcd93dfe1919137af763c4ae7b17dac8a5b7747054c74942c2ff81b3"
+    },
+    "index.html": {
+      "sha256": "bbae5d99c31f6f3682a36dfa4b5a14fc4ef5240c592035967eca404eb905f1f9"
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "7ff5e34871445ed082af4e9a4e1df7cf7094438f553e6fd4eaa281ee65969c48"
+    },
+    "mobile/src/environment.ts": {
+      "sha256": "51b1d47cf51217e72eec8a0947eea19f5f357cb179a8a16d764552be40550a2a"
+    },
+    "mobile/src/jobs.ts": {
+      "sha256": "5bd7d52643dc923cca293e68f754b93b5246a2635e95ee129b85a38eff1eaf26"
+    },
+    "mobile/src/product-api.ts": {
+      "sha256": "1011df00978969717aa25146b384dd7a7011f21cc75b923b9b2cee83dbdd57e1"
+    },
+    "mobile/src/product-features.ts": {
+      "sha256": "8672b7d8f01285e520a761a2108ee2a3a1c0e0712d8635b47ddc0ca626b6d090"
+    },
+    "mobile/src/video-url.ts": {
+      "sha256": "fd8d3e9cb4da09ed65d8fe2d85fdf67ceaa49acc0837f40d15fda3f45912ff07"
+    },
+    "shared/contracts.json": {
+      "sha256": "fa3fecddcdcf37ce68efec242ef09e889e78028160aca26462e7389acce506bf"
+    },
+    "shared/design-tokens.json": {
+      "sha256": "497d3944637740d98916cd2ce144cc626379f22bc446e5d18e3ad04c62eebfc7"
+    },
+    "shared/product.d.ts": {
+      "sha256": "adbf0bd0093f88c716c01b989f07b176427c933cfc003fd6f48677a7d75aa17b"
+    },
+    "shared/product.js": {
+      "sha256": "655eecee2a05439ab046bea25355943d169346694bbd1fa20395339c5740865d"
+    }
+  }
+}

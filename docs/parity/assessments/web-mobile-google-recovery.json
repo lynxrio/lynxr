@@ -1,0 +1,68 @@
+{
+  "base": "8cda7317baafc07fd98b5ce31ac72001eee09ad1",
+  "summary": "Unify Google sign-in and password recovery policy across deployed-web source and native iOS, preserving existing identity, session namespaces and all local recordings.",
+  "mobileImpact": "Add system-browser S256 PKCE, validated and sanitized callback routing, single-exchange duplicate handling and shared non-enumerating reset requests to the existing web password form. Web executes the same policy; no native WebView or production database changes.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Shared/web regressions, native TypeScript tests, real isolated SMTP reset flow, parity inventory and signed original-team compiler evidence. Production callback Save requires confirmation, then same-identity in-place install with Studio hashes and private provider acceptance. No merge, web deployment or store submission.",
+  "features": [
+    "auth.password",
+    "auth.oauth",
+    "release"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "5b43b72a9c34122907997b82ee4d1ec99188cf16d5e43fb46e2b77248f37ece5"
+    },
+    "app.js": {
+      "sha256": "f1ec190a55d69292b7fa3919fe0e128022fcbfbc1de85b82d88fa8c0069063ba"
+    },
+    "creator.js": {
+      "sha256": "1a5f56106e69df82b761db55c85f265b61b1b38ebdc05912b2a001e24586c9d3"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "f484e8cd7a0f6b309d573e07cbc53b10c182597892d238f789cebf4ea42c73c6"
+    },
+    "index.html": {
+      "sha256": "d45ab30a5287e99b8cec9b9b366917ebb8ae18185a543bc3dd5ab77dbeab2496"
+    },
+    "mobile/app.json": {
+      "sha256": "f0a94b031c297d469990aa5b9aa3f54d360cb194e955f10ceb90daecad8e7302"
+    },
+    "mobile/app/+native-intent.tsx": {
+      "sha256": "3c3d29dec4cb9afd6ae6efa7bbda3e11b96114f76c24982b0e14e6f271953770"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "43519393ffffa9a9ec75d3e09c650f227831076e367f705e9d561d5de0d7f2dc"
+    },
+    "mobile/app/auth/callback.tsx": {
+      "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "2e0e5fdf25d2310be7725b3ee54358afda078cfed14240b386290f36506073fb"
+    },
+    "mobile/src/auth-link.ts": {
+      "sha256": "7c9cd266219f2b3a743043c2a2bad66168a9ca65299cb41373cada4a28b54240"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "9461b654d672d6b5f03ba862bc317c1a2e342befd0b83148cc28f026d6f7c044"
+    },
+    "mobile/src/google-auth.ts": {
+      "sha256": "622e53fa794d586fa42485e9796264d56cdf362c73a889efc37929bf30bae2f0"
+    },
+    "mobile/src/native-auth.ts": {
+      "sha256": "8e562ade8b4d9fdbb69b77c425a4431c57dafa546c797e863fef7df0f14678a1"
+    },
+    "mobile/src/native-client.ts": {
+      "sha256": "c3123054c70859c19193825fe390562b35d4eb2e2cd6201a1c062f8e352d941a"
+    },
+    "mobile/src/pkce-crypto.ts": {
+      "sha256": "352da27e098d8765ef6504f3aab2ec3befc0a3565cc492ba8b42061129fbf744"
+    },
+    "shared/auth.d.ts": {
+      "sha256": "8940c08740fce1d6ea709457ac4b4efd2a3ca1f20cad55a07960a0e905cf9b1c"
+    },
+    "shared/auth.js": {
+      "sha256": "3717ea1367de9310a3d4e3c982deb50702d2246f21c4f2735fe7d48cfba8ab3f"
+    }
+  }
+}

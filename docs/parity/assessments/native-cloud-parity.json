@@ -1,0 +1,66 @@
+{
+  "base": "493b2205ef2e3329b23b990147c266571c105c8b",
+  "summary": "Implement owner-authorized cloud brands, script editing, account name and server entitlement parity while preserving local native Studio recordings.",
+  "mobileImpact": "Add native screens and revision-fenced writes using existing owner-row and entitlement contracts. Preserve immutable recording snapshots, account identity and all existing Studio files; no production schema or generation enablement.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Review stacked drafts; require CI and physical acceptance; resolve all-writer concurrency and generation contract gaps before broader release. No automatic mobile shipping.",
+  "features": [
+    "brands",
+    "scripts",
+    "settings",
+    "entitlements",
+    "navigation",
+    "studio",
+    "release"
+  ],
+  "files": {
+    "mobile/app.json": {
+      "sha256": "064d56ba57bd2c1e665ee54ba12429a820a0b457210a7f43f7218da1dd76a241"
+    },
+    "mobile/app/(creator)/brands.tsx": {
+      "sha256": "53b8c1ff67d7c6d39f7444dd1aec9e6701ae20ae85860b556c123a65566ba593"
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "dbfba6619645d889c4af9b6e499149b9ac07f9b2f3f8096dbd277b90096f0151"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "1ee9ac636c6342a1321b09d53389aa7f3d6c5b36d52d344862e8ba070b5f16a3"
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "34d090438af84875c488199fff30a60af2317455d2331b3f7f25e021d8ac183d"
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "6c94726dd085831957383f175f4191e3a1490787fe59801b866fa37f014e8edf"
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "9462941c3e1bb4f3c562605c483c625c342d75e85316fe1c4475dc1286be2534"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "63fb374890edb8f4ca6ea6507974af2be465f333ead20e00b3bec3a574d46b22"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "1b4860232485f4bc7bf58834a7636c96c226f49cda0d4f0b135d0dc0522b43f5"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "bce2df2c4748843a50a1d8dccab37eac569f843f055b5f4ec51ef1aaf8210065"
+    },
+    "mobile/src/CloudProfile.tsx": {
+      "sha256": "2b713c8f1bbb8cebb193ca863ed3647330fda20a2932ac710b5750aba138db34"
+    },
+    "mobile/src/CloudScriptEditor.tsx": {
+      "sha256": "9fa4415ea47af9dcf801af1b50c21244c1e536855c718c51ccb8d26c3903cf29"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "ff5b0da48e375a54555b7c396a12daee96174d9af319382cced26321c6574aea"
+    },
+    "mobile/src/contracts.ts": {
+      "sha256": "5e3e6ec1fbe0f461fc26440c45ddb22327edfb1e3e0004b36c7e9748d8eda5ad"
+    },
+    "mobile/src/product-api.ts": {
+      "sha256": "4916b225c6261371136c54f9dfb9c6c0998d67d8fd78c1b45267109f05af5944"
+    },
+    "mobile/src/use-cloud-document.ts": {
+      "sha256": "8a02e777b01ae47c6e41a6c9647b9e81b2735b589ab411292f44a2a7be2ebb05"
+    }
+  }
+}

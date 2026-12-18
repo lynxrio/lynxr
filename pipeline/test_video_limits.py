@@ -12,11 +12,13 @@ Run with
     ./venv/bin/python pipeline/test_video_limits.py
 """
 import shutil
+import copy
 import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import video_limits as V  # noqa: E402
@@ -176,10 +178,21 @@ finally:
 _saved = {n: getattr(P, n) for n in ("sb", "fetch_meta", "download_video", "media_duration", "transcribe",
                                      "structured", "upsert_source", "upsert_video", "REUSE_SOURCES")}
 _calls = []
+_creator_rows = {}
 
 
-def _rec_sb(key, path, method="GET", body=None, raw=False):
+def _rec_sb(key, path, method="GET", body=None, raw=False, prefer=None):
     _calls.append((method, path, body))
+    if path.startswith("/rest/v1/lynxr_creators?id=eq."):
+        cid = path.split("id=eq.")[1].split("&")[0]
+        row = _creator_rows[cid]
+        if method == "PATCH":
+            assert prefer == "return=representation"
+            assert unquote(path.split("&updated_at=eq.")[1].split("&")[0]) == row["updated_at"]
+            row = {"id": cid, "data": copy.deepcopy(body["data"]),
+                   "updated_at": "2026-12-17T00:00:00.%06dZ" % len(_calls)}
+            _creator_rows[cid] = row
+        return [copy.deepcopy(row)]
     return [{"data": {"adaptations": []}}]
 
 
@@ -196,6 +209,9 @@ try:
     _url = "https://www.tiktok.com/@x/video/7600000000000000003"
     _e1 = {"id": "tlong001", "brandId": "b1", "sourceUrl": _url, "status": "running"}
     _e2 = {"id": "tlong002", "brandId": "b2", "sourceUrl": _url, "status": "running"}
+    _creator_rows.update({cid: {"id": cid, "data": {"adaptations": [copy.deepcopy(entry)]},
+                               "updated_at": "2026-12-17T00:00:00Z"}
+                         for cid, entry in [("cid-1", _e1), ("cid-2", _e2)]})
     P.process_group("fake-key", object(), [("cid-1", {"name": "c1", "brands": [{"id": "b1", "name": "Acme"}]}, _e1),
                                           ("cid-2", {"name": "c2", "brands": [{"id": "b2", "name": "Widgets"}]}, _e2)])
     for _label, _e in (("brand 1", _e1), ("brand 2", _e2)):

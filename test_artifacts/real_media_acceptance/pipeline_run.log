@@ -1,0 +1,8 @@
+2026-12-13 15:13:20,842 INFO HTTP Request: GET https://huggingface.co/api/models/mlx-community/whisper-small-mlx/revision/main "HTTP/1.1 200 OK"
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3356.11it/s]
+Detected language: English
+  0%|          | 0/4334 [00:00<?, ?frames/s] 68%|██████▊   | 2952/4334 [00:00<00:00, 4021.96frames/s]100%|██████████| 4334/4334 [00:01<00:00, 4040.11frames/s]100%|██████████| 4334/4334 [00:01<00:00, 4035.75frames/s]
+Detected language: English
+  0%|          | 0/4334 [00:00<?, ?frames/s] 68%|██████▊   | 2958/4334 [00:01<00:00, 2241.35frames/s]100%|██████████| 4334/4334 [00:01<00:00, 2510.74frames/s]100%|██████████| 4334/4334 [00:01<00:00, 2450.31frames/s]
+rendered /Users/sadius/.copilot/repos/copilot-worktrees/lynxr/kevinsrun-vigilant-telegram/test_artifacts/real_media_acceptance/output/real_media_acceptance_vertical.mp4
+duration=42.500s cues=19 model=mlx-community/whisper-small-mlx

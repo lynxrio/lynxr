@@ -75,14 +75,18 @@ import urllib.request
 
 from transcribe import MODEL as WHISPER_MODEL
 from transcribe import fetch_audio, transcribe
-from analyze_visuals import analyze as analyze_frames
+from script_checks import delivery_match
+from analyze_visuals import analyze_reference as analyze_frames
 from analyze_visuals import MAX_FRAMES as SHOT_FRAMES_MAX
+from analyze_visuals import MODEL as VISUAL_MODEL, REFERENCE_MAX_FRAMES, reference_frame_times
 from analyze_visuals import download_video, extract_frames, frame_times, yt_dlp_bin
 from retag_with_audio import SYSTEM as TAG_SYSTEM
 from retag_with_audio import user_content
 from taxonomy import TAG_SCHEMA, TAG_SCHEMA_VISION, length_bucket
 from video_limits import MAX_SOURCE_SECONDS, as_seconds, media_duration, too_long, whole_seconds
 import envcfg  # the one place a secret or config value is read; see its docstring.
+from creator_revision import CreatorRevisionConflict, merge_revision, update_creator
+
 import brain_prompt  # pure stdlib, imports nothing from this repo: brain.py imports THIS module, so anything cyclic would break
 import untrusted  # defuses model-directed text in material lynxr did not write; identity on ordinary input
 import hook_score  # pure: rubric, prompts and scoring maths; no network; never imports this module
@@ -307,8 +311,10 @@ Rules:
 5. `show` is literal on-screen text, kept short enough to read in passing.
 6. IF THE SOURCE HAS NO SPEECH, the adaptation has no speech. Set
    delivery="silent", leave every `say` empty, and carry the whole thing on
-   `do` and `show`. A silent format works BECAUSE it is silent — it is read, not
-   heard, and it survives being watched muted.
+   `do` and, when the format uses text, `show`. Purely visual action/humor can
+   have empty `show`; never force captions or a voiceover onto that format.
+   It survives being watched muted. Visual descriptions are AI interpretations,
+   not transcribed dialogue; OCR text is text seen on screen, never speech.
    A silent beat must be more specific, not less:
      - `do` is the exact action, framing and movement for that moment, precise
        enough to film without seeing the original.
@@ -491,10 +497,11 @@ def delivery_mode_text(a):
     normal two-step path and the fused one so they read identically to the
     model."""
     silent = not ((a.get("source") or {}).get("script") or {}).get("has_speech")
-    return ("The original video has NO SPOKEN WORDS. Set delivery=\"silent\", leave every "
+    return ("The reference has NO USABLE SPOKEN TRANSCRIPTION. Set delivery=\"silent\", leave every "
             "`say` empty, and carry the whole thing on `do` and `show`. Give one beat per "
-            "shot or on-screen text change, and put a literal caption in `show` on every "
-            "single beat — that text IS the script here."
+            "observed shot or on-screen text change. Use `show` for literal on-screen "
+            "cards only when that format uses text; purely visual formats can leave it "
+            "empty. Never turn OCR text or AI visual descriptions into source dialogue."
             if silent else
             "The original is spoken to camera. Set delivery=\"spoken\".")
 
@@ -529,8 +536,10 @@ def load_env(path):
     return env
 
 
-def sb(key, path, method="GET", body=None, raw=False):
+def sb(key, path, method="GET", body=None, raw=False, prefer=None):
     req = urllib.request.Request(SB_URL + path, method=method)
+    if prefer:
+        req.add_header("Prefer", prefer)
     req.add_header("apikey", key)
     req.add_header("Authorization", f"Bearer {key}")
     if body is not None:
@@ -1078,6 +1087,10 @@ class FetchFailed(RuntimeError):
     process_group classifies it with fetch_class(). Anything raised AFTER the
     download (Whisper, ffprobe, frames) is NOT this, and is never blamed on the
     creator's link."""
+
+
+class ReferenceEvidenceUnavailable(RuntimeError):
+    """Media was read, but it has neither usable ASR nor visual evidence."""
 
 
 # How long a failed or silent ffprobe may wait on the caller's concurrent
@@ -2171,18 +2184,22 @@ def source_digest(a):
         parts.append("Tags: " + ", ".join(f"{k}={v}" for k, v in tags.items() if v))
     script = s.get("script") or {}
     if script.get("has_speech") and script.get("segments"):
-        parts.append("SPOKEN SCRIPT (verbatim, with timings):")
+        parts.append("SPOKEN TRANSCRIPTION (automatic ASR, with timings; may contain recognition errors):")
         for st, en, txt in script["segments"][:40]:
             parts.append(f"  [{st}-{en}s] {U(txt, 'transcript')}")
+    elif script.get("has_speech") and script.get("text"):
+        parts.append("SPOKEN TRANSCRIPTION (automatic ASR; timing unavailable): " + U(script["text"], "transcript"))
     else:
-        parts.append("No speech — the video carries meaning visually.")
+        parts.append("No meaningful spoken transcription detected. Use visual evidence; never invent source dialogue.")
     shots = s.get("shots") or []
     if shots:
-        parts.append("WHAT IS ON SCREEN:")
+        parts.append("SAMPLED VISUAL EVIDENCE — AI descriptions and separately extracted on-screen text; not speech:")
         for sh in shots:
             txt = U((sh.get("onscreen_text") or "").strip(), "onscreen text")
-            parts.append(f"  [{sh.get('t')}s] {U(str(sh.get('visual') or ''), 'shot')}"
-                         + (f" | text: \"{txt}\"" if txt else ""))
+            visual = sh.get("visual_description", sh.get("visual")) or ""
+            parts.append(f"  [{sh.get('t')}s] AI visual description: {U(str(visual), 'shot')}"
+                         + (f" | OCR-extracted on-screen text: \"{txt}\"" if txt else ""))
+        parts.append("Sampling is not exhaustive. Do not infer unheard dialogue or unseen actions/cuts between samples.")
     return "\n".join(parts)
 
 
@@ -2444,6 +2461,14 @@ def canon_url(u):
 REUSE_SOURCES = envcfg.get("REUSE_SOURCES", "1") not in ("0", "false", "False")
 
 
+def usable_visual_evidence(shots):
+    return isinstance(shots, list) and any(
+        isinstance(shot, dict) and any(
+            isinstance(shot.get(k), str) and shot[k].strip()
+            for k in ("visual_description", "onscreen_text"))
+        for shot in shots)
+
+
 def cached_source(key, url):
     """What a previous run already learned about this exact video.
 
@@ -2461,7 +2486,14 @@ def cached_source(key, url):
     rows = sb(key, f"/rest/v1/lynxr_sources?canonical_url=eq.{q}"
                    "&select=platform,script,shots,tags,format,clip,duration&limit=1")
     r = (rows or [None])[0]
-    if not r or not r.get("format") or not r.get("script"):
+    if not r or not r.get("format") or not isinstance(r.get("script"), dict):
+        return None
+    analysis = r["script"].get("reference_analysis")
+    if not r["script"].get("has_speech") and (
+        not isinstance(analysis, dict) or analysis.get("version") != 1
+        or not usable_visual_evidence(r.get("shots"))
+    ):
+        # Only newly requested reads are refreshed; no customer/corpus backfill.
         return None
     return r
 
@@ -3049,7 +3081,7 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
                 # this same row — omitting it here would null out the
                 # library's tags on the very next write.
                 "tags": cached.get("tags"),
-                "duration": (cached.get("script") or {}).get("duration"),
+                "duration": cached.get("duration") or (cached.get("script") or {}).get("duration"),
                 "cover": (f"{SB_URL}/storage/v1/object/public/{COVER_BUCKET}/"
                          + hashlib.sha1(canon_url(url).encode()).hexdigest()[:20] + ".jpg"),
                 # Read from the row, NOT synthesised from the hash like `cover`
@@ -3113,7 +3145,16 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
 
         with stage(timings, "transcribe"):
             t = transcribe(str(media), WHISPER_MODEL)
+        if probed:
+            t["duration"] = probed
         src = a.setdefault("source", {})
+        previous_script = src.get("script") if isinstance(src.get("script"), dict) else {}
+        previous_analysis = previous_script.get("reference_analysis")
+        previous_analysis = previous_analysis if isinstance(previous_analysis, dict) else {}
+        if (not t["has_speech"] and previous_script.get("has_speech") is False
+                and previous_analysis.get("version") != 1):
+            a.pop("format", None)  # legacy empty-source format must use the new evidence
+        src.pop("shots", None)  # failed fresh analysis must not masquerade as old success
         # Before anything billable: the cover is free, and a source that fails
         # at the model steps is exactly the one a creator needs to recognise.
         try:
@@ -3132,7 +3173,15 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
             "duration": t["duration"],
             "script": {"hook": t["hook_spoken"], "duration": t["duration"],
                        "language": t["language"], "has_speech": t["has_speech"],
-                       "text": t["text"], "segments": t["segments"]},
+                       "text": t["text"], "segments": t["segments"],
+                       "reference_analysis": {"version": 1,
+                           "audio_status": t.get("audio_status", "unknown"),
+                           "speech_model": t.get("speech_model", WHISPER_MODEL),
+                           "discarded_asr_segments": t.get("discarded_asr_segments", 0),
+                           "music_classification": "not_performed",
+                           "visual_model": VISUAL_MODEL,
+                           "visual_status": "not_run",
+                           "text_extraction": "vision_ocr_not_human_verified"}},
         })
 
         if not aclient:
@@ -3142,7 +3191,13 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
         if publish:
             publish("watching")
         with stage(timings, "frames"):
-            frames = extract_frames(media, (frame_plan or frame_times)(t, t["duration"]), td)
+            sampling = {}
+            times = frame_plan(t, t["duration"]) if frame_plan else reference_frame_times(media, t, t["duration"], sampling)
+            frames = extract_frames(media, times, td)
+            src["script"]["reference_analysis"]["sampling"] = {
+                **sampling, "timestamps": [ft for ft, _ in frames],
+                "requested_timestamps": times, "coverage": "sampled_not_exhaustive",
+                "frame_budget": len(times) if frame_plan else REFERENCE_MAX_FRAMES}
 
         if on_frames and frames:
             try:
@@ -3154,14 +3209,18 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
             if usage_sink is not None:
                 _USAGE_LOCAL.d = usage_sink
             if not frames:
+                src["script"]["reference_analysis"]["visual_status"] = "unavailable_no_frames"
                 notes.append("no frames (audio-only source)")
                 return
             try:
                 with stage(timings, "shots"):
                     src["shots"] = analyze_frames(MeteredClient(aclient), frames,
                                                  max_tokens=shots_max_tokens(len(frames)))["shots"]
+                src["script"]["reference_analysis"]["visual_status"] = (
+                    "completed" if usable_visual_evidence(src["shots"]) else "no_usable_evidence")
                 log.info("  shot list: %d frame(s)", len(frames))
             except Exception as e:  # noqa: BLE001
+                src["script"]["reference_analysis"]["visual_status"] = "failed"
                 notes.append(f"shot list failed: {api_reason(e)}")
                 mark_ai_fail(a, api_reason(e))
 
@@ -3258,6 +3317,11 @@ def fill_source(a, aclient, key, notes, timings, publish=None, on_frames=None, u
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(lambda f: f(), (do_shots, do_tags, do_clip)))
 
+        if not t["has_speech"] and not usable_visual_evidence(src.get("shots")):
+            # A caption or an empty ASR result is not a successful reference.
+            # Existing group handling exposes a retryable processing failure.
+            raise ReferenceEvidenceUnavailable("reference analysis unavailable: no usable spoken or visual evidence")
+
     return True
 
 
@@ -3345,6 +3409,11 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
         a["diag"] = "; ".join(notes)[:300]
         raise CreatorFacing("brand_missing", retryable=False)
 
+    source = a.get("source") or {}
+    reference_analysis = (source.get("script") or {}).get("reference_analysis") or {}
+    strict_delivery = (reference_analysis.get("version") == 1
+                       and (source.get("script") or {}).get("has_speech") is False)
+
     if not a.get("format") and not fuse:
         # ONE extraction per VIDEO, not one per brand. process_group runs
         # extract_format() for the group's representative and deep-copies
@@ -3413,6 +3482,8 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
                         "filled in as the delivery requires.")
         if not (ad.get("beats") or []):
             raise RuntimeError("the model returned a script with no beats")
+        if strict_delivery and not delivery_match(ad, source):
+            raise RuntimeError("malformed model response: delivery does not match reference speech evidence")
         a["adaptation"] = ad
         # Traceability, numbers only, never a caption. Lands in the creator's own row.
         if brain_chars is not None:
@@ -3446,6 +3517,8 @@ def fill_adaptation(a, creator, aclient, notes, timings, fuse=False, publish=Non
     # the failure VISIBLE to the creator rather than a quiet "done".)
     if not ((a.get("adaptation") or {}).get("beats") or []):
         raise RuntimeError(a.get("note") or "no script was produced")
+    if strict_delivery and not delivery_match(a.get("adaptation"), source):
+        raise RuntimeError("no source-compatible script was produced")
 
 
 @contextmanager
@@ -3472,6 +3545,7 @@ def run_entry(key, cid, data, a, aclient, notes, fuse):
     member of a shared-source group, so several of these can be running at
     once, both within one group (Step 7c) and across groups (Step 7a).
     """
+    remember_entry(cid, a)
     log.info("[%s] %s -> %s", data.get("name", cid[:8]),
              (a.get("sourceUrl") or "")[:52], a.get("brandName", "?"))
     prev_attempt = a.get("attemptedAt")
@@ -3688,6 +3762,7 @@ def process_group(key, aclient, group):
     # failed steps. process_group owns this because it owns the pass: it is
     # the only place that runs before every failure site in one.
     for _cid, _data, entry in group:
+        remember_entry(_cid, entry)
         begin_attempt(entry)
     # Fuse only a SOLO branded entry (Step 13): fusing skips the separate
     # format call, so a multi-sibling group would lose Step 7c's format reuse
@@ -3853,19 +3928,15 @@ def renew_claim(key, cid, aid):
     # got the second, shorter version). The heartbeat renews a claim; it must
     # never be able to write back a snapshot taken before the script landed.
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        for entry in fresh.get("adaptations") or []:
-            if entry.get("id") == aid:
-                # Already finished (or failed) between the last heartbeat and
-                # this one — renewing now would re-stamp a claim on a terminal
-                # entry for no reason. Nothing to hold.
-                if entry.get("status") in ("done", "error"):
-                    return
-                entry["claimedAt"] = now_iso()
-                break
-        else:
-            return
-        sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        def renew(fresh):
+            for entry in fresh.get("adaptations") or []:
+                if entry.get("id") == aid:
+                    if entry.get("status") in ("done", "error"):
+                        return False
+                    entry["claimedAt"] = now_iso()
+                    return True
+            return False
+        update_creator(sb, key, cid, renew)
 
 
 def apply_views(entries, canon, views, at):
@@ -3927,10 +3998,12 @@ def refresh_entry_views(key, cid, canon, views, at):
     updatedAt, claimedAt, status, phase or anything else. Returns the number
     of entries apply_views actually changed."""
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        changed = apply_views(fresh.get("adaptations") or [], canon, views, at)
-        if changed:
-            sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        changed = 0
+        def refresh(fresh):
+            nonlocal changed
+            changed = apply_views(fresh.get("adaptations") or [], canon, views, at)
+            return bool(changed)
+        update_creator(sb, key, cid, refresh)
         return changed
 
 
@@ -4270,27 +4343,46 @@ def refund(key, a, why):
                 time.sleep(1)
 
 
-def graft_adaptations(key, cid, touched):
-    """Write only the adaptations this pass touched onto the creator's CURRENT row.
+# Entry baselines contain private creator text only in worker memory. They are
+# captured BEFORE mutations and never logged or persisted to diagnostics.
+_ADAPTATION_BASES = {}
 
-    Writing `data` wholesale would roll back everything the creator did while
-    this ran — a transcript plus two model calls can take minutes, and saving
-    library entries during it is exactly what the app is for. So re-pull now and
-    graft only what changed. Anything the creator deleted mid-run stays deleted.
-    """
+
+def remember_entry(cid, entry):
+    with _GRAFT_LOCKS[cid]:
+        _ADAPTATION_BASES.setdefault((cid, entry["id"]), copy.deepcopy(entry))
+
+
+def remember_creator(cid, data):
+    with _GRAFT_LOCKS[cid]:
+        for entry in (data.get("adaptations") or []) + (data.get("trash") or []):
+            if isinstance(entry, dict) and entry.get("id"):
+                _ADAPTATION_BASES[(cid, entry["id"])] = copy.deepcopy(entry)
+
+
+def graft_adaptations(key, cid, touched, include_trash=False):
+    """CAS only this pass's entry deltas. Never resurrect a deleted entry."""
     if not touched:
         return
     with _GRAFT_LOCKS[cid]:
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        pending = {a.get("id"): a for a in touched}
-        merged = []
-        for a in fresh.get("adaptations") or []:
-            merged.append(pending.pop(a.get("id"), a))
-        for gone in pending:
-            log.info("  (adaptation %s vanished during the run — dropped)", str(gone)[:8])
-        fresh["adaptations"] = merged
-        fresh["updatedAt"] = now_iso()
-        sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH", body={"data": fresh})
+        pending = {a["id"]: copy.deepcopy(a) for a in touched}
+        if any((cid, aid) not in _ADAPTATION_BASES for aid in pending):
+            raise CreatorRevisionConflict("Worker entry baseline is missing")
+        def graft(fresh):
+            changed = False
+            for collection in (("adaptations", "trash") if include_trash else ("adaptations",)):
+                for i, entry in enumerate(fresh.get(collection) or []):
+                    aid = entry.get("id")
+                    if aid in pending:
+                        fresh[collection][i] = merge_revision(_ADAPTATION_BASES[(cid, aid)], pending[aid], entry)
+                        changed = True
+            if changed:
+                fresh["updatedAt"] = now_iso()
+            return changed
+        saved = update_creator(sb, key, cid, graft)
+        for aid, entry in pending.items():
+            _ADAPTATION_BASES[(cid, aid)] = entry
+        return {a.get("id") for a in (saved or {}).get("data", {}).get("adaptations", []) if a.get("id") in pending}
 
 
 # THE FOUR THINGS A CREATOR CAN SEE HAPPENING. Deliberately coarser than
@@ -4469,6 +4561,7 @@ def main():
         done = failed = 0
         for row in sb(key, "/rest/v1/lynxr_creators?select=id,data"):
             data, touched = row["data"], []
+            remember_creator(row["id"], data)
             for a in (data.get("adaptations") or []) + (data.get("trash") or []):
                 src = a.get("source") or {}
                 if src.get("cover") or not a.get("sourceUrl"):
@@ -4493,7 +4586,7 @@ def main():
             if touched:
                 # Trash entries are grafted by id the same way; graft_adaptations
                 # matches on id and leaves everything it does not recognise.
-                graft_adaptations(key, row["id"], touched)
+                graft_adaptations(key, row["id"], touched, include_trash=True)
         log.info("backfill done: %d covered, %d failed", done, failed)
         return
 
@@ -4509,6 +4602,7 @@ def main():
         done = failed = 0
         for row in sb(key, "/rest/v1/lynxr_creators?select=id,data"):
             data, touched = row["data"], []
+            remember_creator(row["id"], data)
             for a in (data.get("adaptations") or []) + (data.get("trash") or []):
                 src = a.get("source") or {}
                 if src.get("clip") or not a.get("sourceUrl"):
@@ -4533,7 +4627,7 @@ def main():
             if touched:
                 # Trash entries are grafted by id the same way; graft_adaptations
                 # matches on id and leaves everything it does not recognise.
-                graft_adaptations(key, row["id"], touched)
+                graft_adaptations(key, row["id"], touched, include_trash=True)
         log.info("backfill done: %d clipped, %d failed", done, failed)
         return
 
@@ -4597,6 +4691,8 @@ def main():
         data = prefetched.get(cid)
         if data is None:
             data = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=id,data")[0]["data"]
+
+        remember_creator(cid, data)
 
         # FAIRNESS. The worker is serial, so draining one creator's whole queue
         # before touching the next puts everyone else behind it — 30 pasted
@@ -4700,22 +4796,17 @@ def main():
         # in-flight: status stayed "queued" for the whole 1-2 minutes of
         # processing, so two triggers firing together (GitHub's cron and the
         # launchd fallback) would both do the same adaptation and bill twice.
-        # This is a lease, not a transaction — PostgREST can't compare-and-swap
-        # inside a jsonb blob — but it narrows the overlap from the entire run
-        # to the few hundred ms between reading and claiming.
+        # The whole-row revision CAS now rejects competing claims. The lease
+        # still expires abandoned work; charge_scripts remains idempotent by ID.
         for a in batch:
             a["status"] = "running"
             a["claimedAt"] = now_iso()
             a["claimedBy"] = CLAIM_ID
-        graft_adaptations(key, cid, batch)
+        claimed_ids = graft_adaptations(key, cid, batch)
+        batch = [a for a in batch if a["id"] in claimed_ids]
 
-        # Step 10a. Not atomic — PostgREST cannot compare-and-swap inside a
-        # JSONB array — but paired with the token above it turns a near-certain
-        # double spend under two machines into a rare one. Only worth the extra
-        # GET + jittered sleep once there IS a second machine (WORKER_PEERS>1);
-        # at the default of 1 there is only one claimer and this whole block is
-        # a no-op cost. See renew_claim()'s docstring for the actually-atomic
-        # fix this stands in for.
+        # Optional second-machine observation after the atomic row revision
+        # claim. A later owner change/deletion still means do not spend on it.
         if WORKER_PEERS > 1 and batch:
             time.sleep(random.uniform(1.0, 2.0))
             fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]

@@ -21,8 +21,8 @@
 --         -> their brands, library, scripts and trash go with the account.
 --     lynxr_staff.id     references auth.users(id) ON DELETE CASCADE
 --     lynxr_feedback.creator_id references auth.users(id) ON DELETE SET NULL
---         -> feedback text survives, detached from the person who sent it.
---            That is intended: the note stays useful, the link to them does not.
+--         -> linked feedback is purged by the explicit delete below.
+--            Previously detached legacy feedback needs a separate retention review.
 --     lynxr_roster.creator_id references auth.users(id) ON DELETE CASCADE
 --         -> the roster seat goes with the account; the agency can re-invite.
 --     lynxr_agency_deliveries.creator_id references auth.users(id) ON DELETE CASCADE
@@ -37,16 +37,18 @@
 -- it promises "your companies, your saved links, your scripts", all of which
 -- live in lynxr_creators. Keep the two in step if you change either.
 --
--- THE LIVE-SUBSCRIPTION GUARD (2026-09-21). lynxr_billing.creator_id cascades
+-- THE LIVE-SUBSCRIPTION GUARD (2026-09-21; corrected 2026-12-13).
+-- lynxr_billing.creator_id cascades
 -- too, so deleting a paying account would drop our only record of its Stripe
--- subscription while Stripe went on charging the card every month. The
--- function therefore refuses while a subscription is still set to renew:
--- status active / trialing / past_due (past_due = Stripe is retrying the card)
--- with no cancel_at. Once the creator has cancelled — cancel_at set — no
--- further charge can happen, so deletion is allowed; they give up the rest of
--- the period they paid for, which is their choice to make. The page matches
--- on the literal 'active_subscription' in the error body, so keep that word.
--- Requires supabase/billing.sql (lynxr_billing) to have been applied first.
+-- subscription while Stripe went on charging the card every month. Only a
+-- Stripe-backed active / trialing / past_due row blocks deletion; a complimentary
+-- `provider = 'comp'` row has no payment provider and must not strand its owner.
+-- A past_due row is always blocked because Stripe may still retry payment.
+-- Otherwise cancellation is safe only when its scheduled date is no later than
+-- the recorded current period end. A later cancel_at can allow another renewal
+-- first, and a missing current_period_end is not enough evidence that billing
+-- has stopped. The page matches the literal 'active_subscription' in the error
+-- body, so keep that word. Requires supabase/billing.sql first.
 
 create or replace function public.delete_own_account()
 returns void
@@ -65,12 +67,21 @@ begin
   if exists (
     select 1 from public.lynxr_billing b
      where b.creator_id = uid
+       and b.provider = 'stripe'
        and b.status in ('active','trialing','past_due')
-       and b.cancel_at is null
+       and (
+         b.status = 'past_due'
+         or b.cancel_at is null
+         or b.current_period_end is null
+         or b.cancel_at > b.current_period_end
+       )
   ) then
     raise exception 'active_subscription'
-      using hint = 'Cancel the subscription first; deletion is allowed once it is set to end.';
+      using hint = 'Resolve past-due payments and ensure cancellation is scheduled no later than the current billing period end.';
   end if;
+  -- Feedback may contain a creator's explicitly submitted personal information.
+  -- Remove linked content before the FK can detach it permanently.
+  delete from public.lynxr_feedback where creator_id = uid;
   delete from auth.users where id = uid;
 end
 $$;

@@ -85,9 +85,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s",
 log = logging.getLogger("backfill-views-null")
 
 
-def sb(key, path, method="GET", body=None):
+def sb(key, path, method="GET", body=None, prefer=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(SB_URL + path, data=data, method=method)
+    if prefer:
+        req.add_header("Prefer", prefer)
     req.add_header("apikey", key)
     req.add_header("Authorization", f"Bearer {key}")
     if body is not None:
@@ -170,18 +172,17 @@ def fix_creators(key, dry_run, limit):
                           str(cid)[:8], n, "y" if n == 1 else "ies")
             total += n
             continue
-        # NEVER write a snapshot — re-read the row fresh immediately before
-        # writing (renew_claim's pattern) and mutate that copy. Anything the
-        # live pipeline did to this row between the listing above and now
-        # must not be rolled back.
-        fresh = sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}&select=data")[0]["data"]
-        n = _null_zero_instagram(fresh.get("adaptations") or [])
-        n += _null_zero_instagram(fresh.get("trash") or [])
+        # CAS recomputes the narrow correction after a concurrent edit.
+        from creator_revision import update_creator
+        n = 0
+        def null_views(fresh):
+            nonlocal n
+            n = _null_zero_instagram(fresh.get("adaptations") or [])
+            n += _null_zero_instagram(fresh.get("trash") or [])
+            return bool(n)
+        update_creator(sb, key, cid, null_views)
         if n:
-            sb(key, f"/rest/v1/lynxr_creators?id=eq.{cid}", method="PATCH",
-               body={"data": fresh})
-            log.info("  creator %s: %d entr%s nulled",
-                      str(cid)[:8], n, "y" if n == 1 else "ies")
+            log.info("  creator %s: %d entries nulled", str(cid)[:8], n)
         total += n
     log.info("lynxr_creators done — %d entr%s %s",
               total, "y" if total == 1 else "ies",

@@ -1,0 +1,67 @@
+{
+  "base": "2037a1f07e4a2f266e7167b1e1e820a22fe6938d",
+  "summary": "MVP contextual feedback privacy, native core stage simplification and linked-feedback deletion retention fix.",
+  "mobileImpact": "Reuse existing feedback insert/staff-read contract; explicit send and context consent. Web mirroring removed. No native capture/export/media changes. Shared message envelope proposed in architecture before implementation.",
+  "owner": "Gawin triage; Junsa prioritization; Kevin (CTO) technical remediation/evaluation/implementation",
+  "releaseGate": "Local and Simulator validation only; production feedback/deletion rollout, policy alignment, signing and physical acceptance required. Experimental multimodal benchmark is not a launch gate.",
+  "features": [
+    "settings",
+    "scripts",
+    "studio.edit",
+    "release",
+    "feedback"
+  ],
+  "files": {
+    "creator.js": {
+      "sha256": "27b4b40cbf5935526caaa3bf28a78018bde21b3fe8d5cf66e0490be47eecc8d7"
+    },
+    "mobile/app.json": {
+      "sha256": "089c933b9aae3b49811f7638b5355c18cc23d2136122ddbba6d15713f2943177"
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "be2cf66c7c09003cf0cd7f51188445e00f56ee15168ca8b03db194d8d563ef4d"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "46673939cc647e1e42cd593fee52fcf104724446c35de5e1100169d1040a0587"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "dbcb14f0606d38c6dd53259a212f16ce77f02e2110d82141b10fb069ad7a7324"
+    },
+    "mobile/src/contracts.ts": {
+      "sha256": "1fc9e6cbf7fb2b01ad7e6ea2dacebd0f59ff415177e17cb779d1a7b86d284346"
+    },
+    "shared/product.d.ts": {
+      "sha256": "54fd7c21bc11b7c12b17d73c494665bac3f8183c4e173de4b1e2f6f9f9f3ec4f"
+    },
+    "shared/product.js": {
+      "sha256": "996ecb0786f1c8e916a2270b278b170dd041e9a7cde4fa72e3a14b6dd0bf5c46"
+    },
+    "supabase/delete_account.sql": {
+      "sha256": "0219e5fc07291ab5930862393232707bb24e2b2de51e0776930cbb6b14129d9a"
+    },
+    "mobile/src/Feedback.tsx": {
+      "sha256": "af618166d95c7a61236f74898321da1d755db25293ac473137d6ddc7ff721c3e"
+    },
+    "mobile/src/client.ts": {
+      "sha256": "7d79b246c311fa55d62cece5b5115c99e4e2bf303ca59460d21068aafa1aedce"
+    },
+    "agencyonly/index.html": {
+      "sha256": "66c13b9650b1fbef63a46a8a55ce9588699a324cd48f4204f294c957f9de7d34"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "f56174eee08f972b8807cc2a5d3231f07c8e30cf7528355d8560c2a1b4d6f068"
+    },
+    "index.html": {
+      "sha256": "38acac45079d9d80c6bde03d00c1242c46207c6c8b84bad2fbbd2e48467374ea"
+    },
+    "supabase/feedback_table.sql": {
+      "sha256": "784185abd2706270e2c2a321b8424d7edaef1935925fe16117bd498795f4dd8f"
+    },
+    "mobile/backend/tests/test_feedback.py": {
+      "sha256": "6b5b08bf109365427d59a0a00b684029e4a89cdefaabe005ee9a4413a84de3d7"
+    },
+    "privacy/index.html": {
+      "sha256": "3d4c13bc058dcfba513d7df9e70293c5454b420083ca03f0988b1af9dad6efcd"
+    }
+  }
+}

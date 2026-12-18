@@ -1,0 +1,9 @@
+# Upstream mobile consolidation — 2026-12-10
+
+This branch retains the complete internal mobile history from fork #1/#2/#4–9 and upstream #17, copied at `568aef8d`, and merges current upstream main `ce9e4d7d` without conflicts. No website CSS, creator script, pipeline, schema, deployed function or migration was authored by this consolidation. Main's founders' changes are retained verbatim.
+
+The refreshed mobile suite initially passed 62/63: its full-website CSS hash guard correctly detected that main changed. Inspection found intentional December night-theme overrides and landing-page changes, including an orange-label choice. The user's final native theme instruction explicitly retains November light. Native keeps the approved rendered November tokens and accessible dark labels. The original rendered receipt and source CSS hash are preserved unchanged; the test now checks that pinned render reference against native tokens, not that today's differently themed entire website has an old hash. **No new desktop parity capture is claimed.** This is an explicit versioned visual target, not a claim that current December desktop and native remain identical.
+
+After that test-scope correction, the 63 mobile tests and TypeScript checks pass. Stamp consistency is checked against main's current pages. Backend scaffolding and integrations are included for review only: no production migrations, deployment, provider requests, store submission or merge is part of this consolidation. Optional PostHog remains disabled without project configuration and user opt-in. Physical-device acceptance and production staging remain separate gates.
+
+The small Historical Format Intelligence bridge is a separate PR based on this branch; it adds four tests and a passing simulator walkthrough. The new research server is also separate. This keeps the whole research stack out of the internal mobile consolidation.

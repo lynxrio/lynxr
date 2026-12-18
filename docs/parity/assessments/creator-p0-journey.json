@@ -1,0 +1,95 @@
+{
+  "base": "562027ddc8014d3dc7174b78a2f96045e8a10b30",
+  "summary": "Make the web Original Script action prominent, retain the Home composer inside the visible viewport, and connect saved scripts to the existing native recording journey with honest asynchronous states.",
+  "mobileImpact": "Native library, detail and cloud editor expose the same recording intent with owner-scoped lookup and immutable local project reuse. Original source handoffs remain distinct from brand rewrites, including visual-only sources. Native loading, recording preparation and export display real stages; no WebView or media migration.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Shared/web and native regressions, parity checks, isolated owner RLS/CAS and entitlement compatibility, actual browser and Simulator acceptance. Physical same-identity update and camera acceptance remain separate. Shared generation, all-writer concurrency, production/provider approvals and main publication integration are independent release gates. No merge or deployment.",
+  "features": [
+    "navigation.home",
+    "navigation.library",
+    "scripts.read",
+    "studio.capture",
+    "studio.edit",
+    "studio.sync",
+    "auth.password",
+    "brands.read",
+    "entitlements.read"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "ceba37fdbed1bbbfa833339b9a339fa416fd024d0b87c550f03a85b9ac829c19"
+    },
+    "app.css": {
+      "sha256": "9d20d6d37bf1f653a1ab6c5bd0298b92776c8f1a8f4fae202dc9d62f0de6d337"
+    },
+    "app.js": {
+      "sha256": "28320367c60729465367e11bf60eb3b0e01c750ab1e8c707e4c8918f51019a92"
+    },
+    "creator.js": {
+      "sha256": "7291a6d89a86bcce7bb1c2b5a429e1ea00671616d46150a174aa841f5850c8d1"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "92f1be4a09b7354f291de9abcc0e6ebcab5a2c4b892965e76dbc5e3285f5b6ec"
+    },
+    "index.html": {
+      "sha256": "d5338c3e2941d61b19295a913797a583c162fa9b47e1ed2e7ab40c5482d4d893"
+    },
+    "mobile/app/(creator)/brands.tsx": {
+      "sha256": "9c9f82f5fdcda07f283b8010eb85b9205891aa8e23e54e296ac6d67d5717325b"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "ba8eb802c475e30e027e42542b3c8251d2401c4d13d9a5ed44f9fd8c9e571b48"
+    },
+    "mobile/app/(creator)/plan.tsx": {
+      "sha256": "8ef2e5e4a2ac72ad1814e74d0953c1b32cdc0858fd30bcb525c4c1565f53df9b"
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "bc896f438849c17f8556f6f1ab780b9c52d72abc0a68139bcacd2f4c31761f9a"
+    },
+    "mobile/app/(creator)/scripts/[id].tsx": {
+      "sha256": "83de264dbc89a42d71b7f963c7d48a01afd64c3ccdd62f87f2f5a2ad9fde7e87"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "47ae686cce9eb35782ea0ec5bbf006d4a34eb92ab848bdca46e1d4deaa878b6b"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "95db7a9a5c92e5e85df7772fb0560b435170db1a4acd198dac1b2342348506d1"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+      "sha256": "bc8230f4477029791922dcf1881eb284fc755ad91495323c4d6108efdc2df482"
+    },
+    "mobile/src/CloudScriptEditor.tsx": {
+      "sha256": "9e0464abd6ddd54b8c46e8324d3b75dffb4cc8a61710cc0b159264e7c1ef7ae3"
+    },
+    "mobile/src/auth-link.ts": {
+      "sha256": "5023d2240894bdaef7513103ec59b634af12f8de11cf00affa7dfa08c305a1c8"
+    },
+    "mobile/src/studio/RecordScriptButton.tsx": {
+      "sha256": "113807d968bbc386b19c3f679c818bcdc38458d9d1be5369ed040379673cdc3d"
+    },
+    "mobile/src/studio/Recorder.tsx": {
+      "sha256": "3c13e991b265806207da2fa7d03f8a18c07331c3ed30d81feaee2af684cd2fff"
+    },
+    "mobile/src/studio/model.ts": {
+      "sha256": "57cae1bfe79675a0d3cc90a8b43cb7f100da79e54d28a5a77f769450db75f31d"
+    },
+    "mobile/src/studio/open-project.ts": {
+      "sha256": "b6c05acdf836f8eae0810b38da23ae5db4c293d701e50d3022dc7cefb8627fc6"
+    },
+    "mobile/src/ui.tsx": {
+      "sha256": "202d74273bd3bfbca46fcee5c13be92211d3fedb5fbfb7bea77345d6f371dd54"
+    },
+    "mobile/src/workspace.ts": {
+      "sha256": "0c4b5c5db8abcef7dee13755fe124c1874fb5d5359cf9e97b06e8090630e0b9b"
+    },
+    "shared/design-tokens.json": {
+      "sha256": "dc54bd69b9e474444f5877aff9ceea4c06c3681669266eae2a352f1ec35ba8f9"
+    },
+    "shared/product.d.ts": {
+      "sha256": "1d05c621066d9f574e65fbc01305717cae3358b912b79efdc68aaea91dd4193e"
+    },
+    "shared/product.js": {
+      "sha256": "e44e91823b3377a7b1ddc634111568e341840d105f39b0ee1e9f01d434bcdd86"
+    }
+  }
+}

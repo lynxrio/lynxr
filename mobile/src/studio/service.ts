@@ -1,0 +1,90 @@
+import { studioNative } from '../../modules/lynxr-studio';
+import { handoffSession } from '../publishing';
+import type { Project } from './model';
+import type { EditorDraft } from './editing';
+let target: string | null = null;
+let initialized = false;
+let ready = Promise.resolve();
+export function setStudioOwner(owner: string | null) {
+  if (initialized && target === owner) return ready;
+  initialized = true;
+  target = owner;
+  ready = ready
+    .catch(() => {})
+    .then(async () => {
+      if (studioNative) await studioNative.setOwner(owner);
+    });
+  return ready;
+}
+export function studioService(owner: string) {
+  const handoff = handoffSession(() => target, owner);
+  async function call<T>(run: () => Promise<T>) {
+    await ready;
+    if (!studioNative)
+      throw new Error('Creator Studio requires this native iOS build.');
+    if (target !== owner)
+      throw new Error(
+        'Your account changed. Reopen the project after signing in.',
+      );
+    const value = await run();
+    if (target !== owner) throw new Error('Your account changed.');
+    return value;
+  }
+  const decode = (raw: string) => JSON.parse(raw) as Project;
+  return {
+    list: () =>
+      call(
+        async () =>
+          JSON.parse(await studioNative!.list(owner)) as (Project & {
+            damaged?: boolean;
+          })[],
+      ),
+    load: (id: string) =>
+      call(async () => decode(await studioNative!.load(owner, id))),
+    save: (p: Project, create = false) =>
+      call(async () => {
+        if (p.ownerId !== owner)
+          throw new Error('Project belongs to another account.');
+        return decode(
+          await studioNative!.save(
+            owner,
+            JSON.stringify(p),
+            create ? -1 : p.revision,
+          ),
+        );
+      }),
+    importMedia: (id: string, shotId: string, uri: string) =>
+      call(async () => decode(await studioNative!.importMedia(owner, id, shotId, uri))),
+    transcribe: (id:string,shot:string,take:string)=>call(async()=>decode(await studioNative!.transcribe(owner,id,shot,take))),
+    uri: (id: string, file: string) =>
+      call<string>(() => studioNative!.uri(owner, id, file)),
+    readEditorDraft:(id:string)=>call<EditorDraft|null>(async()=>{
+      const raw=await studioNative!.readEditorDraft(owner,id);
+      return raw ? JSON.parse(raw) as EditorDraft : null;
+    }),
+    saveEditorDraft:(id:string,draft:EditorDraft)=>call<void>(()=>studioNative!.saveEditorDraft(owner,id,JSON.stringify(draft))),
+    acknowledgeEditorDraft:(id:string,token:string,revision:number)=>call<boolean>(()=>studioNative!.acknowledgeEditorDraft(owner,id,token,revision)),
+    retainEditorDraft:(id:string,token:string)=>call<boolean>(()=>studioNative!.retainEditorDraft(owner,id,token)),
+    retainedEditorDrafts:(id:string)=>call<EditorDraft[]>(async()=>JSON.parse(await studioNative!.retainedEditorDrafts(owner,id))),
+    export: (id: string, includeText = false) =>
+      call(async () => decode(await studioNative!.exportMovieWithOptions(owner, id, includeText))),
+    share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),
+    saveVideo: (id: string, exportID: string) => call(() => handoff(() => studioNative!.saveVideo(owner, id, exportID))),
+    cancel: () => studioNative?.cancelExport(),
+    freeBytes: () => call<number>(() => studioNative!.freeBytes()),
+    permissions: () => call<boolean>(() => studioNative!.permissions()),
+    speech: () =>
+      call<string>(() => studioNative!.speechPermission()),
+
+    synthetic: (id: string, shot: string, color: string) =>
+      call(async () => {
+        if (!__DEV__ || process.env.EXPO_PUBLIC_LOCAL_TEST !== '1')
+          throw new Error(
+            'Synthetic capture is only available in a labelled local debug build.',
+          );
+        return decode(
+          await studioNative!.syntheticTake(owner, id, shot, color),
+        );
+      }),
+  };
+}

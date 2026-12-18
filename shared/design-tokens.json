@@ -1,0 +1,49 @@
+{
+  "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
+  "webCSSSHA256": "840413b3daae4c55432aac9aa680e3ce2e87299af799eb8a27cd256e166c328a",
+  "renderedEvidence": {
+    "date": "2026-12-12",
+    "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",
+    "webOnAction": "#f2f2f0",
+    "p0Review": "Actual isolated creator renderer at 390x844 and 390x400. Palette tokens unchanged; Original Script and native handoff use approved dark ink on orange for readable contrast. See docs/revamp/p0-browser-evidence.json.",
+    "generationReview": "Actual isolated creator consent dialog at 390x844: opaque rgb(42,43,49), width358, x16, height398.12, y222.94, both buttons48px. Queue disabled before consent and enabled after; Cancel retains input without queuing. Native palette unchanged.",
+    "campaignReview": "Actual isolated creator at 390x844: document width380, application palette retained. Menu \u2192 Campaigns & ideas \u2192 Menu \u2192 Library accepted in browser, collapsed menu state observed after navigation. Campaign primary actions use the existing dark-on-orange accessibility exception. Brief upload, reviewed cloud save and All videos authored template context accepted against local backend; no fabricated source URL or view count.",
+    "socialReview": "Actual local Posts at 390x844: document width380, all three official API actions disabled, shared reasons rendered and optional tracking distinction visible. Native handoff acceptance recorded independently."
+  },
+  "exceptions": {
+    "onAction": "Native dark text on orange retains >=4.5:1 accessibility; web white-on-orange exception remains separately documented.",
+    "scrim": "Native modal scrim; no corresponding opaque web token.",
+    "shadowCard": "Web application shadow is none."
+  },
+  "native": {
+    "bg": "#141414",
+    "surface": "#2a2b31",
+    "surface2": "#303138",
+    "flat": "#2a2b31",
+    "text": "#eeedf5",
+    "text2": "#c9c7d6",
+    "muted": "#a9a7b9",
+    "line": "#ffffff14",
+    "line2": "#ffffff33",
+    "fieldEdge": "#6e6c7c",
+    "accent": "#b9a0ff",
+    "fill": "#eeedf5",
+    "onFill": "#141414",
+    "glass": "#2a2b31",
+    "glassSolid": "#141414",
+    "glassEdge": "#ffffff14",
+    "bad": "#ff8f8a",
+    "scrim": "rgba(0, 0, 0, .72)",
+    "action": "#ff9f2e",
+    "onAction": "#141414",
+    "actionHover": "#ffaa45",
+    "disabled": "#3a3b42",
+    "onDisabled": "#9c9aae",
+    "cardRadius": 28,
+    "scriptRadius": 22,
+    "innerRadius": 18,
+    "pillRadius": 999,
+    "shadowCard": "none",
+    "scheme": "dark"
+  }
+}

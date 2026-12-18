@@ -28,16 +28,16 @@
 <meta name="twitter:description" content="What lynxr collects, why, who it is shared with, how long it is kept, and how to have it deleted.">
 <meta name="twitter:image" content="https://lynxr.io/og-v6.png">
 <link rel="canonical" href="https://lynxr.io/privacy/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209g">
-<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261209g">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261209g">
-<link rel="shortcut icon" href="/favicon.ico?v=20261209g">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261209g">
-<link rel="manifest" href="/site.webmanifest?v=20261209g">
-<script src="/lynxr-guy.js?v=20261209g" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261209g">
-<script src="/theme.js?v=20261209g"></script>
-<script src="/backdrop.js?v=20261209g" defer></script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261216b">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261216b">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261216b">
+<link rel="shortcut icon" href="/favicon.ico?v=20261216b">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261216b">
+<link rel="manifest" href="/site.webmanifest?v=20261216b">
+<script src="/lynxr-guy.js?v=20261216b" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261216b">
+<script src="/theme.js?v=20261216b"></script>
+<script src="/backdrop.js?v=20261216b" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -586,7 +586,7 @@
   <section>
   <h2>how we use AI</h2>
   <p>producing a script means sending material to an AI provider: the video's
-    transcript and caption, and the text of a company's website when you add
+    transcript, caption, sampled frames and on-screen text, and the text of a company's website when you add
     that company. speech is transcribed by software we run ourselves rather
     than sent to a transcription service, on a server we rent from
     <strong>Fly.io</strong>.</p>
@@ -610,9 +610,7 @@
       transcribes it and runs the pipeline</li>
     <li><strong>Resend</strong> &mdash; sends our emails</li>
     <li><strong>Apify</strong> &mdash; collecting publicly posted video data, including checking the bio of an instagram profile you add and reading its public posts, their counts and its follower count</li>
-    <li><strong>Google</strong> &mdash; sign-in, if you choose it; and a copy of
-      feedback you send us from the app is mirrored into a private spreadsheet,
-      so that it lands somewhere we actually look</li>
+    <li><strong>Google</strong> &mdash; sign-in, if you choose it</li>
     <li><strong>GitHub</strong> &mdash; hosts this site and keeps standard
       server logs, which include visitors' IP addresses</li>
     <li><strong>Cloudflare</strong> &mdash; sits in front of this site, so every
@@ -683,9 +681,34 @@
     address worked out from the video&rsquo;s own link, so that the video has a
     thumbnail. it is the same frame for everyone who pastes that video and it is
     not filed under you either.</p>
-  <p><strong>feedback</strong> you send us is kept, but is detached from your
-    account when you delete it &mdash; the note survives, the link to you does
-    not.</p>
+  <p><strong>feedback</strong> is sent only when you agree to submit it, linked
+    to your signed-in account and available to authorized support staff. Technical
+    context in the native app requires a separate opt-in and is limited to the
+    stage, app/build version and available generation/model identifiers. Scripts,
+    recordings and transcripts are not automatically attached. Feedback is stored
+    in Supabase and is not automatically forwarded to a spreadsheet.</p>
+  <p>authorized staff review submitted feedback to identify recurring problems
+    and prioritize product improvements. This analysis uses what you explicitly
+    submit; it is not automatic recording of your activity.</p>
+  <p><strong>Lynxr for iPhone:</strong> your account name, brands and scripts use
+    the same account workspace. Creator Studio projects, camera takes, editing
+    drafts and MP4 exports are stored locally on that iPhone, separately for each
+    account. They are not automatically uploaded to Lynxr or its AI providers.
+    Camera and microphone access is requested for recording. Speech transcription,
+    when you choose it, requires on-device recognition and has no cloud fallback.
+    Saving to Photos or sharing sends only the export you select to that destination.</p>
+  <p>signing out does not delete your local Studio projects. Confirmed account
+    deletion removes that account&rsquo;s local Studio folder after cloud deletion
+    succeeds. Copies you saved in Photos, shared with another app, or made on
+    another device remain under your control and must be removed there separately.
+    The App Store release disables the optional PostHog analytics integration;
+    Apple may provide platform crash diagnostics according to your device settings.</p>
+  <p>linked feedback is removed when account deletion is fulfilled. Reports detached
+    under an earlier policy require a separate retention review; contact us to
+    request removal of personal information you previously submitted.</p>
+  <p>submitting content for script creation or support does not grant permission
+    for evaluation or model training. Those uses require separate scoped permission;
+    we do not automatically fine-tune on customer media or feedback.</p>
   <p>after deletion, copies can persist in encrypted backups for a short period
     before they age out.</p>
   </section>
@@ -819,8 +842,8 @@
 
 <!-- The top bar's hide-on-scroll and the burger menu. Public pages only —
      see the file's own header for why it must never reach either app. -->
-<script src="/site.js?v=20261209g" defer></script>
-<script src="/footer.js?v=20261209g" defer></script>
+<script src="/site.js?v=20261216b" defer></script>
+<script src="/footer.js?v=20261216b" defer></script>
 
 </body>
 </html>

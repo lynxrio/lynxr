@@ -448,52 +448,8 @@ const platformLabel = (u) => platformOf(u) || "Link";
    one). pipeline/link_shapes.json is the shared truth, tested in Python
    (test_link_checks.py) and here (tools/test_link_shape.mjs): change one, change
    both. The caller has already checked platformOf(raw). */
-function linkShape(raw) {
-  const IG_CODE_MIN = 10, TT_SHORT_MIN = 9;   // measured: see link_shape()
-  const IG_POST = ["p", "reel", "reels", "tv"];
-  const IG_RESERVED = ["share", "stories", "explore", "accounts", "direct"];
-  let u;
-  try { u = new URL(String(raw).includes("://") ? raw : "https://" + raw); } catch { return "page"; }
-  const host = u.hostname.toLowerCase().replace(/^(www|m)\./, "");
-  const segs = u.pathname.split("/").filter(Boolean);
-  if (host === "instagram.com") {
-    if (!segs.length || IG_RESERVED.includes(segs[0])) return "page";
-    let code;
-    if (IG_POST.includes(segs[0])) {
-      if (segs.length < 2) return "page";
-      code = segs[1];
-    } else if (segs.length >= 3 && IG_POST.includes(segs[1])) {
-      code = segs[2];
-    } else return "profile";
-    if (code === "audio" || !/^[A-Za-z0-9_-]+$/.test(code)) return "page";
-    return code.length < IG_CODE_MIN ? "cut_off" : "ok";
-  }
-  if (host === "vm.tiktok.com" || host === "vt.tiktok.com") {
-    const code = segs[0] || "";
-    if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
-    return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
-  }
-  if (host === "tiktok.com") {
-    if (!segs.length) return "page";
-    if (segs[0] === "t") {
-      const code = segs[1] || "";
-      if (!/^[A-Za-z0-9]+$/.test(code)) return "page";
-      return code.length < TT_SHORT_MIN ? "cut_off" : "ok";
-    }
-    if (segs[0].startsWith("@")) {
-      if (segs.length === 1) return "profile";
-      if (segs[1] === "video") {
-        const id = segs[2] || "";
-        if (/^[0-9]{19,20}$/.test(id)) return "ok";   // every id since 2016 (unix-seconds top bits)
-        if (/^[0-9]{0,18}$/.test(id)) return "cut_off";
-        return "page";
-      }
-      if (segs[1] === "photo") return "photo";
-    }
-    return "page";
-  }
-  return "page";
-}
+function linkShape(raw) { return LynxrProduct.generationLinkShape(raw); }
+
 function videoLikePath(raw) {
   return !!platformOf(raw) && linkShape(raw) === "ok";
 }
@@ -534,7 +490,7 @@ function clearLinkErrorOnFix(input, msgId) {
     if (!input.value.trim() || !linkProblem(input.value)) clearFieldError(input, msgId);
   });
 }
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 const listOf = (xs) => xs.length < 2 ? (xs[0] || "")
   : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -603,13 +559,7 @@ function armDelete(btn, label, onConfirm) {
     router and no platform cooperation: the viewer types it, the brand reports
     the redemption, and that conversion is exactly attributed to this video.
     No I/O/0/1 — they get misheard and mistyped. */
-function trackCode(brandName) {
-  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let tail = "";
-  for (let i = 0; i < 4; i++) tail += abc[Math.floor(Math.random() * abc.length)];
-  const head = String(brandName || "LYNX").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "LYNX";
-  return `${head}${tail}`;
-}
+function trackCode(brandName) { return LynxrProduct.attributionCode(brandName); }
 
 // ---------- Supabase ----------
 const SB_URL = "https://esakjfogplfszievvabi.supabase.co";
@@ -705,7 +655,7 @@ let ME = { ...BLANK_ME };
 
 const saveSession = (s) => { try { localStorage.setItem(SB_SESSION_KEY, JSON.stringify(s)); } catch {} };
 const loadSession = () => { try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY)); } catch { return null; } };
-const clearSession = () => { try { localStorage.removeItem(SB_SESSION_KEY); } catch {} };
+const clearSession = () => { try { localStorage.removeItem(SB_SESSION_KEY); } catch {} if(typeof clearCampaignForm === "function")clearCampaignForm(); };
 
 function adoptSession(sess, fallbackEmail) {
   SB_TOKEN = sess.access_token;
@@ -1007,15 +957,19 @@ async function sbRefresh(refresh_token) {
 /** Access tokens expire hourly; refresh once and retry rather than dumping the
     creator back to the login screen mid-session. */
 async function sbFetch(path, opts = {}) {
-  const attempt = () => fetch(SB_URL + path, {
-    ...opts,
-    headers: {
-      apikey: SB_KEY,
-      Authorization: `Bearer ${SB_TOKEN || SB_KEY}`,
-      "Content-Type": "application/json",
-      ...(opts.headers || {}),
-    },
-  });
+  const { ownerId, ...requestOpts } = opts;
+  const attempt = () => {
+    if (ownerId && (SB_UID !== ownerId || loadSession()?.user?.id !== ownerId)) throw new Error("Your account changed. Sign in again.");
+    return fetch(SB_URL + path, {
+      ...requestOpts,
+      headers: {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_TOKEN || SB_KEY}`,
+        "Content-Type": "application/json",
+        ...(opts.headers || {}),
+      },
+    });
+  };
   let res = await attempt();
   if (res.status === 401 && loadSession()?.refresh_token) {
     try {
@@ -1065,6 +1019,12 @@ let SAVE_PENDING = false;
    below closes the gap between a script being FINISHED and being SEEN; nothing
    down there can help a send that never left the building. */
 
+let CLOUD_BASE = null;
+let CLOUD_OWNER = null;
+let SYNC_CONFLICT = false;
+let SAVE_FLYING = null;
+let SAVE_AGAIN = false;
+const revisionCopy = value => JSON.parse(JSON.stringify(value));
 let DIRTY = false;      // an edit the server has not acknowledged
 let RETRY_T = null;
 let RETRY_N = 0;
@@ -1079,7 +1039,7 @@ const meKey = () => `lynxr_creator_row_${SB_UID || "anon"}`;
 function saveLocalMe() {
   // Private mode and quota both throw. Losing the mirror is survivable — the
   // network path still runs — so this must never take the send down with it.
-  try { localStorage.setItem(meKey(), JSON.stringify({ data: ME, dirty: DIRTY })); } catch {}
+  try { localStorage.setItem(meKey(), JSON.stringify({ data: ME, dirty: DIRTY, base: CLOUD_OWNER === SB_UID ? CLOUD_BASE : null })); } catch {}
 }
 function clearLocalMe() { try { localStorage.removeItem(meKey()); } catch {} }
 
@@ -1124,6 +1084,8 @@ function restoreLocalMe() {
   try { saved = JSON.parse(localStorage.getItem(meKey())); } catch { return false; }
   if (!saved?.data) return false;
   ME = { ...BLANK_ME, ...saved.data };
+  CLOUD_OWNER = SB_UID;
+  CLOUD_BASE = saved.base && typeof saved.base === "object" && !Array.isArray(saved.base) ? saved.base : null;
   if (saved.dirty) DIRTY = true;
   if (applyEditDrafts()) DIRTY = true;   // autosave drafts (AUTOSAVE): the mirror may predate the last keystrokes
   if (migrateUgc()) DIRTY = true;
@@ -1134,13 +1096,10 @@ function restoreLocalMe() {
    they edit it, it saves automatically"; plan ~/.claude/plans/autosave-edits.md) ----------
    wireAdaptationCards applies every keystroke to ME and editDraftPut copies the whole edited script to this device
    (EDIT_DRAFTS, keyed per account) BEFORE anything touches the network. The device mirror (saveLocalMe) is not enough
-   on its own: pull() lets the server win for every script it knows, so an edit that never reached Supabase was erased
-   by the next pull. The drafts are laid back over every pull and over the mirror (applyEditDrafts).
+   on its own. Drafts retain their acknowledged script base so a newer cloud edit cannot be silently overwritten.
    SAVING: EDIT_SAVE_MS after the last keystroke (at least every EDIT_SAVE_MAX_MS), at once when the line is left, on a
-   view change and when the tab is hidden. flushEdits() re-reads the row first (pull), so the write carries whatever the
-   worker grafted in meanwhile instead of rolling it back; save() writes it and its outbox retries until it lands. A
-   draft is kept EDIT_HOLD_MS after its save lands: a worker graft that replaced the whole script in that window
-   (process_adaptations graft_adaptations swaps entries whole) is put right by the next pull. */
+   view change and when the tab is hidden. Conditional saves rebase independent changes and stop on a real conflict.
+   Saved drafts are held briefly for local feedback, never replayed over a newer cloud version. */
 const EDIT_SAVE_MS = 1500;
 const EDIT_SAVE_MAX_MS = 10000;
 const EDIT_HOLD_MS = 60000;
@@ -1168,7 +1127,10 @@ function editDraftsStore() {
   } catch { /* private mode or full: ME still holds the edit and save() still runs */ }
 }
 function editDraftPut(a) {
-  editDrafts()[a.id] = { rev: ++EDIT_REV, adaptation: JSON.parse(JSON.stringify(a.adaptation)),
+  const previous = editDrafts()[a.id];
+  const acknowledged = (CLOUD_OWNER === SB_UID && CLOUD_BASE?.adaptations || []).find(x=>x.id===a.id);
+  const base = previous && !previous.savedAt ? previous.base : acknowledged?.adaptation;
+  editDrafts()[a.id] = { base: base === undefined ? null : revisionCopy(base), rev: ++EDIT_REV, adaptation: JSON.parse(JSON.stringify(a.adaptation)),
     orig: a.adaptationOrig ? JSON.parse(JSON.stringify(a.adaptationOrig)) : null, editedAt: a.editedAt || null,
     at: new Date().toISOString(), savedAt: 0 };
   editDraftsStore();
@@ -1193,24 +1155,28 @@ function editStateHtml(adid) {
     + ` aria-live="polite"${st ? "" : " hidden"}>${escapeHtml(EDIT_WORDS[st] || "")}</span>`;
 }
 
-/** Lay every draft over ME (after a pull, or over the device mirror). True when the row must be written: a draft changed
-    ME, or one is not saved yet. prune: also forget drafts of scripts that are gone (only on the server's word). */
-function applyEditDrafts({ prune = false } = {}) {
-  const d = editDrafts();
-  const now = Date.now();
+/** Recover only unsaved deltas against their original acknowledged script.
+    A saved draft is never reapplied over a newer native or worker edit. */
+function applyEditDrafts() {
+  const drafts = editDrafts();
   let dirty = false;
-  for (const [adid, dr] of Object.entries(d)) {
-    if (dr.savedAt && now - dr.savedAt > EDIT_HOLD_MS) { delete d[adid]; continue; }
-    const a = (ME.adaptations || []).find((x) => x.id === adid);
-    if (!a) { if (prune) delete d[adid]; continue; }
-    if (JSON.stringify(a.adaptation || null) !== JSON.stringify(dr.adaptation)) {
-      a.adaptation = JSON.parse(JSON.stringify(dr.adaptation));
-      if (dr.editedAt) a.editedAt = dr.editedAt;
-      if (!a.adaptationOrig && dr.orig) a.adaptationOrig = JSON.parse(JSON.stringify(dr.orig));
-      if (dr.savedAt) { dr.savedAt = 0; dr.rev = ++EDIT_REV; }   // saved, then written over (a graft): save it again
-      dirty = true;
+  for (const [id, draft] of Object.entries(drafts)) {
+    if (draft.savedAt) {
+      if (Date.now() - draft.savedAt > EDIT_HOLD_MS) delete drafts[id];
+      continue;
     }
-    if (!dr.savedAt) dirty = true;
+    const job = (ME.adaptations || []).find(a=>a.id===id);
+    try {
+      if (!job || !draft.base) throw new LynxrProduct.CreatorRevisionConflict();
+      const merged = LynxrProduct.mergeCreatorRevision({adaptation:draft.base}, {adaptation:draft.adaptation}, {adaptation:job.adaptation});
+      job.adaptation = merged.adaptation;
+      if (!job.adaptationOrig && draft.orig) job.adaptationOrig = revisionCopy(draft.orig);
+      if (draft.editedAt) job.editedAt = draft.editedAt;
+      dirty = true;
+    } catch (ex) {
+      if (!(ex instanceof LynxrProduct.CreatorRevisionConflict)) throw ex;
+      markSyncConflict();
+    }
   }
   editDraftsStore();
   return dirty;
@@ -1264,74 +1230,109 @@ async function flushEdits() {
 
 function scheduleRetry() {
   clearTimeout(RETRY_T);
+  if (SYNC_CONFLICT) return;
   const wait = RETRY_MS[Math.min(RETRY_N, RETRY_MS.length - 1)];
   RETRY_N += 1;
   RETRY_T = setTimeout(() => { if (DIRTY) save({ now: true }); }, wait);
 }
 
+async function creatorRow(ownerId) {
+  const rows = await sbFetch(`/rest/v1/lynxr_creators?id=eq.${encodeURIComponent(ownerId)}&select=id,data,updated_at`, {ownerId});
+  assertCreatorOwner(ownerId);
+  if (!Array.isArray(rows) || rows.length > 1 || rows[0] &&
+      (rows[0].id !== ownerId || !rows[0].updated_at || !rows[0].data || Array.isArray(rows[0].data)))
+    throw new Error("Incompatible cloud workspace response.");
+  return rows[0] || null;
+}
+function assertCreatorOwner(ownerId) {
+  if (!ownerId || ownerId !== SB_UID || loadSession()?.user?.id !== ownerId)
+    throw new Error("Your account changed. Sign in again.");
+}
+function markSyncConflict() {
+  SYNC_CONFLICT = true;
+  SYNC_OK = false;
+  clearTimeout(RETRY_T);
+  RETRY_T = null;
+  say("Cloud edits conflict with this device. Your local changes remain here; review and copy them before changing this workspace.", "bad");
+}
 function save({ now = false } = {}) {
   SAVE_PENDING = true;
   DIRTY = true;
-  // On the device BEFORE the network is involved, so the send outlives the tab
-  // whatever the connection does next.
   saveLocalMe();
   renderSyncBadge("saving");
   clearTimeout(SAVE_T);
-  const run = async () => {
-    const revs = editRevsNow();      // the autosave drafts this write carries (AUTOSAVE)
-    try {
-      await sbFetch("/rest/v1/lynxr_creators", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates" },
-        body: JSON.stringify({ id: SB_UID, data: ME }),
-      });
-      SYNC_OK = true;
-      DIRTY = false;
-      RETRY_N = 0;
-      clearTimeout(RETRY_T);
-      RETRY_T = null;
-      saveLocalMe();                 // record that it landed
-      editSaveLanded(revs);
-    } catch (ex) {
-      SYNC_OK = false;
-      /* THE ONE FAILURE RETRYING CANNOT FIX. supabase/write_guards.sql bounds
-         a creator's row at 1 MB, and a row over it is refused identically on
-         every attempt — so the outbox above would back off, retry, back off
-         and retry for as long as the tab is open, telling the creator "offline
-         — retrying" about a connection that is fine. Say what is actually
-         wrong instead, once, and name the fix.
-
-         MATCHED TWO WAYS, AND THE SECOND IS THE ONE THAT WILL ACTUALLY FIRE.
-         PostgREST returns {"code","details","hint","message"} in that key
-         order, and sbFetch keeps only the first 160 characters of the body.
-         For a check violation Postgres fills `details` with "Failing row
-         contains (…)" — around 110 characters even after it truncates each
-         column to 64 — so the constraint NAME, which lives in `message`, sits
-         at roughly character 160 and is as likely to be cut off as not.
-         `"code":"23514"` is the 3rd character of the body and always survives;
-         23514 is check_violation, and the size guard is the only check
-         constraint on lynxr_creators, so on this request it means exactly one
-         thing. The name is matched too, for the day the slice gets longer or
-         a second constraint makes the code ambiguous.
-
-         The edit is not lost — saveLocalMe() above ran before the network was
-         touched, so it is on the device, and deleting entries makes the next
-         save() smaller and dirty again, which is exactly the remedy the
-         message names. */
-      const err = String(ex?.message || "");
-      if (/lynxr_creators_data_size/.test(err) || /"code"\s*:\s*"23514"/.test(err)) {
-        DIRTY = false;               // the badge must not claim a retry we are not making
-        clearTimeout(RETRY_T);
-        RETRY_T = null;
-        say("Your library is too large to save — delete some entries.", "bad");
-        editSaveFailed(true);
-      } else {
-        scheduleRetry();
-        editSaveFailed(false);
-      }
-    }
-    SAVE_PENDING = false;
-    renderSyncBadge();
+  const run = () => {
+    if (SAVE_FLYING) { SAVE_AGAIN = true; return SAVE_FLYING; }
+    const ownerId = SB_UID;
+    SAVE_FLYING = (async () => {
+      do {
+        SAVE_AGAIN = false;
+        const revs = editRevsNow();
+        try {
+          assertCreatorOwner(ownerId);
+          if (SYNC_CONFLICT || CLOUD_OWNER !== ownerId || CLOUD_BASE === null)
+            throw new LynxrProduct.CreatorRevisionConflict();
+          // Freeze this attempt, while later keystrokes remain in ME and its mirror.
+          const before = revisionCopy(ME), base = revisionCopy(CLOUD_BASE);
+          let landedRow = null;
+          for (let attempt=0; attempt<4; attempt++) {
+            const remote = await creatorRow(ownerId);
+            const merged = LynxrProduct.mergeCreatorRevision(base,before,{...BLANK_ME,...(remote?.data || {})});
+            assertCreatorOwner(ownerId);
+            let rows;
+            try {
+              rows = await sbFetch(remote
+                ? `/rest/v1/lynxr_creators?id=eq.${encodeURIComponent(ownerId)}&updated_at=eq.${encodeURIComponent(remote.updated_at)}&select=id,data,updated_at`
+                : "/rest/v1/lynxr_creators?select=id,data,updated_at", {
+                  ownerId, method:remote ? "PATCH" : "POST", headers:{Prefer:"return=representation"},
+                  body:JSON.stringify(remote ? {data:merged} : {id:ownerId,data:merged})
+                });
+            } catch (ex) {
+              if (/"code"\s*:\s*"23505"/.test(String(ex.message))) continue;
+              throw ex;
+            }
+            assertCreatorOwner(ownerId);
+            if (Array.isArray(rows) && rows.length === 0) continue;
+            if (!Array.isArray(rows) || rows.length !== 1 || rows[0].id !== ownerId || !rows[0].updated_at || !rows[0].data)
+              throw new Error("Couldn’t confirm this save. Your local changes remain on this device.");
+            landedRow = rows[0];
+            break;
+          }
+          if (!landedRow) throw new LynxrProduct.CreatorRevisionConflict();
+          // Rebase edits made during I/O. Never mark those newer keystrokes saved.
+          CLOUD_BASE = {...BLANK_ME,...landedRow.data};
+          ME = LynxrProduct.mergeCreatorRevision(before,ME,CLOUD_BASE);
+          DIRTY = JSON.stringify(ME) !== JSON.stringify(CLOUD_BASE);
+          SAVE_AGAIN = DIRTY;
+          SYNC_OK = true;
+          RETRY_N = 0;
+          clearTimeout(RETRY_T);
+          RETRY_T = null;
+          SERVER_IDS = new Set((CLOUD_BASE.adaptations || []).map(a=>a.id));
+          SERVER_SEEN = true;
+          saveLocalMe();
+          editSaveLanded(revs);
+        } catch (ex) {
+          if (ownerId !== SB_UID || loadSession()?.user?.id !== ownerId) break;
+          SYNC_OK = false;
+          SAVE_AGAIN = false;
+          if (ex instanceof LynxrProduct.CreatorRevisionConflict) markSyncConflict();
+          else if (/lynxr_creators_data_size|"code"\s*:\s*"23514"/.test(String(ex?.message || ""))) {
+            clearTimeout(RETRY_T);
+            RETRY_T = null;
+            SYNC_CONFLICT = true;
+            say("Your library is too large to save — your local changes remain on this device.", "bad");
+          } else scheduleRetry();
+          saveLocalMe();
+          editSaveFailed(SYNC_CONFLICT);
+        }
+      } while (SAVE_AGAIN && !SYNC_CONFLICT);
+    })().finally(() => {
+      SAVE_FLYING = null;
+      SAVE_PENDING = false;
+      renderSyncBadge();
+    });
+    return SAVE_FLYING;
   };
   if (now) return run();
   SAVE_T = setTimeout(run, 800);
@@ -1437,47 +1438,30 @@ let SERVER_SEEN = false;
     successful pull, or for something still sitting in the outbox. */
 function landed(a) { return !SERVER_SEEN || SERVER_IDS.has(a.id); }
 
-/** The server copy wins for everything it knows about — the worker owns
-    status, the script, the shots, the cover, and clobbering those with a stale
-    local copy is how a finished script would flicker back to "writing".
-
-    What the server CANNOT know about is a send that never reached it. Anything
-    local whose id is absent from the server's copy is therefore carried across
-    rather than dropped. Without this, one failed write plus one successful pull
-    silently deleted the creator's send — slot spent, nothing to show for it.
-
-    A local DELETE that never synced loses to the server and comes back. That is
-    the deliberate direction: resurrecting a script someone deleted is a
-    nuisance, losing one they are waiting on is the bug this whole block exists
-    to stop. */
-function mergeUnsent(server, local) {
-  const known = new Set((server.adaptations || []).map((a) => a.id));
-  const unsent = (local.adaptations || []).filter((a) => a.id && !known.has(a.id));
-  if (!unsent.length) return server;
-  DIRTY = true;                        // there is something here to push back
-  server.adaptations = [...unsent, ...(server.adaptations || [])];
-  // Their library entries have to come too, or the card renders with no source.
-  const libKnown = new Set((server.library || []).map((l) => l.id));
-  server.library = [...(local.library || []).filter((l) => l.id && !libKnown.has(l.id)),
-                    ...(server.library || [])];
-  return server;
-}
-
 async function pull() {
-  const rows = await sbFetch(`/rest/v1/lynxr_creators?id=eq.${SB_UID}&select=data`);
-  if (rows && rows[0]?.data) {
-    const server = { ...BLANK_ME, ...rows[0].data };
-    SERVER_IDS = new Set((server.adaptations || []).map((a) => a.id));
+  const ownerId = SB_UID;
+  if (SAVE_FLYING) return SAVE_FLYING;
+  const row = await creatorRow(ownerId);
+  assertCreatorOwner(ownerId);
+  const server = {...BLANK_ME,...(row?.data || {})};
+  try {
+    if (DIRTY) {
+      if (CLOUD_OWNER !== ownerId || CLOUD_BASE === null) throw new LynxrProduct.CreatorRevisionConflict();
+      ME = LynxrProduct.mergeCreatorRevision(CLOUD_BASE,ME,server);
+    } else ME = revisionCopy(server);
+    CLOUD_OWNER = ownerId;
+    CLOUD_BASE = revisionCopy(server);
+    SERVER_IDS = new Set((server.adaptations || []).map(a=>a.id));
     SERVER_SEEN = true;
-    ME = mergeUnsent(server, ME);
-    if (applyEditDrafts({ prune: true })) DIRTY = true;   // autosave drafts the server has not got yet, or lost to a graft (AUTOSAVE)
-    // A new device has no local choice; the row's is the only one there is.
+    if (applyEditDrafts({prune:true})) DIRTY = true;
     if (!storedTheme() && ME.theme) applyTheme(ME.theme);
+    SYNC_OK = true;
+  } catch (ex) {
+    if (!(ex instanceof LynxrProduct.CreatorRevisionConflict)) throw ex;
+    markSyncConflict();
   }
-  SYNC_OK = true;
   saveLocalMe();
-  if (normalizeMe()) save();
-  else if (DIRTY) save({ now: true });   // an unsent send survived the merge
+  if (!SYNC_CONFLICT && (normalizeMe() || DIRTY)) save({now:true});
 }
 
 function renderSyncBadge(state) {
@@ -1489,6 +1473,7 @@ function renderSyncBadge(state) {
   // "not syncing" read as a dead end. There is an outbox behind this now, so
   // say which of the two states it actually is — still trying, or nothing to do.
   el.textContent = state === "saving" ? "● saving"
+    : SYNC_CONFLICT ? "● conflict — local changes retained"
     : SYNC_OK ? "● synced"
     : DIRTY ? "● offline — retrying"
     : "● not syncing";
@@ -1687,12 +1672,7 @@ function libScripts(item) {
     you scripted FOR A BRAND, at no extra cost — nothing is queued, nothing is
     re-read, no allowance is spent. The words were already in the record.
     A silent video has no segments but still has shots, so either one counts. */
-function hasSourceScript(a) {
-  const src = a.source || {};
-  const segs = (src.script || {}).segments;
-  return (Array.isArray(segs) && segs.length > 0)
-      || (Array.isArray(src.shots) && src.shots.length > 0);
-}
+function hasSourceScript(a) { return LynxrProduct.hasOriginalScript(a); }
 
 const brandById = (id) => ME.brands.find((b) => b.id === id);
 
@@ -1866,6 +1846,7 @@ function writeRoute(view, mode) {
 }
 
 function go(view, { nav = "push" } = {}) {
+  if(VIEW.kind === "discover" && view.kind !== "discover")clearCampaignForm();
   if (EDIT_T) flushEdits();   // leaving a view: a pending autosave goes now (AUTOSAVE)
   closeAcctMenu(false);    // a route change closes the account menu; focus goes to the pane below, not back to the row
   releaseCardLanding();
@@ -1945,6 +1926,7 @@ function renderNewScript(head, body) {
   const v2 = ONBOARD_V2_LIVE;     // onboarding v2 Home (plan lynxr-onboarding-v2.md): goal chip, a sub line, a labelled composer, a callout and a quota line
   body.innerHTML = `
     <div class="newscript home${v2 ? " onb2" : ""}">
+      <div class="home-content" role="region" aria-label="Script conversation" tabindex="0">
       ${v2 ? `<div id="home-goal"></div>` : ""}
       <div id="home-writing"></div>
       <div id="home-verify"></div>
@@ -1953,9 +1935,9 @@ function renderNewScript(head, body) {
         <h1 class="newscript-h" id="home-h"></h1>
         ${v2 ? `<p class="onb-home-sub">Paste a video you'd love to remake.</p>` : ""}
       </div>
-      ${/* THE PASTE BOX LIVES AT THE BOTTOM, like a chat composer (owner, 2026-10-03). The dock is position: sticky (not fixed), so it
-            rides the bottom of the screen when the page is short and simply follows the content when it is taller. The brands (or
-            "add a brand") sit directly above the box, attached to it. */""}
+      ${/* Keep the paste box outside the bounded conversation scroller, above the visible viewport's safe area and keyboard.
+            The brands (or "add a brand") stay directly above the box. */""}
+      </div>
       <div class="home-dock">
       ${firstRun ? `<p class="nobrand">
         <button type="button" class="linkish" id="nobrand-add">Add a brand</button>
@@ -2082,6 +2064,7 @@ function trackVisibleHeight() {
   const publish = () => {
     queued = false;
     document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+    document.documentElement.style.setProperty("--vv-top", `${Math.round(vv.offsetTop)}px`);
   };
   const onChange = () => {
     if (queued) return;
@@ -2246,6 +2229,7 @@ function renderSide() {
   document.getElementById("nav-new").classList.toggle("on", VIEW.kind === "new");
   // A brand's page is a place inside the Library, so the Library row stays lit while one is open.
   document.getElementById("nav-library").classList.toggle("on", VIEW.kind === "library" || (VIEW.kind === "brand" && !activeCampKey()));
+  document.getElementById("nav-discover")?.classList.toggle("on",VIEW.kind === "discover");
   paintSideCampaigns();
   const navPosts = document.getElementById("nav-posts");
   if (navPosts) {
@@ -2444,6 +2428,7 @@ function renderPane() {
 function renderPaneInner() {
   const head = document.getElementById("pane-head");
   const body = document.getElementById("pane-body");
+  if (VIEW.kind === "discover") return renderDiscover(head, body);
   if (VIEW.kind === "new") return renderNewScript(head, body);
   if (VIEW.kind === "plan") return renderPlan(head, body);
   if (VIEW.kind === "invite") return renderInvite(head, body);
@@ -3419,10 +3404,11 @@ function renderLibrary(head, body) {
 /** A brand with no scripts yet is still a place the creator has to be able to open (the rail no longer lists brands), so
     Library shows it as a group of its own with nothing in it. */
 function bareBrandGroupHtml(b) {
+  const templates=ME.adaptations.filter(a=>a.brandId===b.id&&a.noteKind==="campaign_template").length;
   return `<details class="lib-group lib-group-bare" data-gid="${escapeHtml(b.id)}">
     <summary class="lib-group-head">
       <button type="button" class="lib-group-name linkish" data-bid="${escapeHtml(b.id)}">${escapeHtml(b.name || "Untitled company")}</button>
-      <span class="lib-group-meta">no scripts yet</span>
+      <span class="lib-group-meta">${templates?`${templates} authored template${templates===1?"":"s"}`:"no scripts yet"}</span>
     </summary>
   </details>`;
 }
@@ -3460,6 +3446,7 @@ function paintLibraryList() {
      which cannot answer "the one I wrote for Cloey" or "the one that opens with
      stop scrolling" — the two things a creator actually remembers. See libHay. */
   const q = LIB_Q.trim();
+  const templates=libMode()!=="original" ? ME.adaptations.filter(a=>a.noteKind==="campaign_template"&&(!q||findMatch([a.title,a.brandName,a.adaptation?.hook,...(a.adaptation?.beats||[]).map(b=>b.say)].filter(Boolean).join(" "),q))) : [];
   const shown = findSort(
     q ? libAll.filter((it) => findMatch(libHay(it), q)) : libAll,
     LIB_SORT, (it) => sourceLabel(it), (it) => libScripts(it).length);
@@ -3492,7 +3479,7 @@ function paintLibraryList() {
         : "";
   }
 
-  if (!shown.length) {
+  if (!shown.length&&!templates.length) {
     host.innerHTML = findEmptyHtml(q, "lib");
     const clear = document.getElementById("lib-clear");
     if (clear) clear.addEventListener("click", () => {
@@ -3578,6 +3565,7 @@ function paintLibraryList() {
   } else {
     host.innerHTML = `<div class="bp-list script-grid">${shown.map((it) => libraryItemHtml(it)).join("")}</div>`;
   }
+  if(libMode()==="all"&&templates.length)host.insertAdjacentHTML("beforeend",`<section class="section"><h2>Authored campaign templates</h2><p>Brief-based scripts · not source videos or AI output.</p><div class="ad-grid">${templates.map(a=>adaptationHtml(a,brandById(a.brandId)?.name)).join("")}</div></section>`);
   stopSummaryLinks(host);
   // The Library now renders real script cards inside its entries, so they need
   // the same Copy / Rewrite / Delete wiring the brand pages give them. Without
@@ -3846,7 +3834,7 @@ function libraryItemHtml(item, scopeBrandId) {
             a, a.brandId ? (brandById(a.brandId) || {}).name : null,
             { nested: true, bare: made.length === 1, asOriginal }
           )).join("")}${orig ? `<details class="bp-item lib-orig" data-oid="${escapeHtml(item.id)}">
-            <summary aria-label="Original script — the words and shots from the video itself">
+            <summary class="original-script-action" aria-label="Original script — the words and shots from the video itself">
               <span class="bp-caret" aria-hidden="true">▸</span>
               <span class="bp-name">Original script</span>
             </summary>
@@ -3907,7 +3895,7 @@ function libraryItemHtml(item, scopeBrandId) {
    The kill switch stays: flip this to false and the Upgrade button becomes a
    sentence again, with no other edit here. That is the fastest way to stop
    taking money if something is wrong. */
-const BILLING_LIVE = true;
+const BILLING_LIVE = LynxrProduct.flags.BILLING_LIVE;
 
 /* SELF-SERVE BILLING — THE STRIPE CUSTOMER PORTAL, AND ITS OWN SWITCH.
    The Manage billing button on the Plan view posts { action: "portal" } to
@@ -3927,19 +3915,19 @@ const BILLING_LIVE = true;
    lynxr.io renders, which is how production is checked locally.
 
    BILLING_LIVE = false still hides it: that switch stops everything. */
-const PORTAL_LIVE = true;
+const PORTAL_LIVE = LynxrProduct.flags.PORTAL_LIVE;
 const portalOn = () => BILLING_LIVE && (PORTAL_LIVE || location.origin === "http://localhost:8811");
 
 /* SETUP STEPPER, PROFILES AND THE GOAL (plan lynxr-onboarding-and-post-tracking.md, 2026-10), reshaped for UGC creators on
    2026-10-03 (plan lynxr-ugc-pivot.md): lynxr is the ugc creator tool, so the priority, the goal and the numbers that
    follow are about brand deals, rates and the videos on the creator's linked accounts. */
-const ONBOARD_LIVE = true;                    // kill switch: the setup stepper (both hosts), the Settings marker, the profile UI
+const ONBOARD_LIVE = LynxrProduct.flags.ONBOARD_LIVE;                    // kill switch: the setup stepper (both hosts), the Settings marker, the profile UI
 const PROFILES_MAX = 4;                       // mirrors supabase/profiles.sql
-const TRACKING_LIVE = true;                   // kill switch: the Posts view and its link in the rail (the data comes from the pipeline)
-const SHOWCASE_APP_LIVE = true;               // kill switch: the Settings "Showcase" card and the "made with" control on Posts (plan lynxr-showcase.md)
-const INSIGHTS_APP_LIVE = true;               // kill switch: the Settings "Connected accounts" card (plan lynxr-social-insights.md). Which platforms are OFFERED comes from my_insights(), never from here.
-const COACH_APP_LIVE = false;                 // kill switch: the coach card and each video's read, its numbers and its moments on Posts (plan lynxr-coach-v1.md). OFF until the owner has read real notes; the dev preview (?obtest=1&metric=coachready) paints it regardless.
-const HOOK_CHECK_APP_LIVE = false;           // kill switch: the "lynxr hook rules" line under a script's hook (plan lynxr-hook-scorer.md). OFF until rework mode has run; ?obtest=1&hookcheck=pass|below paints it regardless.
+const TRACKING_LIVE = LynxrProduct.flags.TRACKING_LIVE;                   // kill switch: the Posts view and its link in the rail (the data comes from the pipeline)
+const SHOWCASE_APP_LIVE = LynxrProduct.flags.SHOWCASE_APP_LIVE;               // kill switch: the Settings "Showcase" card and the "made with" control on Posts (plan lynxr-showcase.md)
+const INSIGHTS_APP_LIVE = LynxrProduct.flags.INSIGHTS_APP_LIVE;               // kill switch: the Settings "Connected accounts" card (plan lynxr-social-insights.md). Which platforms are OFFERED comes from my_insights(), never from here.
+const COACH_APP_LIVE = LynxrProduct.flags.COACH_APP_LIVE;                 // kill switch: the coach card and each video's read, its numbers and its moments on Posts (plan lynxr-coach-v1.md). OFF until the owner has read real notes; the dev preview (?obtest=1&metric=coachready) paints it regardless.
+const HOOK_CHECK_APP_LIVE = LynxrProduct.flags.HOOK_CHECK_APP_LIVE;           // kill switch: the "lynxr hook rules" line under a script's hook (plan lynxr-hook-scorer.md). OFF until rework mode has run; ?obtest=1&hookcheck=pass|below paints it regardless.
 const GOAL_WEEK_DAY = 7, GOAL_LAST_N = 5;     // perform goal: the average views at day 7 over the latest 5 tracked videos
 /* What a creator can name as their main priority, and the goal chips that go with it. The stored target is the number:
    "10+" brand deals stores 10 and "$1k+" stores 1000 (goalChipLabel / goalLabel say it back). Progress per priority:
@@ -3969,7 +3957,7 @@ const SETUP_ALL = ["priority", "goal", "tiktok", "tiktok_code", "instagram", "in
    kept on purpose, not dead: they are what the switch restores. Every new class is `onb-*` and every new rule is at the end
    of app.css. These constants stay ABOVE the `if (OBTEST) {` block: it runs at load, and a let/const declared below it
    would still be in its temporal dead zone. */
-const ONBOARD_V2_LIVE = true;              // kill switch: v2 stepper (3 fixed steps + first paste), first-script screen, link-after-win, v2 Home. false = today's stepper, Home and tour.
+const ONBOARD_V2_LIVE = LynxrProduct.flags.ONBOARD_V2_LIVE;              // kill switch: v2 stepper (3 fixed steps + first paste), first-script screen, link-after-win, v2 Home. false = today's stepper, Home and tour.
 const ONB_STEPS = ["priority", "goal", "paste"];   // the 3 counted screens; the count never changes
 /* Step 3's "No link handy? Try one" chips. THE OWNER SUPPLIES THESE (real public TikTok/Instagram videos).
    Shape: { label: "Product demo", url: "https://www.tiktok.com/@…/video/…" }. Empty = the chips are not drawn.
@@ -4341,7 +4329,7 @@ function myRolesOnce() {
    unverified profile, 1 verified. So the wall has a real audience. Of 6 profiles then on file, 2 were verified: verification
    fails for real (Instagram caps at 10 checks, private and unavailable profiles never resolve), which is why a username ADDED
    releases the wall and a username VERIFIED never does. */
-const LINKWALL_LIVE = true;        // kill switch for the whole wall, and for the "put the code in your bio" card on Home
+const LINKWALL_LIVE = LynxrProduct.flags.LINKWALL_LIVE;        // kill switch for the whole wall, and for the "put the code in your bio" card on Home
 function linkWallDue() {
   if (!LINKWALL_LIVE || !ONBOARD_LIVE) return false;
   if (MY_ROLES?.cm || MY_ROLES?.manager) return false;   // a CM or manager on the roster (to see briefs as creators do) is not a posting creator
@@ -5277,11 +5265,10 @@ function renderYou(head, body) {
       // shape as signupError() / accountLoadError(): read the code off the
       // thrown error's message, which is where sbFetch puts it.
       const why = String(ex?.message || "");
-      // active_subscription: delete_own_account() refuses while a paid plan is
-      // still set to renew, because the cascade would drop our record of the
-      // subscription while Stripe kept charging. Cancelling first unblocks it.
+      // active_subscription: deletion waits until Stripe confirms the plan
+      // cannot renew or retry payment. Complimentary plans never block deletion.
       flashMsg("del-msg", /active_subscription/.test(why)
-        ? "Your paid plan is still set to renew. Cancel it from Plan first — once it's set to end, you can delete your account here."
+        ? "Manage billing to resolve any payment issue or cancel the plan; try again when Stripe shows no payment or renewal is pending."
         : /PGRST202/i.test(why)
         ? "Account deletion isn't switched on yet — email us and we'll do it by hand."
         : "That didn't go through. Try again, or email us.", "bad");
@@ -5547,15 +5534,20 @@ function renderFeedback(head, body) {
         <label class="ce-field"><span class="lbl">What kind of thing is it?</span>
           <select id="fb-kind">
             <option value="broken">Something is broken</option>
+            <option value="rating">Generation rating</option>
+            <option value="correction">User correction</option>
             <option value="idea">Something could be better</option>
           </select></label>
         <label class="ce-field"><span class="lbl">Reply to you at</span>
-          <input type="email" id="fb-email" value="${escapeHtml(ME.contactEmail || SB_EMAIL || "")}"
+          <input type="email" id="fb-email" value="${escapeHtml("")}"
             autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="optional"></label>
         <label class="ce-field ce-wide"><span class="lbl">What happened, or what would you want instead?</span>
-          <textarea id="fb-msg" rows="5"
+          <textarea id="fb-msg" rows="5" maxlength="2000"
             placeholder="e.g. the script for my Reel came back with the wrong hook, or: I want to reorder the beats"></textarea></label>
       </div>
+      <label>Generation rating (1–5, ratings only) <input id="fb-rating" type="number" min="1" max="5" value="3"></label>
+      <p>Your message and optional reply address are sent to Lynxr support, linked to your signed-in account. Do not include passwords, private media or confidential client information. Feedback is not automatically used for training.</p>
+      <label><input type="checkbox" id="fb-consent"> I agree to send this feedback to Lynxr support.</label>
       <button type="button" class="btn" id="fb-send">Send it</button>
       <p class="bp-msg" id="fb-out" role="status" aria-live="polite"></p>
     </div>`;
@@ -5585,7 +5577,7 @@ function acknowledgeFeedback(row) {
         ${row.email ? `<p class="fb-thanks-sub">If we need more detail we'll reply to
           <strong>${escapeHtml(row.email)}</strong>.</p>`
         : `<p class="fb-thanks-sub">You didn't leave an email, so we can't follow up on this one —
-          add one under You &amp; settings if you'd like us to.</p>`}
+          include a reply address with your next report if you would like a response.</p>`}
         <div class="bp-actions">
           <button type="button" class="btn" id="fb-again">Send something else</button>
         </div>
@@ -5594,59 +5586,36 @@ function acknowledgeFeedback(row) {
   document.getElementById("fb-again").addEventListener("click", () => renderPane());
 }
 
-/* Feedback is written TWICE, on purpose.
-
-   Supabase is the record: RLS-protected, always reachable, and the thing to
-   trust if the two ever disagree. The Google Sheet is a convenience mirror so
-   feedback lands somewhere you already read.
-
-   The mirror goes through a Google Apps Script web app rather than the Sheets
-   API, because this site is static and public — any Google credential shipped
-   to the browser would be readable by everyone. An Apps Script deployed as
-   "anyone can access" needs no credential at all; it just accepts a POST.
-
-   That endpoint is public, so treat the Sheet as append-only and slightly
-   spammable, and Supabase as the source of truth. Sending is fire-and-forget
-   (`no-cors`): Apps Script answers with a redirect the browser will not let us
-   read, so we cannot confirm it landed — which is exactly why the Supabase
-   write is the one whose result the creator is shown. */
-const FEEDBACK_SHEET_URL =
-  "https://script.google.com/macros/s/AKfycby65vSjjDqXCzLv_1wG49_01maywtyPHDgW1x1srdQSI36Ogg1CxHQYaEYLcRG28RrsCw/exec";
-
-function mirrorToSheet(row) {
-  if (!FEEDBACK_SHEET_URL) return;
-  try {
-    // text/plain dodges the CORS preflight Apps Script will not answer.
-    fetch(FEEDBACK_SHEET_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(row),
-    }).catch(() => {});
-  } catch { /* the Supabase row already landed; the mirror is a bonus */ }
-}
-
+// Feedback stays in the owner-protected backend; no third-party mirror.
 async function sendFeedback() {
   const btn = document.getElementById("fb-send");
   const msg = document.getElementById("fb-msg");
+  if (!btn || btn.disabled || !msg) return;
+  const ownerId = SB_UID;
   const text = (msg.value || "").trim();
   if (!text) { flashMsg("fb-out", "Write a line or two first.", "bad"); msg.focus(); return; }
 
+  if (!document.getElementById("fb-consent")?.checked) { flashMsg("fb-out", "Confirm sending this feedback first.", "bad"); return; }
+  if (document.getElementById("fb-kind").value === "rating" && ![1,2,3,4,5].includes(Number(document.getElementById("fb-rating").value))) { flashMsg("fb-out", "Choose a rating from 1 to 5.", "bad"); return; }
   const row = {
-    creator_id: SB_UID,
-    email: (document.getElementById("fb-email")?.value || "").trim() || SB_EMAIL || "",
-    kind: document.getElementById("fb-kind").value,
-    message: text.slice(0, 4000),
-    page: location.pathname,
+    id: btn.dataset.reportId || (btn.dataset.reportId = crypto.randomUUID()),
+    creator_id: ownerId,
+    email: (document.getElementById("fb-email")?.value || "").trim() || "",
+    kind: document.getElementById("fb-kind").value === "broken" ? "broken" : "idea",
+    message: JSON.stringify(LynxrProduct.feedbackEnvelope({consent:true,category:({broken:"bug",idea:"request",rating:"rating",correction:"correction"})[document.getElementById("fb-kind").value],message:text.slice(0,2000),rating:Number(document.getElementById("fb-rating").value)})),
+    page: "",
   };
 
   btn.disabled = true;
   try {
-    await sbFetch("/rest/v1/lynxr_feedback", { method: "POST", body: JSON.stringify(row) });
-    mirrorToSheet({ ...row, name: ME.name || "", created_at: new Date().toISOString() });
+    assertCreatorOwner(ownerId);
+    await sbFetch("/rest/v1/lynxr_feedback", { ownerId, method: "POST", body: JSON.stringify(row) });
+    assertCreatorOwner(ownerId);
+    if (document.getElementById("fb-send") !== btn) return;
     msg.value = "";
     acknowledgeFeedback(row);
   } catch (ex) {
+    if (SB_UID !== ownerId || document.getElementById("fb-send") !== btn) return;
     flashMsg("fb-out", /PGRST205|schema cache/i.test(ex.message || "")
       ? "Couldn't send — the feedback table isn't set up yet (run supabase/schema.sql)."
       : "Couldn't send that — check your connection and try again.", "bad");
@@ -7269,6 +7238,7 @@ function viewsFactHtml({ item, rec } = {}) {
  *  punctuation the eye does not need is punctuation a screen reader has to
  *  skip. */
 function metaFactsHtml({ item, rec } = {}) {
+  if(rec?.noteKind === "campaign_template")return "";
   const views = viewsFactHtml({ item, rec });
   const len = lengthLabel(videoSeconds({ item, rec }));
   if (!views && !len) return "";
@@ -10292,6 +10262,11 @@ function renderPosts(head, body) {
   });
 
   body.innerHTML = `
+    <section class="section me-card" aria-label="Publishing availability"><h2>Create and share</h2>
+      <p>Creating scripts and recording never require a social handle or bio code. Profile tracking below is optional and does not authorize publishing.</p>
+      <p>Export your video in Lynxr for iPhone, then use the iOS share sheet or save it to Photos and finish in TikTok or Instagram. Sharing is not proof of publication.</p>
+      ${Object.values(LynxrProduct.socialCapabilities).map(item=>`<p>${escapeHtml(item.reason)}</p><button type="button" class="ghost social-unavailable" disabled>${escapeHtml(item.label)} · unavailable</button>`).join('')}
+    </section>
     <div class="section me-card" id="posts-goal"></div>
     <div class="section me-card" id="posts-coach" hidden></div>
     <div class="section me-card" id="posts-list"></div>`;
@@ -10403,7 +10378,7 @@ function paintHomeVerify() {
    THE STOPS follow the rail as it is (2026-10-03, the three-row rail): New script, Library, Posts, Lynx Media Group, then the
    account row. Tracking is for every tier, so every account gets the Posts stop (it follows showPostsNav / hasTracking, so a
    kill switch removes it). The account menu is never opened by the tour. */
-const TOUR_LIVE = true;
+const TOUR_LIVE = LynxrProduct.flags.TOUR_LIVE;
 const TOUR_SEEN_KEY = "lynxr_tour_seen";        // sessionStorage: the tour already started in this tab (a fallback if the save is slow)
 let TOUR_TAB_SEEN = false;
 const tourSeenInTab = () => { try { if (sessionStorage.getItem(TOUR_SEEN_KEY) === "1") return true; } catch {} return TOUR_TAB_SEEN; };
@@ -10694,6 +10669,7 @@ function wireComposer() {
     // only when it has not; see its definition for why this stays a courtesy.
     const room = scriptRoom();
     if (room <= 0) {
+      fieldError(input, "composer-note", quotaWallText());
       say(quotaWallText(), "bad");
       return;
     }
@@ -10706,8 +10682,9 @@ function wireComposer() {
     // it for a company, which is a far easier thing to say yes to once you have
     // seen the machine work.
     if (!ME.brands.length) {
+      if (!await reviewGenerationConsent(url,[])) return;
       const { item } = ensureLibraryItem(url);
-      const res = queueAdaptation(item, null);
+      const res = queueAdaptation(item, null, true);
       if (!res.ok) { say(res.reason, "bad"); return; }
       input.value = "";
       showPlat();
@@ -10754,10 +10731,11 @@ function wireComposer() {
         say(quotaWallText(), "bad");
         return;
       }
+      if (!await reviewGenerationConsent(url,[])) return;
       const { item: solo } = ensureLibraryItem(url);
-      const res = queueAdaptation(solo, null);
+      const res = queueAdaptation(solo, null, true);
       if (!res.ok) {
-        say("You've already got the original script from that video.", "bad");
+        say(res.reason, "bad");
         return;
       }
       input.value = "";
@@ -10782,11 +10760,12 @@ function wireComposer() {
       return;
     }
 
+    if (!await reviewGenerationConsent(url,targets.map(b=>b.name))) return;
     // One library entry however many companies it is written for.
     const { item } = ensureLibraryItem(url);
     const queued = [], skipped = [], queuedIds = [];
     for (const target of targets) {
-      const res = queueAdaptation(item, target);
+      const res = queueAdaptation(item, target, true);
       (res.ok ? queued : skipped).push(target.name || "that brand");
       if (res.ok) queuedIds.push(res.id);
     }
@@ -11941,11 +11920,12 @@ async function alsoWriteFor(item, brandIds, afterRender) {
       + `Untick ${brandIds.length - room} to send it.`, "bad");
     return { queued: [], skipped: [] };
   }
+  if (!await reviewGenerationConsent(item.url,brandIds.map(id=>brandById(id)?.name).filter(Boolean))) return {queued:[],skipped:[]};
   const queued = [], skipped = [];
   for (const id of brandIds) {
     const co = brandById(id);
     if (!co) continue;
-    (queueAdaptation(item, co).ok ? queued : skipped).push(co.name || "that company");
+    (queueAdaptation(item, co, true).ok ? queued : skipped).push(co.name || "that company");
   }
   if (!queued.length) return { queued, skipped };
   await save({ now: true });
@@ -11959,41 +11939,40 @@ async function alsoWriteFor(item, brandIds, afterRender) {
 /** `co` may be null: a creator with no company yet still gets the video read
     and its own script handed back. The worker treats a missing brandId as a
     finished job rather than an error, and stops before the rewrite. */
-function queueAdaptation(item, co) {
-  /* ONE SCRIPT PER VIDEO PER BRAND. No exceptions and no `force` escape hatch:
-     the parameter existed for "run it again", which is gone, and leaving it in
-     meant a single caller could quietly reintroduce duplicates — which is
-     exactly how the same video ended up with two scripts for one brand.
-
-     A video with no brand (co === null) is treated the same way, keyed on
-     brandId null, so the original script cannot be produced twice either.
-     `status !== "error"` is what lets a failed read be retried: a script that
-     never arrived is not a duplicate of anything. */
-  const dupe = ME.adaptations.find((a) => (a.brandId || null) === (co ? co.id : null)
-    && a.status !== "error"
-    && a.sourceUrl && canonUrl(a.sourceUrl) === item.canon);
-  if (dupe) {
-    return { ok: false, id: dupe.id,
-             reason: isWriting(dupe)
-               ? "That one's already being written — it'll appear here."
-               : co ? `You've already got a ${co.name || "brand"} script from that video.`
-                    : "You've already got that video's script." };
-  }
-  const id = newId();
-  ME.adaptations.unshift({
-    id, libraryId: item.id, sourceUrl: item.url,
-    brandId: co ? co.id : null,
-    brandName: co ? (co.name || "Untitled brand") : "",
-    // ONLY a real caption is stored. sourceLabel() used to be written here,
-    // which froze "Instagram reel" onto the record when the caption had not
-    // loaded yet — and a stored label reads as a real title to every test in
-    // this file. The label is derived at paint time now (videoTitle), so an
-    // empty string here is correct and heals on its own.
-    title: realTitle(item.title),
-    status: "queued", addedAt: new Date().toISOString(),
-    code: trackCode(co ? co.name : "LYNX"),   // spec §6.2 / R3 — issued at brief time
-  });
-  return { ok: true, id };
+let GENERATION_REVIEW = false;
+async function reviewGenerationConsent(url, brandNames) {
+  if (GENERATION_REVIEW) return false;
+  GENERATION_REVIEW = true;
+  const ownerId = SB_UID;
+  const focus = document.activeElement;
+  const dialog = document.createElement("dialog");
+  dialog.className = "generation-consent";
+  dialog.setAttribute("aria-labelledby","generation-consent-title");
+  dialog.innerHTML = `<form method="dialog"><h2 id="generation-consent-title">Review generation</h2>
+    <p data-source></p><p data-brands></p><label><input type="checkbox" required> <span data-consent></span></label>
+    <p>Queueing saves your request. The worker checks allowance and source availability before processing.</p>
+    <div class="generation-consent-actions"><button class="ghost" type="button" data-cancel>Cancel</button><button class="btn" value="generate" disabled>Queue script</button></div></form>`;
+  dialog.querySelector("[data-source]").textContent = url;
+  dialog.querySelector("[data-brands]").textContent = brandNames.length ? "For: " + brandNames.join(", ") : "Original script • no brand";
+  dialog.querySelector("[data-consent]").textContent = LynxrProduct.generationConsentText;
+  dialog.querySelector("input").addEventListener("change",event=>{dialog.querySelector("button[value=generate]").disabled=!event.target.checked;});
+  dialog.querySelector("[data-cancel]").addEventListener("click",()=>dialog.close("cancel"));
+  document.body.append(dialog);
+  try {
+    return await new Promise(resolve=>{
+      dialog.addEventListener("close",()=>resolve(dialog.returnValue==="generate" && ownerId===SB_UID && loadSession()?.user?.id===ownerId),{once:true});
+      dialog.showModal();
+      dialog.querySelector("[data-cancel]").focus();
+    });
+  } finally {dialog.remove();GENERATION_REVIEW=false;if(focus?.isConnected)focus.focus();}
+}
+function queueAdaptation(item, co, consent) {
+  try {
+    const queued = LynxrProduct.queueCreatorGeneration(ME,{id:newId(),url:item.url,brandId:co ? co.id : null,libraryId:item.id,title:realTitle(item.title),consent},new Date().toISOString());
+    if (!queued.created) return {ok:false,id:queued.id,reason:"That source already has a script or is being processed for this brand."};
+    ME = queued.data;
+    return {ok:true,id:queued.id};
+  } catch(error) {return {ok:false,id:null,reason:error.message || "Couldn’t queue this source. Your input is retained."};}
 }
 
 /** "Add to my library" — copies one format off a Lynx brief into the
@@ -12043,7 +12022,9 @@ function addAgencyFormat(doc, f, briefId) {
         return bt;
       }) },
     ...(lynxClipOf(f) ? { source: { clip: lynxClipOf(f), cover: lynxCoverOf(f) } } : {}),
-    fromAgency: { briefId, formatId: f.id, client: doc.client?.name || "", at: new Date().toISOString() },
+    fromAgency: {
+      briefId, campaignId: doc.campaign_id, formatId: f.id, client: doc.client?.name || "", at: new Date().toISOString(),
+    },
   });
 
   save({ now: true });
@@ -12944,6 +12925,7 @@ function wireRefMini(host) {
 }
 
 function referenceHtml(a, key = a.id) {
+  if(a.noteKind === "campaign_template")return "";
   const clip = (a.source || {}).clip;
   const href = safeUrl(a.sourceUrl || "");
   /* THE PANEL IS THE PLAYER NOW. The shot-list/transcript sections it used to
@@ -13064,7 +13046,7 @@ function originalText(a) {
    Kept rather than deleted deliberately — this is a fair amount of measured
    behaviour (the reading band's position, the pacing derived from `t`, the
    preview/recording mirror split) that would be expensive to rediscover. */
-const TP_ENABLED = false;
+const TP_ENABLED = LynxrProduct.flags.TP_ENABLED;
 
 const TP = { raf: 0, y: 0, playing: false, pxPerSec: 0, last: 0, lock: null };
 const TP_PREFS = "lynxr.prompter";
@@ -13502,6 +13484,13 @@ function hookCheckHtml(a) {
  *                are labelled by what actually differs between them — the brand
  *                each was written for — and drop the thumbnail.
  */
+function nativeRecordingHandoffHtml(a, asOriginal = false) {
+  if (!LynxrProduct.canRecordScript(asOriginal ? LynxrProduct.originalScript(a) : a)) return "";
+  const href = LynxrProduct.recordingLink(a.id, asOriginal);
+  if (!href) return "";
+  return `<a class="btn record-native" href="${escapeHtml(href)}" aria-label="Open Lynxr on iPhone to record this script">Record on iPhone</a><span class="record-handoff-note">Opens the native camera workflow. Keep this script in the same account; you can also copy it below.</span>`;
+}
+
 function adaptationHtml(a, liveName, opts = {}) {
   /* `asOriginal` renders the VIDEO'S OWN script off a record that also holds a
      brand rewrite. Both live on the same record (see hasSourceScript), so the
@@ -13549,12 +13538,13 @@ function adaptationHtml(a, liveName, opts = {}) {
         ? statusChip("bad", "couldn't write", "no script")
         : statusChip("bad", "couldn't fetch", "no video"))
     : a.status !== "done" ? statusChip("bp-wait", "writing your script", "writing", true)
+    : a.noteKind === "campaign_template" ? statusChip("", "authored template", "template")
     : asOriginal ? statusChip("good", "original script", "original")
     : lowFit ? statusChip("", "poor fit", "")
     : ad ? statusChip("good", "script ready", "ready")
     : !a.brandId ? statusChip("good", "original script", "original")
     : statusChip("bad", "no script", "");
-  const href = safeUrl(a.sourceUrl || "");
+  const href = a.noteKind === "campaign_template" ? "" : safeUrl(a.sourceUrl || "");
   const id = escapeHtml(a.id);
   // brandName was snapshotted when this was queued, so it goes stale the moment
   // the brand is renamed. Prefer what the brand is called now.
@@ -13684,6 +13674,7 @@ function adaptationHtml(a, liveName, opts = {}) {
               the thing you do WITH it. Named for what it shows — a silent
               script has no words to read aloud, so its SHOW lines are cue
               cards, the same rename the hook and CTA already take. */""}
+        ${nativeRecordingHandoffHtml(a)}
         ${!TP_ENABLED ? "" : `<button type="button" class="btn ad-prompt" data-adid="${id}"
           >${silent ? "Cue cards" : "Teleprompter"}</button>`}
         ${`${/* NO SAVE, NO CANCEL, NO PENCIL. Every line is edited where it is
@@ -13815,6 +13806,7 @@ function adaptationHtml(a, liveName, opts = {}) {
         <ol class="bp-beats bp-orig">${shotRows}</ol>` : ""}`;
     const foot = `
       <div class="bp-actions">
+        ${nativeRecordingHandoffHtml(a, true)}
         ${/* "Write this for a brand" turns an original INTO a brand script, so
               it makes no sense on a record that already is one — this card is
               only borrowing that record's source to show the video's own words.
@@ -13889,7 +13881,8 @@ function adaptationHtml(a, liveName, opts = {}) {
   if (flash && a.status === "done" && !body.includes("bp-fail")) {
     body = `<div class="loader bp-ready" role="status">${loaderMark("done")}<div class="loader-text"><div class="loader-stage">${ad && !asOriginal ? "script ready" : "original script"}</div></div></div>` + body;
   }
-  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(a.status)}${flash ? " bp-flash" : ""}`;
+  const effectiveStatus = body.includes("bp-fail") ? "failed" : a.status;
+  const statusClass = `bp-${isWriting(a) ? "queued" : escapeHtml(effectiveStatus)}${flash ? " bp-flash" : ""}`;
   /* A written script carries its own copy / edit / delete icons on the actions
      row inside `body`, so it gets nothing here — rendering this as well put a
      second pencil and a second trash on every card.
@@ -13905,6 +13898,11 @@ function adaptationHtml(a, liveName, opts = {}) {
             ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
         </button>
       </div>`;
+
+  if(a.noteKind === "campaign_template"){
+    const context=LynxrCampaign.templateContext(a);
+    body=`<section class="campaign-card"><h3>Campaign brief snapshot</h3><p>${escapeHtml(context.notice)}</p>${context.rows.map(field=>`<p>${escapeHtml(field.label)}: ${escapeHtml(field.value)}</p>`).join("")}</section>`+body;
+  }
 
   /* BARE: no summary row at all, just the script.
      Used for the ONLY script on a Library entry. Opening the entry is already
@@ -13936,7 +13934,7 @@ function adaptationHtml(a, liveName, opts = {}) {
     <summary>
       <span class="bp-caret" aria-hidden="true">▸</span>
       ${nested ? "" : thumbHtml((a.source || {}).cover, entryLabel(a), a.sourceUrl,
-        { tile: true, kind: platformLabel(a.sourceUrl || ""), dur: lengthLabel(videoSeconds({ rec: a })) })}
+        { tile: true, kind: a.noteKind === "campaign_template" ? "Template" : platformLabel(a.sourceUrl || ""), dur: lengthLabel(videoSeconds({ rec: a })) })}
       ${/* Same resolver the Trash view uses: prefers the live library entry's
             caption, falls back to the platform wording, never a permalink. */""}
       ${/* Under `asOriginal` the record's brand is irrelevant — the card is
@@ -14613,14 +14611,14 @@ function wireAdaptationCards(host) {
       if (d.querySelector(`[data-adid="${CSS.escape(adid)}"]`)) d.open = true;
     });
   };
-  const norm = (v) => (v || "").replace(/\s+/g, " ").trim();
+  const norm = LynxrProduct.normalizeEditText;
 
   /* THE SCRIPT AS IT WAS WRITTEN, kept the first time a line changes and never again. Nothing upstream stores one — the
      worker writes `adaptation` and an edit overwrites it in place — so without this snapshot "revert to the original"
      has nothing to revert to. Taken at the LAST moment before the first mutation, so it is the delivered script, not a
      half-edited one. Its presence is also what decides whether the revert button is offered at all. */
   const keepPristine = (a) => {
-    if (!a.adaptationOrig) a.adaptationOrig = JSON.parse(JSON.stringify(a.adaptation));
+    LynxrProduct.keepPristine(a);
   };
   /** The stored value a line shows. Looked up fresh every time: a pull may have replaced ME since the card was drawn. */
   const storedOf = (a, el) => el.dataset.edit === "beat"
@@ -15162,10 +15160,10 @@ let SENT_TO = "", SENT_T = null, SENT_LEFT = 0;
    test the old wait list used (home.js), for the reason recorded there — a
    strict pattern refuses real addresses. Named differently because home.js and
    this file share a page. */
-const emailShapeOk = (s) => /^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(s);
+const emailShapeOk = LynxrAuth.emailValid;
 const GATE_FIELD_OK = {
   email: (el) => emailShapeOk(el.value.trim()),
-  pw:    (el) => (GATE_MODE === "in" ? el.value.length > 0 : el.value.length >= 8),
+  pw:    (el) => (GATE_MODE === "in" ? el.value.length > 0 : el.value.length >= LynxrAuth.passwordMinLength),
   pw2:   (el) => el.value === document.getElementById("pw").value,
 };
 let GATE_ERR_TEXT = "";
@@ -15217,9 +15215,10 @@ function clearGateErrors() {
    and a fresh allowance. Two such accounts existed when this flipped: an empty
    one from 2026-08-28 that never signed in, and gawin@lynxr.io, invited and
    not yet accepted. Confirm or delete them before this reaches production. */
-const OAUTH_ON = { google: true, apple: false };
+const OAUTH_ON = LynxrAuth.providers;
 const OAUTH_FLAG = "lynxr_oauth";
 let OAUTH_RETURN = null;
+let OAUTH_LEAVING = false;
 let LINK_USER = null;   // /auth/v1/user from the landing link, read by resume() for the consent record
 
 /* WHAT WE LEFT ON THE DOORSTEP. sessionStorage, not localStorage: it belongs to
@@ -15245,6 +15244,7 @@ function takeOauthFlag() {
    (https://lynxr.io/** and http://localhost:8811/**) or GoTrue silently sends
    the creator to the Site URL instead — signed in, on the wrong page. */
 function oauthStart(provider) {
+  OAUTH_LEAVING = true;
   lynxLinkStash();
   try {
     sessionStorage.setItem(OAUTH_FLAG, JSON.stringify({
@@ -15292,6 +15292,18 @@ for (const p of ["google", "apple"]) {
     oauthStart(p);
   });
 }
+
+// Browser Back can restore a frozen page with its sign-in controls disabled.
+addEventListener("pageshow", (event) => {
+  if (!event.persisted || !OAUTH_LEAVING) return;
+  OAUTH_LEAVING = false;
+  try { sessionStorage.removeItem(OAUTH_FLAG); } catch {}
+  for (const id of ["oauth-google", "oauth-apple", "gate-go"]) {
+    const button = document.getElementById(id);
+    if (button) button.disabled = false;
+  }
+  document.getElementById("err").textContent = "";
+});
 
 function setGateMode(mode) {
   GATE_MODE = mode;
@@ -15512,35 +15524,16 @@ document.getElementById("gate-forgot").addEventListener("click", async () => {
     gateFieldError("email", "Check your email address — it should look like name@example.com.");
     return;
   }
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   err.textContent = "Sending…";
   try {
-    // Same per-request redirect as signup: the link must come back to whichever
-    // host served this page, not to the project's single Site URL.
-    const back = encodeURIComponent(withLynxLink(location.origin + CREATOR_PATH));
-    const res = await fetch(`${SB_URL}/auth/v1/recover?redirect_to=${back}`, {
-      method: "POST",
-      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+    err.textContent = await LynxrAuth.requestPasswordReset({
+      origin: SB_URL, key: SB_KEY, email,
+      redirectTo: withLynxLink(location.origin + CREATOR_PATH), request: fetch,
     });
-    if (!res.ok) {
-      // The body, not just the status — a bare "500" cannot tell a broken
-      // mailer from a dropped connection, and those need opposite advice.
-      // See MAILER_FAILURE.
-      // The status stays in front of it: the rate check below keys on "429".
-      const body = await res.json().catch(() => ({}));
-      throw new Error(`${res.status} ${body.msg || body.message || ""}`.trim());
-    }
-    err.textContent = "If that address has an account, a reset link is on its way. "
-      + "Open it on this device and you can set a new password.";
   } catch (ex) {
-    err.textContent = /429|rate|too many|for security purposes/i.test(ex.message)
-      ? "Too many attempts — wait a minute and try again."
-      : MAILER_FAILURE.test(ex.message)
-        ? "We couldn't send the reset email — that's a problem on our end, not your "
-          + "connection. Message Lynx and we'll get you back in."
-        : "Couldn't send the reset link — check your connection and try again.";
-  } finally { btn.disabled = false; }
+    err.textContent = ex.message;
+  } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 });
 
 /* Recovery for an address that never got its link, or whose link expired.
@@ -15666,10 +15659,10 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
      below, because this mode deliberately has no email field — the link
      already said who this is. */
   if (GATE_MODE === "reset") {
-    if (pw.value.length < 8) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
+    if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
-    btn.disabled = true;
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
     err.textContent = "Saving…";
     try {
       // sbFetch carries the recovery session the link established, and refreshes
@@ -15682,7 +15675,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       err.textContent = /same.*password|different from the old/i.test(ex.message || "")
         ? "That's the password you already had — pick a different one."
         : "Couldn't save the new password. Ask for a fresh reset link and try again.";
-      btn.disabled = false;
+      btn.disabled = false; btn.removeAttribute("aria-busy");
     }
     return;
   }
@@ -15701,10 +15694,10 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
     // back as a 500. If the answer never arrived (SEATS_OPEN === null) the
     // signup goes ahead and the trigger decides — the check is a courtesy.
     if (SEATS_OPEN === false) { err.textContent = FULL_MSG; return; }
-    if (pw.value.length < 8) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
+    if (pw.value.length < LynxrAuth.passwordMinLength) { gateFieldError("pw", "Use at least 8 characters for your password."); return; }
     if (!SIGNUP_ONE_PASSWORD && pw.value !== pw2.value) { gateFieldError("pw2", "Those two passwords don't match — retype the second one."); return; }
     clearGateErrors();
-    btn.disabled = true;
+    btn.disabled = true; btn.setAttribute("aria-busy", "true");
     err.textContent = "Creating your account…";
     try {
       const code = (document.getElementById("invite")?.value || INVITE).trim();
@@ -15721,12 +15714,12 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       unlock();
     } catch (ex) {
       err.textContent = signupError(ex.message);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
     return;
   }
 
   clearGateErrors();
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   /* The mark, working — the same signal the brand lookup and the script write
      use. Every failure line below stays on textContent: those render messages
      derived from server responses, and innerHTML would make that an injection. */
@@ -15751,7 +15744,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
       ? "Wrong email or password."
       : "Could not sign in — check your connection.";
     pw.select();
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 });
 
 /** Signed in, but the account wouldn't load. The commonest cause by a mile is
@@ -15781,6 +15774,7 @@ document.getElementById("toggle-pw").addEventListener("click", () => {
 // Always a FRESH composer, exactly like pressing new-chat: re-rendering the
 // view is what clears the field and resets the company picker.
 document.getElementById("nav-new").addEventListener("click", () => go({ kind: "new" }));
+document.getElementById("nav-discover")?.addEventListener("click",()=>go({kind:"discover"}));
 
 // Tapping the dimmed page closes the drawer. The scrim is a ::after
 // pseudo-element on <body> so it can't carry its own handler — clicks on it
@@ -15882,13 +15876,10 @@ document.addEventListener("keydown", (e) => {
     made a decision; telling them something went wrong is a lie and it is the
     message they will read most often. Empty string, quiet card. */
 function oauthReturnError(p) {
-  const code = (p.get("error_code") || p.get("error") || "").toLowerCase();
-  const desc = decodeURIComponent(p.get("error_description") || "").replace(/\+/g, " ");
-  const both = code + " " + desc;
-  if (/access_denied|user_cancell?ed|consent_required|login_required/i.test(both)) return "";
-  if (/bad_gateway|502|503|504|timeout|temporarily unavailable|provider is not enabled|validation_failed/i.test(both))
-    return "That sign-in service didn't answer. Try again in a moment, or use your email and password.";
-  return signupError(desc || code);
+  const code = p.get("error_code") || p.get("error") || "";
+  const desc = p.get("error_description") || "";
+  const common = LynxrAuth.oauthError(code, desc);
+  return common.kind === "unknown" ? signupError(desc || code) : common.message;
 }
 
 /** A confirmation (or recovery) link comes back here with the session in the
@@ -16008,4 +15999,3 @@ async function sessionFromLink() {
   }
   unlock();
 })();
-

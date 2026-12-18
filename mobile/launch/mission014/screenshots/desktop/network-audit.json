@@ -1,0 +1,44 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "source": "Repository localhost obtest fixtures; no creator data",
+  "previewControlsRemoved": [
+    "obtest-bar"
+  ],
+  "blockedExternalOrigins": [],
+  "captures": [
+    {
+      "name": "current-default-library",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    },
+    {
+      "name": "current-default-drawer",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    },
+    {
+      "name": "current-default-all-videos",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    },
+    {
+      "name": "current-default-source-error",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    },
+    {
+      "name": "current-default-composer",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    },
+    {
+      "name": "current-default-settings",
+      "bg": "#d9dbe7",
+      "text": "#14122b"
+    }
+  ],
+  "appearance": "Active November defaults. No data-look or theme override; final target confirmed by owner."
+}

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-12",
+  "context": "Actual repository app, isolated Auth/RLS, explicitly authored creator-p0 fixture. External network and workers blocked.",
+  "observations": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "originalAction": {
+        "height": 52,
+        "width": 330,
+        "background": "rgb(255,159,46)",
+        "foreground": "rgb(20,20,20)"
+      },
+      "originalTranscriptOpened": true,
+      "brandHandoff": "lynxr-mobile://record/creator-p0-script-a",
+      "originalHandoff": "lynxr-mobile://record/creator-p0-script-a?version=original"
+    },
+    {
+      "viewport": [
+        390,
+        400
+      ],
+      "conversationClientHeight": 130,
+      "conversationScrollHeight": 266,
+      "conversationScrollTopAfterGesture": 135.5,
+      "composerInputBottomBefore": 344.1015625,
+      "composerInputBottomAfter": 344.1015625,
+      "visibleViewportBottom": 400
+    }
+  ],
+  "limits": "Reduced browser viewport tests bounded scrolling, not a real iOS software keyboard. No provider handoff or camera success inferred. Screenshots displayed during CUA review.",
+  "finalReview": {
+    "date": "2026-12-13",
+    "viewport": [
+      390,
+      844
+    ],
+    "originalActionHeight": 52,
+    "originalActionWidth": 328,
+    "context": "By-brand layout after fresh reload; original transcript and both distinct handoff URLs confirmed again."
+  }
+}

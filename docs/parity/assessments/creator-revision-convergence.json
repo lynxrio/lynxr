@@ -1,0 +1,50 @@
+{
+  "base": "09249f3122b3d73a6e8c6234531e14e178a806bf",
+  "summary": "Converge creator web autosave, native existing commands and Python worker writes on the existing owner timestamp revision contract.",
+  "mobileImpact": "Native keeps its existing session-fenced conditional brand, script and profile writes. Web and worker changes now retain independent native edits and reject incompatible revisions; shared JavaScript and Python follow the same conformance cases. No native media or identity changes.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Passing web/shared and native regressions, common worker conformance, real local REST/native SDK concurrency and owner RLS. All deployed writers must be replaced together after review; generation, physical acceptance and main editorial integration remain separate. No merge or deployment.",
+  "features": [
+    "brands.write",
+    "scripts.edit",
+    "scripts.read",
+    "generation.queue",
+    "studio.sync",
+    "settings.profile"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "9596275a1cfbef49547ca1b084ca56e0c6e0d8f309743bf82006aead73f1fcb5"
+    },
+    "creator.js": {
+      "sha256": "c32d06bf8b987d731f2da222f16c1b0311cb621dfc52829f45b8c648b7fed3b5"
+    },
+    "creatorsonly/index.html": {
+      "sha256": "443038e7a768bf7624790da52c42c93df2ab7d20f8e17fa121840a40902f29ab"
+    },
+    "index.html": {
+      "sha256": "6c1ffd52283b957ac07189746466651d8061c5e7e64094248111cb115b72abe5"
+    },
+    "pipeline/backfill_views_null.py": {
+      "sha256": "a50ffe403295cb265088e58ede05ab7ee612d6ec4a08a2aedcd35eca1972f496"
+    },
+    "pipeline/creator_revision.py": {
+      "sha256": "50e2bb1974dabfd119caaa43f5a5ecfcf8a63ac3b2c0757642d85437ca33708d"
+    },
+    "pipeline/fixer.py": {
+      "sha256": "75fc5d68ddc90b8651206e36227aa983a30c532b361e06a3084af385f8175227"
+    },
+    "pipeline/process_adaptations.py": {
+      "sha256": "d67b26b87d5eff15d625b0b22e275590028ea4390ff335487c69da5b80cf2d62"
+    },
+    "shared/creator-revision-cases.json": {
+      "sha256": "42ae1d3df00acb7034cb888bb1120524ca6ac4cd459247f781abe74cc40fdd4f"
+    },
+    "shared/product.d.ts": {
+      "sha256": "5049b785deb248b89f9ad4ba12b6aaddfe3511c09b0c78447dc6dd535fe49f4c"
+    },
+    "shared/product.js": {
+      "sha256": "8dcb0477ed054e5e88e7646aa302bdb5070c65449784676d69160ccfd82f1bf9"
+    }
+  }
+}

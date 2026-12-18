@@ -1,0 +1,38 @@
+{
+  "base": "411bba1e41cec1a60308e876b3799a0f28750c5e",
+  "summary": "Preserve unsaved native Studio edits in an atomic owner-scoped journal and add manual overlays, quick trim and framing preview.",
+  "mobileImpact": "Native-only recording and editing capability; shared web business rules and cloud documents are unchanged. Existing version-1 projects, immutable snapshots, takes and exports remain readable and retained. No iPhone identity change or installation.",
+  "owner": "Lynxr engineering / Codex review",
+  "releaseGate": "Shared/web regressions, native typecheck and tests, local backend compatibility, native Swift persistence and rendered export tests, Simulator Release draft restart and editing/export acceptance. Physical camera and in-place acceptance remain separate.",
+  "features": [
+    "studio.edit",
+    "studio.capture",
+    "studio.sync"
+  ],
+  "files": {
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "7d261a850ec31875482c851f4f57ddb8456aa255d2269a4da0c345176dae6954"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "902c17d1550943a43625682207630c545e6325c77a7eed5440442de4f0eebfcb"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "88599a264e68e7a6859d6315f6fa3ed2aa143673f435e1881b38f44a71983d51"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "3531bfaaf474de998101cb346191cd90643038324e31d6a2056d30af029a44e5"
+    },
+    "mobile/src/studio/Preview.tsx": {
+      "sha256": "352388900bb2e709ffaa28bd2665564b9c92a12ddc2fb899f08fda3c582bf824"
+    },
+    "mobile/src/studio/model.ts": {
+      "sha256": "7502f4ccf9c21acc96d0552e5dbfdc6cd4d1b14240ab20c39cfc8844f2c8a3d9"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "4f4aac18705fb521ba666274448c07fd0a807b85929cdde3b24c3ac3b16c7959"
+    },
+    "mobile/src/studio/editing.ts": {
+      "sha256": "63b21ae4d09e430af09b4a40bdd021d10df33e47f3e1100e10c05209986d1e68"
+    }
+  }
+}

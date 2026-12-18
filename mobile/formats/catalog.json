@@ -1,0 +1,101 @@
+[
+  {
+    "id": "internal-question-demo",
+    "version": 1,
+    "name": "Question → demonstration → invitation",
+    "provenance": {
+      "evidenceType": "synthetic_design",
+      "reference": "Lynxr Mission 011 internal authored fixture, 2026-12-01",
+      "taxonomy": "manual-format-v1",
+      "taxonomyReference": "PR #16 formats.py at b2c922f",
+      "permission": "internal_prototype_only",
+      "commercialReuseApproved": false
+    },
+    "hook": {
+      "mechanism": "question",
+      "modality": "spoken",
+      "description": "Ask one concrete question without promising an outcome."
+    },
+    "beats": [
+      { "role": "hook", "seconds": 3, "description": "Open the question." },
+      {
+        "role": "demonstration",
+        "seconds": 6,
+        "description": "Show one product use that the creator can actually substantiate."
+      },
+      {
+        "role": "cta",
+        "seconds": 3,
+        "description": "Invite the viewer to inspect the details; no invented discount."
+      }
+    ],
+    "delivery": "spoken",
+    "pacing": null,
+    "visualStructure": "One clear demonstration between two direct-to-camera beats; an authored design, not an observation.",
+    "productEntry": "mid",
+    "reveal": null,
+    "cta": {
+      "kind": "try",
+      "description": "A low-pressure invitation without a fabricated result."
+    },
+    "audience": null,
+    "niche": null,
+    "performance": null,
+    "limitations": [
+      "Synthetic design, not a human annotation of a real video.",
+      "Seconds are editable design targets, not measured media timing.",
+      "No views, early velocity, trend, causal or predictive evidence.",
+      "No third-party video/dialogue or commercial reuse clearance."
+    ]
+  },
+  {
+    "id": "internal-problem-explanation",
+    "version": 1,
+    "name": "Problem → explanation → next step",
+    "provenance": {
+      "evidenceType": "synthetic_design",
+      "reference": "Lynxr Mission 011 internal authored fixture, 2026-12-01",
+      "taxonomy": "manual-format-v1",
+      "taxonomyReference": "PR #16 formats.py at b2c922f",
+      "permission": "internal_prototype_only",
+      "commercialReuseApproved": false
+    },
+    "hook": {
+      "mechanism": "problem",
+      "modality": "spoken",
+      "description": "Name a concrete everyday friction without inventing a viewer diagnosis."
+    },
+    "beats": [
+      {
+        "role": "problem",
+        "seconds": 4,
+        "description": "Frame an everyday task as a question, not a testimonial."
+      },
+      {
+        "role": "explanation",
+        "seconds": 6,
+        "description": "Explain one supplied, verified feature in context."
+      },
+      {
+        "role": "cta",
+        "seconds": 3,
+        "description": "Suggest checking whether the product fits."
+      }
+    ],
+    "delivery": "spoken",
+    "pacing": null,
+    "visualStructure": null,
+    "productEntry": "mid",
+    "reveal": null,
+    "cta": { "kind": "other", "description": "Invite an informed choice." },
+    "audience": null,
+    "niche": null,
+    "performance": null,
+    "limitations": [
+      "Synthetic design for internal demonstration only.",
+      "Pacing, visual evidence, reveal, audience and niche are unknown.",
+      "Design durations are not source-video measurements.",
+      "No current trend or future performance ranking is available."
+    ]
+  }
+]

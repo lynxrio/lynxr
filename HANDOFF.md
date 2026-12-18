@@ -1,5 +1,7 @@
 # Lynxr — session handoff
 
+**REAL-MEDIA PIPELINE ACCEPTANCE (2026-12-13, separate worktree).** Public-domain NASA footage was processed locally through `pipeline/transcribe.py` and the production `process_adaptations.make_clip()` encoder, then composed into a 42.5s vertical MP4 with word-timed captions and two NASA B-roll sources. A separate CC BY-SA 4.0 vertical video by Brian Park for the Wikimedia Foundation was locally transcribed and frame-reviewed as a format reference only; it is not in the final MP4, and no current-trend status or metrics are claimed. No hosted inference, paid service, or physical camera footage. The MP4 and local source media remain in `test_artifacts/real_media_acceptance/` (large media excluded from Git); start at that directory's `README.md`, `LICENSE_MANIFEST.json`, and `reference_format_analysis.md` for paths, provenance, commands, inspection and validation.
+
 Read this, then `README.md` for architecture. **Last updated 2026-10-11 (hook scorer pushed dark; test A read; link wall fixed).** Start with the section right below the table.
 
 Lynxr (lynxr.io) is a format-intelligence platform for Lynx Media Group, a

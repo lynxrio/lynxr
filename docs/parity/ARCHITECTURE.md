@@ -1,0 +1,213 @@
+# Web-first product, native execution
+
+## Decision and scope
+
+The web application is Lynxr's product source of truth. Supported web behavior drives the iOS backlog and release gates. Web and native use the same owner-authorized backend contracts. Native capture, teleprompter, editing, and export remain native; no WebView is introduced.
+
+This proposal is recorded before contract extraction. It adds client declarations for existing contracts; it does not change a database schema, RPC signature, grant, policy, or production deployment. The native stack remains unmerged (#20 -> #26); parity work is reviewed as focused draft PRs stacked on it.
+
+## Contract boundaries
+
+| Domain | Authoritative existing contract | Native policy |
+|---|---|---|
+| Authentication | Supabase Auth password/refresh; web also signup, recover, OAuth | Retain encrypted device-only session storage; account fencing before/after reads and writes |
+| Brands, cloud scripts, account name | public.lynxr_creators(id,data,updated_at), owner RLS in supabase/creator_tables.sql | Read same row; edits use timestamp compare-and-swap, preserve unknown JSON fields, stop on conflict, never use a foreign owner ID |
+| Generation | Web queues adaptations in the creator JSON; worker checks rights, source, allowance and billing before spending | Existing mobile queue is a distinct UNDEPLOYED contract. Do not claim parity or silently fall back between queues; a worker-backed shared submission protocol remains a release gate |
+| Allowance, subscriptions | my_allowance(), my_plan() in supabase/billing.sql | Display server results, including paid plans and daily/window limits; never infer entitlement from client flags or bundle |
+| Account deletion | delete_own_account() in supabase/delete_account.sql; blocks uncancelled paid subscriptions | Web is immediate deletion; old mobile_request_deletion is a different manual request. Record this discrepancy; do not relabel it equivalent or silently enable destructive deletion |
+| Social | my_insights(), disconnect_my_insights(), insights-connect Edge Function | Availability comes from service response; share-sheet success is not OAuth, upload, or publication |
+| Trends | #21 historical research; #23 V2; #25 worker prompt A/B | Unmerged research, not a deployed product API. Define future contract only after evidence/rights/owner review; no synthetic result shown as live |
+| Recordings | Library/Application Support/LynxrStudio + immutable script snapshot | Local-only and owner fenced; cloud script edits never rewrite an existing recording project's snapshot |
+
+## Shared layer
+
+shared/product.js is dependency-free CommonJS + browser global, with product.d.ts declarations for TypeScript. It supplies web/native feature switches, script-edit normalization/pristine snapshots, validated brand/profile/script mutations, and server entitlement parsing. Both platforms execute the same functions. Browser entry scripts load it before creator.js. Unknown stored fields survive edits; only explicitly allowed fields can be changed.
+
+Contract discovery lives in shared/contracts.json. required web RPCs and optional legacy mobile RPCs remain distinct. Runtime response validators reject incompatible results rather than fabricate defaults. tools/parity/backend.py reads local pg_catalog and RLS without exposing keys. It never targets a hosted DB.
+
+Design tokens are derived from the web CSS source and shared/design-tokens.json; platform exceptions require an explicit reason. The first native token update follows the current web palette; dark ink on orange remains an accessibility exception to web's low-contrast white label. Source-based checks detect drift; a rendered browser/physical review is still needed for visual acceptance.
+
+## Continuous review and release
+
+tools/parity/check.cjs inventories creator view routing and HTML pages, checks feature switches, API signatures, native UI-state registrations and token provenance, and requires a fresh path/hash-bound mobile assessment when product files change. Changing a registered screen without updating its review hash fails. Tests exercise mutation failures of the checker, contract validation, ownership, conflict handling, and shared web/native behavior.
+
+CI runs on every PR, not only mobile paths. New views/pages must receive a classification; marketing/documentation pages may be explicitly web-only. A semantic feature within an existing route is caught through the mandatory impact assessment on product-file changes, not through an impossible claim of automatic semantic understanding.
+
+Assessment digests may use a sha256 object so a token-named source file is not mistaken for an API credential by a generic scanner. The assessment records review, not proof that a human approved it. A repository administrator must make the parity job required and configure appropriate review/branch rules; this token lacks admin permission. CI never deploys mobile.
+
+## Known concurrency boundary
+
+### Proposed creator revision convergence (before implementation)
+
+Use the existing `updated_at` trigger as the REST compare-and-swap revision, with `Prefer: return=representation`; a zero-row conditional update is a conflict, never success. Inserts must reject an existing owner row. No production migration or automatic service deployment is implied.
+
+The shared pure `mergeCreatorRevision(base, local, remote)` contract merges independent object fields and unique-ID arrays. Unchanged local values adopt remote values, unchanged remote values adopt local values, and equal changes are idempotent. Missing keys differ from null. Concurrent edits of the same scalar, delete-versus-edit, different creations with the same ID, and incompatible simultaneous array reorders fail closed. Non-ID arrays are atomic. Unknown fields survive. Object property names are data, including `__proto__`. Root `updatedAt` is informational metadata: the remote value wins during rebase; the database revision remains authoritative. Remote ordering is retained unless only local reorders existing IDs; local additions are inserted before their next surviving local neighbor. Concurrent additions remain present.
+
+Web retains the acknowledged base in its existing owner-scoped device mirror, serializes saves, fences the active account, and rebases edits made during an in-flight request. A legacy dirty mirror without a base is preserved with a visible conflict instead of guessed onto a newer server row. Conflicts stop automatic retries; drafts remain local for review. Pulls must not resurrect acknowledged server deletions.
+
+Python workers implement this language-independent merge contract against common JSON conformance cases. Their baseline is captured before mutating each adaptation; grafts merge only those entry deltas onto the latest row and condition every write on its read revision. Deleted jobs remain deleted. Heartbeat and view refresh recompute narrow mutations on each CAS retry. Fixer requeue uses the same baseline/graft path. Existing allowance and charge RPCs remain server authoritative. Deployment of older unversioned web/worker writers remains an integration release gate until all writers are updated together.
+
+Native CAS prevents its writes from replacing a newer row. The existing deployed web save still uses a full-row unversioned upsert, and the worker has its own merge behavior. A later stale web save can still overwrite a native edit. Converging all writers onto a reviewed atomic field-level update protocol is a remaining P0 release gate; this client change does not claim global concurrency safety. No production migration is introduced.
+
+## Remaining release gates
+
+Generation queue convergence, onboarding/signup/OAuth, brand deletion/trash, immediate deletion, social connection, historical/live serving and provider integration, physical media acceptance, remain separate gates. Original-team provisioning and in-place launch are restored; see VERIFICATION.md for limits. See MATRIX.md. Compile/unit/local tests do not establish production, provider, camera, or store acceptance.
+
+## Production backend transition and local recovery proposal
+
+Production and isolated Auth use distinct session storage keys. Changing backend must not reuse or erase the local session. The existing two recording projects belong to a development fixture identity; a production sign-in alone would hide them. Add an explicitly configured device-local recovery operation gated by a fresh production Auth getUser response, the intended verified email and active account. Stage a complete copy of the old owner folder, verify all source/copy bytes, rewrite only copied JSON owner metadata, and atomically commit to an absent target owner folder. Preserve the entire original owner tree; refuse existing-target conflicts, damaged manifests, links, insufficient space or identity changes. Recovery is idempotent via a local receipt. This changes no production database or shared cloud schema and uploads no media.
+
+## Shared Google and password recovery proposal
+
+Web remains authoritative: retain its existing Google provider and password-reset form, invitation/seat gates and account ownership. Extract provider declarations, email/password policy and non-enumerating reset request/errors into shared/auth.js, executed by creator web, agency recovery and native. Native Google uses the system auth browser and SDK PKCE with native cryptographic randomness/SHA-256, strict callback validation and encrypted pending-flow metadata; no token-fragment adoption. SDK sessions keep existing backend-scoped storage keys. Native forgot-password sends the same implicit recovery email contract to the existing approved HTTPS web reset page; the user chooses a password there and returns to the app. No separate native reset session or competing password policy is introduced. The single native Google callback must be approved in the production redirect allowlist after code/build review; no production database changes or deployments are implied.
+
+## Creator journey navigation proposal
+
+### Proposed native editor increment (before implementation)
+
+Capture/edit/export remains a native-only capability. Add optional `overlayText` to a version-1 local shot, defaulting to empty when absent; existing `onScreen` remains filming direction and is never silently burned into output. Explicit manual overlay text is bounded to 140 characters, rendered in the upper safe area; existing whole-shot captions remain bounded to 280 and rendered below. Both span the trimmed clip, not inferred word timing. Record the overlay in the export recipe. Existing manifests, immutable script snapshots, takes and exports remain readable and retained.
+
+Add a separate owner/project-scoped native `editor-draft.json` journal with a valid previous copy. Version 1 carries a UUID token, owner/project/shot IDs, base project revision, pending/applied/retained state and bounded text-form fields (including temporarily invalid numeric input). Native validates identities and paths, writes atomically and never changes a project or media file to save a draft. A malformed existing journal blocks replacement rather than erasing it. Acknowledgement marks the exact token applied only after a matching project CAS save; a newer pending token cannot be acknowledged accidentally. Pending drafts restore automatically only against the same revision and existing shot; stale drafts remain visible and block application for review. An explicit keep-current-project action can retain a valid stale draft byte-for-byte at `retained-drafts/<token>.json`, refuse an existing conflicting copy, and mark the journal retained without applying its fields. Retained drafts remain owner-scoped and copyable from the project UI; there is no automatic archive deletion. No recording recovery operation or owner transfer is invoked.
+
+Quick trim nudges and full-take reset alter the form draft, validate at least 0.1 seconds within the selected media, and never mutate a source file. A clickable clip overview saves through the existing revision store before moving. Preview distinguishes source from a center-cropped 9:16 framing view and constrains playback to selected trim bounds. Captions and overlays are verified in the rendered MP4; framing preview alone must not claim rendered text accuracy. No cloud media sync, new production table, WebView, silence detection or automatic caption alignment is introduced.
+
+### Proposed shared generation submission (before implementation)
+
+Both clients execute `queueCreatorGeneration(data, request, now)` against the existing owner document. The request contains a stable ID, supported canonical source URL, owned brand or original intent, explicit content-rights/processing consent and an optional existing owned library item. The resulting legacy adaptation is immediately readable by the existing web worker; this is not a submission to `mobile_*` tables. A versioned request stamp makes retries idempotent even after completion or a lost response. A conflicting reuse of an ID fails; an existing non-error source/brand job is returned instead of charged again. Unknown creator/library fields survive.
+
+Extract URL-only intake and attribution-code construction to shared JavaScript, with native TypeScript declarations. URL intake never resolves redirects or infers that media is accessible. Worker source validation, claim, billing and refunds remain authoritative. Web asks for explicit rights/provider-processing confirmation before queueing; native retains its existing review and consent switch. No agent-triggered paid inference is authorized.
+
+Native submits through its existing owner session and timestamp-conditional REST writes with bounded CAS retries. A durable `creator-v1` request marker prevents an old outbox entry for the separate mobile RPC from being submitted to the new queue. Such legacy pending requests remain preserved and visibly blocked. Native uses only brands from the same creator row and no longer depends on the optional mobile snapshot to enable this queue. Local isolated builds can exercise the contract; production builds require the explicit reviewed-release build gate, which remains unset until all revised writers are released together. Availability gates never grant allowance or prove worker/provider health. Missing/failed generation remains a visible state; queue acknowledgement never means a script was generated.
+
+A web recording handoff carries the existing cloud script ID in `lynxr-mobile://record/<id>` with an optional, strictly validated `?version=original` intent. It never carries script text, media paths, owner IDs, tokens or permission claims. Native resolves that ID from the signed-in owner's library before creating or opening a local project. No arbitrary project or foreign-account ID is trusted. Web keeps an explicit “Open Lynxr on iPhone” action and copy-script fallback; launching a URL is not evidence that recording succeeded. Existing native camera and Studio stages are reused, and choosing Record opens the existing project review before camera permission is requested. Existing project snapshots/media are retained.
+
+Recording readiness is a shared product rule: a completed status also needs actual spoken words, visual directions or on-screen cues. A post caption or empty payload alone must not expose a recording action. Original-source intent uses the same readiness rule after source projection.
+
+## Proposed campaign intake and concept prototype (before implementation)
+
+Add one dependency-free `shared/campaign.js` contract, executed by web and native. Manual email, forwarded brief text and uploaded UTF-8 text documents are untrusted data, never instructions. Preserve original line-ending offsets, source kind/name, UTF-8 SHA-256 digest, quoted spans, ambiguous candidates and missing values. The prototype extracts only explicit labelled fields and keyword classification evidence; it does not claim model comprehension, verified sender identity, accepted contracts or automatic compliance. Obvious credential/code payloads are refused rather than stored. Raw source text stays in the current form; only reviewed values, relevant quoted spans and source metadata may be saved to the owner workspace after explicit consent.
+
+Propose an optional version-1 `campaigns` unique-ID array in the existing creator JSON document; no table, SQL schema, RLS or production migration changes. Each record has an ID, owned brand reference, source digest/length/kind, classification evidence, reviewed field values with source/creator-edit origins, missing conditions, and `creator_confirmed_brief` state. Confirmation means review of a creative brief, never acceptance of an agreement. Mutations preserve all unknown fields and use the existing authenticated owner revision/CAS contract. Source storage and template-script writes require the coordinated reviewed-writer release gate, which remains unset for production. A valid local test build may exercise the complete flow against the isolated backend.
+
+Generate eight distinct authored concept structures from a reviewed brief. Rank by disclosed brief-constraint coverage and permitted supporting evidence, never predicted virality. Unavailable or unvalidated trend evidence is explicit. Live evidence requires a permitted source, provenance and publication time; prioritize 0–24 and 24–48-hour windows, disclose 48–72 hours and exclude records at or beyond 72 hours or in the future. Historical baselines and authored templates never become live evidence. Creating a selected concept's script writes a deterministic, idempotent `campaign_template` completed script into the existing owner library, labelled as an authored template, not paid inference or an AI result. Mandatory/prohibited exact-text conflicts block creation for creator review. Its owned brand and provenance carry through the existing script → native Studio snapshot → recording/edit/export flow. Existing native media is never changed by campaign edits.
+
+Gmail is a separate integration from Google sign-in. The standalone mailbox-body proposal uses `gmail.readonly` only; metadata cannot supply bodies and add-on current-message scopes do not apply to this standalone app. No send/modify scopes. Implement a fail-closed transport/consent/disconnect/deletion prototype with mocks; no real OAuth or email reads until approved client configuration, authenticated server transport, encrypted credential storage, retention/deletion controls, privacy disclosures and Google's applicable restricted-scope verification/security assessment are ready. Neither client receives provider refresh tokens or silently adds Gmail scopes to sign-in. Missing service configuration is a visible unavailable state and manual intake remains usable. Release A must not depend on Gmail, trend feeds or social publishing.
+
+Native template snapshots preserve full source speech. If a source line exceeds the existing 280-code-unit manual caption bound, initialize its caption empty/disabled and require an explicit shorter manual caption; never truncate spoken words to make a caption fit. Template beat timing stays unspecified rather than inventing measured delivery timing.
+
+New campaign template scripts embed a compact snapshot of all nine reviewed constraint values and their origins in `campaignSource.constraints`, so offline native filming retains mandatory/prohibited language, deliverables, timing/rights and approval conditions. Raw source remains excluded. Older experimental templates without this optional snapshot stay unchanged and disclose the missing context; no existing recording snapshot is rewritten.
+
+## Proposed official social adapter contract (after campaign prototype)
+
+Creation and native export require no social handle, bio-code tracking or OAuth connection. Shared feature policy disables the blocking roster link wall; optional tracking remains distinct from Content Posting authorization. Existing profile/insight credentials are not repurposed as publishing grants.
+
+No new database or stored creator schema is proposed. Shared product exports will define the same unavailable publishing capabilities and precise provider/OS outcomes for web and native. Existing native share/Photos operations remain usable independently; app launch or OS share completion never becomes an API publication receipt.
+
+New server-only, fixture-transport adapters will model separate owner-bound OAuth consent/state and revoked/expired accounts, TikTok inbox upload initialization/byte transfer/status, and Instagram professional media-container/status/explicit-publish steps. The adapter factory refuses live mode. Tokens/secret-bearing upload URLs remain inside transport/server memory, never creator JSON, client state, logs or receipts. Client inputs cannot enable real posting. TikTok direct publishing remains unavailable pending its distinct approval, creator-info/privacy/disclosure UX and audit. No Instagram draft API is invented.
+
+Before live use, approve a server credential vault, approved provider applications/scopes/redirects, authorization against current Auth identity, durable idempotency/ambiguous-response reconciliation, provider URL allowlists, upload/public-hosting consent and retention/deletion. The prototype supports only whole-file TikTok uploads up to 64 MB; unsupported chunks/regions fail explicitly. Measurable progress comes only from acknowledged transferred bytes; asynchronous provider processing has no fabricated percent. No provider network request or local recording upload occurs in prototype tests.
+
+## Copilot consolidation review — imported native media
+
+The recovered integration history adds the optional `imported` take provenance within existing version-1 local Studio manifests. MOV/MP4 source bytes are copied into owner/project media and remain local; originals and prior takes are retained. Cloud creator schemas and bundle/team identity are unaffected. Malformed current manifests fall back to validated backups; cancellation remains distinct from failure. Generation retry visibility and account-deletion pending state use existing server authority. The new retry-limit SQL is an un-applied migration proposal, not a production database change.
+
+Consolidation retains the existing owner-keyed forms, partial script edit payloads, campaign provenance/whole-phrase checks and unique measured-evidence identities. Source hashes/UI-state reviews must be refreshed against these exact bytes. Imported-media store/export tests are not document-picker acceptance or timed-caption/transcription proof. The separate local Whisper/FFmpeg artifacts remain evidence and reusable code, not a second shipping editor.
+
+## Proposed integrated local speech editing (before implementation)
+
+Extend only version-1 local Studio manifests with optional take `speech` metadata (engine/locale, actual recognition segments and source-relative cue windows), shot `speechEdit` (selected take ID, reviewed/editable cues, caption and pause-removal choices), and project speech preferences. These are machine transcripts, never measured literature, verified claims or live-trend evidence. Existing source clips, manual captions, drafts, unknown fields and prior exports remain retained. A retake cannot inherit another take's transcript. Recognition is user initiated, requests Speech permission at first use, requires on-device recognition and fails visibly when unavailable; no network fallback or paid provider is introduced. Completion checks the original owner, selected take and project CAS revision before persisting. Background/account cancellation leaves the source and previous edits intact.
+
+The existing editing journal gains optional speech fields; old journals remain valid. Cue edits are journaled with the same revision/token acknowledgement as trims. Export validates source-relative finite, ordered non-overlapping cue windows, maps them through the selected trim and optional speech-gap cuts, and burns captions only in their timed windows. Pause removal is explicitly reviewed, based on recognized speech gaps with safety margins; it is not proof of acoustic silence or mistake detection. Manual captions remain available when timed captions are disabled. Persist export processing seconds using a monotonic clock independently of video duration; no benchmark target is claimed from a single fixture.
+
+Refinement before release: keep reviewed speech edits in a shot `speechEdits` dictionary keyed by immutable take ID, rather than a single active edit. Choosing or recording a retake selects only its own entry; other takes' reviewed captions/preferences remain retained and reappear when that take is selected again. A dictionary entry whose embedded take ID does not match its key is rejected at export.
+
+## Teleprompter and exported text separation — December 14
+
+Native capture remains a justified platform capability. Spoken script text is a viewfinder aid, not an automatic export caption. New shots initialize manual captions empty/disabled; editing speech never rewrites existing caption text or choices. Preserve all legacy/manual caption data. Add a per-export `includeText` choice, initially off in the current owner/project view; only explicit opt-in renders saved manual captions, timed captions and top overlays. Reviewed pause removal remains independent. A new native `exportMovieWithOptions` entry point carries this choice while the old entry point retains its legacy behavior for compatibility; record the choice in each immutable export recipe, without migrating existing manifests or recipes. Opted-in text uses outlined glyphs over transparent pixels rather than a fixed purple panel. The viewfinder uses a neutral reading guide, measured reading insets and voice progress; it is never composited into the movie. No web recording/export implementation or backend contract changes are involved; the shelved web teleprompter remains governed by its existing release flag.
+
+## MVP feedback contract proposal — December 16, 2026
+
+Before implementation: reuse existing `lynxr_feedback` insert-only creator / staff-read
+RLS contract; no new cloud schema, recording upload or analytics identity. Encode a
+versioned, bounded feedback envelope in its existing message column. Kinds retain
+`broken`/`idea`; envelope categories distinguish rating, correction, bug and request.
+Explicit send consent is required; optional context defaults off. Context is rebuilt
+from fixed stage/platform and bounded app/build/model/generation identifiers only.
+No source URL, script/transcript, email, media, diagnostics or arbitrary object is
+attached automatically. User-written corrections are explicitly submitted text.
+No public Sheet mirror, automatic training, session replay or implicit analytics
+consent. Native reads no feedback; authorized staff retain existing dashboard access.
+Operator review consumes an explicitly exported local file and emits counts only.
+Unavailable table/permissions remain an error with the form retained, not success.
+
+Feedback retention follow-up: the existing account-deletion RPC currently detaches
+feedback and preserves its text/email. Proposed fix before implementation: purge
+feedback still linked to the deleting owner inside the existing same transaction,
+then delete Auth. Retain subscription/auth guards and no-ID RPC. This is a reviewed
+source change for local testing, not authorization to deploy or delete a real account.
+Previously detached legacy messages require a separate retention review.
+
+Feedback transport refinement (before implementation): extend the native transport
+allowlist only for POST to `/rest/v1/lynxr_feedback`, without query parameters,
+with a bounded consented envelope and exact legacy row keys. GET/PATCH/DELETE
+remain blocked. Component ownership checks and server RLS remain authoritative.
+
+## App Store 1.0 release configuration — December 16
+
+User authorizes a separate production archive/upload: io.lynxr.mobile, organization
+G2JZAB7Q74, version 1.0, build 18 or higher. Preserve the installed development
+bundle/team and all Studio data. Freeze model/UI expansion. Production v1 uses
+existing email/password login and recovery; omit Google until an equivalent
+privacy-preserving login is configured. No web OAuth removal or new identity
+provider. Incoming share extension remains deferred; native export sharing stays.
+Reuse the existing owner-scoped delete_own_account RPC to align native deletion
+with web, retaining server subscription guards. Production changes require a
+concrete migration/rollback review and owner confirmation before execution.
+
+Deletion release refinement before implementation: pin the verified original
+account's access token on the no-argument deletion RPC; an account switch must not
+delete the new account. After cloud success, remove only that owner's local Studio
+folder through a validated, owner-fenced native operation, refusing live capture
+or export and symlink traversal. No existing recording/camera/export path changes.
+The destructive action requires an explicit account-deletion confirmation; this
+mission never invokes it against a real account or touches Crash's sandbox.
+
+Complimentary launch access proposal before implementation: reuse the existing
+service-only lynxr_feature_grants table with feature `complimentary_pro`; its
+existing granted_at starts a non-renewing 30-day grant. entitlement_for gives it
+Pro quotas only while unexpired, after paid entitlement and before ordinary free
+allowances. No checkout, card, billing subscription row, client grant API or new
+payment schema. Existing free/paid contracts and deletion guards remain intact.
+Gawin identifies early testers; an authorized operator grants only selected users.
+
+December 17 review recovery: uploaded build 20 compiled both generation release
+arguments false. A replacement release must fail configuration when required
+production/reviewed-writer variables are absent; this does not authorize deployment
+of those writers. Preserve the existing native media path. Reconcile account name
+and submitted-feedback analysis in the privacy manifest and ASC disclosures;
+manual consented feedback review is distinct from the disabled PostHog SDK.
+The requested physical TestFlight/deletion demonstration uses a disposable account,
+preserves the reviewer and development accounts, and requires actual device evidence.
+
+## Proposed reference-media recovery contract — December 17
+
+Keep `source.script.text` and `segments` exclusively for automatic spoken
+transcription. No-audio, silent and non-speech audio are valid inputs, not empty
+successful analyses. Do not assert music versus ambience from ASR silence alone.
+Reuse the existing multi-frame vision/OCR service and `source.shots` (`t`,
+`visual`, `onscreen_text`); OCR text stays separate and never becomes dialogue.
+Visual strings identify AI-generated, sampled-frame descriptions and their times
+so already-uploaded build 21 can disclose their origin using its existing view.
+Optional additive `source.script.reference_analysis` metadata records version,
+audio detection/basis, sampled timestamps, coverage limitations and model versions.
+This lives inside existing JSON, not a new SQL column, table or RPC. Old clients
+ignore the metadata and retain it through the existing revision merge.
+
+Use the probed full media duration for visual sampling, include scene-change and
+distributed samples within a fixed budget, and reject model-invented timestamps.
+Reprocess legacy non-speech caches without this contract; never turn a failed
+decoder/model call into proof of silence or a successful empty reference. No
+customer backfill, corpus benchmark, training, provider change or production
+deployment is authorized by this proposal. Validate actual media processing and
+separate stubbed provider contracts from measured vision/ASR quality. Preserve
+build 21, accepted native camera/export and the existing production approval gate.
