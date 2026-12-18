@@ -1,93 +1,47 @@
-# Ships the script worker to Fly when the worker changes.
-#
-# PATH-FILTERED ON PURPOSE. Most commits here are CSS and copy — a stylesheet
-# tweak has no business rebuilding a container with 500MB of Whisper weights in
-# it. Only the things that actually go into the image trigger a deploy.
-#
-# SETUP (once, and you must run these yourself — do not paste keys into a chat):
-#
-#   1. Create the app.            fly apps create lynxr-worker
-#      The name is global to Fly, so if it is taken pick another and change
-#      `app` in fly.toml to match.
-#
-#   2. Give it its secrets.       fly secrets set \
-#                                   SUPABASE_SERVICE_ROLE_KEY=... \
-#                                   ANTHROPIC_API_KEY=...
-#      These live encrypted on Fly and are injected as env vars. They never
-#      touch this repo.
-#
-#   3. Mint a deploy token.       fly tokens create deploy -x 8760h
-#
-#   4. Put it in GitHub.          Settings -> Secrets and variables -> Actions
-#                                 -> New repository secret
-#                                 Name: FLY_API_TOKEN
-#
-#   5. Push. This runs and the worker is live.
-#
-# Then check it: `fly logs` should show "watching for queued scripts", and
-# `fly status` should show exactly one machine.
-
-name: deploy worker
-
-# Least privilege: this job never writes to the repo, and it holds
-# FLY_API_TOKEN — a deploy token for the whole app. Without an explicit block
-# GITHUB_TOKEN gets whatever the org/repo default happens to be.
+# Temporary branch-only preflight. No production mutations or deploy commands.
+name: worker read-only preflight
 permissions:
   contents: read
-
 on:
-  push:
-    branches: [main]
-    paths:
-      - "pipeline/**"
-      - "Dockerfile"
-      - ".dockerignore"
-      - "requirements-ci.txt"
-      - "fly.toml"
-      - ".github/workflows/fly-deploy.yml"
-  workflow_dispatch:        # a Run workflow button, for redeploying unchanged code
-
+  workflow_dispatch:
 jobs:
-  deploy:
+  preflight:
     runs-on: ubuntu-latest
-    # Two deploys at once would fight over the same machine.
-    concurrency:
-      group: fly-deploy
-      cancel-in-progress: true
+    timeout-minutes: 5
     steps:
-      # Pinned to a commit SHA, not the mutable @v4 tag — a mutable version
-      # tag on a third-party action in a job that holds FLY_API_TOKEN — a
-      # deploy token for the whole app — is a supply-chain hole (a
-      # compromised v4 tag could ship anything to this job's environment).
-      # SHA below is actions/checkout's v4.4.0 release tag, resolved from
-      # the GitHub API on 2026-08-20 (refs/tags/v4.4.0 points at this
-      # commit). Bump deliberately by checking the new SHA against a real
-      # tag, not by pulling @v4 again.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      # Pinned to a commit SHA, not @master — a mutable branch ref on a
-      # third-party action in a job that holds a Fly deploy token is a
-      # supply-chain hole (a compromised master could ship anything to this
-      # job's environment). SHA below is superfly/flyctl-actions' `master`
-      # HEAD as of 2026-08-18, which the repo's own `v1`/`1.6` tags also
-      # point at (checked against the GitHub API — refs/heads/master and
-      # refs/tags/v1 both resolve to this commit). Bump deliberately by
-      # checking the new SHA against a real tag, not by pulling @master
-      # again.
-      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1
-      # --remote-only builds on Fly's builders rather than in this runner, so
-      # the 500MB image is assembled next to where it is deployed instead of
-      # being pushed across the internet from GitHub.
-      - run: flyctl deploy --remote-only
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+      - name: Read current worker state without exposing configuration or secrets
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
-      - name: Say so on the owner's phone
-        # This is the one that ran red five times over two days and was only
-        # found by querying the Actions API by hand.
-        if: failure()
+          FLY_NO_UPDATE_CHECK: '1'
         run: |
-          curl -s -m 10 \
-            -H "Title: lynxr: worker DEPLOY failed" \
-            -H "Priority: 4" -H "Tags: rotating_light" \
-            -d "run ${{ github.run_number }} — github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            "https://ntfy.sh/${{ secrets.NTFY_TOPIC }}" > /dev/null
+          python3 - <<'PYTHON'
+          import json, subprocess
+          def read(args):
+              result = subprocess.run(['flyctl', *args], capture_output=True, text=True, timeout=45)
+              if result.returncode:
+                  raise SystemExit('Read-only Fly query failed: ' + ' '.join(args[:2]) + '; exit ' + str(result.returncode))
+              return json.loads(result.stdout)
+          def machine(m):
+              config = m.get('config') or {}
+              ref = m.get('image_ref') or {}
+              return {**{k: m.get(k) for k in ('id', 'name', 'state', 'region', 'created_at', 'updated_at')},
+                      'image': config.get('image'),
+                      'image_ref': {k: ref.get(k) for k in ('registry', 'repository', 'tag', 'digest')},
+                      'release': {k: (config.get('metadata') or {}).get(k) for k in ('fly_release_id', 'fly_release_version')}}
+          status = read(['status', '--app', 'lynxr-worker', '--json'])
+          app = status.get('App') or status
+          print('APP_PREFLIGHT ' + json.dumps({k: app.get(k) for k in ('Name', 'ID', 'Status', 'Deployed', 'Hostname')}))
+          organization = app.get('Organization') or status.get('Organization') or {}
+          if isinstance(organization, dict):
+              print('ORG_PREFLIGHT ' + json.dumps({k: organization.get(k) for k in ('Slug', 'Name', 'slug', 'name')}))
+          machines = read(['machine', 'list', '--app', 'lynxr-worker', '--json'])
+          if not isinstance(machines, list):
+              raise SystemExit('Unexpected machine list shape')
+          print('MACHINES_PREFLIGHT ' + json.dumps([machine(m) for m in machines]))
+          if not machines:
+              raise SystemExit('No worker machines found')
+          PYTHON
