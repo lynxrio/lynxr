@@ -1,0 +1,223 @@
+{
+  "question_id": "a094",
+  "slug": "deliver-ugc-early",
+  "theme": "ugc-briefs",
+  "title": "Should you deliver early when a UGC job is finished ahead of time?",
+  "description": "When to deliver UGC early and when to hold the files for one last check, plus a decision table and a short note to copy when you send ahead of the deadline.",
+  "short_answer": "Deliver UGC early only once the video has passed a final check against the brief, a day away from the edit, and a fresh watch on a phone. Finishing early gives you time to catch mistakes, so spend some of it checking before you send. Then a short note sets the right expectations.",
+  "sections": [
+    {
+      "heading": "What should you weigh before sending UGC ahead of the deadline?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Weigh what the extra time can still improve against what an early send gives the brand: more room to review and ask for changes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "An early delivery is only a good thing if the files are right. A video sent a day early with the wrong ratio or a missed line costs you more than one sent on the deadline with nothing to fix, because the first impression of your work is now a correction. So the question is not whether you are finished. It is whether you have checked the finished video as carefully as you would on the last day.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Go back to the [brief](/glossary/#brief) before deciding. If you turned it into a [script](/glossary/#script) using [how to turn a brand brief into a script](/blog/brief-to-script/), you already have a list of the fixed lines, shots and words to avoid. Tick each one off against the final cut, not against your memory of filming it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "When is it better to send early, and when should you wait?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Send early when the check is done and a gap would only leave the files sitting on your drive; wait when a fresh look could still change the edit.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Your situation",
+            "What to do",
+            "Why"
+          ],
+          "table_rows": [
+            [
+              "You finished the edit tonight and have not rewatched it",
+              "Wait one night, then check and send",
+              "A rested watch catches the jump cut or caption typo you stopped seeing"
+            ],
+            [
+              "You checked it against the brief and on a phone, and nothing changed",
+              "Send now with a short note",
+              "Holding a finished file adds nothing, and the brand gets more time to review"
+            ],
+            [
+              "The brief said the brand reviews on a set day",
+              "Send before that day, mention it in the note",
+              "It lands in the right review batch without you guessing their schedule"
+            ],
+            [
+              "You are unsure about one creative choice",
+              "Send early with one clear question",
+              "Asking now leaves time to change it before the deadline"
+            ],
+            [
+              "The deal includes revision rounds with fixed turnaround",
+              "Agree in writing how early files affect that timing",
+              "An early send should not quietly shorten your own revision window"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What final check should you run before an early delivery?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Run the same check you would run on deadline day, in the same order, so finishing early never means checking less.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Watch the full video once on your phone, sound on, at the screen brightness you normally use. Then watch it again with the sound off and read only the captions.",
+            "Read the brief line by line and tick each required line, shot and product mention in the final cut.",
+            "Check the file details the brief asks for: ratio, length, whether captions are burned in, and whether the brand wants raw clips too.",
+            "Name the files the way the brief or your usual system says, so nothing needs renaming on their side. [Naming and sending UGC files](/blog/sending-ugc-files/) covers a pattern you can reuse.",
+            "Open the shared link from a private browser window to confirm it opens without asking for access."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If any step turns up a fix, make it and run the whole list again. The time you saved by finishing early is exactly what pays for this second pass.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you word a message when you deliver UGC early?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Say the files are ready, link them, give one line on what is inside, and make clear the original deadline still stands for any feedback.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "That last part matters. Without it, the brand might feel rushed to review straight away, or you might find feedback arriving later than you planned for. Keep it short enough to read on a phone:",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "\"Hi [NAME], the videos for [PRODUCT] are ready ahead of [DATE], so I'm sending them now in case the extra time helps your review. The folder is here: [LINK]. It has [NUMBER] final cuts plus the raw clips, named by hook. No rush on feedback; the original timeline still works for me.\"",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you have a question, add it as one sentence after the link, not buried in the middle. For a fuller version, a [short delivery note](/blog/ugc-delivery-note/) shows what else can go in the same message.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What if the brand comes back early with changes?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Treat early feedback exactly like feedback on deadline day: it uses one of the revision rounds you agreed, whatever date it arrives.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "An early send can invite extra rounds if the brand sees spare time on the calendar. Before you start editing, check the change against the agreed scope, and reply with what you will change and when. If the request goes beyond what you agreed, say so plainly and offer the choice: \"Happy to do this. It would count as the second round we agreed, or I can quote it as an extra. Which works best?\" [How revisions should work on a UGC job](/blog/ugc-revisions/) has more wording for this.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If a change is tiny and you have the time, you can still choose to do it as goodwill. Make that a decision you make once, not a habit that slides in because you delivered early.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-19",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 4,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

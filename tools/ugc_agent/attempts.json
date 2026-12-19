@@ -664,9 +664,9 @@
     "published": "2026-12-16"
   },
   "a080": {
-    "fails": 1,
-    "last_fail": "2026-12-17",
-    "last_error": "proper noun: section 2 block 2 text has DO (also: title+breadcrumb shares a 12-word run with blog/film-ugc-in-one-take)"
+    "fails": 2,
+    "last_fail": "2026-12-19",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html (title/breadcrumb 'how do you film a ugc video')"
   },
   "a088": {
     "fails": 0,
@@ -683,5 +683,23 @@
   "a093": {
     "fails": 0,
     "published": "2026-12-18"
+  },
+  "a094": {
+    "fails": 0,
+    "published": "2026-12-19"
+  },
+  "a095": {
+    "fails": 0,
+    "published": "2026-12-19"
+  },
+  "q040": {
+    "fails": 1,
+    "last_fail": "2026-12-19",
+    "last_error": "originality: 1 shared 12-word run(s) with blog/ugc-script-for-an-app/index.html (title/breadcrumb 'how do you write a ugc script for')"
+  },
+  "q047": {
+    "fails": 1,
+    "last_fail": "2026-12-19",
+    "last_error": "shape: description is 161 characters or contains a double quote (need 120-160, no quotes)"
   }
 }
