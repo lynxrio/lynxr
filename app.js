@@ -7929,17 +7929,7 @@ function fbShared() {
       createdAt: r?.created_at || null,
       updatedAt: r?.updated_at || null,
     }),
-    redactFeedbackForExport: (rows) => rows.map((r) => ({
-      id: r.id,
-      category: r.category,
-      status: r.status,
-      priority: r.priority,
-      rating: r.rating,
-      message: r.message,
-      actionRef: r.actionRef || null,
-      resolutionNote: r.resolutionNote || null,
-      createdAt: r.createdAt || null,
-    })),
+    redactFeedbackForExport: () => { throw new Error("Feedback export unavailable. Reload before exporting."); },
   };
 }
 
@@ -7981,7 +7971,7 @@ function fbOwnerCurrent(owner) { return !!owner && SB_UID === owner && !!SB_TOKE
 async function fbLoad() {
   const owner = SB_UID;
   if (!fbOwnerCurrent(owner)) return;
-  if (FB_STATE.owner !== owner) { FB_STATE.rows = []; FB_STATE.owner = owner; FB_STATE.loaded = false; }
+  if (FB_STATE.owner !== owner) { FB_STATE.rows = []; FB_STATE.query = ""; FB_STATE.owner = owner; FB_STATE.loaded = false; }
   const host = document.getElementById("feedback-admin-host");
   if (!host || FB_STATE.loading) return;
   FB_STATE.loading = true;
@@ -8017,7 +8007,7 @@ async function fbLoad() {
       : `Could not load feedback: ${ex?.message || ex}`;
   } finally {
     FB_STATE.loading = false;
-    if (!fbOwnerCurrent(owner)) { FB_STATE.rows = []; FB_STATE.owner = null; FB_STATE.loaded = false; const host = document.getElementById("feedback-admin-host"); if(host)host.replaceChildren(); }
+    if (!fbOwnerCurrent(owner)) { FB_STATE.rows = []; FB_STATE.query = ""; FB_STATE.owner = null; FB_STATE.loaded = false; const host = document.getElementById("feedback-admin-host"); if(host)host.replaceChildren(); }
     else renderFeedbackAdmin();
   }
 }
@@ -8031,12 +8021,13 @@ function fbExportRedacted() {
     cbMsg(msgEl, "Nothing matching current filters to export.", "warn");
     return;
   }
-  const shared = fbShared();
-  const redacted = shared.redactFeedbackForExport(filtered);
+  const shared = globalThis.LynxrFeedback;
+  if (!shared) { cbMsg(msgEl, "Feedback export unavailable. Reload before trying again.", "bad"); return; }
+  const redacted = shared.redactFeedbackForExport(filtered, {normalized:true});
   const payload = JSON.stringify({
     exportedAt: new Date().toISOString(),
     count: redacted.length,
-    filters: { status: FB_STATE.statusFilter, category: FB_STATE.categoryFilter, query: FB_STATE.query.trim() || null },
+    filters: { status: ["open","all",...shared.STATUSES].includes(FB_STATE.statusFilter) ? FB_STATE.statusFilter : "all", category: ["all",...shared.CATEGORIES,"legacy"].includes(FB_STATE.categoryFilter) ? FB_STATE.categoryFilter : "all" },
     items: redacted,
   }, null, 2);
   const blob = new Blob([payload], { type: "application/json" });
@@ -8048,7 +8039,7 @@ function fbExportRedacted() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  cbMsg(msgEl, `Exported ${redacted.length} redacted item${redacted.length === 1 ? "" : "s"} (emails & creator IDs stripped).`, "good");
+  cbMsg(msgEl, `Exported ${redacted.length} redacted item${redacted.length === 1 ? "" : "s"} (metadata only; free text and search query excluded).`, "good");
 }
 
 function renderFeedbackAdmin() {

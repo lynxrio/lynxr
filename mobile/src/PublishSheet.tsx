@@ -55,7 +55,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
   }
   function share() {
     Alert.alert(`${shareLabel}?`,
-      'iOS will open its share sheet. Choose the destination there. Only the MP4 is sent; copy your caption separately. Finish and confirm posting in the receiving app.', [
+      'iOS will open its share sheet. Choose the destination there. Only the finished video is sent; copy your caption separately. Finish and confirm posting in the receiving app.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Choose app', onPress: () => void perform(async () => {
           const result = await handoff('system_share', () => api.share(project.id, exportID));
@@ -65,7 +65,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
   }
   return <Modal presentationStyle="pageSheet" animationType={reduced ? 'none' : 'slide'} onRequestClose={() => { if (!busy) close(); }}>
     <Screen header={<View style={[styles.bar, { paddingHorizontal: 20, paddingVertical: 8 }]}>
-      <Text accessibilityRole="header" style={styles.h2}>Share your video</Text>
+      <Text accessibilityRole="header" style={styles.h2}>Save or share video</Text>
       <Button secondary compact label="Done" disabled={busy} onPress={close} />
     </View>} footer={<View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}>
       <Button label={shareLabel} disabled={busy || !uri} onPress={share} />
@@ -74,7 +74,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
       {!uri&&!error&&<LoadingCard label="Preparing playable export…"/>}
       {busy&&<LoadingCard label="Completing your requested save or share…"/>}
       {uri && <Preview uri={uri} height={220} />}
-      <Text style={styles.mono}>{video?.duration?.toFixed(1)}s · {video?.width} × {video?.height} · MP4</Text>
+      <Text style={styles.mono}>{video?.duration?.toFixed(1)}s · {video?.width} × {video?.height}</Text>
       <Text style={styles.kicker}>Destination</Text>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {destinations.map(d => <Pressable key={d.id} accessibilityRole="button" accessibilityLabel={d.label}

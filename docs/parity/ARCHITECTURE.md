@@ -239,3 +239,14 @@ Apply and test migration twice in a rolled-back local transaction before staging
 Review staff authorization, escaping and graceful unavailable states before any
 production rollout. Assignment, attachments and extra feedback categories remain
 future additive contracts, not claimed by the reused implementation.
+
+## Feedback export privacy correction — before implementation
+
+Inbox rows are normalized once when loaded. Export accepts an explicit normalized
+input option to preserve rating, diagnostic context and timestamps without
+reparsing a plain message as an envelope. Default raw-row callers stay compatible.
+Standard exports contain bounded structured metadata only: no message, resolution
+notes, arbitrary action references, page URLs, email/owner IDs or search query.
+This is a pseudonymous authorized support export, not a claim of anonymization.
+Keep originals in the staff inbox; no regex-based anonymization claim for prose.
+Missing shared export code fails closed rather than falling back to text export.

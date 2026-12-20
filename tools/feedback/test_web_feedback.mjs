@@ -145,7 +145,7 @@ test("redactFeedbackForExport strips PII and deduplicates IDs", () => {
   assert.equal(item.platform, "ios");
   assert.equal(item.build, "20");
   assert.equal(item.actionRef, "LYN-88");
-  assert.equal(item.message, "Audio muted after retake");
+  assert.equal("message" in item, false, "Free text is excluded from the metadata export");
 });
 
 test("index.html and creator.js remove third-party Sheet mirroring and enforce consent/redaction", () => {
@@ -212,4 +212,49 @@ test('staff feedback arriving after an account change is discarded before render
   const pending=vm.runInContext('fbLoad()',context);
   context.SB_UID='staff-b';complete([{id:'private-staff-a-response'}]);await pending;
   assert.equal(context.FB_STATE.rows.length,0);assert.equal(renders,1);assert.equal(clears,1);
+});
+
+test('raw and already-normalized export paths preserve rating and approved diagnostic metadata identically',()=>{
+ const raw={id:'aaaaaaaa-1111-4111-8111-111111111111',kind:'idea',created_at:'2026-12-19T01:02:03Z',updated_at:'2026-12-19T02:03:04Z',resolved_at:'2026-12-19T03:04:05Z',resolution_note:'Private client Jane Smith',action_ref:'PR #42',message:JSON.stringify({version:1,category:'rating',rating:4,consent:true,message:'Jane Smith wrote jane@example.invalid',context:{stage:'script',platform:'ios',appVersion:'1.0',build:'22',generationId:'gen-fixture',modelVersion:'claude-haiku-4-5-20251001'}})};
+ const n=F.normalizeFeedbackRow(raw);
+ const fromRaw=F.redactFeedbackForExport([raw]);
+ const fromInbox=F.redactFeedbackForExport([n],{normalized:true});
+ assert.deepEqual(fromInbox,fromRaw);
+ assert.equal(fromInbox[0].rating,4);assert.equal(fromInbox[0].structured,true);
+ assert.equal(fromInbox[0].generationId,'gen-fixture');assert.equal(fromInbox[0].modelVersion,'claude-haiku-4-5-20251001');
+ assert.equal(fromInbox[0].stage,'script');assert.equal(fromInbox[0].build,'22');assert.equal(fromInbox[0].actionRef,'PR #42');
+ assert.equal(fromInbox[0].updatedAt,'2026-12-19T02:03:04.000Z');assert.equal(fromInbox[0].resolvedAt,'2026-12-19T03:04:05.000Z');
+ assert.ok(!JSON.stringify(fromInbox).includes('Jane'));assert.ok(!JSON.stringify(fromInbox).includes('jane@'));
+});
+
+test('metadata export omits arbitrary prose, URLs, notes and unapproved context fields',()=>{
+ const raw={id:'aaaaaaaa-2222-4222-8222-222222222222',email:'jane@example.invalid',creator_id:'private-owner',kind:'broken',page:'/script?email=jane@example.invalid',action_ref:'Call Jane Smith at +1 312 555 0123',resolution_note:'Client Jane Smith',created_at:'jane@example.invalid',message:'Call Jane Smith or jane@example.invalid; token=private-token'};
+ const n=F.normalizeFeedbackRow(raw);n.context={stage:'jane@example.invalid',platform:'private-platform',email:'jane@example.invalid',deviceName:'Jane’s iPhone',appVersion:'Bearer-private',generationId:'sk-secret'};
+ const [out]=F.redactFeedbackForExport([n],{normalized:true});
+ assert.equal(out.stage,'unknown');assert.equal(out.platform,'unknown');assert.equal(out.createdAt,null);assert.equal(out.actionRef,null);
+ assert.equal(out.appVersion,null);assert.equal(out.generationId,null);
+ for(const field of ['message','resolutionNote','email','creator_id','page','context','deviceName'])assert.equal(field in out,false);
+ const encoded=JSON.stringify(out);for(const pii of ['Jane','jane@','private-token','312','private-owner','sk-secret'])assert.ok(!encoded.includes(pii));
+});
+
+test('actual inbox export omits search-query PII, uses normalized input once and fails closed without its helper',async()=>{
+ const {default:vm}=await import('node:vm');
+ const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ const logic=source.slice(source.indexOf('function fbExportRedacted('),source.indexOf('function renderFeedbackAdmin('));
+ const n=F.normalizeFeedbackRow({id:'aaaaaaaa-3333-4333-8333-333333333333',message:JSON.stringify({version:1,category:'rating',rating:5,consent:true,message:'private prose',context:{stage:'export',platform:'ios',build:'22'}})});
+ let payload=null,downloads=0;
+ const context={FB_STATE:{owner:'staff',statusFilter:'open',categoryFilter:'all',query:'jane@example.invalid Jane Smith'},fbOwnerCurrent:()=>true,fbFilteredRows:()=>[n],LynxrFeedback:F,
+  document:{getElementById:()=>({querySelector:()=>({})}),createElement:()=>({click:()=>downloads++,remove:()=>{}}),body:{appendChild:()=>{}}},
+  Blob:class{constructor(parts){payload=JSON.parse(parts.join(''));}},URL:{createObjectURL:()=> 'blob:synthetic',revokeObjectURL:()=>{}},setTimeout:fn=>fn(),cbMsg:()=>{}};
+ vm.createContext(context);vm.runInContext(logic+'\nfbExportRedacted();',context);
+ assert.equal(downloads,1);assert.equal(payload.items[0].rating,5);assert.equal(payload.items[0].stage,'export');assert.equal(payload.items[0].build,'22');
+ assert.equal('query' in payload.filters,false);assert.ok(!JSON.stringify(payload).includes('jane@'));assert.ok(!JSON.stringify(payload).includes('private prose'));
+ context.LynxrFeedback=null;vm.runInContext('fbExportRedacted()',context);assert.equal(downloads,1);
+});
+
+test('unconsented structured context is not forwarded by either export input path',()=>{
+ const raw={id:'aaaaaaaa-4444-4444-8444-444444444444',message:JSON.stringify({version:1,category:'bug',consent:false,message:'private',context:{platform:'ios',generationId:'gen-not-consented',build:'22'}})};
+ for(const [row,options] of [[raw,{}],[F.normalizeFeedbackRow(raw),{normalized:true}]]){
+  const [out]=F.redactFeedbackForExport([row],options);assert.equal(out.generationId,null);assert.equal(out.build,null);assert.equal(out.platform,'unknown');
+ }
 });

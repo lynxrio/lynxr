@@ -91,3 +91,33 @@ test. Shared73/mobile142/typecheck/backend/link/showcase regressions pass. Brows
 staging with an authorized staff account and production smoke are still pending;
 no deployment or staff grants occurred. Assignments, attachments, related-report
 links and additional categories are still missing, not represented as complete.
+## Native export checkpoint
+
+Branch codex/expansion-native-export, based on foundation9ea87778. Build23 source
+only; Build22 remains separate and untouched. Primary controls now use finished
+video / save or share language. Fixed encoding details are progressively
+disclosed, with a live accessible preparation message and existing cancellation.
+No resolution selector is fabricated: the current engine is fixed1080x1920/30fps.
+No camera, recording, trimming or encoder implementation changed.
+
+Added tools/media/verify_export.py: local ffprobe metadata, display rotation,
+expected-duration tolerance, stream-start offset, full decode and content hash.
+No upload or raw path/media diagnostics. Three actual encoded synthetic fixture
+tests pass (valid file, duration mismatch, corrupt file); these establish harness
+behavior, not physical export quality. Perceptual sync still requires playback.
+Imported audio, waveform, mixing controls and true quality presets remain undone.
+Native export and feedback source are reconciled in this candidate. No production deployment.
+
+## PR42 export correction
+
+Inbox export now explicitly consumes already-normalized rows, preserving rating,
+platform/stage, application/build, generation/model identifiers and timestamps.
+Standard exports are metadata-only: prose, resolution notes, arbitrary references,
+page URLs and search queries are excluded. Retained identifiers are pseudonymous;
+this is not an anonymization claim. Original messages remain in the staff inbox.
+Missing shared export code fails closed. Search remains in browser memory only
+and is cleared on account changes; it is not included in export payloads.
+Nine regression tests cover raw/inbox equivalence, actual download payloads and
+PII-bearing prose, notes, URLs, context and query. CI runs these tests plus local
+RLS/migration checks. Foundation native-export changes are retained after conflict
+reconciliation; Build22 and production remain unchanged by this correction.

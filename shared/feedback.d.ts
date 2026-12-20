@@ -48,6 +48,7 @@ export function normalizeFeedbackRow(row: unknown): {
   rating: number | null;
   context: FeedbackContext | null;
   structured: boolean;
+  consent: boolean | null;
   page: string;
   resolutionNote: string;
   actionRef: string;
@@ -55,4 +56,4 @@ export function normalizeFeedbackRow(row: unknown): {
   createdAt: string | null;
   updatedAt: string | null;
 };
-export function redactFeedbackForExport(rows: unknown[]): Array<Record<string, unknown>>;
+export function redactFeedbackForExport(rows: unknown[], options?: {normalized?: boolean}): Array<Record<string, unknown>>;

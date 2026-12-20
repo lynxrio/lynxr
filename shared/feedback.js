@@ -97,6 +97,7 @@
       rating: parsed.rating,
       context: parsed.context,
       structured: parsed.structured,
+      consent: parsed.consent,
       page: typeof row?.page === 'string' ? row.page : '',
       resolutionNote: typeof row?.resolution_note === 'string' ? row.resolution_note : '',
       actionRef: typeof row?.action_ref === 'string' ? row.action_ref : '',
@@ -106,30 +107,39 @@
     };
   }
 
-  function redactFeedbackForExport(rows) {
+  // Raw database rows remain supported; the inbox explicitly supplies normalized
+  // rows. Never parse their plain message again, which would erase diagnostics.
+  function redactFeedbackForExport(rows, options = {}) {
     if (!Array.isArray(rows)) throw new TypeError('Expected an array of feedback rows.');
     const seen = new Set();
     const out = [];
+    const timestamp = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T[0-9:.]+(?:Z|[+-]\d{2}:?\d{2})$/.test(value) && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
     for (const raw of rows) {
-      const n = normalizeFeedbackRow(raw);
-      if (!n.id || seen.has(n.id)) continue;
+      const n = options.normalized === true ? raw : normalizeFeedbackRow(raw);
+      if (!n || typeof n.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n.id) || seen.has(n.id)) continue;
       seen.add(n.id);
+      const context = buildFeedbackEnvelope({category:'bug',message:'metadata',consent:true,includeContext:true,context:n.consent === true ? n.context : null}).context;
+      const page = typeof n.page === 'string' ? n.page.replace(/^\/|\/$/g, '') : '';
+      const reference = typeof n.actionRef === 'string' && /^(?:LYN-\d{1,9}|PR #\d{1,9})$/.test(n.actionRef) ? n.actionRef : null;
       out.push({
         id: n.id,
-        category: n.category,
-        status: n.status,
-        priority: n.priority,
-        rating: n.rating,
-        stage: n.context?.stage || (n.page ? n.page.replace(/^\/|\/$/g, '') || 'home' : 'unknown'),
-        platform: n.context?.platform || 'unknown',
-        appVersion: n.context?.appVersion || null,
-        build: n.context?.build || null,
-        actionRef: n.actionRef || null,
-        resolutionNote: n.resolutionNote || null,
-        resolvedAt: n.resolvedAt,
-        createdAt: n.createdAt,
-        messageLength: n.message.length,
-        message: n.message,
+        category: CATEGORIES.includes(n.category) ? n.category : 'legacy',
+        status: STATUSES.includes(n.status) ? n.status : 'new',
+        priority: PRIORITIES.includes(n.priority) ? n.priority : 'normal',
+        structured: n.structured === true,
+        rating: n.category === 'rating' && [1,2,3,4,5].includes(n.rating) ? n.rating : null,
+        stage: context.stage || (ALLOWED_STAGES.includes(page) ? page : 'unknown'),
+        platform: context.platform || 'unknown',
+        appVersion: context.appVersion || null,
+        build: context.build || null,
+        generationId: context.generationId || null,
+        modelVersion: context.modelVersion || null,
+        actionRef: reference,
+        resolvedAt: timestamp(n.resolvedAt),
+        createdAt: timestamp(n.createdAt),
+        updatedAt: timestamp(n.updatedAt),
+        // Free text, URL-bearing page, resolution notes and query are omitted.
+        // Even a name without punctuation defeats pattern-based PII masking.
       });
     }
     return out;
