@@ -1,7 +1,7 @@
 {
-  "base": "0e656618aeedfbadfb72eb99738b00af144a7ff4",
+  "base": "2f5bab5c69d24ed5d4bbc6e4c1557f015d9829bf",
   "summary": "Prevent a second different-plan Stripe subscription for an account with an unresolved existing subscription; sanitize exception logs.",
-  "mobileImpact": "Existing server-authoritative entitlements and native plan display remain unchanged. No native purchase UI or price changes. Complimentary grants are not treated as renewing Stripe subscriptions.",
+  "mobileImpact": "Current foundation Build23 export UI and existing server-authoritative native entitlements are retained. Billing guard changes no native purchase flow, prices or entitlement grants; Build22 release source remains isolated. Complimentary grants stay distinct from renewing Stripe subscriptions.",
   "owner": "Kevin",
   "releaseGate": "Isolated contract tests only; staging and owner production authorization before Edge deployment. No real charges.",
   "features": [
