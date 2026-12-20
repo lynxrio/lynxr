@@ -238,7 +238,7 @@
       "sha256": "c45282c94a57d9913c5e5ca6e1d8d9f1ed44bdbf03bf9ec87fe5409b9e2dbf89",
       "states": {
         "loading": {
-          "anchor": "Creating account…",
+          "anchor": "Creating account\u2026",
           "reason": "One action lock and busy controls cover password sign-in, account creation, resend confirmation, system browser OAuth and reset requests. Build 22 review: native email/password registration uses web signup/resend contract with explicit policy agreement and disabled inputs during request."
         },
         "error": {
@@ -281,7 +281,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Loading local recording projects…"
+          "anchor": "Loading local recording projects\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
@@ -302,7 +302,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Opening your library…"
+          "anchor": "Opening your library\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
@@ -356,28 +356,28 @@
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "isn’t connected yet"
+          "anchor": "isn\u2019t connected yet"
         }
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "dbcb14f0606d38c6dd53259a212f16ce77f02e2110d82141b10fb069ad7a7324",
+      "sha256": "2c58784ff095b995879dbee09334912305ae6b500ab921099d0ee4931a0d6d61",
       "states": {
         "loading": {
           "anchor": "Saving local draft",
-          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending."
         },
         "error": {
           "anchor": "Copy retained edits",
-          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending."
         },
         "empty": {
           "anchor": "take required",
-          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending."
         },
         "unavailable": {
           "anchor": "No automatic",
-          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending."
         }
       }
     },
@@ -386,7 +386,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
-          "anchor": "Loading script…"
+          "anchor": "Loading script\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
@@ -394,7 +394,7 @@
         },
         "empty": {
           "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
-          "anchor": "This script isn’t"
+          "anchor": "This script isn\u2019t"
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
@@ -407,7 +407,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
-          "anchor": "Loading your brands…"
+          "anchor": "Loading your brands\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
@@ -428,7 +428,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
-          "anchor": "Loading your server-reported plan…"
+          "anchor": "Loading your server-reported plan\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
@@ -448,7 +448,7 @@
       "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
       "states": {
         "loading": {
-          "anchor": "Completing secure sign-in…",
+          "anchor": "Completing secure sign-in\u2026",
           "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
         },
         "error": {
