@@ -124,6 +124,18 @@ billingRows = [{ provider_customer_id: "cus_1", status: "active", plan_code: "pr
 r = await post({ plan: "pro" });
 check("already on pro -> refused", r.status === 409 && (await r.json()).error === "already_subscribed");
 
+// A different plan must not open another renewing subscription.
+for (const status of ["active", "trialing", "past_due", "paused", "incomplete", "unpaid"]) {
+  billingRows = [{ provider: "stripe", provider_customer_id: "cus_1", status, plan_code: "max" }];
+  calls.length = 0;
+  r = await post({ plan: "pro" });
+  check("existing " + status + " other-plan subscription cannot duplicate checkout", r.status === 409 && (await r.json()).error === "already_subscribed" && !calls.some(c => c.u.includes("api.stripe.com")));
+}
+billingRows = [{ provider: "comp", status: "active", plan_code: "max" }];
+calls.length = 0;
+r = await post({ plan: "pro" });
+check("complimentary grants do not masquerade as renewing Stripe subscriptions", r.status === 200);
+
 billingRows = [{ provider_customer_id: "cus_1", status: "canceled", plan_code: "pro" }];
 calls.length = 0;
 await post({ plan: "pro" });

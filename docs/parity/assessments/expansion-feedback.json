@@ -1,5 +1,5 @@
 {
-  "base": "2f5bab5c69d24ed5d4bbc6e4c1557f015d9829bf",
+  "base": "c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc",
   "summary": "Fix normalized feedback exports, preserve safe structured metadata and omit prose/search-query PII; reconcile native-export foundation without production changes.",
   "mobileImpact": "Build22 source and existing mobile feedback insert contract remain unchanged. Metadata-only staff exports preserve approved diagnostics and rating; foundation Build23 export UI changes are retained.",
   "owner": "Gawin intake; Junsa priorities; Kevin implementation",
@@ -43,7 +43,7 @@
       "sha256": "358e553151bda6e9207260514e3b0fdc9e338a1462d195ca46e614bc8508b7e3"
     },
     "EXPANSION_STATUS.md": {
-      "sha256": "31cb730e6ae03f4b8a4e125c759d370425428f081f91c33ddda248ee92c6b354"
+      "sha256": "1b1b9c961c863ec034d4f0a34d5de97987af2253d025ca6207f6026607cc1ec8"
     },
     "about/index.html": {
       "sha256": "6d7b2cea2ef8f3441ea5e2b579e33f343b7dad8adbbcf8104ad9f4b0dd8bf2f7"

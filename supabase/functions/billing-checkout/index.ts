@@ -212,12 +212,13 @@ Deno.serve(async (req) => {
     // An existing subscriber keeps their Stripe customer, so a second purchase
     // does not create a second customer record with the same card.
     const billing = await sbSelect(
-      `lynxr_billing?creator_id=eq.${caller.id}&select=provider_customer_id,status,plan_code`,
+      `lynxr_billing?creator_id=eq.${caller.id}&select=provider,provider_customer_id,status,plan_code`,
     );
     const existing = billing?.[0] ?? null;
-    if (existing && ["active", "trialing", "past_due"].includes(existing.status) &&
-        existing.plan_code === plan) {
-      // Already on this plan: send them to manage it, not to buy it twice.
+    if (existing && (existing.provider == null || existing.provider === "stripe") &&
+        ["active", "trialing", "past_due", "paused", "incomplete", "unpaid"].includes(existing.status)) {
+      // Any unresolved Stripe subscription must be managed, never duplicated
+      // through a different-plan checkout. Complimentary/internal grants are separate.
       return json({ error: "already_subscribed", plan }, 409, origin);
     }
 
@@ -257,7 +258,7 @@ Deno.serve(async (req) => {
     console.log("checkout created", plan, caller.id.slice(0, 8));
     return json({ url: session.url }, 200, origin);
   } catch (e) {
-    console.error("checkout error", String(e).slice(0, 120));
+    console.error("checkout error"); // Never log raw provider/network exceptions.
     return json({ error: "server" }, 500, origin);
   }
 });

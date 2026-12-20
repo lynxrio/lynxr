@@ -91,6 +91,20 @@ test. Shared73/mobile142/typecheck/backend/link/showcase regressions pass. Brows
 staging with an authorized staff account and production smoke are still pending;
 no deployment or staff grants occurred. Assignments, attachments, related-report
 links and additional categories are still missing, not represented as complete.
+## Subscription guard checkpoint
+
+Separate branch codex/expansion-billing-guards. Existing checkout permitted a
+second Stripe subscription when a current subscriber selected a different plan.
+The candidate blocks active, trialing, past-due, paused, incomplete and unpaid
+Stripe states across plans. Complimentary/internal grants remain separate;
+canceled subscriptions can use the existing flow. Removed raw exception logging.
+74/74 isolated Edge billing tests pass; no Stripe network calls or customer
+changes. This does not resolve simultaneous first-checkout races; those require
+a persisted pending checkout contract. No StoreKit bridge or new product added.
+
+Other draft candidates: #41 foundation/music reader; #42 feedback triage;
+#43 native export Build23 source. They remain unmerged. Native Build22 source
+branch is preserved, with no App Store submission by expansion work.
 ## Native export checkpoint
 
 Branch codex/expansion-native-export, based on foundation9ea87778. Build23 source
@@ -117,7 +131,15 @@ page URLs and search queries are excluded. Retained identifiers are pseudonymous
 this is not an anonymization claim. Original messages remain in the staff inbox.
 Missing shared export code fails closed. Search remains in browser memory only
 and is cleared on account changes; it is not included in export payloads.
-Nine regression tests cover raw/inbox equivalence, actual download payloads and
+Ten regression tests cover raw/inbox equivalence, actual download payloads and
 PII-bearing prose, notes, URLs, context and query. CI runs these tests plus local
 RLS/migration checks. Foundation native-export changes are retained after conflict
 reconciliation; Build22 and production remain unchanged by this correction.
+
+## Current PR reconciliation
+
+PR41 merged into its designated native-signup branch; PR43 merged into foundation.
+PR44 merged into foundation atc731f3cf after all five CI checks passed on exact
+head99a1fd7f. This feedback candidate now includes those billing safeguards and
+preserves the native-export functionality. PR42 remains unmerged for review.
+No production deployment, new customer charge or Apple submission occurred.
