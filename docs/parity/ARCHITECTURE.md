@@ -226,3 +226,21 @@ confirmation responses indistinguishable, sanitize service failures and prevent
 concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
+
+## Unresolved billing deletion guard — proposal before implementation
+
+Reuse the existing no-argument `delete_own_account` RPC and its literal
+`active_subscription` response, preserving existing web/native handling. Stripe
+`paused`, `incomplete` and `unpaid` ledger states must block deletion regardless
+of scheduled-cancellation metadata; they are unresolved subscriptions, not proof
+of termination. Continue blocking `past_due`; retain the existing active/trialing
+period-end cancellation rule. Non-Stripe complimentary/internal grants and
+terminal ledger states keep their current behavior. Add a versioned migration
+that replaces only this function/grants, without rewriting applied migrations,
+changing a shared signature, charging, canceling or changing entitlements.
+
+Test the exact migration twice in rolled-back local SQL, owner isolation,
+blocked Auth/feedback/billing retention, terminal cleanup and unchanged anonymous
+denial. This guards known ledger states, not a missing/delayed webhook or concurrent
+first checkout. Durable pending checkout and provider reconciliation remain
+separate gaps; deployment still needs production authorization.

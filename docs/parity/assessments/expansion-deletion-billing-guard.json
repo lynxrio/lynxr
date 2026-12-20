@@ -1,0 +1,41 @@
+{
+  "base": "c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc",
+  "summary": "Prevent account deletion from discarding known unresolved Stripe subscription linkage while retaining the existing no-argument RPC, cancellation rule and feedback purge.",
+  "mobileImpact": "No native code, route, permission or build changes. Web and native continue using delete_own_account with the same active_subscription error and billing/support instructions; existing comp/internal grants and local Studio cleanup behavior are preserved.",
+  "owner": "Kevin",
+  "releaseGate": "Exact source migration and rollback validated in rolled-back local SQL, compatibility and all required CI. Requires separate staging validation and explicit production authorization; no real account deletion or Apple submission.",
+  "features": [
+    "entitlements",
+    "settings",
+    "release"
+  ],
+  "files": {
+    ".github/workflows/product-parity.yml": {
+      "sha256": "e15e3be809bb4ef0cc4ec21199cb466fdf9c79946b4acac397640bdb24dc38e6"
+    },
+    "EXPANSION_STATUS.md": {
+      "sha256": "e4bc3165709b5f4768591e94368f8a635b8bd5fb9e33c51da31595e75b88842e"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "5e24ea584b67f70e0f553f0e0676705d6b445aa50ec5e114d3232fb06fdbf426"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "389c950273828950f4bbcc00a25f001646037b7ac3b5cbd506050de29d17b587"
+    },
+    "docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md": {
+      "sha256": "aaf6e2a1f4894c4dcdb4469177c8fc6a7fe946c25a1783a9249c94489671270c"
+    },
+    "supabase/delete_account.sql": {
+      "sha256": "1d34d6354163ba74ef9b9b47144fa99c4d8191f371825401d4a11d7e97e1b35c"
+    },
+    "supabase/migrations/20261220060000_protect_unresolved_subscriptions_on_deletion.sql": {
+      "sha256": "393e5f1241538378df3c059a2c93141089850b69bdbe72a7a864ef6c478838b1"
+    },
+    "supabase/rollbacks/20261220060000_unresolved_subscription_deletion_guard.sql": {
+      "sha256": "de6b7d0aa4657dcd49f0185da474d32043b96cd6d9be29699433ebae65b2dd7d"
+    },
+    "tools/billing/test_deletion_guard.py": {
+      "sha256": "26f85a4fdb4915067488737d516fe414e2b7893d6a4bc9d23cfd6e2527232ce9"
+    }
+  }
+}

@@ -41,9 +41,11 @@
 -- lynxr_billing.creator_id cascades
 -- too, so deleting a paying account would drop our only record of its Stripe
 -- subscription while Stripe went on charging the card every month. Only a
--- Stripe-backed active / trialing / past_due row blocks deletion; a complimentary
+-- Stripe-backed unresolved subscription blocks deletion; a complimentary
 -- `provider = 'comp'` row has no payment provider and must not strand its owner.
--- A past_due row is always blocked because Stripe may still retry payment.
+-- Past_due, paused, incomplete and unpaid rows are always blocked: these
+-- states are not termination. Incomplete can still finish payment; paused and
+-- unpaid subscriptions can resume. Never drop their only account linkage.
 -- Otherwise cancellation is safe only when its scheduled date is no later than
 -- the recorded current period end. A later cancel_at can allow another renewal
 -- first, and a missing current_period_end is not enough evidence that billing
@@ -68,16 +70,16 @@ begin
     select 1 from public.lynxr_billing b
      where b.creator_id = uid
        and b.provider = 'stripe'
-       and b.status in ('active','trialing','past_due')
+       and b.status in ('active','trialing','past_due','paused','incomplete','unpaid')
        and (
-         b.status = 'past_due'
+         b.status in ('past_due','paused','incomplete','unpaid')
          or b.cancel_at is null
          or b.current_period_end is null
          or b.cancel_at > b.current_period_end
        )
   ) then
     raise exception 'active_subscription'
-      using hint = 'Resolve past-due payments and ensure cancellation is scheduled no later than the current billing period end.';
+      using hint = 'Resolve the existing subscription before deleting. Contact support for paused, pending or unpaid billing; active cancellation must be no later than the current period end.';
   end if;
   -- Feedback may contain a creator's explicitly submitted personal information.
   -- Remove linked content before the FK can detach it permanently.

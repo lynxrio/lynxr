@@ -6,6 +6,21 @@ December 19, 2026. Working branch `codex/expansion-foundation`, isolated at
 This document records measured implementation state, not a claim that ten
 expansion phases are complete.
 
+## Isolated billing deletion follow-up
+
+Current base is foundationc731f3cf, including merged PR43/44. This separate
+candidate closes a confirmed known-state deletion gap: Stripe paused/incomplete/
+unpaid subscriptions now retain their account/billing linkage, using the existing
+RPC and client error. Seven local SQL regressions apply the exact migration twice
+and roll everything back; the previous-policy reproduction and emergency rollback
+are included. See `docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md`.
+
+No production migration, charge, cancellation, entitlement change, phone update or
+Apple submission. Build22 remains preserved. Pending-checkout concurrency and
+provider reconciliation remain separate gaps. PR42 feedback, PR45 local audio and
+PR46 durable fixture publishing are separate candidates, not deployed features.
+The remaining audit below describes the original foundation snapshot.
+
 ## Release preservation
 
 Build 22's signup source is committed on `codex/native-signup-build22`. No signed
