@@ -85,3 +85,25 @@ Security advisor WARNING for preexisting `public.touch_updated_at` mutable searc
 path is separate from the new pinned-search-path feedback functions. No claim of
 an entirely clean existing database is made. Hosted staging, native UI/device and
 actual operator acceptance remain release gates.
+
+## Separate browser verification
+
+Actual in-app browser interactions against a loopback-only fixture at source
+`5da97e3b15d526f4850ba9376ff62f2cf90a04e0` verified filtering without draft loss,
+assignment/related-link save display, another report's retained draft, concurrent
+refresh with disabled stale Save, and explicit discard showing refreshed text.
+The actual JSON download retained consented build metadata while excluding prose,
+notes, assignee/link identifiers and the search query. The page was prominently
+labelled synthetic and used actual dashboard handlers/styles with fixture RPCs.
+This is browser/DOM evidence, not hosted authorization or physical-device evidence.
+
+Private fixture and sanitized receipt:
+`/Users/sadius/.lynxr-builds/feedback-workflow-browser-fixture-20261220`.
+The initial fixture's delete-button helper had a wrong signature and was corrected
+before successful checks. An empty search correctly produced no export; a subsequent
+nonempty export was downloaded and inspected. Test fonts/favicon were not copied,
+so full visual typography and native accessibility are not claimed. The temporary
+server was stopped and browser tab closed after verification.
+
+All six CI checks passed at that implementation head. Later documentation/test
+commits require their own exact-head checks; this receipt is not a CI bypass.

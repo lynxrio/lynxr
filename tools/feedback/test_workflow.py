@@ -90,6 +90,10 @@ class Workflow(unittest.TestCase):
             if result->>'why'<>'bad_revision' then raise exception 'missing revision accepted'; end if;
             result:=public.staff_update_feedback('20000000-0000-4000-8000-000000000001','resolved');
             if result->>'why'<>'client_update_required' then raise exception 'legacy revisionless writer accepted'; end if;
+            begin
+              update public.lynxr_feedback set resolution_note='bypass' where id='20000000-0000-4000-8000-000000000001';
+              if found then raise exception 'direct table update bypassed revision checks'; end if;
+            exception when insufficient_privilege then null; end;
             if exists(select 1 from public.lynxr_feedback where revision<>1) then raise exception 'invalid call mutated report'; end if;
           end $test$;
         """)
