@@ -95,3 +95,5 @@ revoke all on function public.mark_checkout_uncertain(uuid,uuid,text) from publi
 grant execute on function public.begin_checkout_attempt(uuid,text) to service_role;
 grant execute on function public.record_checkout_session(uuid,uuid,text,text,text,timestamptz) to service_role;
 grant execute on function public.mark_checkout_uncertain(uuid,uuid,text) to service_role;
+
+notify pgrst, 'reload schema';

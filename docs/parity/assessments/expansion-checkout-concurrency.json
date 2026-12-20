@@ -35,7 +35,7 @@
       "sha256": "8d62741f115ad2440782463ed3f29e98fc48df1ba3f14fe1b3ec2c30f46ea645"
     },
     "supabase/billing_checkout_attempts.sql": {
-      "sha256": "dc8f4b9b69caa1b5b05486527b84f44cfb87b60e6b9d80980e0a449d38d65ced"
+      "sha256": "2604eff2ecbc38514c98dd920ef6ba4de3d9e33be8ce9752871c4c5ae3379b95"
     },
     "supabase/delete_account.sql": {
       "sha256": "322d9e3bfb2cfb84272cd57528a9ab0db6dcfb3ca490bcfd360d9165fc129a2c"
@@ -50,7 +50,7 @@
       "sha256": "fd22ae8d0dd86b43337a1bf862ae49c0c138395d0fefa7f4bf2d13608d98f5ec"
     },
     "supabase/migrations/20261220070000_serialize_checkout_attempts.sql": {
-      "sha256": "76ed0c7d2134ccafabf1530cd04a7c1b80cada84747d867e314abe71a50e8b54"
+      "sha256": "d0b2f3ed811a0e60ccda54cbe79fea37783f620ec6c8d0d517ac19d08f6ef799"
     },
     "tools/billing/test_checkout_attempts.py": {
       "sha256": "e43ae12df2b84d6adac592639572ccd826fb59c63b9815e88ac871528923106f"
