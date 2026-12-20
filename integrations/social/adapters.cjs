@@ -4,6 +4,7 @@ const {createHash}=require('node:crypto');
 const permissions=Object.freeze({tiktok:['video.upload'],instagram:['instagram_business_basic','instagram_business_content_publish']});
 const copy=v=>JSON.parse(JSON.stringify(v));
 const identifier=v=>typeof v==='string'&&/^[A-Za-z0-9_.~-]{1,160}$/.test(v);
+const instagramID=v=>typeof v==='string'&&/^\d{1,40}$/.test(v);
 const publicPostID=v=>typeof v==='string'&&/^\d{1,40}$/.test(v)?v:Number.isSafeInteger(v)&&v>0?String(v):null;
 const uploadHosts=new Set(['open-upload.tiktokapis.com','upload.us.tiktokapis.com']);
 function uploadURL(raw){
@@ -87,7 +88,7 @@ function socialAdapters({mode,transport,currentOwner,nonce,now=Date.now,instagra
       let url;try{url=new URL(videoURL);}catch{throw Error('Approved media hosting is unavailable.');}
       if(url.protocol!=='https:'||url.username||url.password||url.hash||url.port||!mediaOrigins.includes(url.origin)||/^\d|localhost$|\.local$|\.internal$/.test(url.hostname))throw Error('Approved media hosting is unavailable.');
       const endpoint=igURL(a.accountId+'/media'),j={id,owner:ownerId,provider:'instagram',accountId:a.accountId,state:'preparing',videoURL,caption};jobs.set(key(ownerId,id),j);const stamp=epoch;
-      try{const result=await request(ownerId,a,endpoint,'POST',{media_type:'REELS',video_url:url.href,caption},stamp);if(!/^\d{1,40}$/.test(result?.id||''))throw Error('Missing container.');j.remoteId=result.id;j.state='processing';checkpoint(j);return safeJob(j);}
+      try{const result=await request(ownerId,a,endpoint,'POST',{media_type:'REELS',video_url:url.href,caption},stamp);if(!instagramID(result?.id))throw Error('Missing container.');j.remoteId=result.id;j.state='processing';checkpoint(j);return safeJob(j);}
       catch{j.state='unknown';throw Error('Container outcome is uncertain. Original retained; check status before retrying.');}
     },
     async status({ownerId,id}){
@@ -114,7 +115,7 @@ function socialAdapters({mode,transport,currentOwner,nonce,now=Date.now,instagra
       const j=job(ownerId,id,'instagram'),a=account(ownerId,'instagram');if(confirmPublish!==true)throw Error('Confirm publishing this prepared video to Instagram.');
       if(j.state==='published')return safeJob(j);if(j.state!=='ready_to_publish')throw Error('Wait for a ready container; uncertain publication cannot be retried automatically.');
       j.state='publishing';checkpoint(j);const stamp=epoch;
-      try{const response=await request(ownerId,a,igURL(a.accountId+'/media_publish'),'POST',{creation_id:j.remoteId},stamp);if(!/^\d{1,40}$/.test(response?.id||''))throw Error('Missing publication receipt.');j.mediaId=response.id;j.state='published';checkpoint(j);return safeJob(j);}
+      try{const response=await request(ownerId,a,igURL(a.accountId+'/media_publish'),'POST',{creation_id:j.remoteId},stamp);if(!instagramID(response?.id))throw Error('Missing publication receipt.');j.mediaId=response.id;j.state='published';checkpoint(j);return safeJob(j);}
       catch{j.state='publish_unknown';throw Error('Publication was not confirmed. Check the destination account before retrying.');}
     },
     receipt({ownerId,id}){return safeJob(job(ownerId,id));},

@@ -22,19 +22,22 @@
       "sha256": "e44f617637ef40d0220c32384316031473665daec17cbe23524ff284987af7dd"
     },
     "integrations/social/JOURNAL.md": {
-      "sha256": "ef3b2d3004408453ffd6aba03653825be7bec3b11a44cfa9ece8d5554a03fcbb"
+      "sha256": "9a987997687a3fe5d336bcc6cdeda9cfd427417e6f4f37a288cdd8ac678ec38a"
     },
     "integrations/social/README.md": {
       "sha256": "cef6e7cdb027163566fdd060fef53de9973b91c536949a394eccff5c7d24b812"
     },
     "integrations/social/adapters.cjs": {
-      "sha256": "89fdc17cbe3a9136039ad2d13da52a8ca32f47c219fb7f523152edbb8d1d95e0"
+      "sha256": "23d4a8719e6494d0aa848fce0cd02fd41f989643217efb973f9c85a39f24c420"
     },
     "integrations/social/journal.cjs": {
       "sha256": "92261c59ae68706628809af573025776ba6ebbcaaafcb7a16e70cd8621ac22a4"
     },
     "tools/parity/publishing-journal.test.cjs": {
       "sha256": "6abefc449f1ad8a10ab363fd32400a52680c7769d1ce78f608ed1a1dec7c58fe"
+    },
+    "tools/parity/social.test.cjs": {
+      "sha256": "c0a3438f97c1bae16ae5eee37e85fb73e3ef77b64a163176e81adf0c04544e50"
     }
   }
 }

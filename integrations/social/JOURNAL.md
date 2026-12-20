@@ -57,7 +57,9 @@ provider receipt IDs, enum states/error codes, counters and timestamps. They nev
 contain source/hosting/transfer URLs, captions, script/media bytes, credential
 references, OAuth grants or raw provider exceptions. Persisted public TikTok IDs
 must be exact decimal strings or safe integers; unsafe JSON int64 values are
-rejected as publication evidence. A live transport still needs lossless JSON IDs.
+rejected as publication evidence. Instagram container/publication IDs require
+decimal strings and cannot be coerced from rounded JSON numbers. A live transport
+still needs lossless JSON IDs.
 
 History is capped at1000 jobs/owner. Unresolved jobs and deduplication records are
 not automatically evicted. `cancel` works only before sending and performs no
