@@ -1,5 +1,5 @@
 {
-  "base": "9ea87778e541e5959aaebe5bf3ddeca4b37e21b5",
+  "base": "0e656618aeedfbadfb72eb99738b00af144a7ff4",
   "summary": "Simplify native export wording and progressively disclose truthful fixed encoding details; add local media verification.",
   "mobileImpact": "Build23 source only; preserves native media engine, camera, recording, saved data and immutable Build22 source branch. No new export preset is claimed.",
   "owner": "Kevin implementation; Junsa UX",
