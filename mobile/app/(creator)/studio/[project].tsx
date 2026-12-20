@@ -234,7 +234,7 @@ export default function Studio() {
     <Screen scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
       <Text accessibilityLiveRegion="polite" style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>{p.shots.filter(s => selected(p, s)).length} of {p.shots.length} shots ready · originals retained</Text>
       {mode === 'shots' && p.shots.every(s => selected(p, s)) && <Button label="Continue to edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })} />}
-      {mode==='export'&&latestExport&&<Button label="Share finished video" disabled={busy} onPress={()=>{setPreview(null);setPublishing(latestExport.id);}}/>}
+      {mode==='export'&&latestExport&&<Button label="Save or share video" disabled={busy} onPress={()=>{setPreview(null);setPublishing(latestExport.id);}}/>}
       {mode === 'edit' && <Button label="Review export" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })} />}
       {mode==='shots' && <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
         disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />}
@@ -635,7 +635,7 @@ export default function Studio() {
           {mode === 'export' && (
             <>
               <Text style={styles.h2}>Your finished video</Text>
-              <Text style={styles.kicker}>MP4 · 1080 × 1920 · 9:16</Text>
+              <Text style={styles.kicker}>Vertical video · High quality</Text>
               <Text style={styles.dim}>
                 Clean by default. Your trims and reviewed pause cuts are included. Previous exports stay on this iPhone.
               </Text>
@@ -651,7 +651,7 @@ export default function Studio() {
               ))}
               <Button
                 busy={exporting}
-                label={exporting ? 'Exporting…' : 'Export playable MP4'}
+                label={exporting ? 'Exporting…' : 'Create finished video'}
                 disabled={busy}
                 onPress={() =>
                   void perform(async () => {
@@ -667,6 +667,8 @@ export default function Studio() {
                   })
                 }
               />
+              <Disclosure label="Video details" detail="Resolution and format"><Text style={styles.dim}>1080 × 1920 · 9:16 · 30 frames per second · MP4. These settings are fixed for this version.</Text></Disclosure>
+              {exporting && <Text accessibilityLiveRegion="polite" style={styles.dim}>Preparing your video. Keep Lynxr open. You can cancel without losing your clips or previous videos.</Text>}
               {exporting && (
                 <Button
                   secondary
@@ -688,7 +690,7 @@ export default function Studio() {
                     <>
                       <Button
                         secondary
-                        label="Play finished MP4"
+                        label="Play finished video"
                         disabled={busy}
                         onPress={() =>
                           void perform(async () => {
@@ -697,7 +699,7 @@ export default function Studio() {
                           })
                         }
                       />
-                      <Button label="Share finished video" disabled={busy}
+                      <Button label="Save or share video" disabled={busy}
                         onPress={() => { setPreview(null); setPublishing(e.id); }} />
                     </>
                   )}

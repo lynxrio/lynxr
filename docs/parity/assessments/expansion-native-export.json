@@ -1,0 +1,25 @@
+{
+  "base": "9ea87778e541e5959aaebe5bf3ddeca4b37e21b5",
+  "summary": "Simplify native export wording and progressively disclose truthful fixed encoding details; add local media verification.",
+  "mobileImpact": "Build23 source only; preserves native media engine, camera, recording, saved data and immutable Build22 source branch. No new export preset is claimed.",
+  "owner": "Kevin implementation; Junsa UX",
+  "releaseGate": "Typecheck/unit/parity and local media fixture checks; native rendering and Crash export/playback before distribution. No Apple submission.",
+  "features": [
+    "studio.edit",
+    "release"
+  ],
+  "files": {
+    "mobile/app.json": {
+      "sha256": "76a9e2bc011f48a7abc89c53e3d94472aa19cdeb3583d4722d8dbc0cf5737cb8"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "2c58784ff095b995879dbee09334912305ae6b500ab921099d0ee4931a0d6d61"
+    },
+    "mobile/src/PublishSheet.tsx": {
+      "sha256": "0369bb12840de3b34f63cacb7f43d2730fea76cc79976cd9e9d65e05a12d4d63"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "799b4fdada5a099f9294871b41f0a773487ddce0d189d821c273821cfeef52f2"
+    }
+  }
+}
