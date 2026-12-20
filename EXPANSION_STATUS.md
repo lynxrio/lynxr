@@ -89,3 +89,20 @@ a persisted pending checkout contract. No StoreKit bridge or new product added.
 Other draft candidates: #41 foundation/music reader; #42 feedback triage;
 #43 native export Build23 source. They remain unmerged. Native Build22 source
 branch is preserved, with no App Store submission by expansion work.
+## Native export checkpoint
+
+Branch codex/expansion-native-export, based on foundation9ea87778. Build23 source
+only; Build22 remains separate and untouched. Primary controls now use finished
+video / save or share language. Fixed encoding details are progressively
+disclosed, with a live accessible preparation message and existing cancellation.
+No resolution selector is fabricated: the current engine is fixed1080x1920/30fps.
+No camera, recording, trimming or encoder implementation changed.
+
+Added tools/media/verify_export.py: local ffprobe metadata, display rotation,
+expected-duration tolerance, stream-start offset, full decode and content hash.
+No upload or raw path/media diagnostics. Three actual encoded synthetic fixture
+tests pass (valid file, duration mismatch, corrupt file); these establish harness
+behavior, not physical export quality. Perceptual sync still requires playback.
+Imported audio, waveform, mixing controls and true quality presets remain undone.
+Feedback implementation is on separate branch codex/expansion-feedback atd0e315d2;
+it is not silently included in this native candidate. No production deployment.
