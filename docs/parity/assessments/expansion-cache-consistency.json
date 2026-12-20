@@ -43,6 +43,24 @@
     },
     "blog/what-to-leave-out-of-ugc-script/index.html": {
       "sha256": "4653d23997c4b50099ef958dfd8d693d28b1bb5c0e2d29351a9c0c1477be7e1c"
+    },
+    "API_REQUIREMENTS.md": {
+      "sha256": "10fe9ede75b0ba77f9fc8d84016058bd53234b5b9a0b54e545682bd086b4c55f"
+    },
+    "EXPANSION_STATUS.md": {
+      "sha256": "e99e225cdea2499eb6d3ddb2add0707203be48d6e9f7ddd202da6439c1e8f2e9"
+    },
+    "integrations/music/README.md": {
+      "sha256": "a12bff399914d2afed680011f085dc92da48f0464f821fa9f8afef888757c19f"
+    },
+    "integrations/music/cli.py": {
+      "sha256": "d1372834bcc14ab3baaa93cd54cce17b10be0dde64cc4b3207a072617dba8dee"
+    },
+    "integrations/music/test_tiktok_cml.py": {
+      "sha256": "ea1a4a1a3635beef7e2585c526e0ea87bec061664f9fcda0c546e2fe95417eb5"
+    },
+    "integrations/music/tiktok_cml.py": {
+      "sha256": "78c03aedf94800493c09ad295f9ae13f522d1c90dbc8fbf33f17bfca50465c22"
     }
   }
 }
