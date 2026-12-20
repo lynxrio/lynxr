@@ -51,6 +51,14 @@ Legend: **partial** = some behavior implemented; **gap** = missing; **blocked** 
 
 ## Required next release evidence
 
+Publishing durability increment: isolated fixture adapters now support remote-ID
+checkpoints and receipt restoration through a private local SQLite journal.
+Queue/history, atomic leases, owner/account/digest checks, separate consent and
+restart/backoff tests are implemented without changing either client. Web/native
+official API capabilities remain disabled; Photos/native sharing is unchanged.
+This is not deployed hosted Auth/RLS, real provider authorization, media hosting
+or published-content evidence. See `integrations/social/JOURNAL.md`.
+
 Run shared/web and native tests; exercise real isolated owner RLS/CAS and server entitlement compatibility; render native changed screens on the simulator; verify physical same-team over-install, pre/post Studio hashes, saved session, nonprivate capture/retake/export and external playback. Provider generation, OAuth, billing transactions, private research serving and production schema changes need their own prerequisites and approval.
 
 ## Remaining P0 concurrency limit

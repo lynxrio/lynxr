@@ -1,0 +1,40 @@
+{
+  "base": "c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc",
+  "summary": "Durable isolated publishing queue and history reuse existing fixture adapters with atomic worker leases, remote-receipt recovery, explicit consents and persisted retry budgets.",
+  "mobileImpact": "No client capability, native route, media implementation or binary changes. Web and native API publishing remain disabled; existing native Photos and sharing remain available. This is local fixture orchestration, not a live provider connection or production upload.",
+  "owner": "Kevin implementation; Junsa product/UX",
+  "releaseGate": "All local/shared/mobile/backend regressions and CI. Hosted Auth/RLS, encrypted token integration, media retention/deletion, quotas, provider approvals and owner-confirmed sandbox/device acceptance before any live activation. No deployment or Apple submission.",
+  "features": [
+    "social",
+    "release"
+  ],
+  "files": {
+    "API_REQUIREMENTS.md": {
+      "sha256": "0d76d270814f251e9d4b20666f20e06a37c5459620112ad655a7d9272679865f"
+    },
+    "EXPANSION_STATUS.md": {
+      "sha256": "93a4b8c7512b6b621c8d22758ed509f5f83057648e530a6d7b2b685904e1a8b4"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "3db5d5cee5b47a68e14daeb19cc53eb94e8609c53429e5cb3736c003ea5b9dcd"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "e44f617637ef40d0220c32384316031473665daec17cbe23524ff284987af7dd"
+    },
+    "integrations/social/JOURNAL.md": {
+      "sha256": "ef3b2d3004408453ffd6aba03653825be7bec3b11a44cfa9ece8d5554a03fcbb"
+    },
+    "integrations/social/README.md": {
+      "sha256": "cef6e7cdb027163566fdd060fef53de9973b91c536949a394eccff5c7d24b812"
+    },
+    "integrations/social/adapters.cjs": {
+      "sha256": "89fdc17cbe3a9136039ad2d13da52a8ca32f47c219fb7f523152edbb8d1d95e0"
+    },
+    "integrations/social/journal.cjs": {
+      "sha256": "92261c59ae68706628809af573025776ba6ebbcaaafcb7a16e70cd8621ac22a4"
+    },
+    "tools/parity/publishing-journal.test.cjs": {
+      "sha256": "6abefc449f1ad8a10ab363fd32400a52680c7769d1ce78f608ed1a1dec7c58fe"
+    }
+  }
+}

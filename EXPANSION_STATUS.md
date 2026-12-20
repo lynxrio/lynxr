@@ -6,6 +6,26 @@ December 19, 2026. Working branch `codex/expansion-foundation`, isolated at
 This document records measured implementation state, not a claim that ten
 expansion phases are complete.
 
+## Subsequent isolated candidates
+
+Foundation now includes PR43 export simplification and PR44 billing guards at
+`c731f3cf`. PR42 feedback redaction is open, conflict-free and CI-green at621d716f;
+PR45 local native soundtrack is a separate CI-green draft at37276912. Neither is
+represented as deployed or part of preserved Build22.
+
+This branch, `codex/expansion-publishing-journal`, adds durable local **fixture**
+queue/history around the existing social adapters. Atomic SQLite claims, remote
+receipt checkpoints, restart recovery, payload/account/owner fences, separate
+consents and persisted bounded status backoff are implemented. Tests include real
+child-process exits after upload initialization and during Instagram publication;
+recovery checks known receipts and refuses duplicate sends. No tokens, captions,
+media/transfer URLs or raw exceptions are persisted. Complete local contract and
+remaining live-service gates: `integrations/social/JOURNAL.md`.
+
+Live provider posting remains unavailable in web/native; no credentials, media
+upload, hosted schema, deployment, phone update or Apple submission is involved.
+The remainder of this audit describes its original foundation snapshot.
+
 ## Release preservation
 
 Build 22's signup source is committed on `codex/native-signup-build22`. No signed
