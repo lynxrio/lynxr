@@ -1,0 +1,48 @@
+{
+  "base": "b9fb062d44eb32b3747ea90d5e8d930652bd5848",
+  "summary": "Align inherited stale article cache labels with the existing release to satisfy the repository cache consistency gate.",
+  "mobileImpact": "Mechanical web asset query labels only; no native or media implementation changes and no production publication.",
+  "owner": "Kevin",
+  "releaseGate": "Stamp guard and parity must pass; production merge is separate.",
+  "features": [
+    "release"
+  ],
+  "files": {
+    "blog/calm-asmr-style-ugc-video/index.html": {
+      "sha256": "6e99ffa29316cbf17c0386930ea4c52fa3542cdee13efcfc3899787c694db5e4"
+    },
+    "blog/hands-while-talking-to-camera/index.html": {
+      "sha256": "b591791963243154a5a39c37e7bcab796cd3f7d4daeee5fbcf7d663900f59370"
+    },
+    "blog/hook-sounds-good-reads-flat/index.html": {
+      "sha256": "44c6c3e69144c4ada8401dd2bddd5ae86c19ae0ed1fdc22dc8da9a532f37a61c"
+    },
+    "blog/learn-from-your-best-video/index.html": {
+      "sha256": "3eecabca1f7cbe12015c1e26d5a2c3c4cca88b264110a2ef59ede4bc3d64ef3b"
+    },
+    "blog/list-style-ugc-video/index.html": {
+      "sha256": "a9a4b03efa92a8508a34f119e1e4464f6c6b17cfa30e7bda18e4c685d40437df"
+    },
+    "blog/one-ugc-script-tiktok-and-reels/index.html": {
+      "sha256": "31e2475f944d8068cbc94cf580eeff2351434c6611204dad981c63417ad50378"
+    },
+    "blog/reason-to-keep-watching-ugc/index.html": {
+      "sha256": "dffcb773b6a31a70f142f0f78ef2222ca0577a72add9ff59fb278763941be145"
+    },
+    "blog/set-a-goal-for-short-form-videos/index.html": {
+      "sha256": "14f59284c820e0a47ccac83d3d220ee8db144ff6aac75f4c36aa48c2158b18a9"
+    },
+    "blog/study-videos-using-transcripts/index.html": {
+      "sha256": "c5711f2d675f2c3b45dfe9d4cfdf30e1186d08e31bbdb3ffa781e127e4ac8768"
+    },
+    "blog/voiceover-ugc-video/index.html": {
+      "sha256": "0f54228fa8d2e3fd846b82df97ced3bba11c27dae1e7d25d3bdc14390a5e570e"
+    },
+    "blog/what-a-transcript-leaves-out/index.html": {
+      "sha256": "65118ce9ab1a6eb30852c411ec7c6bbc983ad35623dc1d30f5af58ea31d47d7b"
+    },
+    "blog/what-to-leave-out-of-ugc-script/index.html": {
+      "sha256": "4653d23997c4b50099ef958dfd8d693d28b1bb5c0e2d29351a9c0c1477be7e1c"
+    }
+  }
+}
