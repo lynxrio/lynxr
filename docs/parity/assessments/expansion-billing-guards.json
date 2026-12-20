@@ -1,0 +1,19 @@
+{
+  "base": "0e656618aeedfbadfb72eb99738b00af144a7ff4",
+  "summary": "Prevent a second different-plan Stripe subscription for an account with an unresolved existing subscription; sanitize exception logs.",
+  "mobileImpact": "Existing server-authoritative entitlements and native plan display remain unchanged. No native purchase UI or price changes. Complimentary grants are not treated as renewing Stripe subscriptions.",
+  "owner": "Kevin",
+  "releaseGate": "Isolated contract tests only; staging and owner production authorization before Edge deployment. No real charges.",
+  "features": [
+    "entitlements",
+    "release"
+  ],
+  "files": {
+    "supabase/functions/billing-checkout/index.ts": {
+      "sha256": "a23fb2e070526ce9c599309e7ef7f6d904366efd75eb53165e823c4ffd5c67c7"
+    },
+    "supabase/functions/test_edge_billing.mjs": {
+      "sha256": "621249ab3512193a07bb232117fa3da13ea3f8fa6e844a74719bc7bdea203db0"
+    }
+  }
+}

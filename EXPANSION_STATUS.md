@@ -51,7 +51,7 @@ tiktok_cml.py,cli.py,test_tiktok_cml.py}. No database or shared schema changes.
 
 ## Verification / deployment
 
-New CML contracts: 7/7 passed. Shared regressions 73/73 and mobile 141/141 passed; mobile typecheck,
+New CML contracts: 7/7 passed. Shared regressions 73/73 and mobile 142/142 passed; mobile typecheck,
 web link/showcase checks, parity and local backend compatibility passed. No deployment,
 new entitlement, customer charge, subscription change, social publication or
 customer-media model training performed. Rollback is discarding this unmerged
@@ -74,3 +74,18 @@ production ingestion needs a shared limiter. Discovery is not wired to a public
 endpoint/UI or scheduler. No music preview URL is exposed yet. Credentials,
 provider app approval, genuine sandbox calls and a rights-cleared corpus remain
 external requirements. The ten-phase mission remains in progress.
+
+## Subscription guard checkpoint
+
+Separate branch codex/expansion-billing-guards. Existing checkout permitted a
+second Stripe subscription when a current subscriber selected a different plan.
+The candidate blocks active, trialing, past-due, paused, incomplete and unpaid
+Stripe states across plans. Complimentary/internal grants remain separate;
+canceled subscriptions can use the existing flow. Removed raw exception logging.
+74/74 isolated Edge billing tests pass; no Stripe network calls or customer
+changes. This does not resolve simultaneous first-checkout races; those require
+a persisted pending checkout contract. No StoreKit bridge or new product added.
+
+Other draft candidates: #41 foundation/music reader; #42 feedback triage;
+#43 native export Build23 source. They remain unmerged. Native Build22 source
+branch is preserved, with no App Store submission by expansion work.
