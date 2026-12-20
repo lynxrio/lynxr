@@ -30,6 +30,11 @@ missing platform remains explicitly unknown. List/search/counts cover at most200
 analytics system. Private notes, assignee IDs/labels, related reports, free text and
 search queries are excluded from JSON exports. Rating and permitted consented
 generation/model/app/build metadata are retained through one normalization pass.
+The existing offline review tool consumes this metadata-only dashboard download
+directly and prints fixed category/stage counts. It also retains authorized legacy
+raw-array compatibility; filters, notes and arbitrary values are never echoed.
+Five review regressions include the actual shared JavaScript exporter → Python
+review path, malformed wrappers and adversarial PII-shaped fields.
 
 ## Migration and activation
 

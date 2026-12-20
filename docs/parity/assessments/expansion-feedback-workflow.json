@@ -529,7 +529,7 @@
       "sha256": "85b93619cba3815d9d18a5580d15b9933971eef32ea83b68a65cd5f76c17ee57"
     },
     "docs/release/FEEDBACK_WORKFLOW.md": {
-      "sha256": "78e845634b3cce43079dd41f7a05ca637929fa246daf886f03a63ec465261dfe"
+      "sha256": "ff5225622a3d045be57305eb436b0930d049a78dc3faff8b272148a8cc4e462e"
     },
     "docs/release/PRODUCTION_DELETION_GUARD_20261220.md": {
       "sha256": "18f878b0495238a59d3e34a15b77b8c5df7ac63a5f6ef41b5c7f8d1c81823b6e"
@@ -653,6 +653,15 @@
     },
     "what-is-a-video-format/index.html": {
       "sha256": "b3e523a83196b95cd9a37de4fe1747f083f897ae9d5f293c91339244bfb16ac2"
+    },
+    "tools/feedback/review.py": {
+      "sha256": "1a136113dff3cacbe7526955bc5fdccad072b7bc193fac994d9b5111deaa2576"
+    },
+    "tools/feedback/test_review.py": {
+      "sha256": "d8a1df000c4581e3f1050379ed89b0a7bcf010f37d2eebc02364fe26c9b9bab9"
+    },
+    "docs/mvp/FEEDBACK_REVIEW.md": {
+      "sha256": "0386c02d1917fbb9300373948414e8a666fc6f917a4d34e6cca64ac4d3a49adf"
     }
   }
 }
