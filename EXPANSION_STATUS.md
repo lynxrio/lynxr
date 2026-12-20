@@ -8,7 +8,17 @@ expansion phases are complete.
 
 ## Isolated billing deletion follow-up
 
-Current base is foundationc731f3cf, including merged PR43/44. This separate
+Stacked checkout candidate: `codex/expansion-checkout-concurrency` is based on the
+unmerged deletion guard (PR47), not a production release. Adds a service-only
+pending-attempt contract, atomic first-checkout reservation, receipt reconciliation,
+same-owner deletion serialization and default-off Edge writer. Four concurrent
+local claims produced one reservation; checkout/deletion races, uncertain outcomes,
+RLS/grants and exact migration compatibility are tested. Existing prices,
+customers, entitlements, webhooks and portal remain. No automatic payment retry,
+timer-based reset or customer charge. See `docs/release/CHECKOUT_RESERVATIONS.md`
+for exact local/provider-fixture evidence and coordinated rollout/rollback gates.
+
+The deletion guard below is based on foundationc731f3cf, including merged PR43/44. This separate
 candidate closes a confirmed known-state deletion gap: Stripe paused/incomplete/
 unpaid subscriptions now retain their account/billing linkage, using the existing
 RPC and client error. Seven local SQL regressions apply the exact migration twice

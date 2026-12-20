@@ -12,7 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'mobile/backend/tests'))
 from bootstrap_local import sql  # noqa: E402
 
-MIGRATION = ROOT / 'supabase/migrations/20261220060000_protect_unresolved_subscriptions_on_deletion.sql'
+FUNCTION = 'create or replace function public.delete_own_account()'
+# Applied migrations are immutable. Exercise the latest versioned replacement,
+# including pending-checkout serialization when that follow-up is present.
+MIGRATION = sorted(
+    p for p in (ROOT / 'supabase/migrations').glob('*.sql')
+    if FUNCTION in p.read_text()
+)[-1]
 
 
 class DeletionBillingGuard(unittest.TestCase):
@@ -110,11 +116,11 @@ class DeletionBillingGuard(unittest.TestCase):
           reset role;
         """)
 
-    def test_migration_and_canonical_function_stay_identical(self):
+    def test_latest_migration_and_canonical_function_stay_identical(self):
         canonical = (ROOT / 'supabase/delete_account.sql').read_text()
         self.assertEqual(
-            canonical[canonical.index('create or replace function public.delete_own_account()'):],
-            MIGRATION.read_text().split('\n\n', 1)[1],
+            canonical[canonical.index(FUNCTION):],
+            FUNCTION + MIGRATION.read_text().rsplit(FUNCTION, 1)[1],
         )
 
     def test_previous_policy_reproduces_gap_and_emergency_rollback_is_reversible(self):
