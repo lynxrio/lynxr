@@ -701,5 +701,17 @@
     "fails": 1,
     "last_fail": "2026-12-19",
     "last_error": "shape: description is 161 characters or contains a double quote (need 120-160, no quotes)"
+  },
+  "a092": {
+    "fails": 0,
+    "published": "2026-12-20"
+  },
+  "a096": {
+    "fails": 0,
+    "published": "2026-12-20"
+  },
+  "q062": {
+    "fails": 0,
+    "published": "2026-12-20"
   }
 }

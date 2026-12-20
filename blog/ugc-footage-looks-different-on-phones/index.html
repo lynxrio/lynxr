@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Static prose, no scripts of its own, no network calls. The one <script> in
+     this document is a `type="application/ld+json"` DATA BLOCK — it is never
+     executed, and browsers do not apply script-src to a non-executable script
+     type. Verified: this page loads with an empty console and no CSP report.
+     If that ever changes, the fix is a 'sha256-…' for the block, NOT
+     'unsafe-inline'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does your UGC footage look different on another phone?</title>
+<meta name="description" content="Why a UGC video looks brighter, darker or quieter on other phones, and the screen check to run before delivery so the brand sees what you saw.">
+<meta property="og:title" content="Why does your UGC footage look different on another phone?">
+<meta property="og:description" content="Why a UGC video looks brighter, darker or quieter on other phones, and the screen check to run before delivery so the brand sees what you saw.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/blog/ugc-footage-looks-different-on-phones/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why does your UGC footage look different on another phone?">
+<meta name="twitter:description" content="Why a UGC video looks brighter, darker or quieter on other phones, and the screen check to run before delivery so the brand sees what you saw.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/blog/ugc-footage-looks-different-on-phones/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261216b">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261216b">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261216b">
+<link rel="shortcut icon" href="/favicon.ico?v=20261216b">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261216b">
+<link rel="manifest" href="/site.webmanifest?v=20261216b">
+<script src="/lynxr-guy.js?v=20261216b" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261216b">
+<script src="/theme.js?v=20261216b"></script>
+<script src="/backdrop.js?v=20261216b" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#junsa-hwang",
+          "name": "Junsa Hwang",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/junsahwang/",
+          "sameAs": [
+            "https://www.instagram.com/junsahwang/"
+          ]
+        },
+        {
+          "@type": "Person",
+          "@id": "https://lynxr.io/#gawin-hsu",
+          "name": "Gawin Hsu",
+          "jobTitle": "Co-founder",
+          "url": "https://www.instagram.com/gawinhsu/",
+          "sameAs": [
+            "https://www.instagram.com/gawinhsu/"
+          ]
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxr.io/#junsa-hwang"
+        },
+        {
+          "@id": "https://lynxr.io/#gawin-hsu"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. Sign-up is open."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "publisher": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "creator": {
+        "@id": "https://lynxr.io/#organization"
+      },
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://lynxr.io/blog/ugc-footage-looks-different-on-phones/#article",
+  "headline": "Why does your UGC footage look different on another phone?",
+  "description": "Why a UGC video looks brighter, darker or quieter on other phones, and the screen check to run before delivery so the brand sees what you saw.",
+  "image": "https://lynxr.io/og-v6.png",
+  "inLanguage": "en",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "author": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "publisher": {
+    "@id": "https://lynxr.io/#organization"
+  },
+  "isPartOf": {
+    "@id": "https://lynxr.io/#website"
+  },
+  "mentions": {
+    "@id": "https://lynxr.io/#lynxr"
+  },
+  "mainEntityOfPage": "https://lynxr.io/blog/ugc-footage-looks-different-on-phones/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "lynxr",
+      "item": "https://lynxr.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "questions and answers",
+      "item": "https://lynxr.io/faq/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Filming and editing UGC",
+      "item": "https://lynxr.io/faq/ugc-filming/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "Why does your UGC footage look different on another phone?",
+      "item": "https://lynxr.io/blog/ugc-footage-looks-different-on-phones/"
+    }
+  ]
+}
+</script>
+</head>
+<!-- This page's visible copy is written in normal sentence case in the
+     source, unlike the lowercase-with-exceptions convention the rest of the
+     site uses. Painted output is identical either way — text-transform:
+     lowercase in app.css flattens all of it — but a model reading the source
+     sees real casing here, because this page carries no JSON-LD twin of its
+     prose the way /faq/ does, so the body text is the only machine-readable
+     copy there is. .lp unsets the app's bare main{} container so the sections
+     below can be full-bleed. See the marketing-page block in app.css. -->
+<body class="lp night">
+
+<header class="lp-bar">
+  <div class="lp-in lp-bar-in">
+    <a class="wordmark lx-guy lx-guy--black" href="/"><svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></a>
+    <!-- ABSOLUTE, not `#how`. This bar is on all six public pages, and a bare
+         fragment does nothing from /faq/ or /privacy/ — it appends a hash to
+         the current URL and stays put. -->
+    <nav class="lp-nav" aria-label="Main">
+      <a href="/faq/">faq</a>
+    </nav>
+    <span class="lp-actions">
+    <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+      <span class="tt-knob"></span>
+    </button>
+    <a class="btn" href="/">get started</a>
+    <!-- Under 760px the nav and the CTA above are display:none and this takes
+         their place. aria-expanded carries the state to a screen reader AND
+         drives which glyph is drawn, so the two cannot disagree. -->
+    <button class="lp-burger" type="button" id="lp-burger" aria-label="menu"
+            aria-expanded="false" aria-controls="lp-menu">
+      <svg class="ico-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button></span>
+  </div>
+  <!-- Inside the bar on purpose: the bar is the sticky element, so a panel
+       parented anywhere else would scroll away from the burger that opened it.
+       `hidden` — not opacity — is what takes these links out of the tab order
+       when it is closed. -->
+  <nav class="lp-menu" id="lp-menu" aria-label="Menu" hidden>
+    <a href="/faq/">faq</a>
+    <a class="btn" href="/">get started</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="lp-hero">
+    <div class="lp-in">
+      <nav class="post-crumbs" aria-label="Breadcrumb"><a href="/">lynxr</a> / <a href="/faq/">questions</a> / <a href="/faq/ugc-filming/">filming and editing</a></nav>
+      <h1 class="lp-h1">Why does your <span class="acr">UGC</span> footage look different on another phone?</h1>
+      <p class="lp-lede">Your <span class="acr">UGC</span> footage looks different on another phone because every screen shows brightness, colour and sound its own way. You can't control the viewer's screen, so before delivery, play the final file on a second screen at a middle brightness, listen on a speaker and on headphones, and fix anything that only looked right on yours.</p>
+      <p class="post-meta">Published <time datetime="2026-12-20">20 December 2026</time></p>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="why-does-the-same-video-look">Why does the same video look different from one phone to the next?</h2>
+      <p class="lp-p">Each phone screen has its own brightness, colour balance and speaker, so one file can look warm and bright on yours and flat or dim on another.</p>
+      <p class="lp-p">Your own phone is a poor judge of your footage. You filmed on it, you edited on it, and your eyes got used to its screen over hours of work. Your phone may also change its screen through the day, warming it up at night or dimming it in a dark room, so the edit you finished at midnight was judged on a screen that was lying to you a little.</p>
+      <p class="lp-p">The brand will watch your <a href="/glossary/#ugc"><span class="acr">UGC</span></a> on a different screen, and so will every viewer after that. The goal isn't to make it look identical everywhere, which nobody can do. The goal is a file that still looks right on a screen you didn't make it on. Good light at the shoot leaves less to fix in the edit, which is why <a href="/blog/light-ugc-at-home/">lighting a <span class="acr">UGC</span> video at home</a> is worth getting right first.</p>
+
+      <h2 class="lp-h2" id="what-changes-when-footage-moves-to">What changes when footage moves to another screen?</h2>
+      <p class="lp-p">Four things shift between screens: brightness, skin tone, the product's colour, and how loud and clear your voice sounds.</p>
+      <div class="post-table">
+        <table>
+          <thead><tr><th scope="col">What you see on the second screen</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><td>The whole video looks dark or muddy</td><td>You edited with your screen brightness turned up high</td><td>Turn your screen to the middle, then lift the exposure in the edit until faces read clearly</td></tr>
+            <tr><td>Skin looks orange or grey</td><td>Your screen's night or warm mode was on while you edited</td><td>Switch warm mode off and recheck the colour before you change anything else</td></tr>
+            <tr><td>The product is a different shade from the real thing</td><td>Mixed light at the shoot, or a filter added in the edit</td><td>Hold the product next to the screen and match it by eye; drop the filter if it fights the packaging</td></tr>
+            <tr><td>Your voice is thin or buried under music</td><td>You only checked sound on headphones</td><td>Play it out loud on a phone speaker and turn the music down until every word lands</td></tr>
+            <tr><td>White areas glow or lose detail</td><td>Exposure pushed too far in the edit</td><td>Pull the highlights back until labels and text on the product are readable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lp-p">The product row matters most. The <a href="/glossary/#brand">brand</a> knows its own packaging well, so a wrong shade is easy for it to notice. If the brief names a colour or a finish, mark it when you <a href="/blog/brief-to-script/#marking-up-the-brief">mark up the brief</a>, so you know to check it on every screen.</p>
+
+      <h2 class="lp-h2" id="how-do-you-check-your-video">How do you check your video on more than one screen?</h2>
+      <p class="lp-p">Export the final file, send it to a second device, and watch it there exactly as a viewer would, without your editing setup around it.</p>
+      <ul class="lp-list">
+        <li>Export the version you plan to deliver, not a draft, because export settings can change colour and sound.</li>
+        <li>Send it to a second phone, a tablet or a laptop. A friend's phone works, as long as it isn't the one you edited on.</li>
+        <li>Set that screen to a middle brightness with warm or night mode off, so you judge the footage and not the screen.</li>
+        <li>Watch it once with sound off, checking faces, the product shade and any text on screen.</li>
+        <li>Watch it again on the phone speaker, then on headphones, listening for words you can't make out.</li>
+        <li>Write down each problem with the moment it happens, then fix them all in one pass and export once more.</li>
+      </ul>
+      <p class="lp-p">If you already check footage at the shoot with <a href="/blog/check-ugc-footage-before-wrapping/">the checks before you stop filming</a>, this is the same habit moved to the end of the edit.</p>
+
+      <h2 class="lp-h2" id="what-should-you-do-when-the">What should you do when the second screen looks wrong?</h2>
+      <p class="lp-p">Fix the cause in the edit, not the symptom on one screen, and aim for a middle that looks fine on both.</p>
+      <p class="lp-p">If your phone shows the video as perfect and the second screen shows it as dark, don't brighten it until the second screen looks perfect. That just moves the problem back to your screen. Nudge it toward the middle, then check both again. You're looking for a version where faces are clear and the product looks like itself on each screen, even if neither looks exactly like the other.</p>
+      <p class="lp-p">If one clip looks different from the clips around it, the problem started at the shoot. A small colour fix can hide it, but if the product shade is clearly wrong, <a href="/blog/reshoot-a-ugc-scene-to-match/">reshooting that one scene to match</a> can be quicker than fighting it in the edit. For sound that is muddy everywhere, go back to <a href="/blog/ugc-audio/">getting clear audio in a <span class="acr">UGC</span> video</a> before the next shoot.</p>
+
+      <h2 class="lp-h2" id="should-you-tell-the-brand-how">Should you tell the brand how you checked the video?</h2>
+      <p class="lp-p">A one-line note with the delivery tells the brand you checked the file on more than one screen, and gives it a clear way to flag a problem.</p>
+      <p class="lp-p">This is useful when the <a href="/glossary/#brief">brief</a> cares about an exact product colour. It shows you took the colour seriously, and if the brand still sees something off, it can point at the moment instead of asking for a full redo.</p>
+      <p class="lp-p">Wording you can copy: Hi [NAME], the final video for [PRODUCT] is attached. I checked it on two screens and on speaker and headphones before sending. If the colour or sound looks off on your side, tell me the moment and I'll adjust that part.</p>
+      <p class="lp-p">Keep the note short. The point is to show care and to make any fix small, not to explain your process.</p>
+    </div>
+  </section>
+
+  <section class="lp-band post-end">
+    <div class="lp-in">
+      <h2 class="lp-h2" id="do-it-with-lynxr">Write your next <span class="acr">UGC</span> script with lynxr</h2>
+      <p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. Free to start: <a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>
+      <h2 class="lp-h2" id="more-questions">More questions about Filming and editing <span class="acr">UGC</span></h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/product-breaks-mid-ugc-shoot/">What do you do when the product breaks or runs out mid-shoot?</a></b> — When the product breaks or runs out mid-shoot, stop filming, save and label what you already have, and message the brand the same day with what happened and two options.</li>
+        <li><b><a href="/blog/hands-while-talking-to-camera/">What should you do with your hands while talking to camera?</a></b> — Give your hands a job in every shot, usually holding, opening or using the product, so they move for a reason instead of drifting or freezing.</li>
+        <li><b><a href="/blog/film-yourself-using-a-product/">How do you film yourself using a product naturally?</a></b> — To film yourself using a product naturally, do the task for real at your own pace and let the camera watch.</li>
+        <li><b><a href="/faq/ugc-filming/">All questions about Filming and editing <span class="acr">UGC</span></a></b> — light, sound and the shots to film.</li>
+      </ul>
+      <h2 class="lp-h2" id="keep-reading">Keep reading</h2>
+      <ul class="lp-list">
+        <li><b><a href="/blog/two-column-script/">The two-column script: SAY and DO side by side</a></b></li>
+        <li><b><a href="/short-form-script-structure/">The parts of a <span class="acr">UGC</span> video script</a></b></li>
+        <li><b><a href="/faq/">Questions and answers</a></b> — about lynxr, and every topic <span class="acr">UGC</span> creators ask about.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="foot-wordmark" id="foot-wordmark" aria-hidden="true">lynxr</div>
+  <div class="foot-grid foot-grid-wide">
+    <div class="foot-brand">
+      <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <p>Let's go viral</p>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">lynxr</div>
+      <a class="foot-link" href="/">home</a>
+      <a class="foot-link" href="/faq/">faq</a>
+      <a class="foot-link" href="/pricing/">pricing</a>
+      <a class="foot-link" href="/about/">about</a>
+      <!-- Visible label "try it", accessible name "try it — join the wait
+           list". The .sr-only tail is inside the <a>, so it is part of the
+           name computation rather than a title attribute nobody hears. -->
+      <a class="foot-link" href="/">get started<span class="sr-only"> &mdash; sign-up is open to everyone</span></a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">guides</div>
+      <a class="foot-link" href="/blog/">blog</a>
+      <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+      <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+      <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+      <a class="foot-link" href="/glossary/">glossary</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">company</div>
+      <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+      <a class="foot-link" href="/privacy/">privacy policy</a>
+      <a class="foot-link" href="/terms/">terms of service</a>
+      <a class="foot-link" href="/accessibility/">accessibility</a>
+    </div>
+    <div class="foot-col">
+      <div class="foot-label">socials</div>
+      <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+       of the sitewide lowercase text-transform. -->
+  <div class="foot-legal">
+    &copy; <span class="entity">lynxr LLC</span> 2026
+  </div>
+</footer>
+
+<!-- The top bar's hide-on-scroll. Public pages only — see the file's
+     own header for why it must never reach either app. -->
+<script src="/site.js?v=20261216b" defer></script>
+<script src="/footer.js?v=20261216b" defer></script>
+
+</body>
+</html>

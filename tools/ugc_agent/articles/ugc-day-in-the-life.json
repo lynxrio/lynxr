@@ -1,0 +1,262 @@
+{
+  "question_id": "q062",
+  "slug": "ugc-day-in-the-life",
+  "theme": "ugc-formats",
+  "title": "How do you script a day-in-the-life UGC video?",
+  "description": "How to script a day in the life UGC video: give the product one moment that changes the rest of the day, then build every other scene around it.",
+  "short_answer": "Script a day-in-the-life UGC video by choosing the one moment where the product changes what happens next, and building the day around it. The other scenes are short and only there to set up or pay off that moment. Plan each scene as a line you say and a shot you film, then cut anything that doesn't point at the product.",
+  "sections": [
+    {
+      "heading": "What makes a day-in-the-life UGC video different from a routine video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A day-in-the-life video follows hours, not minutes, so the product gets one moment in a longer story instead of every step.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a [routine video around one product](/blog/ugc-routine-video-one-product/), the product sits in every step. A day in the life works the other way. The viewer watches your day because it is a day, and the product earns its place by changing one part of it. If it shows up in every scene, the video stops feeling like your day and starts feeling like an ad wearing your clothes.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "That makes the [format](/glossary/#format) a good fit when the product does its work at one point and you feel the effect later: something you set up in the morning and come back to at night, or a small fix that saves a rushed afternoon. It is a weaker fit for a product you'd use all day long, where a routine or a [get-ready-with-me video](/blog/ugc-grwm-video/) shows it better.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you choose the one moment for the product?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pick the moment where using the product changes what happens later in the day, because that gives the video a cause and a payoff.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write your real day as a plain list of moments, then ask of each one: if the product weren't here, would the rest of the day go differently? The moment with the clearest yes is the one to script. It works like [the turn](/glossary/#the-turn) in any script: the point where the story changes direction. [The parts of a UGC video script](/short-form-script-structure/#turn) explains why a video needs that change.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Kind of moment",
+            "Why it works",
+            "When to pick another"
+          ],
+          "table_rows": [
+            [
+              "A set-up moment early in the day",
+              "The payoff lands at the end, so the viewer waits for it",
+              "If nothing visible happens to the product later"
+            ],
+            [
+              "A rescue moment in the middle",
+              "It answers a small problem the viewer just watched happen",
+              "If the problem looks staged or bigger than it really was"
+            ],
+            [
+              "A wind-down moment at night",
+              "It gives the day a calm close that suits a slower product",
+              "If the brief asks for the product in the opening scenes"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the [brief](/glossary/#brief) says where the product must appear, that wins. Fit your day around the brand's moment rather than forcing a different one.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What beats does a day-in-the-life script need?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It needs a hook that names the day, a quick setup, the product moment, the day moving on, and a payoff that brings the product back.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hook: name the kind of day it is and hint at what you've already sorted, so the viewer has a reason to stay to the end.",
+            "Setup: one or two quick shots that show what makes this day hard, busy or unusual.",
+            "The product moment: one clear shot of you using it, with a line about why you do it at this point in the day.",
+            "The day moves on: two or three fast scenes with no product in them, so the payoff has time to build.",
+            "The payoff: the product comes back once, at the moment its effect shows, and you say what you noticed.",
+            "Close: one line about the day, and a call to action if the brief asks for one."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each item is one [beat](/glossary/#beat). Keep the scenes with no product short. They earn their place by making the payoff feel later, not by showing everything you did.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a day-in-the-life UGC script look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Here is a full example built around one set-up moment in the morning and one payoff at night.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a compact slow cooker",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "Parents' evening day, which means home late and tired, and tonight's dinner was settled before I locked the door.",
+              "do": "Close-up of keys turning in the front door lock in early light, then cut to you on the doorstep with a work bag."
+            },
+            {
+              "part": "setup",
+              "say": "Long day ahead. Class all day, then talking to parents until it's dark.",
+              "do": "Quick shot of a lanyard going over your head and a packed bag on the kitchen chair."
+            },
+            {
+              "part": "beat 1",
+              "say": "Before I leave, everything goes in. A bit of chopping, lid on, set it to low.",
+              "do": "Hands dropping chopped vegetables and stock into the slow cooker, then pressing the button on the front."
+            },
+            {
+              "part": "beat 2",
+              "say": "And then I don't think about food again.",
+              "do": "Fast cuts: a coffee in a staff room mug, a whiteboard being wiped, a car park at dusk."
+            },
+            {
+              "part": "turn",
+              "say": "This is the part of the day where I'd usually order something on the way home.",
+              "do": "You in the driver's seat at night, looking tired, engine off."
+            },
+            {
+              "part": "close",
+              "say": "Door open, and dinner was already done. That's the whole trick of this day. It's linked if your late days look like mine.",
+              "do": "Walking into the kitchen, lifting the lid, steam rising, then you sitting down with a bowl."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notice the product appears twice: once when it's used and once when you see the result. Every other scene is the day.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you stop the rest of the day from burying the product?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Give the product the only slow, close shot in the video, and keep every other scene fast and wide.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hold the product shot a beat longer than the others, so the viewer's eye knows where to look.",
+            "Say why you use it at that moment, not what it does for everyone, because the reason is what makes it feel like your day.",
+            "Cut any scene that doesn't set up or pay off the product moment, even if you like it.",
+            "Use spoken or written time cues in words, such as before work or after dark, so the viewer can follow the day without a clock on screen.",
+            "Film the payoff for real, at the real time, so what you show is what you noticed."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before you film, send the brand your list of scenes so it can approve the product moment first. [When to ask a brand to approve the shot list first](/blog/approve-ugc-shot-list-first/) covers how to send it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-20",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "Parents' evening day, which means home late and tired, and tonight's dinner was settled before I locked the door."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

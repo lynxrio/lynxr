@@ -1,0 +1,231 @@
+{
+  "question_id": "a096",
+  "slug": "keep-notes-on-brands-you-pitch",
+  "theme": "ugc-brand-deals",
+  "title": "Why is it worth keeping notes on every brand you pitch?",
+  "description": "How to track UGC pitches with a simple record of who you contacted, when, and what you sent, so every follow-up is on time and never repeats itself.",
+  "short_answer": "Keeping notes on every brand you pitch means you follow up on time, never send the same pitch twice, and can pick up a conversation months later without guessing. One row per pitch is enough: who you wrote to, when, what you sent, what came back, and the date of your next step.",
+  "sections": [
+    {
+      "heading": "What goes wrong when you pitch without keeping notes?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Without notes you lose track of who you wrote to and when, so follow-ups go out too early, too late, or never.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your pitching can stretch over weeks. You write to one [brand](/glossary/#brand) on a Monday, three more that Thursday, and by the next month you can't remember which ones got your skincare samples and which got your kitchen ones. Then the mistakes start: a follow-up to someone who already said no, a second cold pitch to someone who replied, or a sample link you have since taken down.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notes also stop you from guessing what worked. If you change your pitch email halfway through, your record tells you which version each brand saw, so you can compare the replies instead of relying on memory. The same habit helps when you look at videos before writing samples, as in [finding a video worth remaking](/blog/find-a-video-worth-remaking/): write it down once, and you never redo the work.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you write down for each brand you pitch?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write down who you contacted, how, when, what you sent, what came back, and the next action with a date.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Column",
+            "What to write",
+            "Why it helps"
+          ],
+          "table_rows": [
+            [
+              "Brand and contact",
+              "The brand, the person's name and their role, or the inbox you used",
+              "You can address the follow-up to a person, not a general inbox"
+            ],
+            [
+              "Where and when",
+              "Email or direct message, and the date you sent it",
+              "You know exactly when a follow-up is due"
+            ],
+            [
+              "What you sent",
+              "Which samples, which pitch version, and any idea you offered",
+              "You never send the same samples twice, and you can build on the idea later"
+            ],
+            [
+              "Reply",
+              "Their words, short: no reply, not now, send rates, interested",
+              "You can answer in the right tone and pick up where they left off"
+            ],
+            [
+              "Next step and date",
+              "Follow up on [DATE], pitch again after their launch, or close",
+              "Your record tells you what to do today without rereading every thread"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep each cell short. The record is for scanning on a busy morning, not for writing essays.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do your notes keep follow-ups on time?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Sort the record by next-step date each morning and send only the follow-ups due that day.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "This turns follow-ups from something you remember into something you check. Pick the gap you are comfortable with before you send the first pitch, and write the follow-up date in the same moment. When a date arrives, reread your notes on that row, then use the wording in [how to follow up when a brand doesn't reply](/blog/follow-up-ugc-pitch/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Send the pitch, then write the row straight away, including the follow-up date, before you close the email.",
+            "Each morning, sort by next-step date and work only the rows due today or earlier.",
+            "After each follow-up, update the reply column and set a new date, or close the row if you have decided to stop.",
+            "Once you have followed up twice with no answer, mark the row closed so it stops asking for attention."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A closed row isn't wasted. It still tells you not to pitch the same samples to that brand next time.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do notes help when a brand says not now?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A note turns a vague not now into a dated reason to write again, with something new to offer.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Write down the exact words and any reason given, such as a launch, a budget cycle or a full roster. Then set a next-step date that matches their reason, and note what you would send next time: a new sample, a different product angle, or a [format](/glossary/#format) you didn't show them before. When you come back, you can open with their own reason instead of starting cold. [What to do after a brand says maybe later](/blog/brand-says-maybe-later-ugc/) covers how to word that second message.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Wording you can copy, built from your notes: Hi [NAME], when we spoke in [DATE] you mentioned you were waiting until after your launch. I have made a new sample since, filmed with a product like [PRODUCT], and I thought it might suit what you are planning now. Here it is: [LINK].",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How simple can the record be and still work?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A single sheet or a plain note with one line per pitch works, as long as you update it every time you send or receive something.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The format matters less than the habit. A tool with more features is no help if you stop opening it. Start with the five columns above and add one only when you catch yourself wishing you had it, such as the product category or the samples link you used.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep it separate from the record of paid work. Pitches and jobs move at different speeds, and once a brand says yes, the row moves across to the place where you [keep track of your UGC jobs and deadlines](/blog/track-ugc-jobs-and-deadlines/). That way the pitch record stays a list of open conversations, and a quick look tells you how many you have running.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-20",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 4,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}
