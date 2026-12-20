@@ -40,9 +40,10 @@ enum StudioMedia {
     guard let image = ctx.makeImage() else { throw StudioError("Cannot render captions.") }
     return CIImage(cgImage: image).transformed(by: CGAffineTransform(translationX: 70, y: y))
   }
-  private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int) async throws {
+  private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil) async throws {
     guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Export cancelled. Source clips and prior exports are retained.") }
     guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw StudioError("This device cannot initialize MP4 export.") }
+    session.audioMix = audioMix
     session.outputURL = destination; session.outputFileType = type; session.videoComposition = composition; session.shouldOptimizeForNetworkUse = true
     lock.withLock { sessions[id] = session }
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -57,6 +58,7 @@ enum StudioMedia {
     let epoch = lock.withLock { cancellationEpoch }
     var p = try await store.recover(owner, projectID)
     guard p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Stop recording before exporting.") }
+    let audioSettings = try StudioAudio.validate(p["audioMix"], store: store, owner: owner, project: projectID)
     let shots = p["shots"] as! [StudioJSON]; let takes = p["takes"] as! [StudioJSON]
     var clips: [StudioJSON] = []
     for shot in shots {
@@ -86,7 +88,7 @@ enum StudioMedia {
     let exportID = UUID().uuidString
     let relative = "exports/\(exportID).mp4"; let destination = try store.mediaURL(owner, projectID, relative)
     try store.prepare(destination.deletingLastPathComponent())
-    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
+    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "audioMix": audioSettings, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
     try JSONSerialization.data(withJSONObject: recipe, options: [.sortedKeys]).write(to: try store.mediaURL(owner, projectID, "exports/\(exportID).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     var exports = p["exports"] as? [StudioJSON] ?? []
     exports.append(["id": exportID, "file": relative, "status": "running", "recipeRevision": p["revision"]!]); p["exports"] = exports
@@ -128,12 +130,30 @@ enum StudioMedia {
         }
         cursor = cursor + duration
       }
+      let mix = AVMutableAudioMix()
+      let originalParameters = AVMutableAudioMixInputParameters(track: audio)
+      originalParameters.setVolume((audioSettings["originalVolume"] as? NSNumber)?.floatValue ?? 1, at: .zero)
+      var audioParameters = [originalParameters]
+      if let soundtrack = audioSettings["track"] as? StudioJSON {
+        let source = AVURLAsset(url: try store.mediaURL(owner, projectID, soundtrack["file"] as! String))
+        guard let sourceTrack = try await source.loadTracks(withMediaType: .audio).first,
+              let music = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw StudioError("Imported audio is unavailable. Remove it or choose another file.") }
+        let start = soundtrack["trimStart"] as! Double
+        let length = min(total, (soundtrack["trimEnd"] as! Double) - start)
+        let actualDuration = try await source.load(.duration).seconds
+        guard actualDuration.isFinite, start + length <= actualDuration + 0.001 else { throw StudioError("Audio trim is outside the source file.") }
+        try music.insertTimeRange(CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600), duration: CMTime(seconds: length, preferredTimescale: 600)), of: sourceTrack, at: .zero)
+        let parameters = AVMutableAudioMixInputParameters(track: music)
+        parameters.setVolume(Float(soundtrack["volume"] as! Double), at: .zero)
+        audioParameters.append(parameters)
+      }
+      mix.inputParameters = audioParameters
       let videoComposition = AVMutableVideoComposition(); videoComposition.instructions = instructions; videoComposition.renderSize = CGSize(width: 1080, height: 1920); videoComposition.frameDuration = CMTime(value: 1, timescale: 30)
 
       // Normalize first; apply rasterized text through Core Image, avoiding the
       // Core Animation export renderer (which crashed in the headless simulator).
       let normalized = captions.isEmpty ? destination : try store.mediaURL(owner, projectID, "exports/\(exportID).mov")
-      try await render(composition, videoComposition, normalized, captions.isEmpty ? .mp4 : .mov, exportID, epoch)
+      try await render(composition, videoComposition, normalized, captions.isEmpty ? .mp4 : .mov, exportID, epoch, audioMix: p["audioMix"] == nil ? nil : mix)
       if !captions.isEmpty {
         try store.check(owner)
         let asset = AVURLAsset(url: normalized)
@@ -273,6 +293,86 @@ enum StudioSpeech {
       timeout?.cancel(); timeout = nil; task?.cancel(); task = nil
       _ = StudioSpeech.lock.withLock { StudioSpeech.operations.removeValue(forKey: id) }
       callback.resume(with: result)
+    }
+  }
+}
+
+// Optional local soundtrack; separate from platform-licensed music discovery.
+enum StudioAudio {
+  static func validate(_ raw: Any?, store: StudioStore, owner: String, project: String) throws -> StudioJSON {
+    guard let raw = raw, !(raw is NSNull) else { return ["originalVolume": 1.0] }
+    guard let mix = raw as? StudioJSON, let original = mix["originalVolume"] as? NSNumber,
+          original.doubleValue.isFinite, (0...1).contains(original.doubleValue) else { throw StudioError("Original audio volume must be between 0 and 100 percent.") }
+    if let item = mix["track"], !(item is NSNull) {
+      guard let track = item as? StudioJSON, track["kind"] as? String == "imported",
+            let file = track["file"] as? String, file.hasPrefix("media/"),
+            let duration = track["duration"] as? Double, duration.isFinite, duration > 0, duration <= 600,
+            let start = track["trimStart"] as? Double, let end = track["trimEnd"] as? Double,
+            start.isFinite, end.isFinite, start >= 0, end <= duration, end - start >= 0.1,
+            let volume = track["volume"] as? Double, volume.isFinite, (0...1).contains(volume),
+            let waveform = track["waveform"] as? [Double], waveform.count == 64,
+            waveform.allSatisfy({ $0.isFinite && (0...1).contains($0) }),
+            let acknowledgement = track["usageAcknowledgedAt"] as? String,
+            ISO8601DateFormatter().date(from: acknowledgement) != nil else { throw StudioError("Audio settings are invalid. The original file is retained.") }
+      _ = try store.mediaURL(owner, project, file)
+    }
+    return mix
+  }
+  static func inspect(_ source: URL, store: StudioStore, owner: String) async throws -> (Double, [Double]) {
+    let asset = AVURLAsset(url: source)
+    let duration = try await asset.load(.duration).seconds
+    guard duration.isFinite, duration >= 0.1, duration <= 600,
+          let track = try await asset.loadTracks(withMediaType: .audio).first else { throw StudioError("Choose playable audio between 0.1 seconds and 10 minutes.") }
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: track, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false, AVSampleRateKey: 8000, AVNumberOfChannelsKey: 1])
+    guard reader.canAdd(output) else { throw StudioError("This audio format cannot be decoded on this device.") }
+    reader.add(output); defer { reader.cancelReading() }
+    guard reader.startReading() else { throw StudioError("This audio could not be opened.") }
+    var peaks = [Double](repeating: 0, count: 64)
+    while let sample = output.copyNextSampleBuffer() {
+      try store.check(owner)
+      guard let block = CMSampleBufferGetDataBuffer(sample) else { continue }
+      var length = 0; var pointer: UnsafeMutablePointer<Int8>?
+      guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &length, dataPointerOut: &pointer) == kCMBlockBufferNoErr, let pointer = pointer else { throw StudioError("Audio samples could not be read.") }
+      let start = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+      guard start.isFinite, start >= -1, start <= duration + 1 else { throw StudioError("Audio sample timing is invalid.") }
+      let values = UnsafeRawPointer(pointer).assumingMemoryBound(to: Float.self)
+      for i in 0..<(length / MemoryLayout<Float>.size) {
+        let position = max(0, min(63, Int((start + Double(i) / 8000) / duration * 64)))
+        let amplitude = Double(abs(values[i]))
+        if amplitude.isFinite { peaks[position] = max(peaks[position], min(1, amplitude)) }
+      }
+    }
+    guard reader.status == .completed else { throw StudioError("Audio decoding did not finish. Choose another file.") }
+    try store.check(owner)
+    return (duration, peaks)
+  }
+  static func importTrack(_ store: StudioStore, _ owner: String, _ project: String, source: URL, expected: Int, agreed: Bool) async throws -> StudioJSON {
+    guard agreed else { throw StudioError("Confirm permission to use this audio first.") }
+    var p = try store.load(owner, project)
+    guard p["revision"] as? Int == expected else { throw StudioError("Project changed. Reload before importing audio.") }
+    guard p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Stop recording before importing audio.") }
+    let ext = source.pathExtension.lowercased()
+    guard source.isFileURL, ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains(ext) else { throw StudioError("Choose a supported audio file: MP3, M4A, WAV, AAC, AIFF or FLAC.") }
+    let access = source.startAccessingSecurityScopedResource(); defer { if access { source.stopAccessingSecurityScopedResource() } }
+    let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
+    guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.int64Value > 0, size.int64Value <= 64 * 1024 * 1024 else { throw StudioError("Choose an audio file smaller than 64 MB.") }
+    try store.space(size.int64Value + 64 * 1024 * 1024)
+    let file = "media/\(UUID().uuidString).\(ext)"
+    let destination = try store.mediaURL(owner, project, file)
+    try store.prepare(destination.deletingLastPathComponent())
+    try FileManager.default.copyItem(at: source, to: destination)
+    do {
+      try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: destination.path)
+      let (duration, waveform) = try await inspect(destination, store: store, owner: owner)
+      var mix = try validate(p["audioMix"], store: store, owner: owner, project: project)
+      mix["track"] = ["kind": "imported", "file": file, "duration": duration, "trimStart": 0.0, "trimEnd": duration, "volume": 0.5, "waveform": waveform, "usageAcknowledgedAt": ISO8601DateFormatter().string(from: Date())] as StudioJSON
+      p["audioMix"] = mix
+      return try store.save(owner, p, expected: expected)
+    } catch {
+      // Only a newly allocated, uncommitted import can be removed on failure.
+      try? FileManager.default.removeItem(at: destination)
+      throw error
     }
   }
 }

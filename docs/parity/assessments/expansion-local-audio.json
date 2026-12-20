@@ -1,0 +1,62 @@
+{
+  "base": "c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc",
+  "summary": "Native local soundtrack import, measured waveform, trim/volume controls and actual audio mixing with consent, owner/CAS validation and legacy defaults.",
+  "mobileImpact": "Build23 source candidate only. Preserves isolated Build22, camera/recording implementation, immutable script snapshots and source media. No cloud schema, upload, provider music or model changes.",
+  "owner": "Kevin implementation; Junsa UX decisions",
+  "releaseGate": "Native and JS/local compatibility tests, full simulator compilation; physical Crash playback/recording and UI acceptance before distribution. No production deployment or Apple submission.",
+  "features": [
+    "studio.edit",
+    "studio.sync",
+    "release"
+  ],
+  "files": {
+    "EXPANSION_STATUS.md": {
+      "sha256": "72129ee6ce4cb52341f9d690e9002d8ff2f4dc97d823bd4dd306ae7a5d5c2e16"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "b9ce1e97d5437cdc5cfeb4279db26aa4ed88fdced6467a027825c1bbbb2955ee"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "1a34dd9dc9883c1c1c00963bd88692cddc9ccba35097e62cb989abdafefcb415"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "91fbd32e602b6fc9f0cdf458df576b0ffad2b4828fe6e7b28108a480461c21bf"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "a42386804851bf43ad4314e11834af791949dd9c3337270f1767cdd340ccac38"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "6b72ea6f235d7ad409007b0ae6a323795ab4ebb15046de673d6808d722a55b3d"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "a24b30ea352ee5614a7adb97409ebe7e3348b4860c3e6179f8c23f4739f93f49"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "0ac0aca3157aa933c15229b700e63be310fc7a9ba2f6109dd4ddd578b1c6755c"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "fd9af94cb86abed03c167856e74a33f49c426571406d40d77574d68c0f5cf3c2"
+    },
+    "mobile/src/studio/AudioEditor.tsx": {
+      "sha256": "d567b2f8cf0229ba838bee815901b84ff4c9352b2ac44b77ebac0ef4337bfc04"
+    },
+    "mobile/src/studio/audio.ts": {
+      "sha256": "9b77f2c71d6a5bbe724aed0ac6b947fa239bf7159241591e8542dac4e8e3e0a1"
+    },
+    "mobile/src/studio/import.ts": {
+      "sha256": "b92dc200b6d03cba239ed36e49f36f0ab8850f34af417f5b3407f0dce923adea"
+    },
+    "mobile/src/studio/model.ts": {
+      "sha256": "603cc97d8edaf264e8eb4dfc3187500d7bd533d802d1119f69019db027b7e20e"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "67689bbff1dc5c78a68b2f1b2eb9e9fe80a47ad55d2cfaa1ac50441b5f227434"
+    },
+    "mobile/tests/audio.test.ts": {
+      "sha256": "6a1043610af6213fdd6b5fb9adce6b805840347369922bb0e5b0008d5c2fb280"
+    },
+    "mobile/tests/studio-import.test.ts": {
+      "sha256": "f6a8ff483f1eaa7e133b8fa81a622b53e64f9db965b766dc9c3f0d6583d2fce4"
+    }
+  }
+}
