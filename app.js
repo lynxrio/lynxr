@@ -424,7 +424,7 @@ async function cmBoot() {
     tab bar cut to two tabs, Clients (#tab-briefs) and Creators (#tab-roster) (owner, 2026-10-30: "they only need
     clients, creators at the top nav"); unlockCm binds them. The sticky #cm-banner sits above both tabs' panels. */
 function cmStripAgencyChrome() {
-  for (const id of ["tab-database", "tab-showcase", "tab-ops", "panel-database", "panel-showcase", "panel-ops"]) {
+  for (const id of ["tab-database", "tab-showcase", "tab-feedback", "tab-ops", "panel-database", "panel-showcase", "panel-feedback", "panel-ops"]) {
     document.getElementById(id)?.remove();
   }
   TABS.splice(0, TABS.length, ["tab-briefs", "panel-briefs"], ["tab-roster", "panel-roster"]);
@@ -811,6 +811,7 @@ const TABS = [
   ["tab-briefs", "panel-briefs"],
   ["tab-roster", "panel-roster"],
   ["tab-showcase", "panel-showcase"],
+  ["tab-feedback", "panel-feedback"],
   ["tab-ops", "panel-ops"],
 ];
 function activateTab(tabId) {
@@ -836,6 +837,7 @@ function activateTab(tabId) {
     if (!CM_MODE) wlCardLoad();              // the waitlist card: staff only, never a CM or a manager (plan waitlist-referral-queue)
   }
   if (tabId === "tab-showcase") scLoad();
+  if (tabId === "tab-feedback") fbLoad();
 }
 function initTabs() {
   for (const [tabId] of TABS) {
@@ -7886,6 +7888,379 @@ function bindShowcase(host) {
       if (!r.ok) { b.disabled = false; scRowMsg(row, scWhy(r.why)); }
     }
   });
+}
+
+// ---------- Staff feedback triage, categorization, and resolution ----------
+const FB_STATE = {
+  owner: null,
+  loading: false,
+  loaded: false,
+  legacySchema: false,
+  error: "",
+  statusFilter: "open",
+  categoryFilter: "all",
+  query: "",
+  rows: [],
+};
+
+function fbShared() {
+  return globalThis.LynxrFeedback || {
+    CATEGORIES: ["bug", "correction", "rating", "request"],
+    CATEGORY_LABELS: { bug: "Bug report", correction: "User correction", rating: "Generation rating", request: "Feature request", legacy: "Legacy feedback" },
+    STATUSES: ["new", "triaged", "in_progress", "resolved", "wont_fix"],
+    STATUS_LABELS: { new: "New", triaged: "Triaged", in_progress: "In progress", resolved: "Resolved", wont_fix: "Won't fix" },
+    PRIORITIES: ["low", "normal", "high", "urgent"],
+    normalizeFeedbackRow: (r) => ({
+      id: r?.id || "",
+      hasCreator: Boolean(r?.creator_id),
+      email: r?.email || "",
+      kind: r?.kind || "idea",
+      category: r?.category || (r?.kind === "broken" ? "bug" : "legacy"),
+      status: r?.status || "new",
+      priority: r?.priority || "normal",
+      message: String(r?.message || ""),
+      rating: null,
+      context: null,
+      structured: false,
+      page: r?.page || "",
+      resolutionNote: r?.resolution_note || "",
+      actionRef: r?.action_ref || "",
+      resolvedAt: r?.resolved_at || null,
+      createdAt: r?.created_at || null,
+      updatedAt: r?.updated_at || null,
+    }),
+    redactFeedbackForExport: (rows) => rows.map((r) => ({
+      id: r.id,
+      category: r.category,
+      status: r.status,
+      priority: r.priority,
+      rating: r.rating,
+      message: r.message,
+      actionRef: r.actionRef || null,
+      resolutionNote: r.resolutionNote || null,
+      createdAt: r.createdAt || null,
+    })),
+  };
+}
+
+function fbFmtTime(iso) {
+  if (!iso) return "unknown time";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toISOString().slice(0, 16).replace("T", " ") + "Z";
+}
+
+function fbSortRows(rows) {
+  const stOrder = { new: 1, triaged: 2, in_progress: 3, resolved: 4, wont_fix: 5 };
+  const prOrder = { urgent: 1, high: 2, normal: 3, low: 4 };
+  return rows.slice().sort((a, b) => {
+    const sd = (stOrder[a.status] || 9) - (stOrder[b.status] || 9);
+    if (sd !== 0) return sd;
+    const pd = (prOrder[a.priority] || 9) - (prOrder[b.priority] || 9);
+    if (pd !== 0) return pd;
+    return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+  });
+}
+
+function fbFilteredRows() {
+  const q = FB_STATE.query.trim().toLowerCase();
+  const isOpen = (st) => st === "new" || st === "triaged" || st === "in_progress";
+  return fbSortRows(FB_STATE.rows).filter((r) => {
+    if (FB_STATE.statusFilter === "open" && !isOpen(r.status)) return false;
+    if (FB_STATE.statusFilter !== "all" && FB_STATE.statusFilter !== "open" && r.status !== FB_STATE.statusFilter) return false;
+    if (FB_STATE.categoryFilter !== "all" && r.category !== FB_STATE.categoryFilter) return false;
+    if (!q) return true;
+    const ctxText = r.context ? Object.values(r.context).join(" ") : "";
+    const hay = [r.id, r.category, r.status, r.priority, r.message, r.email, r.page, r.actionRef, r.resolutionNote, ctxText].join("\n").toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function fbOwnerCurrent(owner) { return !!owner && SB_UID === owner && !!SB_TOKEN && sbLoadSession()?.user?.id === owner; }
+
+async function fbLoad() {
+  const owner = SB_UID;
+  if (!fbOwnerCurrent(owner)) return;
+  if (FB_STATE.owner !== owner) { FB_STATE.rows = []; FB_STATE.owner = owner; FB_STATE.loaded = false; }
+  const host = document.getElementById("feedback-admin-host");
+  if (!host || FB_STATE.loading) return;
+  FB_STATE.loading = true;
+  FB_STATE.error = "";
+  renderFeedbackAdmin();
+  try {
+    const shared = fbShared();
+    let rows;
+    try {
+      const rpcRows = await sbFetch("/rest/v1/rpc/staff_feedback_list", {
+        method: "POST",
+        body: JSON.stringify({ p_status: null, p_category: null, p_limit: 200 }),
+      });
+      if (!fbOwnerCurrent(owner)) return;
+      FB_STATE.legacySchema = false;
+      rows = Array.isArray(rpcRows) ? rpcRows : [];
+    } catch (ex) {
+      if (!fbOwnerCurrent(owner)) return;
+      const msg = String(ex?.message || ex);
+      if (cbError(ex) !== "missing" && !msg.includes("42883") && !msg.includes("PGRST202")) throw ex;
+      const rawRows = await sbFetch("/rest/v1/lynxr_feedback?select=id,creator_id,email,kind,message,page,created_at&order=created_at.desc&limit=200");
+      if (!fbOwnerCurrent(owner)) return;
+      FB_STATE.legacySchema = true;
+      rows = Array.isArray(rawRows) ? rawRows : [];
+    }
+    if (!fbOwnerCurrent(owner)) return;
+    FB_STATE.rows = rows.map((r) => shared.normalizeFeedbackRow(r));
+    FB_STATE.loaded = true;
+  } catch (ex) {
+    if (!fbOwnerCurrent(owner)) return;
+    FB_STATE.error = cbError(ex) === "denied"
+      ? "Staff role required to view feedback."
+      : `Could not load feedback: ${ex?.message || ex}`;
+  } finally {
+    FB_STATE.loading = false;
+    if (!fbOwnerCurrent(owner)) { FB_STATE.rows = []; FB_STATE.owner = null; FB_STATE.loaded = false; const host = document.getElementById("feedback-admin-host"); if(host)host.replaceChildren(); }
+    else renderFeedbackAdmin();
+  }
+}
+
+function fbExportRedacted() {
+  if (!fbOwnerCurrent(FB_STATE.owner)) return;
+  const host = document.getElementById("feedback-admin-host");
+  const msgEl = host?.querySelector("#fb-admin-msg");
+  const filtered = fbFilteredRows();
+  if (!filtered.length) {
+    cbMsg(msgEl, "Nothing matching current filters to export.", "warn");
+    return;
+  }
+  const shared = fbShared();
+  const redacted = shared.redactFeedbackForExport(filtered);
+  const payload = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    count: redacted.length,
+    filters: { status: FB_STATE.statusFilter, category: FB_STATE.categoryFilter, query: FB_STATE.query.trim() || null },
+    items: redacted,
+  }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lynxr-feedback-redacted-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  cbMsg(msgEl, `Exported ${redacted.length} redacted item${redacted.length === 1 ? "" : "s"} (emails & creator IDs stripped).`, "good");
+}
+
+function renderFeedbackAdmin() {
+  const owner = FB_STATE.owner;
+  if (!fbOwnerCurrent(owner)) return;
+  const host = document.getElementById("feedback-admin-host");
+  if (!host) return;
+  const shared = fbShared();
+  const all = FB_STATE.rows;
+  const openCount = all.filter((r) => r.status === "new" || r.status === "triaged" || r.status === "in_progress").length;
+  const newCount = all.filter((r) => r.status === "new").length;
+  const bugCount = all.filter((r) => r.category === "bug").length;
+  const correctionCount = all.filter((r) => r.category === "correction").length;
+  const resolvedCount = all.filter((r) => r.status === "resolved" || r.status === "wont_fix").length;
+  const filtered = fbFilteredRows();
+
+  const catOptions = [
+    `<option value="all"${FB_STATE.categoryFilter === "all" ? " selected" : ""}>All categories (${all.length})</option>`,
+    ...["bug", "correction", "rating", "request", "legacy"].map((c) => {
+      const n = all.filter((r) => r.category === c).length;
+      return `<option value="${c}"${FB_STATE.categoryFilter === c ? " selected" : ""}>${escapeHtml(shared.CATEGORY_LABELS[c] || c)} (${n})</option>`;
+    }),
+  ].join("");
+
+  const statusOptions = [
+    `<option value="open"${FB_STATE.statusFilter === "open" ? " selected" : ""}>Open queue (${openCount})</option>`,
+    `<option value="all"${FB_STATE.statusFilter === "all" ? " selected" : ""}>All statuses (${all.length})</option>`,
+    ...shared.STATUSES.map((s) => {
+      const n = all.filter((r) => r.status === s).length;
+      return `<option value="${s}"${FB_STATE.statusFilter === s ? " selected" : ""}>${escapeHtml(shared.STATUS_LABELS[s] || s)} (${n})</option>`;
+    }),
+  ].join("");
+
+  const cardsHtml = filtered.map((row) => {
+    const refShort = row.id ? row.id.slice(0, 8) : "unknown";
+    const catLabel = shared.CATEGORY_LABELS[row.category] || row.category;
+    const statusLabel = shared.STATUS_LABELS[row.status] || row.status;
+    const ctxChips = row.context
+      ? Object.entries(row.context).map(([k, v]) => `<span class="chip fb-ctx-chip">${escapeHtml(k)}: ${escapeHtml(String(v))}</span>`).join("")
+      : "";
+    const statusSel = shared.STATUSES.map((s) => `<option value="${s}"${row.status === s ? " selected" : ""}>${escapeHtml(shared.STATUS_LABELS[s] || s)}</option>`).join("");
+    const prioSel = shared.PRIORITIES.map((p) => `<option value="${p}"${row.priority === p ? " selected" : ""}>${escapeHtml(p)}</option>`).join("");
+    const disAttr = FB_STATE.legacySchema ? " disabled" : "";
+
+    return `
+      <article class="bcard fb-card" data-fb-card="${escapeHtml(row.id)}">
+        <div class="fb-card-head">
+          <div class="fb-badges">
+            <span class="pill fb-ref" title="${escapeHtml(row.id)}">#${escapeHtml(refShort)}</span>
+            <span class="pill fb-cat-pill cat-${escapeHtml(row.category)}">${escapeHtml(catLabel)}</span>
+            <span class="pill fb-status-pill st-${escapeHtml(row.status)}">${escapeHtml(statusLabel)}</span>
+            <span class="pill fb-prio-pill pr-${escapeHtml(row.priority)}">${escapeHtml(row.priority)}</span>
+            ${row.rating ? `<span class="pill fb-rating-pill">${row.rating}/5 ★</span>` : ""}
+          </div>
+          <span class="fb-time">${escapeHtml(fbFmtTime(row.createdAt))}</span>
+        </div>
+        <div class="fb-msg-body">${escapeHtml(row.message)}</div>
+        <div class="fb-meta">
+          <span>${row.hasCreator ? "Creator account" : "Detached / legacy"}</span>
+          <span>${row.email ? `Reply-to: ${escapeHtml(row.email)}` : "No reply-to"}</span>
+          ${row.page ? `<span>Page: ${escapeHtml(row.page)}</span>` : ""}
+          ${row.resolvedAt ? `<span>Resolved: ${escapeHtml(fbFmtTime(row.resolvedAt))}</span>` : ""}
+        </div>
+        ${ctxChips ? `<div class="fb-ctx-row">${ctxChips}</div>` : ""}
+        <form class="fb-form" data-fb-id="${escapeHtml(row.id)}">
+          <div class="fb-form-grid">
+            <label class="ce-field"><span class="lbl">Status</span>
+              <select name="status"${disAttr}>${statusSel}</select>
+            </label>
+            <label class="ce-field"><span class="lbl">Priority</span>
+              <select name="priority"${disAttr}>${prioSel}</select>
+            </label>
+            <label class="ce-field"><span class="lbl">Issue / PR ref</span>
+              <input type="text" name="action_ref" maxlength="200" value="${escapeHtml(row.actionRef)}" placeholder="e.g. PR #42 or LYN-123"${disAttr}>
+            </label>
+          </div>
+          <label class="ce-field"><span class="lbl">Resolution note</span>
+            <textarea name="resolution_note" rows="2" maxlength="2000" placeholder="Triage summary or resolution note…"${disAttr}>${escapeHtml(row.resolutionNote)}</textarea>
+          </label>
+          <div class="fb-actions">
+            <button type="submit" class="btn"${disAttr}>Save triage</button>
+            <p class="bp-msg" id="fb-msg-${escapeHtml(row.id)}" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </article>`;
+  }).join("");
+
+  const legacyBanner = FB_STATE.legacySchema
+    ? `<p class="bp-msg cb-msg show warn">Triage migration 20261217171500 is not applied on this database yet — showing read-only feedback queue. Apply migration to unlock status, priority, and resolution writes.</p>`
+    : "";
+
+  host.innerHTML = `
+    <div class="section">
+      <div class="fb-head-row">
+        <div>
+          <h2>Creator feedback</h2>
+          <p class="lede">Triage bug reports, generation corrections, ratings, and feature requests. Engineering exports strip creator IDs and reply-to emails.</p>
+        </div>
+      </div>
+      ${legacyBanner}
+      <div class="stats">
+        <div class="stat"><div class="stat-v">${openCount}</div><div class="stat-k">Open</div></div>
+        <div class="stat"><div class="stat-v">${newCount}</div><div class="stat-k">New</div></div>
+        <div class="stat"><div class="stat-v">${bugCount}</div><div class="stat-k">Bugs</div></div>
+        <div class="stat"><div class="stat-v">${correctionCount}</div><div class="stat-k">Corrections</div></div>
+        <div class="stat"><div class="stat-v">${resolvedCount}</div><div class="stat-k">Resolved</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="controls fb-controls">
+        <input type="search" id="fb-search" value="${escapeHtml(FB_STATE.query)}" placeholder="Search message, ref, stage, email…" aria-label="Search feedback">
+        <select id="fb-f-cat" aria-label="Filter feedback by category">${catOptions}</select>
+        <select id="fb-f-status" aria-label="Filter feedback by status">${statusOptions}</select>
+        <button type="button" id="fb-refresh" class="ghost"${FB_STATE.loading ? " disabled" : ""}>${FB_STATE.loading ? "Loading…" : "Refresh"}</button>
+        <button type="button" id="fb-export" class="ghost">Export JSON (redacted)</button>
+        <button type="button" id="fb-purge" class="ghost"${FB_STATE.legacySchema ? " disabled" : ""}>Purge detached &gt;90d</button>
+      </div>
+      <p id="fb-admin-msg" class="bp-msg" role="status" aria-live="polite"></p>
+      ${FB_STATE.error ? `<p class="empty">${escapeHtml(FB_STATE.error)}</p>` : ""}
+      ${!FB_STATE.error && FB_STATE.loading && !FB_STATE.loaded ? `<p class="empty">Loading creator feedback…</p>` : ""}
+      ${!FB_STATE.error && FB_STATE.loaded && !filtered.length ? `<p class="empty">No feedback matches the current filter.</p>` : ""}
+      <div class="fb-list">${cardsHtml}</div>
+    </div>`;
+
+  const searchEl = host.querySelector("#fb-search");
+  if (searchEl) {
+    searchEl.addEventListener("input", () => {
+      FB_STATE.query = searchEl.value;
+      const pos = searchEl.selectionStart;
+      renderFeedbackAdmin();
+      const again = host.querySelector("#fb-search");
+      if (again) {
+        again.focus();
+        if (typeof pos === "number") again.setSelectionRange(pos, pos);
+      }
+    });
+  }
+  host.querySelector("#fb-f-cat")?.addEventListener("change", (e) => {
+    FB_STATE.categoryFilter = e.target.value;
+    renderFeedbackAdmin();
+  });
+  host.querySelector("#fb-f-status")?.addEventListener("change", (e) => {
+    FB_STATE.statusFilter = e.target.value;
+    renderFeedbackAdmin();
+  });
+  host.querySelector("#fb-refresh")?.addEventListener("click", () => fbLoad());
+  host.querySelector("#fb-export")?.addEventListener("click", () => fbExportRedacted());
+
+  const purgeBtn = host.querySelector("#fb-purge");
+  if (purgeBtn && !FB_STATE.legacySchema) {
+    armDelete(purgeBtn, "Purge detached >90d", async () => {
+      const msgEl = host.querySelector("#fb-admin-msg");
+      try {
+        if (!fbOwnerCurrent(owner)) return;
+        const res = await sbFetch("/rest/v1/rpc/staff_purge_detached_feedback", {
+          method: "POST",
+          body: JSON.stringify({ p_older_than_days: 90 }),
+        });
+        if (!fbOwnerCurrent(owner)) return;
+        const n = Number(res?.deleted || 0);
+        await fbLoad();
+        cbMsg(host.querySelector("#fb-admin-msg"), `Purged ${n} detached legacy record${n === 1 ? "" : "s"} older than 90 days.`, "good");
+      } catch (ex) {
+        cbMsg(msgEl, `Purge failed: ${ex?.message || ex}`, "bad", true);
+      }
+    });
+  }
+
+  for (const form of host.querySelectorAll(".fb-form")) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (FB_STATE.legacySchema || !fbOwnerCurrent(owner)) return;
+      const id = form.dataset.fbId;
+      const btn = form.querySelector('button[type="submit"]');
+      const msgEl = form.querySelector(".bp-msg");
+      const status = form.elements.status?.value || "triaged";
+      const priority = form.elements.priority?.value || "normal";
+      const actionRef = form.elements.action_ref?.value || "";
+      const resolutionNote = form.elements.resolution_note?.value || "";
+      if (btn) btn.disabled = true;
+      cbMsg(msgEl, "Saving…", "");
+      try {
+        const res = await sbFetch("/rest/v1/rpc/staff_update_feedback", {
+          method: "POST",
+          body: JSON.stringify({
+            p_id: id,
+            p_status: status,
+            p_priority: priority,
+            p_resolution_note: resolutionNote,
+            p_action_ref: actionRef,
+          }),
+        });
+        if (!fbOwnerCurrent(owner)) return;
+        if (!res?.ok) throw new Error(res?.why || "Update rejected");
+        const target = FB_STATE.rows.find((r) => r.id === id);
+        if (target) {
+          target.status = res.status;
+          target.priority = res.priority;
+          target.resolutionNote = res.resolution_note || "";
+          target.actionRef = res.action_ref || "";
+          target.resolvedAt = res.resolved_at || null;
+          target.updatedAt = res.updated_at || null;
+        }
+        renderFeedbackAdmin();
+        const savedMsg = host.querySelector(`#fb-msg-${CSS.escape(id)}`);
+        cbMsg(savedMsg || host.querySelector("#fb-admin-msg"), `Saved (${shared.STATUS_LABELS[res.status] || res.status}).`, "good");
+      } catch (ex) {
+        cbMsg(msgEl, `Save failed: ${ex?.message || ex}`, "bad", true);
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
 }
 
 // ---------- Sending a brief to roster creators ----------

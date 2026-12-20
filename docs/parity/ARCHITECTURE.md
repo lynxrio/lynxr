@@ -226,3 +226,16 @@ confirmation responses indistinguishable, sanitize service failures and prevent
 concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
+
+## Expansion feedback review integration proposal (December 19)
+
+Reuse the unmerged feat/web-feedback-infrastructure migration and agency triage
+interface rather than implement a second inbox. Existing creator feedback JSON
+and INSERT-only access remain unchanged. Add normalized category/status/priority,
+resolution metadata, staff-only list/update RPCs and explicit detached-retention
+cleanup. No staff member is provisioned by this change. Native Build22 payloads
+must remain accepted; account deletion must continue purging linked feedback.
+Apply and test migration twice in a rolled-back local transaction before staging.
+Review staff authorization, escaping and graceful unavailable states before any
+production rollout. Assignment, attachments and extra feedback categories remain
+future additive contracts, not claimed by the reused implementation.

@@ -1,6 +1,6 @@
 # Lynxr expansion status
 
-December 19, 2026. Working branch `codex/expansion-foundation`, isolated at
+December 19, 2026. Foundation branch `codex/expansion-foundation`; current feedback branch `codex/expansion-feedback`, isolated at
 `/Users/sadius/.codex/worktrees/lynxr-expansion/lynxr`, based on
 `b9fb062d44eb32b3747ea90d5e8d930652bd5848` (native signup Build 22 source).
 This document records measured implementation state, not a claim that ten
@@ -51,7 +51,7 @@ tiktok_cml.py,cli.py,test_tiktok_cml.py}. No database or shared schema changes.
 
 ## Verification / deployment
 
-New CML contracts: 7/7 passed. Shared regressions 73/73 and mobile 141/141 passed; mobile typecheck,
+New CML contracts: 7/7 passed. Shared regressions 73/73 and mobile 142/142 passed; mobile typecheck,
 web link/showcase checks, parity and local backend compatibility passed. No deployment,
 new entitlement, customer charge, subscription change, social publication or
 customer-media model training performed. Rollback is discarding this unmerged
@@ -74,3 +74,20 @@ production ingestion needs a shared limiter. Discovery is not wired to a public
 endpoint/UI or scheduler. No music preview URL is exposed yet. Credentials,
 provider app approval, genuine sandbox calls and a rights-cleared corpus remain
 external requirements. The ten-phase mission remains in progress.
+
+## Feedback implementation checkpoint
+
+Foundation commit: 9ea87778. This branch reuses the prior shared feedback parser,
+additive migration and staff UI, preserving the current creator intake instead
+of replacing it with a competing envelope. Adds staff status/category/search,
+priority and resolution/issue references, explicit retention cleanup and redacted
+exports. New account-change guards discard late inbox responses and fence staff
+updates/exports. Removes obsolete Google Sheet CSP origins from root intake.
+Admin CSS is a separate scoped file; native design tokens and media code unchanged.
+
+Local migration/RLS/retention/deletion tests pass in a rolled-back transaction.
+Six web/contract tests pass, including an actual delayed-response account-switch
+test. Shared73/mobile142/typecheck/backend/link/showcase regressions pass. Browser
+staging with an authorized staff account and production smoke are still pending;
+no deployment or staff grants occurred. Assignments, attachments, related-report
+links and additional categories are still missing, not represented as complete.

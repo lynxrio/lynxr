@@ -1,0 +1,43 @@
+{
+  "base": "9ea87778e541e5959aaebe5bf3ddeca4b37e21b5",
+  "summary": "Reuse existing staff feedback triage with account-change guards and additive local-verified migration.",
+  "mobileImpact": "Staff agency tools are web-only; existing native Build22 feedback envelope and INSERT-only server boundary are preserved. No native media changes.",
+  "owner": "Gawin intake; Junsa priorities; Kevin implementation",
+  "releaseGate": "Local DB/contract checks only; browser staging, migration approval and production smoke required before deploy. No staff membership grants.",
+  "features": [
+    "feedback",
+    "settings"
+  ],
+  "files": {
+    "agencyonly/index.html": {
+      "sha256": "40e2e5885c7b03b824ffa65124a3074d715e7581b0eb2e4c69bcd348204bf292"
+    },
+    "app.js": {
+      "sha256": "ea8101a79b3db13d20f72b141fdc64aef590c36728a7eecf117a4333544fd69b"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "138276d599c8fefebd7b3462d4d4d6c79df8d1f250d506d69c8cd2a096ca1722"
+    },
+    "feedback-admin.css": {
+      "sha256": "0391ad502a0b4008ef8d189c4367b9ba8c3044844e4a04e53c414bf2792e2860"
+    },
+    "index.html": {
+      "sha256": "64ed44581fb54b9c5a2a26c2e9d4d74abbd0cac386845a2f83acb04d321472dc"
+    },
+    "shared/feedback.d.ts": {
+      "sha256": "54f495adc4dab5d662fcf86ce6e200f1cdbfbe9ddb36fd130676fff2c003b5e7"
+    },
+    "shared/feedback.js": {
+      "sha256": "bcaf489c04aa4683ebe8c2ff8dcf1c13b2ef8c6e4bf25c2fde5846431b2d87a2"
+    },
+    "supabase/migrations/20261217171500_feedback_triage_and_resolution.sql": {
+      "sha256": "acfefc269c9b43320aa5ff7b56a087a5141b3c91aaa6e61e4ce3694051a18146"
+    },
+    "tools/feedback/test_feedback_db.py": {
+      "sha256": "8b5a4c53c4c7ba0d5f9aaa93fedece00841641fb595f46c5efd5af7c5022449b"
+    },
+    "tools/feedback/test_web_feedback.mjs": {
+      "sha256": "45039e34f1617eefe4a41a2b0f2150905e327f792635a03784b1e1804c8033e9"
+    }
+  }
+}
