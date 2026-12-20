@@ -2,7 +2,7 @@ type ImportSteps<T>={saveDraft:()=>Promise<unknown>;importMedia:(uri:string)=>Pr
 /** Import only a newly selected picker cache copy; never remove its external original. */
 async function importPickedMedia<T>(uri:string,cacheRoot:string,steps:ImportSteps<T>,kind:'audio'|'video'):Promise<{value:T;cleanupWarning:string|null}> {
   const source=new URL(uri),prefix=new URL(cacheRoot.replace(/\/$/,'')+'/DocumentPicker/');
-  if(source.protocol!=='file:'||source.hostname||source.search||source.hash||!source.href.startsWith(prefix.href)||source.href===prefix.href)
+  if(source.protocol!=='file:'||source.hostname||source.search||source.hash||/%(?:2f|5c|00)/i.test(source.pathname)||!source.href.startsWith(prefix.href)||source.href===prefix.href)
     throw Error(`The picker did not create a private temporary copy. The original ${kind} was retained.`);
   let value:T;
   try {await steps.saveDraft();value=await steps.importMedia(source.href);}

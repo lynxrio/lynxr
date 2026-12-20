@@ -11,7 +11,7 @@
   ],
   "files": {
     "EXPANSION_STATUS.md": {
-      "sha256": "72129ee6ce4cb52341f9d690e9002d8ff2f4dc97d823bd4dd306ae7a5d5c2e16"
+      "sha256": "b232dade5822649772a9818c0da28cae0b4d65463767dbddbf9a3e7d6779db37"
     },
     "docs/parity/ARCHITECTURE.md": {
       "sha256": "b9ce1e97d5437cdc5cfeb4279db26aa4ed88fdced6467a027825c1bbbb2955ee"
@@ -44,7 +44,7 @@
       "sha256": "9b77f2c71d6a5bbe724aed0ac6b947fa239bf7159241591e8542dac4e8e3e0a1"
     },
     "mobile/src/studio/import.ts": {
-      "sha256": "b92dc200b6d03cba239ed36e49f36f0ab8850f34af417f5b3407f0dce923adea"
+      "sha256": "9e6331a9abfc18f812425aec3f19937fd9b961a60bf25f38c239aeb17406cd2c"
     },
     "mobile/src/studio/model.ts": {
       "sha256": "603cc97d8edaf264e8eb4dfc3187500d7bd533d802d1119f69019db027b7e20e"
@@ -56,7 +56,7 @@
       "sha256": "6a1043610af6213fdd6b5fb9adce6b805840347369922bb0e5b0008d5c2fb280"
     },
     "mobile/tests/studio-import.test.ts": {
-      "sha256": "f6a8ff483f1eaa7e133b8fa81a622b53e64f9db965b766dc9c3f0d6583d2fce4"
+      "sha256": "cf7b6d2488fbd8d5200870d48f235fc2b5e95ab46d1840f141c1edb5edbdd30e"
     }
   }
 }

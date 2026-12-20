@@ -84,7 +84,7 @@ in a rolled-back local transaction; no production database changes were applied.
 
 ## Verification
 
-- 147 mobile tests and typecheck passed;73 shared tests, web link/showcase and local
+- 148 mobile tests and typecheck passed;73 shared tests, web link/showcase and local
  backend compatibility checks passed.
 - Full native suite:18 cases,17 passed, one optional real-media case skipped.
  Three targeted audio/manifest tests also passed; repeated cases are not extra

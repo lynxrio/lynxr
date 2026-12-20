@@ -25,3 +25,9 @@ test('audio import removes its newly allocated picker copy on success and failur
 test('audio import never removes an external original or accepts a traversed picker path',async()=>{
  for(const outside of ['file:///private/qa/Documents/original.m4a',cache+'DocumentPicker/../original.m4a'])await assert.rejects(importPickedAudio(outside,cache,{saveDraft:async()=>assert.fail('No mutation'),importMedia:async()=>assert.fail('No import'),removeTemporary:async()=>assert.fail('No external deletion')}),/original audio was retained/);
 });
+
+test('encoded separators cannot redirect picker cleanup outside its private copy',async()=>{
+ for(const uri of [cache+'DocumentPicker/%2e%2e%2foriginal.m4a',cache+'DocumentPicker/%5c..%5coriginal.m4a',cache+'DocumentPicker/name%00.m4a']){
+  for(const importer of [importPickedVideo,importPickedAudio])await assert.rejects(importer(uri,cache,{saveDraft:async()=>assert.fail('No draft mutation'),importMedia:async()=>assert.fail('No import'),removeTemporary:async()=>assert.fail('No deletion')}),/private temporary copy/);
+ }
+});
