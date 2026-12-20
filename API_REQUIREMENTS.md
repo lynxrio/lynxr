@@ -40,3 +40,14 @@ Guidelines 3.1.1 and 3.1.3 depend on storefront and business model; no exemption
 has been established here. Sandbox StoreKit integration must preserve web billing
 identifiers and existing grants. No real purchase, price edit or cancellation has
 been performed.
+
+## Feedback workflow / existing Supabase
+
+The assignment/category extension needs no new external provider key. It reuses
+existing authenticated feedback inserts and staff-only RPCs. Operators must verify
+actual Gawin/Junsa/Kevin staff identities and optional bounded display labels; no
+membership is automatically granted. The connector account cannot access Lynxr,
+but the existing CLI session can. Never switch to its unrelated project. Hosted
+feedback activation still needs coordinated migration/assets and staff acceptance;
+its prerequisite deletion definition must not undo the production PR47 guard.
+See docs/release/FEEDBACK_WORKFLOW.md and the dated production deletion receipt.

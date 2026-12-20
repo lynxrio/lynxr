@@ -24,7 +24,7 @@ jobs:
           node tools/test_link_shape.mjs
           node tools/test_showcase.mjs
       - name: Feedback export privacy regressions
-        run: node --test tools/feedback/test_web_feedback.mjs
+        run: node --test tools/feedback/test_web_feedback.mjs tools/feedback/test_workflow_web.mjs
       - name: Offline permission, paired ablation and feedback redaction checks
         run: |
           python3 -m unittest discover -s pipeline -p test_multimodal_ablation.py -v
@@ -69,4 +69,6 @@ jobs:
           python3 tools/parity/local_flow.py
           python3 tools/parity/auth_local_flow.py
           python3 tools/feedback/test_feedback_db.py
+          python3 -m unittest discover -s tools/feedback -p test_workflow.py -v
+          python3 tools/feedback/test_workflow_api.py
       # This workflow has no deployment credentials, signing, publish or install steps.

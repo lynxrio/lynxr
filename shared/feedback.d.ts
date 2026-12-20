@@ -1,4 +1,4 @@
-export type FeedbackCategory = 'bug' | 'correction' | 'rating' | 'request';
+export type FeedbackCategory = 'bug' | 'correction' | 'rating' | 'request' | 'general' | 'billing' | 'account';
 export type FeedbackStatus = 'new' | 'triaged' | 'in_progress' | 'resolved' | 'wont_fix';
 export type FeedbackPriority = 'low' | 'normal' | 'high' | 'urgent';
 
@@ -55,5 +55,10 @@ export function normalizeFeedbackRow(row: unknown): {
   resolvedAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  revision: number | null;
+  assignedTo: string | null;
+  relatedTo: string | null;
 };
 export function redactFeedbackForExport(rows: unknown[], options?: {normalized?: boolean}): Array<Record<string, unknown>>;
+export function normalizeAssignees(input: unknown): Array<{id:string;label:string}>;
+export function triageUpdate(row: unknown,draft: unknown): Record<string,unknown>;

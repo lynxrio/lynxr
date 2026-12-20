@@ -6,12 +6,15 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const CATEGORIES = Object.freeze(['bug', 'correction', 'rating', 'request']);
+  const CATEGORIES = Object.freeze(['bug', 'correction', 'rating', 'request', 'general', 'billing', 'account']);
   const CATEGORY_LABELS = Object.freeze({
     bug: 'Bug report',
     correction: 'User correction',
     rating: 'Generation rating',
     request: 'Feature request',
+    general: 'General feedback',
+    billing: 'Billing issue',
+    account: 'Account issue',
     legacy: 'Legacy feedback',
   });
   const STATUSES = Object.freeze(['new', 'triaged', 'in_progress', 'resolved', 'wont_fix']);
@@ -104,7 +107,32 @@
       resolvedAt: row?.resolved_at || null,
       createdAt: row?.created_at || null,
       updatedAt: row?.updated_at || null,
+      revision: Number.isSafeInteger(row?.revision) && row.revision > 0 ? row.revision : null,
+      assignedTo: uuid(row?.assigned_to) ? row.assigned_to : null,
+      relatedTo: uuid(row?.related_to) ? row.related_to : null,
     };
+  }
+
+  const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  function normalizeAssignees(input) {
+    if (!Array.isArray(input) || input.length > 200) throw Error('Staff assignment is unavailable. Your edits are retained.');
+    const seen = new Set();
+    return input.map(row => {
+      if (!uuid(row?.id) || seen.has(row.id) || typeof row.label !== 'string' || !row.label.trim() || row.label.length > 80) throw Error('Staff assignment is unavailable. Your edits are retained.');
+      seen.add(row.id);
+      return {id:row.id,label:row.label.trim()};
+    });
+  }
+  function triageUpdate(row, draft) {
+    if (!uuid(row?.id) || !Number.isSafeInteger(draft?.revision) || draft.revision < 1) throw Error('Refresh this report before editing. Your draft is retained.');
+    if (!STATUSES.includes(draft.status) || !PRIORITIES.includes(draft.priority)) throw Error('Choose a valid status and priority.');
+    const note = typeof draft.resolutionNote === 'string' ? draft.resolutionNote : '';
+    const ref = typeof draft.actionRef === 'string' ? draft.actionRef : '';
+    if (note.length > 2000 || ref.length > 200) throw Error('Internal note or reference is too long.');
+    const assigned = draft.assignedTo || null, related = draft.relatedTo || null;
+    if (assigned !== null && !uuid(assigned) || related !== null && (!uuid(related) || related === row.id)) throw Error('Choose a staff member and a different report UUID.');
+    return {p_id:row.id,p_expected_revision:draft.revision,p_status:draft.status,p_priority:draft.priority,
+      p_resolution_note:note.trim(),p_action_ref:ref.trim(),p_assigned_to:assigned,p_related_to:related};
   }
 
   // Raw database rows remain supported; the inbox explicitly supplies normalized
@@ -157,5 +185,7 @@
     parseFeedbackMessage,
     normalizeFeedbackRow,
     redactFeedbackForExport,
+    normalizeAssignees,
+    triageUpdate,
   });
 });
