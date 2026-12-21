@@ -1,6 +1,7 @@
+import { DesignPreview } from '../src/preview/DesignPreview';
 import { Text } from '../src/ui';
 import { Stack, useSegments } from 'expo-router';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { analytics } from '../src/analytics';
 import { screenName } from '../src/analytics/policy';
 import { StatusBar } from 'expo-status-bar';
@@ -31,6 +32,12 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  const [preview, setPreview] = useState(process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW === '1');
+  if (preview) return <DesignPreview exit={() => setPreview(false)} />;
+  return <ProductLayout />;
+}
+
+function ProductLayout() {
   const [fonts, fontError] = useFonts({
     AlbertSans: require('../assets/fonts/AlbertSans.ttf'),
     IBMPlexMono: require('../assets/fonts/IBMPlexMono-Regular.ttf'),

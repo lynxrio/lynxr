@@ -20,6 +20,18 @@
         "LYNXR_RELEASE": "1"
       }
     },
+    "testflight-design": {
+      "distribution": "store",
+      "environment": "production",
+      "env": {
+        "LYNXR_RELEASE": "1",
+        "LYNXR_DISABLE_SHARE_EXTENSION": "1",
+        "EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW": "1",
+        "EXPO_PUBLIC_APP_STORE_RELEASE": "1",
+        "EXPO_PUBLIC_LOCAL_TEST": "0",
+        "EXPO_PUBLIC_POSTHOG_ENABLED": "0"
+      }
+    },
     "production": {
       "ios": {
         "autoIncrement": "buildNumber"
