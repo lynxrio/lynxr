@@ -50,3 +50,16 @@ test('Display evidence and explicit sync/disconnect use owner-fenced real servic
  await assert.rejects(()=>f.api.sync('instagram','creator'));
  const g=fixture();await g.signin();g.after=async()=>{await g.signin(b);};await assert.rejects(()=>g.api.evidence(),/account changed/);
 });
+test('distribution blocks every provider operation before any outbound request',async()=>{
+ const f=fixture();await f.signin();
+ const previous=process.env.EXPO_PUBLIC_APP_STORE_RELEASE;
+ process.env.EXPO_PUBLIC_APP_STORE_RELEASE='1';
+ try{
+  for(const run of [()=>f.api.connections(),()=>f.api.posts(),()=>f.api.evidence(),
+   ()=>f.api.sync('tiktok','creator'),()=>f.api.start('instagram','creator'),
+   ()=>f.api.add('instagram','creator',true),()=>f.api.check('instagram','creator'),
+   ()=>f.api.remove('instagram','creator'),()=>f.api.disconnect('tiktok','creator'),
+   ()=>f.api.disconnect('instagram','creator')])await assert.rejects(run,/unavailable in this version/);
+  assert.equal(f.calls.length,0);
+ }finally{if(previous===undefined)delete process.env.EXPO_PUBLIC_APP_STORE_RELEASE;else process.env.EXPO_PUBLIC_APP_STORE_RELEASE=previous;}
+});

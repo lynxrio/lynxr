@@ -8,6 +8,7 @@ module.exports = ({ config }) => {
   if (isRelease) {
     const expected = {
       EXPO_PUBLIC_APP_STORE_RELEASE: '1',
+      EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW: '0',
       EXPO_PUBLIC_LOCAL_TEST: '0',
       EXPO_PUBLIC_POSTHOG_ENABLED: '0',
       LYNXR_DISABLE_SHARE_EXTENSION: '1',
@@ -30,10 +31,13 @@ module.exports = ({ config }) => {
     if (process.env.EAS_BUILD_PROFILE && process.env.EAS_BUILD_PROFILE !== 'testflight-design')
       throw new Error('The design preview requires the testflight-design profile.');
   }
+  if (isRelease && !preview && !/^[1-9]\d{0,3}$/.test(process.env.LYNXR_BUILD_NUMBER || ''))
+    throw new Error('Set LYNXR_BUILD_NUMBER to the verified unused App Store Connect build.');
   const baseInfoPlist = {
     ...config.ios?.infoPlist,
     ITSAppUsesNonExemptEncryption: false,
   };
+  if (isRelease) baseInfoPlist.NSAppTransportSecurity = {NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false};
   if (!isRelease) {
     baseInfoPlist.NSLocalNetworkUsageDescription =
       'Connect to your Lynxr workspace on this network.';
@@ -43,12 +47,12 @@ module.exports = ({ config }) => {
     ...config,
     // Apple closed the approved 1.0 train. Internal previews use its next patch
     // version; leave the existing production configuration unchanged.
-    ...(preview && isRelease ? {version: '1.0.1'} : {}),
+    ...(isRelease ? {version: '1.0.1'} : {}),
     ...(preview ? {userInterfaceStyle: 'light'} : {}),
     name: process.env.LYNXR_DISPLAY_NAME || config.name,
     ios: {
       ...config.ios,
-      ...(preview && isRelease ? {buildNumber: build} : {}),
+      ...(isRelease ? {buildNumber: preview ? build : process.env.LYNXR_BUILD_NUMBER} : {}),
       ...(isRelease ? {appleTeamId:"G2JZAB7Q74"} : {}),
       infoPlist: baseInfoPlist,
       bundleIdentifier: process.env.LYNXR_BUNDLE_ID || config.ios.bundleIdentifier,

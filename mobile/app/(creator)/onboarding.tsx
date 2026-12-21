@@ -10,6 +10,7 @@ import {productApi,ProductConflict} from '../../src/product-api';
 import {studioService} from '../../src/studio/service';
 import {calibrationHooks,summarizeVoice,type VoiceSnapshot} from '../../src/voice-calibration';
 import {Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
+const expansionSetup=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
 export default function Onboarding(){
  const owner=useSession()!.user.id,router=useRouter(),{refresh}=useLibrary();
  const api=useMemo(()=>productApi(client!,owner),[owner]),alive=useRef(true),lock=useRef(false);
@@ -22,9 +23,9 @@ export default function Onboarding(){
   try{const s=await studioService(owner).voiceSnapshot();if(alive.current){setVoiceSnap(s);setActiveSlot(s.recording?activeSlot:null);if(restorePreferences&&s.summary){setDelivery(s.summary.deliveryPreference);setPronunciation(s.summary.pronunciationPreference);}}}
   catch(e){if(alive.current)setVoiceNote(e instanceof Error?e.message:'Voice calibration is unavailable on this device.');}
  }
- useEffect(()=>{if(profile?.step==='voice')void loadVoice(true);},[profile?.step]);
+ useEffect(()=>{if(expansionSetup&&profile?.step==='voice')void loadVoice(true);},[profile?.step]);
  useEffect(()=>{
-  if(profile?.step!=='voice')return;
+  if(!expansionSetup||profile?.step!=='voice')return;
   const listener=AppState.addEventListener('change',state=>{if(state==='active')void loadVoice();});
   // Native capture stops at 45 seconds or interruption; refresh its actual state.
   const timer=voiceSnap?.recording?setInterval(()=>void loadVoice(),1000):undefined;
@@ -48,7 +49,7 @@ export default function Onboarding(){
      voicePatch={voiceCalibration:voiceSnap.summary};
     }
    }
-   const r=await api.profileSave({name,username,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),analysisConsent:analysis,...(profile.avatar!==undefined?{avatar:profile.avatar}:{}),...voicePatch,step},row?.updated_at??null);
+   const r=await api.profileSave({name,username,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),...(expansionSetup?{analysisConsent:analysis}:{}),...(expansionSetup&&profile.avatar!==undefined?{avatar:profile.avatar}:{}),...voicePatch,step},row?.updated_at??null);
    if(!alive.current)return;setRow(r);setProfile(readProfile(r.data));setLatest(null);await refresh();if(alive.current&&step==='complete')router.replace('/');
   }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Couldn’t save your setup. Your draft is retained.');setConflict(e instanceof ProductConflict);}}
   finally{lock.current=false;if(alive.current)setBusy(false);}
@@ -91,10 +92,10 @@ export default function Onboarding(){
   {!profile&&!loading&&<FlowButton label="Retry loading setup" onPress={()=>void load(true)}/>}
   {latest&&<FlowText quiet>{latest}</FlowText>}
   {profile&&step==='profile'&&<View style={flowStyles.card}>
-   {profile.avatar&&<Image source={{uri:profile.avatar}} accessibilityLabel="Profile photo preview" style={{width:96,height:96,borderRadius:48}}/>}
-   <FlowButton secondary label="Choose a profile photo" disabled={busy} onPress={()=>void chooseAvatar()}/>
-   {profile.avatar&&<FlowButton secondary label="Remove photo from profile draft" disabled={busy} onPress={()=>setProfile({...profile,avatar:null})}/>}
-   <FlowText quiet>Only a small thumbnail is saved to your private Lynxr profile when you choose Save and continue. Original photo metadata is removed. Choosing a photo alone does not upload it.</FlowText>
+   {expansionSetup&&profile.avatar&&<Image source={{uri:profile.avatar}} accessibilityLabel="Profile photo preview" style={{width:96,height:96,borderRadius:48}}/>}
+   {expansionSetup&&<FlowButton secondary label="Choose a profile photo" disabled={busy} onPress={()=>void chooseAvatar()}/>}
+   {expansionSetup&&profile.avatar&&<FlowButton secondary label="Remove photo from profile draft" disabled={busy} onPress={()=>setProfile({...profile,avatar:null})}/>}
+   {expansionSetup&&<FlowText quiet>Only a small thumbnail is saved to your private Lynxr profile when you choose Save and continue. Original photo metadata is removed. Choosing a photo alone does not upload it.</FlowText>}
    <FlowField label="Your name" value={name} onChangeText={setName} maxLength={120} editable={!busy}/>
    <FlowField label="Creator username (optional)" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} maxLength={30} editable={!busy}/>
    <FlowText quiet>This is your display username; it does not reserve a social handle.</FlowText>
@@ -102,9 +103,11 @@ export default function Onboarding(){
   </View>}
   {profile&&step==='niches'&&<><FlowText>Choose up to three. You can change them later.</FlowText><View style={flowStyles.row}>{niches.map(n=><Choice key={n} label={n} selected={profile.niches.includes(n)} disabled={busy||!profile.niches.includes(n)&&profile.niches.length>=3} onPress={()=>setProfile({...profile,niches:profile.niches.includes(n)?profile.niches.filter(x=>x!==n):[...profile.niches,n]})}/>)}</View></>}
   {profile&&step==='goals'&&<View style={flowStyles.card}><FlowText>Videos per week</FlowText><View style={flowStyles.row}>{[1,2,3,4,5,7,10,14,21].map(n=><Choice key={n} label={String(n)} selected={profile.weeklyGoal===n} disabled={busy} onPress={()=>setProfile({...profile,weeklyGoal:n})}/>)}</View><FlowText>Consistency</FlowText><View style={flowStyles.row}>{(['build','maintain'] as const).map(n=><Choice key={n} label={n==='build'?'Build a habit':'Maintain my rhythm'} selected={profile.consistency===n} disabled={busy} onPress={()=>setProfile({...profile,consistency:n})}/>)}</View></View>}
-  {step==='connections'&&<View style={flowStyles.card}><FlowText>Connect your own creator accounts to see available performance evidence. This step is optional.</FlowText><FlowButton secondary label="Manage Instagram and TikTok" onPress={()=>router.push('/connections')}/><View style={flowStyles.row}><View style={{flex:1}}><FlowText>Authorize background account analysis</FlowText><FlowText quiet>Only content and metrics from your authorized accounts. No model training permission. Analysis remains unavailable until an approved connection and processing service are ready.</FlowText></View><Switch accessibilityLabel="Authorize background account analysis" value={analysis} onValueChange={setAnalysis} disabled={busy}/></View></View>}
+  {step==='connections'&&!expansionSetup&&<FlowText>Account connections are unavailable in this version. Continue to create without connecting an account.</FlowText>}
+  {step==='connections'&&expansionSetup&&<View style={flowStyles.card}><FlowText>Connect your own creator accounts to see available performance evidence. This step is optional.</FlowText><FlowButton secondary label="Manage Instagram and TikTok" onPress={()=>router.push('/connections')}/><View style={flowStyles.row}><View style={{flex:1}}><FlowText>Authorize background account analysis</FlowText><FlowText quiet>Only content and metrics from your authorized accounts. No model training permission. Analysis remains unavailable until an approved connection and processing service are ready.</FlowText></View><Switch accessibilityLabel="Authorize background account analysis" value={analysis} onValueChange={setAnalysis} disabled={busy}/></View></View>}
   {step==='brand'&&<View style={flowStyles.card}><FlowText>Working with a brand? Add its context or review a campaign brief. Both are optional.</FlowText><FlowButton secondary label="Manage brands" onPress={()=>router.push('/brands')}/><FlowButton secondary label="Campaigns and briefs" onPress={()=>router.push('/discover')}/></View>}
-  {step==='voice'&&<View style={flowStyles.card}>
+  {step==='voice'&&!expansionSetup&&<FlowText>Optional pace calibration is unavailable in this version. Finish setup to open your library and native Studio.</FlowText>}
+  {step==='voice'&&expansionSetup&&<View style={flowStyles.card}>
    <FlowText>Optional 3-hook pace calibration. Raw audio stays only on this device and is never uploaded.</FlowText>
    {voiceNote&&<FlowText quiet>{voiceNote}</FlowText>}
    <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Allow local microphone recording</FlowText><FlowText quiet>Saves up to 45s per hook in a private per-owner folder.</FlowText></View><Switch accessibilityLabel="Allow local microphone recording" value={voiceConsent} onValueChange={setVoiceConsent} disabled={busy}/></View>

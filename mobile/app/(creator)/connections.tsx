@@ -9,6 +9,11 @@ import {useConnectedEvidence} from '../../src/connected-evidence';
 import {ConnectedEvidence} from '../../src/redesign/ConnectedEvidence';
 import {Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
 export default function ConnectionsScreen(){
+ const router=useRouter();
+ if(process.env.EXPO_PUBLIC_APP_STORE_RELEASE==='1')return <FlowScreen title="Your accounts." detail="Account connections are unavailable in this version." footer={<FlowButton secondary label="Back" onPress={()=>router.canGoBack()?router.back():router.replace('/')}/>}><FlowText>You can create scripts, record and export without connecting a social account.</FlowText></FlowScreen>;
+ return <EnabledConnectionsScreen/>;
+}
+function EnabledConnectionsScreen(){
  const owner=useSession()!.user.id,router=useRouter(),api=useMemo(()=>socialApi(client!,owner,backendUrl,publishableKey),[owner]);
  const evidence=useConnectedEvidence(api);
  const alive=useRef(true),lock=useRef(false),generation=useRef(0);
