@@ -9,6 +9,7 @@ export function useConnectedEvidence(api:Api){
  const [state,setState]=useState<State>({api,records:null,loading:true,error:null});
  const active=useRef(api),alive=useRef(true),version=useRef(0);active.current=api;
  async function refresh(){
+  if(process.env.EXPO_PUBLIC_APP_STORE_RELEASE==='1'){setState({api,records:[],loading:false,error:null});return;}
   const n=++version.current;
   setState(s=>({api,records:s.api===api?s.records:null,loading:true,error:null}));
   try{

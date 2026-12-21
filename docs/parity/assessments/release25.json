@@ -1,0 +1,43 @@
+{
+  "base": "b777f320f29a82b47536038b2f2065e718201c33",
+  "summary": "Scope functional Lynxr 1.0.1 distribution candidate to deployed contracts and disable unfinished integrations.",
+  "mobileImpact": "Preserve functional Auth, owner document CAS, library and native Studio. Disable social network calls, background analysis, avatar and calibration setup in distribution; no hosted schema change.",
+  "owner": "Kevin implementation; Junsa product acceptance; Gawin QA intake",
+  "releaseGate": "Internal QA upload authorized by Operation Release 25. Public submission requires physical acceptance and explicit owner authorization. Verify unused build number before upload; reserve 26 for remediation.",
+  "features": [
+    "release",
+    "auth",
+    "social",
+    "profile",
+    "privacy"
+  ],
+  "files": {
+    "docs/parity/registry.json": {
+      "sha256": "23677f3ec5c38e9b9d79e775ad2d210d9f809d56b25d68d0206138523cf2a1c8"
+    },
+    "mobile/app.config.js": {
+      "sha256": "d65ebc57b2c07be406841e33a41169d7278efbff1b2bc0fbfef2ac8d5f1ef409"
+    },
+    "mobile/app/(creator)/connections.tsx": {
+      "sha256": "655c0dea7f13296189e6de9884eaca99f63a24ecb8590542885095eabc9ceacb"
+    },
+    "mobile/app/(creator)/onboarding.tsx": {
+      "sha256": "3f629a5e61fd7d5a96efcd55efc1758df8e1d3b5bf951fd7eb3892837f5a4fbf"
+    },
+    "mobile/src/connected-evidence.ts": {
+      "sha256": "481392dd95a0453eb107cb89185e7d4ecd6f7c5de4a4e3c841300773ae39b56c"
+    },
+    "mobile/src/social-api.ts": {
+      "sha256": "581d6d6c808540c98654ea8d0ac5385e6386cdc306f683607fb8a7d36640e8b9"
+    },
+    "mobile/tests/design-preview.test.ts": {
+      "sha256": "3e2c5053fd88d2022ec3c7d91b8e717a3d2304d12c77221854343b343e1e2ca4"
+    },
+    "docs/parity/assessments/release25.json": {
+      "sha256": "6e5c175c0338501f63c6b877f2bc6bf6be70fc1f7805ab68ee3867a3aeaf5b62"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "45b249fde081b81247d93e1cb6224db657a25e2ffee29b85e6505fd193f6d0cd"
+    }
+  }
+}

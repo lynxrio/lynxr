@@ -298,7 +298,7 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "d7a3c4852c564f318cca84a20d46843e3beab865d74bc2c9933c940cdda4416a",
+      "sha256": "45b249fde081b81247d93e1cb6224db657a25e2ffee29b85e6505fd193f6d0cd",
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
@@ -314,7 +314,7 @@
         },
         "unavailable": {
           "anchor": "Posting progress is unavailable.",
-          "reason": "Missing metrics remain unavailable; capped publication history suppresses streak claims. Failed services do not become zero measurements. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
+          "reason": "Missing metrics remain unavailable; capped publication history suppresses streak claims. Failed services do not become zero measurements. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Distribution skips account observation requests and hides social metrics; missing posting progress stays unavailable."
         }
       }
     },
@@ -529,7 +529,7 @@
       }
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "11d800c949da1440e17e9f9f22edcaa757873d1a20f858809485e9598b03b8be",
+      "sha256": "3f629a5e61fd7d5a96efcd55efc1758df8e1d3b5bf951fd7eb3892837f5a4fbf",
       "states": {
         "loading": {
           "anchor": "Loading your saved setup\u2026",
@@ -544,13 +544,13 @@
           "reason": "Name and adult attestation are required at the profile step; niches, account connections, brand and voice steps remain optional."
         },
         "unavailable": {
-          "anchor": "Voice calibration is unavailable on this device.",
-          "reason": "Optional native calibration reports missing permission/recognition/storage without blocking setup. Local estimate saving, independent recording/data deletion, opt-in cloud summary sync and conflict/error retention are explicit; actual hardware acceptance remains pending."
+          "anchor": "unavailable in this version.",
+          "reason": "Distribution disables unapproved provider integration, background analysis, avatar and calibration setup. Optional steps remain skippable; development retains the original functional flows. Kevin owns activation after privacy and physical acceptance."
         }
       }
     },
     "mobile/app/(creator)/connections.tsx": {
-      "sha256": "b69d06505943595925d64a7c7666d4b9cc776dbabe4976456785f00a4d276e4c",
+      "sha256": "655c0dea7f13296189e6de9884eaca99f63a24ecb8590542885095eabc9ceacb",
       "states": {
         "loading": {
           "anchor": "Checking connection status\u2026",
@@ -565,8 +565,8 @@
           "reason": "Empty owner profile list offers the real server bio verification form with explicit account-tracking authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "unavailable": {
-          "anchor": "OAuth connection is not currently offered",
-          "reason": "Only server-offered, verified profiles may start OAuth. Browser closure never means connected; unavailable provider approvals remain explicit. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
+          "anchor": "unavailable in this version.",
+          "reason": "Distribution disables unapproved provider integration, background analysis, avatar and calibration setup. Optional steps remain skippable; development retains the original functional flows. Kevin owns activation after privacy and physical acceptance."
         }
       }
     },

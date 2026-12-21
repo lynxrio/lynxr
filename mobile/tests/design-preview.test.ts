@@ -25,39 +25,28 @@ test('preview selection limits, deselection and take progression', () => {
   assert.deepEqual(stopTake(36, 2), { page: 36, scene: 3 });
   assert.deepEqual(stopTake(36, 3), { page: 37, scene: 0 });
 });
-test('preview profile preserves production identity and fails closed on missing release settings', () => {
-  const program = `
+test('distribution configuration requires functional production identity and an explicit build', () => {
+ const program = `
  const assert=require('node:assert/strict');
- const profile=require('./eas.json').build['testflight-design'];
- Object.assign(process.env,profile.env,{
+ Object.assign(process.env,{LYNXR_RELEASE:'1',EXPO_PUBLIC_APP_STORE_RELEASE:'1',
+ EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW:'0',EXPO_PUBLIC_LOCAL_TEST:'0',EXPO_PUBLIC_POSTHOG_ENABLED:'0',
+ LYNXR_DISABLE_SHARE_EXTENSION:'1',EXPO_PUBLIC_CREATOR_QUEUE_RELEASE:'reviewed-v1',
  EXPO_PUBLIC_SUPABASE_URL:'https://esakjfogplfszievvabi.supabase.co',
- EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture',
- EAS_BUILD_PROFILE:'testflight-design'
- });
- const resolve=require('./app.config.js');
- const config=require('./app.json').expo;
+ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'});
+ const resolve=require('./app.config.js'), config=require('./app.json').expo;
  const read=()=>resolve({config});
- delete process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE;
- assert.throws(read,/EXPO_PUBLIC_CREATOR_QUEUE_RELEASE/);
- process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE='reviewed-v1';
- for (const value of ['', '23', '0', '24.0','oops']) {
- process.env.LYNXR_PREVIEW_BUILD_NUMBER=value;
- assert.throws(read,/LYNXR_PREVIEW_BUILD_NUMBER/);
- }
- process.env.LYNXR_PREVIEW_BUILD_NUMBER='24';
+ assert.throws(read,/LYNXR_BUILD_NUMBER/);
+ process.env.LYNXR_BUILD_NUMBER='25';
  assert.equal(read().version,'1.0.1');
- assert.equal(config.version,'1.0');
- assert.equal(read().ios.buildNumber,'24');
+ assert.equal(read().ios.buildNumber,'25');
  assert.equal(read().ios.appleTeamId,'G2JZAB7Q74');
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
- process.env.EAS_BUILD_PROFILE='production';
- assert.throws(read,/testflight-design/);
- delete process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW;
- assert.equal(read().version,config.version);
- assert.equal(read().ios.buildNumber,config.ios.buildNumber);
+ assert.equal(read().ios.infoPlist.NSAppTransportSecurity,undefined);
+ process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='1';
+ assert.throws(read,/EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW/);
+ process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='0';
+ process.env.EXPO_PUBLIC_LOCAL_TEST='1';
+ assert.throws(read,/EXPO_PUBLIC_LOCAL_TEST/);
  `;
-  execFileSync(process.execPath, ['-e', program], {
-    cwd: new URL('../', import.meta.url),
-    env: { NODE_ENV: 'test', PATH: process.env.PATH },
-  });
+ execFileSync(process.execPath,['-e',program],{cwd:new URL('../',import.meta.url),env:{NODE_ENV:'test',PATH:process.env.PATH}});
 });

@@ -41,6 +41,7 @@ export function socialApi(client:SupabaseClient<Database>,owner:string,origin:st
  const base=new URL(origin);if(base.username||base.password||base.pathname!=='/'||base.search||base.hash||base.protocol!=='https:'&&!(base.protocol==='http:'&&localTestHost(base.hostname)))throw Error('Invalid backend configuration.');
  async function session(){const s=await client.auth.getSession();if(s.error||!s.data.session||s.data.session.user.is_anonymous||s.data.session.user.id!==owner)throw Error('Your account changed. Sign in again.');return s.data.session;}
  async function send(path:string,body?:object){
+  if(process.env.EXPO_PUBLIC_APP_STORE_RELEASE==='1')throw Error('Account connections are unavailable in this version.');
   const s=await session();let response:Response;
   try{response=await request(new URL(path,base).href,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${s.access_token}`,apikey:publishableKey,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),redirect:'error'});}catch{throw Error('Couldn’t reach account services. Check your connection and try again.');}
   await session();const value=await response.json().catch(()=>null);await session();
