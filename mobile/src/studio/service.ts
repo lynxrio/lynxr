@@ -2,6 +2,7 @@ import { studioNative } from '../../modules/lynxr-studio';
 import { handoffSession } from '../publishing';
 import type { Project } from './model';
 import {voiceSnapshot} from '../voice-calibration';
+import type {VoiceSummary} from '../voice-calibration';
 import type { EditorDraft } from './editing';
 let target: string | null = null;
 let initialized = false;
@@ -37,8 +38,10 @@ export function studioService(owner: string) {
     voiceStart:(slot:number,consent:boolean)=>call(async()=>voiceSnapshot(await studioNative!.voiceStart(owner,slot,consent))),
     voiceStop:()=>call(async()=>voiceSnapshot(await studioNative!.voiceStop(owner))),
     voiceAnalyze:(consent:boolean)=>call(async()=>voiceSnapshot(await studioNative!.voiceAnalyze(owner,consent))),
-    voiceCancel:()=>studioNative?.voiceCancel(),
+    voiceCancel:()=>call<void>(()=>studioNative!.voiceCancel(owner)),
     voiceDeleteRecordings:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteRecordings(owner))),
+    voiceSaveSummary:(summary:VoiceSummary,recordingIDs:string[])=>call(async()=>voiceSnapshot(await studioNative!.voiceSaveSummary(owner,JSON.stringify(summary),recordingIDs))),
+    voiceDeleteAll:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteAll(owner))),
     chooseAvatar:()=>call<string|null>(()=>studioNative!.chooseAvatar(owner)),
     list: () =>
       call(

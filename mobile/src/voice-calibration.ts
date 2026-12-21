@@ -1,5 +1,6 @@
 import type {SpeechCue} from './studio/speech';
 import {validateCues} from './studio/speech';
+import {readProfile} from '../../shared/creator-profile';
 export const calibrationHooks=[
  'Here is one small change that made creating easier for me.',
  'I tried something new today, and this is what I learned.',
@@ -18,7 +19,13 @@ export function voiceSnapshot(raw:string):VoiceSnapshot{
   slots.add(r.slot);
   if(r.speech){if(r.speech.engine!=='apple_on_device'||r.speech.locale!=='en-US')throw Error('Calibration requires on-device timing.');validateCues(r.speech.cues,r.duration);}
  }
+ if(v.summary!==undefined)validatedVoiceSummary(v.summary);
  return v;
+}
+export function validatedVoiceSummary(value:unknown):VoiceSummary{
+ const summary=readProfile({creatorProfile:{version:1,step:'voice',niches:[],weeklyGoal:3,consistency:'build',voiceCalibration:value}}).voiceCalibration;
+ if(!summary)throw Error('Voice timing summary is unavailable. Use manual speed.');
+ return summary;
 }
 /** Speech timing estimates only. No pitch, accent, personality or appearance inference. */
 export function summarizeVoice(snapshot:VoiceSnapshot,preferences:{delivery:string;pronunciation:string},now:string):VoiceSummary{

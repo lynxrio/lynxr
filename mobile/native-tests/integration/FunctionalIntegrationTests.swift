@@ -38,7 +38,14 @@ final class FunctionalIntegrationUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Find your rhythm."].waitForExistence(timeout: 15)); tap("Save and continue")
     XCTAssertTrue(app.staticTexts["Your accounts."].waitForExistence(timeout: 15)); tap("Save and continue")
     XCTAssertTrue(app.staticTexts["Make it your own."].waitForExistence(timeout: 15)); tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Your voice."].waitForExistence(timeout: 15)); tap("Finish setup")
+    XCTAssertTrue(app.staticTexts["Your voice."].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.switches["Allow local microphone recording"].waitForExistence(timeout: 10))
+    XCTAssertEqual(app.switches["Allow local microphone recording"].value as? String, "0")
+    // Exercise the actual optional native data-removal bridge without claiming
+    // microphone/recognizer acceptance or creating a fake recording.
+    tap("Delete all local calibration data")
+    XCTAssertTrue(app.staticTexts["Local recordings and timing estimate deleted. A synced profile summary must be removed separately below."].waitForExistence(timeout: 10))
+    tap("Finish setup")
     XCTAssertTrue(app.staticTexts["Hey, Integration Creator."].waitForExistence(timeout: 20))
     XCTAssertFalse(app.staticTexts["Posted"].exists)
     tap("Library"); XCTAssertTrue(app.textFields["Search library"].waitForExistence(timeout: 15))

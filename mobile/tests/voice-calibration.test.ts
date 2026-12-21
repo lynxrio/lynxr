@@ -48,3 +48,13 @@ test('summarizeVoice computes bounded on-device timing estimates without guessin
  const sparse=analyzedSnapshot();sparse.recordings[0].speech!.cues=[cue('Hi there',0.1,0.8)];
  assert.throws(()=>summarizeVoice(sparse,{delivery:'',pronunciation:''},'2026-12-21T01:05:00Z'),/Too little speech/);
 });
+
+test('saved timing summary survives audio removal but rejects transcript or arbitrary metadata',()=>{
+ const summary=summarizeVoice(analyzedSnapshot(),{delivery:'Natural',pronunciation:''},'2026-12-21T01:05:00Z');
+ const local={version:1,recordings:[],recording:false,analyzing:false,summary};
+ assert.deepEqual(voiceSnapshot(JSON.stringify(local)).summary,summary);
+ for(const patch of [{rawTranscript:'private words'},{suggestedWpm:999},{speechSeconds:20},{kind:'personality_score'},{recognizedWords:0}]){
+  assert.throws(()=>voiceSnapshot(JSON.stringify({...local,summary:{...summary,...patch}})));
+ }
+ assert.throws(()=>voiceSnapshot(JSON.stringify({...local,summary:null})));
+});

@@ -75,3 +75,16 @@ Do not silently publish media, grant staff access or broaden scopes while waitin
   Existing no-network Edge Function harness passes 78 checks including five unknown
   identity cases and state replay. This is source/fixture evidence, not a deployed
   fix or provider authorization demonstration.
+
+## Portal reinspection after owner setup
+
+The authenticated TikTok Manage apps inventory contains one Lynxr app, public
+App ID `7721630454927706119`, ownership Lynxr, with kevin@lynxr.io shown as
+organization owner. Its Production configuration is Draft: no products/scopes,
+platform selections, policy URLs or demonstration recording are configured.
+Sandbox view offers Create Sandbox; no sandbox was present. The agent did not
+create another app, reveal a secret, configure access, save or submit a review.
+
+Meta /apps redirects to its developer sign-in flow. The existing Chrome tab is
+prepared at Meta for Developers sign-in; authenticated inventory remains blocked.
+No Meta app, business verification or Advanced Access is claimed.

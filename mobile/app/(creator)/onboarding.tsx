@@ -1,6 +1,6 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
-import {Image,Switch,View} from 'react-native';
-import {useRouter} from 'expo-router';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {AppState,Image,Switch,View} from 'react-native';
+import {useFocusEffect,useRouter} from 'expo-router';
 import {niches,readProfile,steps,type CreatorProfile,type OnboardingStep} from '../../../shared/creator-profile';
 import {useSession} from '../../src/auth';
 import type {CreatorRow} from '../../src/contracts';
@@ -16,12 +16,20 @@ export default function Onboarding(){
  const [row,setRow]=useState<CreatorRow|null>(null),[profile,setProfile]=useState<CreatorProfile|null>(null),[name,setName]=useState(''),[username,setUsername]=useState(''),[adult,setAdult]=useState(false),[analysis,setAnalysis]=useState(false);
  const [voiceSnap,setVoiceSnap]=useState<VoiceSnapshot|null>(null),[voiceConsent,setVoiceConsent]=useState(false),[analyzeConsent,setAnalyzeConsent]=useState(false),[syncVoice,setSyncVoice]=useState(false),[delivery,setDelivery]=useState(''),[pronunciation,setPronunciation]=useState(''),[activeSlot,setActiveSlot]=useState<number|null>(null),[voiceNote,setVoiceNote]=useState<string|null>(null);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[conflict,setConflict]=useState(false),[latest,setLatest]=useState<string|null>(null);
- useEffect(()=>{alive.current=true;void load(true);return()=>{alive.current=false;void studioService(owner).voiceCancel?.();};},[api,owner]);
- async function loadVoice(){
-  try{const s=await studioService(owner).voiceSnapshot();if(alive.current){setVoiceSnap(s);setActiveSlot(s.recording?activeSlot:null);}}
+ useEffect(()=>{alive.current=true;void load(true);return()=>{alive.current=false;};},[api,owner]);
+ useFocusEffect(useCallback(()=>()=>{void studioService(owner).voiceCancel().catch(()=>{});},[owner]));
+ async function loadVoice(restorePreferences=false){
+  try{const s=await studioService(owner).voiceSnapshot();if(alive.current){setVoiceSnap(s);setActiveSlot(s.recording?activeSlot:null);if(restorePreferences&&s.summary){setDelivery(s.summary.deliveryPreference);setPronunciation(s.summary.pronunciationPreference);}}}
   catch(e){if(alive.current)setVoiceNote(e instanceof Error?e.message:'Voice calibration is unavailable on this device.');}
  }
- useEffect(()=>{if(profile?.step==='voice')void loadVoice();},[profile?.step]);
+ useEffect(()=>{if(profile?.step==='voice')void loadVoice(true);},[profile?.step]);
+ useEffect(()=>{
+  if(profile?.step!=='voice')return;
+  const listener=AppState.addEventListener('change',state=>{if(state==='active')void loadVoice();});
+  // Native capture stops at 45 seconds or interruption; refresh its actual state.
+  const timer=voiceSnap?.recording?setInterval(()=>void loadVoice(),1000):undefined;
+  return()=>{listener.remove();if(timer)clearInterval(timer);};
+ },[profile?.step,voiceSnap?.recording,owner]);
  async function load(replace:boolean){
   if(lock.current)return;lock.current=true;setLoading(true);setError(null);
   try{const r=await api.read(),p=readProfile(r?.data??{});if(!alive.current)return;setRow(r);setConflict(false);
@@ -35,24 +43,35 @@ export default function Onboarding(){
   try{
    let voicePatch:{voiceCalibration?:CreatorProfile['voiceCalibration']}={};
    if(profile.step==='voice'){
-    if(syncVoice&&voiceSnap&&voiceSnap.recordings.length===3&&voiceSnap.recordings.every(r=>r.speech?.engine==='apple_on_device')){
-     voicePatch={voiceCalibration:summarizeVoice(voiceSnap,{delivery,pronunciation},new Date().toISOString())};
-    }else if(profile.voiceCalibration===null){voicePatch={voiceCalibration:null};}
+    if(syncVoice){
+     if(!voiceSnap?.summary)throw Error('Save a timing estimate on this device before choosing profile sync.');
+     voicePatch={voiceCalibration:voiceSnap.summary};
+    }
    }
    const r=await api.profileSave({name,username,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),analysisConsent:analysis,...(profile.avatar!==undefined?{avatar:profile.avatar}:{}),...voicePatch,step},row?.updated_at??null);
    if(!alive.current)return;setRow(r);setProfile(readProfile(r.data));setLatest(null);await refresh();if(alive.current&&step==='complete')router.replace('/');
   }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Couldn’t save your setup. Your draft is retained.');setConflict(e instanceof ProductConflict);}}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
- async function voiceAction(kind:'start'|'stop'|'analyze'|'delete',slot?:number){
+ async function voiceAction(kind:'start'|'stop'|'analyze'|'save'|'delete'|'clearLocal'|'clearCloud',slot?:number){
   if(lock.current)return;lock.current=true;setBusy(true);setError(null);setVoiceNote(null);
   try{
    const svc=studioService(owner);
    if(kind==='start'){const s=await svc.voiceStart(slot!,voiceConsent);if(alive.current){setVoiceSnap(s);setActiveSlot(slot!);}}
    else if(kind==='stop'){const s=await svc.voiceStop();if(alive.current){setVoiceSnap(s);setActiveSlot(null);}}
-   else if(kind==='analyze'){const s=await svc.voiceAnalyze(analyzeConsent);if(alive.current){setVoiceSnap(s);setVoiceNote('On-device timing estimate updated. Review below and enable sync only if you want to save the summary.');}}
-   else {const s=await svc.voiceDeleteRecordings();if(alive.current){setVoiceSnap(s);setActiveSlot(null);setSyncVoice(false);setVoiceNote('Local calibration recordings deleted.');}}
-  }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Voice calibration action failed.');}
+   else if(kind==='analyze'){const s=await svc.voiceAnalyze(analyzeConsent);if(alive.current){setVoiceSnap(s);setVoiceNote('Review the timing estimate, then save it to use in Studio. Nothing has been uploaded.');}}
+   else if(kind==='save'){
+    if(!voiceSnap)throw Error('Record and analyze three hooks first.');
+    const summary=summarizeVoice(voiceSnap,{delivery,pronunciation},new Date().toISOString());
+    const s=await svc.voiceSaveSummary(summary,voiceSnap.recordings.map(r=>r.id));
+    if(alive.current){setVoiceSnap(s);setVoiceNote('Timing estimate saved on this device. Studio can now use it.');}
+   }
+   else if(kind==='clearCloud'){
+    const r=await api.profileSave({voiceCalibration:null},row?.updated_at??null);
+    if(alive.current){setRow(r);setProfile(p=>p?{...p,voiceCalibration:null}:p);setSyncVoice(false);setVoiceNote('Synced timing summary removed from your profile. Local recordings and estimate are retained.');await refresh();}
+   }
+   else {const s=await (kind==='clearLocal'?svc.voiceDeleteAll():svc.voiceDeleteRecordings());if(alive.current){setVoiceSnap(s);setActiveSlot(null);if(kind==='clearLocal')setSyncVoice(false);setVoiceNote(kind==='clearLocal'?'Local recordings and timing estimate deleted. A synced profile summary must be removed separately below.':'Local recordings deleted. Your saved timing estimate is retained.');}}
+  }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Voice calibration action failed.');if(e instanceof ProductConflict)setConflict(true);}}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  async function chooseAvatar(){
@@ -61,12 +80,12 @@ export default function Onboarding(){
   catch(e){if(alive.current)setError(e instanceof Error?e.message:'Couldn’t choose a profile photo.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
- const step=profile?.step??'profile',index=steps.indexOf(step),blocked=loading||busy||!profile||conflict;
+ const step=profile?.step??'profile',index=steps.indexOf(step),voiceActive=!!voiceSnap?.recording||!!voiceSnap?.analyzing,blocked=loading||busy||!profile||conflict||voiceActive;
  const titles={profile:'Let’s meet you.',niches:'Your kind of content.',goals:'Find your rhythm.',connections:'Your accounts.',brand:'Make it your own.',voice:'Your voice.',complete:'You’re ready.'};
  return <FlowScreen title={titles[step]} detail={`Creator setup · ${Math.min(index+1,6)} of 6. Saved steps resume across devices.`} footer={<>
   <FlowError message={error}/>{conflict&&<FlowButton secondary label="Load latest revision; keep my draft" onPress={()=>void load(false)}/>}
   <FlowButton label={step==='voice'?'Finish setup':busy?'Saving…':'Save and continue'} busy={busy} disabled={blocked||step==='profile'&&(!name.trim()||!adult)} onPress={()=>void save(steps[Math.min(index+1,steps.length-1)])}/>
-  <FlowButton secondary label="Back to home" disabled={busy} onPress={()=>router.replace('/')}/>
+  <FlowButton secondary label="Back to home" disabled={busy||voiceActive} onPress={()=>router.replace('/')}/>
  </>}>
   {loading&&<FlowText>Loading your saved setup…</FlowText>}
   {!profile&&!loading&&<FlowButton label="Retry loading setup" onPress={()=>void load(true)}/>}
@@ -106,11 +125,17 @@ export default function Onboarding(){
     try{const est=summarizeVoice(voiceSnap,{delivery,pronunciation},new Date().toISOString());return <View style={flowStyles.card}>
      <FlowText>{`Estimated pace: ${est.suggestedWpm} WPM`}</FlowText>
      <FlowText quiet>{`Speech ${est.speechSeconds}s · Pauses ${est.pauseSeconds}s across ${est.recognizedWords} recognized words. Editable suggestion only; manual controls remain in Studio.`}</FlowText>
-     <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Sync timing summary to profile</FlowText><FlowText quiet>Uploads numbers and manual notes only — never audio or transcripts.</FlowText></View><Switch accessibilityLabel="Sync timing summary to profile" value={syncVoice} onValueChange={setSyncVoice} disabled={busy}/></View>
+     <FlowButton secondary label="Save timing estimate on this device" disabled={busy||voiceActive} onPress={()=>void voiceAction('save')}/>
     </View>;}catch(e){return <FlowText quiet>{e instanceof Error?e.message:'Re-record or analyze hooks to estimate pace.'}</FlowText>;}
    })()}
-   {profile?.voiceCalibration&&<><FlowText quiet>{`Saved summary: ${profile.voiceCalibration.suggestedWpm} WPM (on-device timing estimate).`}</FlowText><FlowButton secondary label="Remove saved timing summary" disabled={busy} onPress={()=>{setProfile({...profile,voiceCalibration:null});setSyncVoice(false);}}/></>}
+   {voiceSnap?.summary&&<View style={flowStyles.card}>
+    <FlowText>{`Saved on this device: ${voiceSnap.summary.suggestedWpm} WPM`}</FlowText>
+    <FlowText quiet>Estimated reading pace; manual speed controls and live voice following remain available in Studio.</FlowText>
+    <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Sync timing summary to profile</FlowText><FlowText quiet>Finish setup uploads this saved estimate and its manual notes only — never audio or transcripts.</FlowText></View><Switch accessibilityLabel="Sync timing summary to profile" value={syncVoice} onValueChange={setSyncVoice} disabled={busy||voiceActive}/></View>
+   </View>}
+   {profile?.voiceCalibration&&<><FlowText quiet>{`Synced profile summary: ${profile.voiceCalibration.suggestedWpm} WPM (on-device timing estimate).`}</FlowText><FlowButton secondary label="Remove synced timing summary now" disabled={busy||conflict||voiceActive} onPress={()=>void voiceAction('clearCloud')}/></>}
    {(voiceSnap?.recordings.length??0)>0&&<FlowButton secondary label="Delete local calibration recordings" disabled={busy} onPress={()=>void voiceAction('delete')}/>}
+   <FlowButton secondary label="Delete all local calibration data" disabled={busy||voiceActive} onPress={()=>void voiceAction('clearLocal')}/>
   </View>}
   {index>0&&index<6&&<FlowButton secondary label="Previous step" disabled={blocked} onPress={()=>void save(steps[index-1])}/>}
  </FlowScreen>;

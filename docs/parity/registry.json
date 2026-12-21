@@ -529,7 +529,7 @@
       }
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "4894d75402efe14d8abf17aa18084dba4bceaede14a43b89bfc2df6b5c9b818a",
+      "sha256": "11d800c949da1440e17e9f9f22edcaa757873d1a20f858809485e9598b03b8be",
       "states": {
         "loading": {
           "anchor": "Loading your saved setup\u2026",
@@ -545,7 +545,7 @@
         },
         "unavailable": {
           "anchor": "Voice calibration is unavailable on this device.",
-          "reason": "Optional 3-hook voice calibration gracefully reports unavailability without blocking setup completion; camera and manual teleprompter stay available in Studio."
+          "reason": "Optional native calibration reports missing permission/recognition/storage without blocking setup. Local estimate saving, independent recording/data deletion, opt-in cloud summary sync and conflict/error retention are explicit; actual hardware acceptance remains pending."
         }
       }
     },

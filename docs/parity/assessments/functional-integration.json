@@ -1,7 +1,7 @@
 {
   "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
   "summary": "Consolidate PR42/46/47 and desktop/Mac PR50 on foundation, then implement owner-CAS resumable onboarding, honest homepage observations, cloud source actions and isolated native Share Extension buffering.",
-  "mobileImpact": "Functional native routes now use existing Auth, owner document CAS, social profile/insights contracts and native Studio. New profile/source modules are browser-executable contracts; existing web forms remain compatible but do not yet expose all new native preferences/actions. Live OAuth, voice calibration, StoreKit, publishing and hardware QA remain release gates.",
+  "mobileImpact": "Functional native onboarding, owner-isolated share intake and homepage use existing Auth/CAS/social/Studio contracts. Native avatar and optional on-device calibration now include explicit local saving, separate audio/local/cloud deletion and layout-based teleprompter defaults with manual override. Provider OAuth, StoreKit, publishing and physical acceptance remain release gates.",
   "owner": "Kevin technical implementation; Junsa product/UX; Gawin feedback intake",
   "releaseGate": "Kevin owns native/shared implementation, Junsa homepage UX review, Gawin feedback. Require current parity/cache/mobile/shared/local-backend and compiler checks per increment. No production deployment/main merge. No functional release claim or TestFlight upload until missing primary capabilities and actual-device/provider acceptance are resolved or accurately scoped with owner.",
   "features": [
@@ -530,13 +530,13 @@
       "sha256": "fe2f4967e068b7722a29c378a95d7623e14a443c222032ecd864850445ab4146"
     },
     "docs/integration/FUNCTIONAL_COVERAGE.md": {
-      "sha256": "7f2adc4b7b211d3f31c74e5544ca824ca7b27b4c33b4ea87c8a886e3c6766e6a"
+      "sha256": "f2ffe2adeb817ef5be0db22164bdbbb5a28b5512cebe3f3a5cfb05c6685ec21e"
     },
     "docs/integration/PLATFORM_REVIEW.md": {
-      "sha256": "e58d84fb070dcdc2cb7dc353f7a11e2d6c600cd94e061c43a4fade74ac82aaeb"
+      "sha256": "452464a61251f00cb94e8becebcfcd8f91f604a37cf89c4fbdc0286e51005831"
     },
     "docs/integration/VERIFICATION.md": {
-      "sha256": "e012bef7ee268b7512f0790408189296a0d3563b7bdbfb5d55c8660ca191eb9c"
+      "sha256": "cdba6c9fd13c79bb56fabb57949f348ce569ccce1a5cbb609c8a4f5f84c2b13f"
     },
     "docs/mvp/FEEDBACK_REVIEW.md": {
       "sha256": "0386c02d1917fbb9300373948414e8a666fc6f917a4d34e6cca64ac4d3a49adf"
@@ -548,7 +548,7 @@
       "sha256": "3e0eb98cfc5537204bff812a83d0aa9ed046f929e4d1772f2a66f5d8a6870392"
     },
     "docs/parity/registry.json": {
-      "sha256": "201971ff7afc6e4e26295615ec1a6980d9162a47b05f4c2a45b7f2f2c42445d7"
+      "sha256": "3f638620c86e6e8faf340add22b200de8b42852552205398fa53800591afa558"
     },
     "docs/release/CHECKOUT_RESERVATIONS.md": {
       "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
@@ -650,7 +650,7 @@
       "sha256": "0d97db1fd99fd0f821417cc346d53e5585181f9a60145e9b28edd2f0bd185813"
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "4894d75402efe14d8abf17aa18084dba4bceaede14a43b89bfc2df6b5c9b818a"
+      "sha256": "11d800c949da1440e17e9f9f22edcaa757873d1a20f858809485e9598b03b8be"
     },
     "mobile/app/(creator)/settings.tsx": {
       "sha256": "24ca9175040007991d4fb9047561040abc28f0388d2dd137e8cd064d51655b34"
@@ -688,6 +688,21 @@
     "mobile/modules/lynxr-share-inbox/ios/SharedInbox.swift": {
       "sha256": "4878e1ed73fabd24298881b1e60b94f630d97e6fbbee90822ac1ccb86d963f39"
     },
+    "mobile/modules/lynxr-studio/ios/CreatorAvatar.swift": {
+      "sha256": "59a8c539bfac53513a6b153d6175d3c86d213dbf5cb1cff8b3658dfb342fa6ea"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "8e2c2337231e66a2e94739da32a1d0050eddec2ac15df63c6746fc7d75c25aae"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "941d00b61b828dad2feaf692bdc2e452f2476f463e545353c406f3cc6ab59ce3"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "5ebc876076ed7b8d80db37b949e919271b01d31026df223f1075ce5eedf21974"
+    },
+    "mobile/modules/lynxr-studio/ios/VoiceCalibration.swift": {
+      "sha256": "e4a3a2cc5b85fd79944ecdc78cd9dda64175b83dc37f5a8047cea61c43d07780"
+    },
     "mobile/native-tests/design/DesignPreviewTests.swift": {
       "sha256": "9993e30bd665cece160dab1982f28f2d817bf3321fe96888ed2e6b6b38ca21e1"
     },
@@ -695,7 +710,10 @@
       "sha256": "12dd868ea64cab6323de39b4cfeb2cb200ee2ef133a21397de3eecc02c6fefba"
     },
     "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
-      "sha256": "6fcb39700e6c4d39d65ec9212cae9de390de22b92d5218061bc0729361028be2"
+      "sha256": "a0ea7c0ac58a0e78899df6355d7dcb012569af63854fd8deb2e40b182a3c17ee"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "855d06124f0904622e30c7b44c025bb9f08536ebdb47b625dc8f14458b8bf380"
     },
     "mobile/plugins/ShareViewController.swift": {
       "sha256": "b02a0a440f5814652ef1cee73f9d3e8b303d08a9247755e75a03957f9b606764"
@@ -733,8 +751,20 @@
     "mobile/src/social-api.ts": {
       "sha256": "4d6085a2087b8d74519e1e34f71b7f601258a971ce6cc9c6908c78e8f01c2cd5"
     },
+    "mobile/src/studio/Recorder.tsx": {
+      "sha256": "b10d91e46e979c68a340288c34db69b11659e8f931435d709d84365cfe529523"
+    },
+    "mobile/src/studio/prompter-pace.ts": {
+      "sha256": "764f23302f7740ac214815de38bc8c358a76fd2c8a6cb6c0b7d0181cbe9c5a11"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "7b0234c2a2e09098ca3820b077843926d4fd8bb2febafa1be5f169e980b86a8e"
+    },
     "mobile/src/ui.tsx": {
       "sha256": "7580885f9ecfd8c8e6d079f491038f92ddf07c4f65840218f627524326ae02cc"
+    },
+    "mobile/src/voice-calibration.ts": {
+      "sha256": "841ae21ee3c1d7f9d0405872d403e49190a281e6d91f394a9e7d5de94000ce70"
     },
     "mobile/tests/design-preview.test.ts": {
       "sha256": "be30acb5e454cb53b31bec4514edd659be9573d6d042696c5b902ecee68fc9db"
@@ -748,17 +778,26 @@
     "mobile/tests/product-api.test.ts": {
       "sha256": "2171efd125a885eae06dd46ebd8a51d01f58b11fe5f12d25900996eefb24a3e6"
     },
+    "mobile/tests/prompter-pace.test.ts": {
+      "sha256": "8cbdfa27ef845cc44a27b187e06e1539b37a6538d574472c1a67fdb30a0edf67"
+    },
     "mobile/tests/share-plugin.test.ts": {
       "sha256": "bb7a6e2dd989671d6d808d0125c157ed4cd9b8cdd443b912353a3b64c828a506"
     },
     "mobile/tests/social-api.test.ts": {
       "sha256": "7b21306de5dc17182725ceee20a98c57c9f424a189a983bbd23c970a6ab6ebac"
     },
+    "mobile/tests/voice-calibration.test.ts": {
+      "sha256": "68b9e52a11e3c98142495332167f66701fe51131bed1a0eb992d22ddea812618"
+    },
     "mobile/tools/add_design_ui_tests.js": {
       "sha256": "819b0597c7eab86a7254ad847732a69a5e1c7e19ecbaac7b8e77bf6971c30e7b"
     },
     "mobile/tools/add_integration_ui_tests.js": {
       "sha256": "43704d86b89b4243d5ab5dbe52c362e717c2a92e0c17e638a2efbc1a613a7eb3"
+    },
+    "mobile/tools/add_studio_tests.js": {
+      "sha256": "6bb4d412cfa802b6a6e7b5268d87a16d1fba396890fe9a8ddda98cd9f0b1c4c3"
     },
     "mobile/tools/archive-design-preview.sh": {
       "sha256": "2c9f18290f3fe54b18b9807b66375a80eeaea781d0c45878a10c0a4e1b7b6ba6"
@@ -767,7 +806,7 @@
       "sha256": "2bddf460833beb9848147302519f3d42ea474f99b8a62aca8ef505e05d634894"
     },
     "privacy/index.html": {
-      "sha256": "30eb5e250fff18075285cdf11f3f54e83246c3186610d6fb375feed3788f3615"
+      "sha256": "f7250eb58901fb3b54180beeb9264c32b39b2d6196e64cf98d154cd78574da17"
     },
     "refunds/index.html": {
       "sha256": "0bf357bded1a6eba75e5fc682f794f19782433f823bbd746da9d68a6746ce774"
@@ -872,7 +911,7 @@
       "sha256": "3ac0cac15ad4945f033151e328e97b6fa8ba45745c8373b612551d13fbca770d"
     },
     "tools/parity/creator-profile.test.cjs": {
-      "sha256": "64d866abe67af071a02051efb2ba7dba5562cb02af888dead69bf424116337a0"
+      "sha256": "e9d159fb04ca39f5e1156e4052bb1e195911784136ffde045f71c16c4d1aab31"
     },
     "tools/parity/creator-sources.test.cjs": {
       "sha256": "4bb472b8841f366dfad68d70b68aea429808508bfc5eb7fabde65e128dada371"
@@ -903,27 +942,6 @@
     },
     "what-is-a-video-format/index.html": {
       "sha256": "83307b2307140474521fff5614b67c6009eccdcd9ba3b1970c49635f79a7d383"
-    },
-    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
-      "sha256": "3b36e98893001c2d885bccfbe7581e1dbc60ef19ac7a4c49a09f1033a45aa922"
-    },
-    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
-      "sha256": "941d00b61b828dad2feaf692bdc2e452f2476f463e545353c406f3cc6ab59ce3"
-    },
-    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
-      "sha256": "5ebc876076ed7b8d80db37b949e919271b01d31026df223f1075ce5eedf21974"
-    },
-    "mobile/modules/lynxr-studio/ios/CreatorAvatar.swift": {
-      "sha256": "59a8c539bfac53513a6b153d6175d3c86d213dbf5cb1cff8b3658dfb342fa6ea"
-    },
-    "mobile/modules/lynxr-studio/ios/VoiceCalibration.swift": {
-      "sha256": "9105a3eefef23ecfc1e24166d1b626903d290fe8ac12cf93dca7c4fa14ab7ad2"
-    },
-    "mobile/src/studio/service.ts": {
-      "sha256": "f517d4b01cd27f45c20ec5d5236a6b434026a6ec953497f16c68d4076da495c9"
-    },
-    "mobile/src/voice-calibration.ts": {
-      "sha256": "4b1d3c9cbdd5ef48971966b5749be715d98940e7fed8da278b15d95b46b81835"
     }
   }
 }

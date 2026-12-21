@@ -38,6 +38,8 @@ if (!testTarget) {
       '../modules/lynxr-studio/ios/StudioStore.swift',
       '../modules/lynxr-studio/ios/StudioMedia.swift',
       '../modules/lynxr-studio/ios/StudioHandoff.swift',
+      '../modules/lynxr-studio/ios/VoiceCalibration.swift',
+      '../modules/lynxr-studio/ios/CreatorAvatar.swift',
     ],
     'PBXSourcesBuildPhase',
     'Sources',
@@ -74,6 +76,11 @@ if (!testTarget) {
     ),
     `<?xml version="1.0"?><Scheme version="1.3"><BuildAction buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">${ref}</BuildActionEntry></BuildActionEntries></BuildAction><TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB"><Testables><TestableReference skipped="NO">${ref}</TestableReference></Testables></TestAction></Scheme>`,
   );
+}
+// Existing generated targets must receive newly added native test dependencies too.
+for (const source of ['VoiceCalibration.swift','CreatorAvatar.swift']) {
+  const relative=`../modules/lynxr-studio/ios/${source}`;
+  if(!p.hasFile(relative))p.addSourceFile(relative,{target:testTarget.uuid});
 }
 const realMedia = process.env.LYNXR_REAL_MEDIA_FIXTURE;
 if (realMedia) {

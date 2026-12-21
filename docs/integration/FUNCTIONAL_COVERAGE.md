@@ -42,7 +42,7 @@ artifacts have not been overwritten.
 | 19 | Drag | inbox.tsx + ShareViewController.swift | Partial | Native link intake, owner epoch and offline queue implemented; App Group provisioning and physical host sharing pending. |
 | 20 | Dropped | inbox.tsx confirmed sourceSave | Working source | Cloud save confirmed before local acknowledgement; source save never queues inference. |
 | 21 | Beats | script detail / Studio shot plan | Partial | Real source speech/OCR/visual directions preserved; onboarding instructional animation not wired to actual calibration. |
-| 22 | Practice | onboarding.tsx + VoiceCalibration.swift + voice-calibration.ts | Working source | Optional three-hook local recording, Apple on-device Speech timing estimates, opt-in summary sync via owner CAS, and separate deletion controls; physical mic/speech acceptance pending. |
+| 22 | Practice | onboarding.tsx + VoiceCalibration.swift + voice-calibration.ts | Working source | Optional three-hook native recording and on-device timing; explicit local estimate save, separate opt-in summary sync via owner CAS, manual-overridable calibrated teleprompter default, and independent audio/local-summary/cloud-summary removal. Simulator storage/privacy tests pass; physical mic/speech acceptance pending. |
 | 23 | Day one | index.tsx homepage | Partial | Actual profile, UTC goals, tracked posts, source hooks and navigation; final appearance awaits CTO input. |
 | 24 | New video | create.tsx request form | Working source | Manual paste and brand selection use existing queue/consent/entitlements; no simulation success. |
 | 25 | Reference | create.tsx reference review | Working source | Canonical source parser and explicit provider-processing permission retained. |
@@ -63,7 +63,7 @@ artifacts have not been overwritten.
 | 40 | Posted | No synthetic posted page in functional routes | Externally blocked | OS sharing is not publication. Only actual provider observations/receipts may support a published state. |
 | 41 | Notifications | inbox.tsx + homepage pending analyses | Partial | Real queue/inbox statuses available; push notification authorization/delivery not integrated. |
 | 42 | Videos | library.tsx + projects.tsx | Partial | Cloud sources/scripts + local projects/exports preserved; publication feed is separate, combined sort/folders incomplete. |
-| 43 | Profile | settings.tsx + onboarding.tsx + connections.tsx | Partial | Actual account/preferences/deletion/feedback/connections; avatar, calibration and full evidence profile remain incomplete. |
+| 43 | Profile | settings.tsx + onboarding.tsx + connections.tsx | Partial | Actual account/preferences/deletion/feedback/connections; avatar and calibration source paths are integrated; physical acceptance and full evidence profile remain incomplete. |
 | 44 | Limit | plan.tsx authoritative entitlement RPCs | Partial | Actual plan/usage and existing paid access preserved. StoreKit/restore/sandbox lifecycle not integrated; no charge controls exposed. |
 
 ## Navigation, forms and transition audit
@@ -95,7 +95,9 @@ artifacts have not been overwritten.
 Kevin owns implementation/remediation/model evaluation; Gawin owns intake/annotation
 triage; Junsa owns product prioritization and final homepage UX.
 
-Not complete: profile image, real three-hook voice calibration and deletion;
+Native avatar/calibration implementation now includes local retention/deletion and teleprompter wiring; photo picker, real microphone/Speech and calibrated scrolling still need physical acceptance.
+
+Not complete:
 approved provider Login Kit/Display/publishing transports and official receipts;
 source performance/format evidence service; authorized expert annotation workflow;
 StoreKit and sandbox lifecycle; Discord opt-in/roles/unlink; integrated media

@@ -4,7 +4,7 @@ Integration-only candidate; no production rollout or new TestFlight upload.
 
 ## Observed passing evidence
 
-- 164 mobile Node tests, native TypeScript
+- Initial increment: 164 mobile Node tests, native TypeScript
   check, 101 shared/parity regressions, web link/showcase and feedback DOM tests.
 - Actual disposable Auth/PostgREST owner RLS/CAS: onboarding resume and stale-save
   rejection; cloud source retry/dedup; no inference queued by reference saving;
@@ -49,9 +49,44 @@ current-base path/hash assessment was regenerated before the functional push.
 This is not physical camera, voice calibration, provider OAuth/publishing, StoreKit
 sandbox, live generation or production acceptance. Build 22 and existing Studio
 media remain untouched. Homepage is a functional component assembly awaiting CTO
-composition review. Missing avatar/calibration/StoreKit/Discord/evidence serving
-and official provider completion remain work, not validated functionality.
+composition review. Avatar/calibration source is integrated below; physical acceptance, StoreKit,
+Discord, evidence serving and official provider completion remain work, not
+validated functionality.
 
 Raw local logs and authentic xcresult artifacts are in the private task artifact
 directory `~/.lynxr-builds/operation-integration/`; no session containers, customer
 media or credentials are included in committed evidence.
+
+## Native avatar and calibration integration follow-up
+
+- 170 mobile regressions, 103 shared/parity regressions and TypeScript pass. Saved summaries reuse the shared
+  strict allowlist; transcript/extra metadata and invalid timing are rejected.
+- Native Studio suite: 19 passed, one optional real-media import case skipped
+  because no real-media fixture was supplied, zero failures. Actual AVFoundation
+  export/trim/order/text/audio fixtures still pass. New isolated storage fixtures
+  exercise stale recording-ID refusal, owner isolation, independent audio removal
+  retaining a saved estimate, and complete local calibration removal. These are
+  deliberately synthetic storage/timing fixtures, not microphone or ASR evidence.
+- Actual ImageIO/JPEG test checks a selected synthetic image is reduced to at most
+  240px/48KiB and loses injected GPS and EXIF user-comment metadata.
+- Native app compile passes after the bridge changes. Voice estimates now feed
+  automatic scrolling using measured text layout; existing manual pixel-speed and
+  font controls remain. Live word following remains the existing native engine.
+- The first native test invocation failed because the test-target generator named
+  a nonexistent standalone StudioAudio.swift (the enum lives in StudioMedia.swift).
+  The generator was corrected; the complete native suite then passed.
+
+- Updated end-to-end local Auth/CAS onboarding UI test passed in 110.907 seconds,
+  including terminate/relaunch/resume, calibration recording consent initially off,
+  actual native empty calibration-data deletion, home, Library and Share Inbox.
+  This is simulator validation; no microphone/Speech permission was granted.
+- Web/feedback/Edge billing/OAuth/checkout checks and 20 isolated backend tests
+  pass. The current UI-state hash review and common HTML cache stamp pass.
+- Privacy-policy source now explains optional thumbnails, setup fields, local
+  calibration and separately consented numeric/manual-note sync. This policy
+  source is not published; owner legal review is required before production use.
+
+Receipts: functional-ui-voice.xcresult, voice-retention-mobile.log, voice-retention-native-2.xcresult and
+voice-retention-app.log in the private task artifact directory. No raw customer
+media, device installation or production changes occurred. Permission prompts,
+real recording/recognition, picker cancellation and physical pacing remain pending.
