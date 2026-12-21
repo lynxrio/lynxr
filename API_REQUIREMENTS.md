@@ -29,6 +29,14 @@ stores no tokens, captions or media URLs. See `integrations/social/JOURNAL.md` f
 the exact local evidence and remaining hosted Auth/RLS, quota, media/deletion and
 provider approval gates. Secret presence alone never activates this service.
 
+Billing reservation candidate additionally requires the reviewed additive
+`billing_checkout_attempts.sql` / coordinated migration and the explicit activation
+flag `LYNXR_DURABLE_CHECKOUT_ENABLED=1`. Checkout is disabled by default in that
+candidate; portal/entitlement reads remain independent. This is not a replacement
+payment provider or StoreKit bridge. Sandbox Stripe and legacy open-session
+reconciliation must pass before owner-authorized activation. See
+`docs/release/CHECKOUT_RESERVATIONS.md`; no production deployment authorized.
+
 Official references checked for this audit:
 
 - [TikTok developer portal](https://developers.tiktok.com/)

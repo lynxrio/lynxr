@@ -1,6 +1,6 @@
 {
   "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
-  "summary": "Consolidate feedback PR42/49 and publishing PR46 with foundation PR43/44/45, preserving existing native media, structured metadata and rollback points. This assessment will be refreshed as functional integration proceeds.",
+  "summary": "Consolidate feedback PR42/49, publishing PR46 and deletion/checkout PR47/48 with foundation PR43/44/45, preserving native media, metadata and rollback points.",
   "mobileImpact": "Existing native Auth, deletion, camera, teleprompter, Studio, audio and export remain intact. Native consented feedback matches web categories. Publishing remains fixture-only until authenticated provider transports and approvals are completed.",
   "owner": "Kevin technical implementation; Junsa product/UX; Gawin feedback intake",
   "releaseGate": "No production changes/main merge. Require all mobile/shared/local backend and feedback/publishing regression suites, current-base parity/cache checks, then real-device and approved-provider acceptance before claiming new capability.",
@@ -12,16 +12,16 @@
   ],
   "files": {
     ".github/workflows/product-parity.yml": {
-      "sha256": "5b3d76fd2710bb623d855d80a18ecbcbbed2df26be928aa342bd2d1a76a608c3"
+      "sha256": "82f816f517c87c10991b7429c644d43b39c9656678587da5167274b7a180c08b"
     },
     "404.html": {
       "sha256": "2c9c9d9c008d23971a036fc1a3cbed1c3f4202f6787926fa556d734581796552"
     },
     "API_REQUIREMENTS.md": {
-      "sha256": "28bfaaee1f64d4a65b914e195b3c5fe666759075744761b6682cb28c60907438"
+      "sha256": "4fe5df1e24774c53154c1ef0ed0823d3c5d3d80f44073852f39b70afc918df09"
     },
     "EXPANSION_STATUS.md": {
-      "sha256": "e863d1db2a3c142e22e041f7064a6ca81f07587cf7e7b7fe1c8963c03fa2db92"
+      "sha256": "e21145f6bad32b0ad157aae69281cfa6eeda34792b2607a60301ca5793403aa1"
     },
     "about/index.html": {
       "sha256": "4b2cef90ddde887cf0882ca55f8735dac5a78e98d7d8bd554ca7e8d3822c33c0"
@@ -528,16 +528,22 @@
       "sha256": "0386c02d1917fbb9300373948414e8a666fc6f917a4d34e6cca64ac4d3a49adf"
     },
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "c22df1410f1dae30ae0c563e35d75da11016c9eaf8a7111dedf870804536e620"
+      "sha256": "0516ea0b24a5d49f7550843f82d36b7b790d145d2dd783a34317017ad2dceee6"
     },
     "docs/parity/MATRIX.md": {
-      "sha256": "119fe533e67027d85ab53583e40b4088d8aa10b28c6b15cb7d6227cdd3e9f68b"
+      "sha256": "85d97e0194ecc89f049dfa25890a234d609247e31b1157fab51395637e6c4d61"
+    },
+    "docs/release/CHECKOUT_RESERVATIONS.md": {
+      "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
     },
     "docs/release/FEEDBACK_WORKFLOW.md": {
       "sha256": "ff5225622a3d045be57305eb436b0930d049a78dc3faff8b272148a8cc4e462e"
     },
     "docs/release/PRODUCTION_DELETION_GUARD_20261220.md": {
       "sha256": "18f878b0495238a59d3e34a15b77b8c5df7ac63a5f6ef41b5c7f8d1c81823b6e"
+    },
+    "docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md": {
+      "sha256": "441496a5a4a1ae38a886f591d2bff88fc2b9003d708bcad62ded6179a93f2eeb"
     },
     "faq/creator-coaching/index.html": {
       "sha256": "e77ba2be73937ba08021a576ecad148603f67b0a156c3e9b339afe2aef3291e4"
@@ -608,6 +614,9 @@
     "join/index.html": {
       "sha256": "e82913ab6fa806f8b20cd0c0a15c102c3f90faeaf7c227a4882219ceb9b8a39d"
     },
+    "mobile/backend/tests/bootstrap_local.py": {
+      "sha256": "8d62741f115ad2440782463ed3f29e98fc48df1ba3f14fe1b3ec2c30f46ea645"
+    },
     "mobile/src/Feedback.tsx": {
       "sha256": "09d92dffccd64013248b5a5b516c728c97c534ebb9f2e7b9477d1cce88e4becf"
     },
@@ -641,17 +650,47 @@
     "short-form-script-structure/index.html": {
       "sha256": "cecf3c1d2333993dded919e551db1023e515712b05821468f1e993ba02872b70"
     },
+    "supabase/billing_checkout_attempts.sql": {
+      "sha256": "2604eff2ecbc38514c98dd920ef6ba4de3d9e33be8ce9752871c4c5ae3379b95"
+    },
+    "supabase/delete_account.sql": {
+      "sha256": "322d9e3bfb2cfb84272cd57528a9ab0db6dcfb3ca490bcfd360d9165fc129a2c"
+    },
     "supabase/feedback_workflow.sql": {
       "sha256": "b06ac4b9010ab517f0d57ed3f82256718be4987593218d72d23ad9100b0e75ef"
+    },
+    "supabase/functions/billing-checkout/index.ts": {
+      "sha256": "4a3f14499551dcbde0c35fcbf164672d6259523a84c1178e48d39305925635dd"
+    },
+    "supabase/functions/test_checkout_concurrency.mjs": {
+      "sha256": "096546b7d10f3c206b6eb994ce056b4f64841e07b6018f3c01ae92c972798ce4"
+    },
+    "supabase/functions/test_edge_billing.mjs": {
+      "sha256": "fd22ae8d0dd86b43337a1bf862ae49c0c138395d0fefa7f4bf2d13608d98f5ec"
     },
     "supabase/migrations/20261217171500_feedback_triage_and_resolution.sql": {
       "sha256": "acfefc269c9b43320aa5ff7b56a087a5141b3c91aaa6e61e4ce3694051a18146"
     },
+    "supabase/migrations/20261220060000_protect_unresolved_subscriptions_on_deletion.sql": {
+      "sha256": "393e5f1241538378df3c059a2c93141089850b69bdbe72a7a864ef6c478838b1"
+    },
+    "supabase/migrations/20261220070000_serialize_checkout_attempts.sql": {
+      "sha256": "d0b2f3ed811a0e60ccda54cbe79fea37783f620ec6c8d0d517ac19d08f6ef799"
+    },
     "supabase/migrations/20261220173054_feedback_assignment_and_categories.sql": {
       "sha256": "b06ac4b9010ab517f0d57ed3f82256718be4987593218d72d23ad9100b0e75ef"
     },
+    "supabase/rollbacks/20261220060000_unresolved_subscription_deletion_guard.sql": {
+      "sha256": "de6b7d0aa4657dcd49f0185da474d32043b96cd6d9be29699433ebae65b2dd7d"
+    },
     "terms/index.html": {
       "sha256": "4728c072acc68e17b627f4317ef08e25a2e1c4a21a65845e9aa3e9804b6256aa"
+    },
+    "tools/billing/test_checkout_attempts.py": {
+      "sha256": "e43ae12df2b84d6adac592639572ccd826fb59c63b9815e88ac871528923106f"
+    },
+    "tools/billing/test_deletion_guard.py": {
+      "sha256": "7655f60573cf54cfa7951605bea48e6faa6ef04d5f38c9a54c9442a0f3f11e85"
     },
     "tools/feedback/review.py": {
       "sha256": "1a136113dff3cacbe7526955bc5fdccad072b7bc193fac994d9b5111deaa2576"

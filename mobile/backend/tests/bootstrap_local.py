@@ -46,6 +46,7 @@ def bootstrap():
         "staff_gate.sql",
         "allowance_ledger.sql",
         "billing.sql",
+        "billing_checkout_attempts.sql",
         "feedback_table.sql",
         "delete_account.sql",
     ]:
