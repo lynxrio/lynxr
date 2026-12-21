@@ -188,3 +188,10 @@ test('share source cloud retries deduplicate without queuing inference or erasin
  assert.deepEqual((f.row!.data.sourceStates as any).items[first].state,'saved');
  await assert.rejects(f.api.sourceAction(first,'dismissed','stale'),ProductConflict);
 });
+test('onboarding brand and next setup step commit in one owner-CAS write',async()=>{
+ const f=fixture();await f.signin();const r=await f.api.profileSave({name:'Creator',adult:true,niches:['tech'],weeklyGoal:4,step:'voice'},f.row!.updated_at,{id:'20000000-0000-4000-8000-000000000001',create:true,fields:{name:'My brand'}});
+ assert.equal(f.controls.writes,1);assert.equal((r.data.creatorProfile as {step:string}).step,'voice');assert.equal((r.data.brands as {name:string}[]).at(-1)!.name,'My brand');assert.equal(r.data.other,'preserved');
+ const g=fixture();await g.signin();g.controls.race=true;
+ await assert.rejects(g.api.profileSave({name:'Creator',adult:true,step:'voice'},g.row!.updated_at,{id:'20000000-0000-4000-8000-000000000001',create:true,fields:{name:'Do not save'}}),ProductConflict);
+ assert.equal((g.row!.data.brands as unknown[]).length,1);assert.equal(g.row!.data.creatorProfile,undefined);
+});

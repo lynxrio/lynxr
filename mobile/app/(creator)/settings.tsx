@@ -80,7 +80,7 @@ export default function Settings() {
       <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
       <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
     </View>}
-    <NavigationRow label="Creator setup and goals" detail="Name, niches, posting rhythm and consent" icon="person.crop.circle" onPress={()=>router.push('/onboarding')}/>
+    <NavigationRow label="Creator setup and goals" detail="Name, niches, weekly goal and onboarding tour" icon="person.crop.circle" onPress={()=>router.push('/onboarding')}/>
     <NavigationRow label="Connected accounts" detail="View actual account status and manage access" icon="link" onPress={()=>router.push('/connections')}/>
     <Feedback key={session.user.id} owner={session.user.id}/>
     <AnalyticsSettings />

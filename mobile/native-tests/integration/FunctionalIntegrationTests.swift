@@ -1,59 +1,43 @@
 import XCTest
 
-/// Runs only against the disposable local stack on a dedicated simulator.
-/// No camera success, provider authorization, purchases or publication are simulated.
+/// Dedicated simulator and named disposable local Auth account only.
 final class FunctionalIntegrationUITests: XCTestCase {
-  let app = XCUIApplication(bundleIdentifier: "io.lynxr.mobile")
-  override func setUpWithError() throws { continueAfterFailure = false }
-  func tap(_ label: String) {
-    let button = app.buttons[label].firstMatch
-    let e = button.waitForExistence(timeout: 2) ? button : app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
-    XCTAssertTrue(e.waitForExistence(timeout: 15), label)
-    for _ in 0..<6 where !e.isHittable { app.scrollViews.firstMatch.swipeUp() }
-    if !e.isHittable { for _ in 0..<6 where !e.isHittable { app.scrollViews.firstMatch.swipeDown() } }
-    if !e.isHittable { print(app.debugDescription) }; XCTAssertTrue(e.isHittable, label); e.tap()
-  }
-  func testPersistentSetupAndFunctionalHome() {
-    app.launch()
-    if app.textFields["Email"].waitForExistence(timeout: 12) {
-      app.textFields["Email"].tap(); for c in "integration-ui@example.invalid" { app.textFields["Email"].typeText(String(c)) }; XCTAssertEqual(app.textFields["Email"].value as? String, "integration-ui@example.invalid")
-      app.secureTextFields["Password"].tap(); for c in "LynxrLocalOnly42!" { app.secureTextFields["Password"].typeText(String(c)) }
-      tap("Sign in")
-    }
-    XCTAssertTrue(app.buttons["Create a video"].waitForExistence(timeout: 45))
-    if app.buttons["Set up your creator profile"].exists { tap("Set up your creator profile") }
-    else { tap("Profile"); tap("Creator setup and goals") }
-    let name = app.textFields["Your name"]
-    XCTAssertTrue(name.waitForExistence(timeout: 15)); name.tap()
-    if let old = name.value as? String { name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
-    for c in "Integration Creator" { name.typeText(String(c)) }
-    let adult = app.switches["I am 18 or older"]
-    if adult.value as? String != "1" { adult.tap() }
-    tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Your kind of content."].waitForExistence(timeout: 15))
-    app.terminate(); app.launch()
-    XCTAssertTrue(app.buttons["Resume creator setup"].waitForExistence(timeout: 30)); tap("Resume creator setup")
-    XCTAssertTrue(app.staticTexts["Your kind of content."].waitForExistence(timeout: 15))
-    tap("tech"); tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Find your rhythm."].waitForExistence(timeout: 15)); tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Your accounts."].waitForExistence(timeout: 15)); tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Make it your own."].waitForExistence(timeout: 15)); tap("Save and continue")
-    XCTAssertTrue(app.staticTexts["Your voice."].waitForExistence(timeout: 15))
-    XCTAssertTrue(app.switches["Allow local microphone recording"].waitForExistence(timeout: 10))
-    XCTAssertEqual(app.switches["Allow local microphone recording"].value as? String, "0")
-    // Exercise the actual optional native data-removal bridge without claiming
-    // microphone/recognizer acceptance or creating a fake recording.
-    tap("Delete all local calibration data")
-    XCTAssertTrue(app.staticTexts["Local recordings and timing estimate deleted. A synced profile summary must be removed separately below."].waitForExistence(timeout: 10))
-    tap("Finish setup")
-    XCTAssertTrue(app.staticTexts["Hey, Integration Creator."].waitForExistence(timeout: 20))
-    XCTAssertFalse(app.staticTexts["Posted"].exists)
-    tap("Library"); XCTAssertTrue(app.textFields["Search library"].waitForExistence(timeout: 15))
-    tap("Menu"); tap("Home")
-    XCTAssertTrue(app.buttons["Create a video"].waitForExistence(timeout: 15))
-    tap("Share inbox"); XCTAssertTrue(app.staticTexts["Saved for later."].waitForExistence(timeout: 15))
-    XCTAssertTrue(app.buttons["Paste a video link"].exists)
-    tap("Back to home")
-    let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Functional home — local empty account, no fabricated metrics"; shot.lifetime = .keepAlways; add(shot)
-  }
+ let app=XCUIApplication(bundleIdentifier:"io.lynxr.mobile")
+ override func setUpWithError() throws {continueAfterFailure=false}
+ func tap(_ label:String){
+  let b=app.buttons[label].firstMatch
+  XCTAssertTrue(b.waitForExistence(timeout:20),label)
+  for _ in 0..<5 where !b.isHittable {app.scrollViews.firstMatch.swipeUp()}
+  if !b.isHittable {for _ in 0..<5 where !b.isHittable {app.scrollViews.firstMatch.swipeDown()}}
+  XCTAssertTrue(b.isHittable,label);b.tap()
+ }
+ func capture(_ name:String){let a=XCTAttachment(screenshot:app.screenshot());a.name=name;a.lifetime = .keepAlways;add(a)}
+ func type(_ field:XCUIElement,_ value:String){XCTAssertTrue(field.waitForExistence(timeout:20));field.tap();for c in value {field.typeText(String(c))}}
+ func testPreviewDesignIsFunctionalOnboarding(){
+  app.launch()
+  XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout:30));capture("01 Ready — real Google entry")
+  tap("Continue introduction")
+  // Reduce Motion retains explicit progression without flashing.
+  for _ in 0..<9 {if app.buttons["Continue introduction"].exists {tap("Continue introduction")}}
+  capture("02 Less scroll more post — production landing")
+  tap("Use email");XCTAssertTrue(app.buttons["Continue with Google"].exists);capture("03 Actual email and password")
+  type(app.textFields["Email"],"release26-onboarding@example.invalid")
+  type(app.secureTextFields["Password"],"LynxrLocalOnly42!");tap("Sign in")
+  XCTAssertTrue(app.staticTexts["what should we call you?"].waitForExistence(timeout:40));capture("04 Name — persistent onboarding")
+  type(app.textFields["Your name"],"Preview Creator")
+  app.switches["I am 18 or older"].tap();tap("Save and continue")
+  XCTAssertTrue(app.staticTexts["hola Preview Creator 🖖"].waitForExistence(timeout:20));capture("05 Hello")
+  tap("Save and continue");XCTAssertTrue(app.staticTexts["what do you make?"].waitForExistence(timeout:15))
+  app.terminate();app.launch()
+  XCTAssertTrue(app.staticTexts["what do you make?"].waitForExistence(timeout:30));capture("06 Niches — resumed after relaunch")
+  let niche=app.descendants(matching:.any).matching(NSPredicate(format:"label == %@","tech")).firstMatch;XCTAssertTrue(niche.exists);niche.tap();tap("Save and continue")
+  XCTAssertTrue(app.staticTexts["how many posts a week?"].waitForExistence(timeout:20));tap("Increase weekly goal");capture("07 Weekly goal");tap("Save and continue")
+  XCTAssertTrue(app.staticTexts["working with a brand rn?"].waitForExistence(timeout:20));type(app.textFields["Brand name"],"Preview Brand");capture("08 Real brand save");tap("Save and continue")
+  XCTAssertTrue(app.staticTexts["start from a video\nthat inspires you"].waitForExistence(timeout:20));capture("09 Reference tutorial");tap("See reference example");capture("10 Selected reference illustration");tap("Save and continue")
+  XCTAssertTrue(app.staticTexts["we break it into beats,\nwritten for you"].waitForExistence(timeout:15));capture("11 Beat tutorial");tap("Save and continue")
+  XCTAssertTrue(app.buttons["Try the native camera"].waitForExistence(timeout:15));capture("12 Native camera entry — no simulated capture");tap("Skip practice and continue")
+  XCTAssertTrue(app.staticTexts["DAY 1"].waitForExistence(timeout:15));capture("13 Day one — no invented posting count");tap("Open my workspace")
+  XCTAssertTrue(app.staticTexts["Hey, Preview Creator."].waitForExistence(timeout:25));capture("14 Functional home")
+  tap("Brands");XCTAssertTrue(app.buttons["Edit brand Preview Brand"].waitForExistence(timeout:20));capture("15 Brand persisted to actual local backend")
+ }
 }

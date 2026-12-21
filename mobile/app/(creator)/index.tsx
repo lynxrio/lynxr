@@ -1,6 +1,6 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
-import {useRouter} from 'expo-router';
+import {useFocusEffect,useRouter} from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {useSession} from '../../src/auth';
 import {useLibrary} from '../../src/library';
@@ -22,6 +22,7 @@ export default function CreatorHome(){
  useEffect(()=>{alive.current=true;void loadMetrics();return()=>{alive.current=false;};},[api]);
  let model:ReturnType<typeof homeModel>|null=null,profileError:string|null=null;
  try{if(data)model=homeModel(data,posts);}catch(e){profileError=e instanceof Error?e.message:'Your profile is unavailable.';}
+ useFocusEffect(useCallback(()=>{if(!loading&&data&&model&&!model.profile.completedAt)router.replace('/onboarding');},[loading,data,router]));
  async function action(id:string,state:'saved'|'dismissed'|null){
   if(lock.current)return;lock.current=true;setBusy(true);setActionError(null);
   try{const product=productApi(client!,owner),row=await product.read();await product.sourceAction(id,state,row?.updated_at??null);await refresh();}catch(e){if(alive.current)setActionError(e instanceof Error?e.message:'Couldn’t save this source action.');}finally{lock.current=false;if(alive.current)setBusy(false);}

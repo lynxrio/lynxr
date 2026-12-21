@@ -1,13 +1,16 @@
+import {Welcome} from '../src/onboarding/Welcome';
+import {Scene,Heading,SceneField} from '../src/onboarding/Scene';
 import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice } from '../src/registration';
 import { mobileTransport } from '../src/client';
-import {FlowScreen,FlowButton,FlowText,FlowField,FlowError,flowStyles} from '../src/redesign/ui';
+import {FlowButton,FlowText,FlowError,flowStyles} from '../src/redesign/ui';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Linking, Switch, View, TextInput as NativeInput } from 'react-native';
 import { client, storage,backendUrl,publishableKey } from '../src/native-client';
 
 export default function SignIn() {
+  const [emailForm,setEmailForm]=useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,11 +79,12 @@ export default function SignIn() {
     catch{setError('Couldn’t open this page. Visit lynxr.io/'+path+'/ in Safari.');}
   }
 
-  return <FlowScreen title={mode==='up'?'Make something yours.':mode==='confirm'?'Check your email.':'Welcome back.'} detail="Your brands, scripts and creator workspace.">
-    <View style={flowStyles.card}>
-      <FlowField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'} returnKeyType="next" onSubmitEditing={()=>passwordInput.current?.focus()}/>
+  if(!emailForm)return <Welcome email={()=>setEmailForm(true)} google={()=>void alternate('google')} busy={busy} error={error} notice={notice} policy={path=>void openPolicy(path)}/>;
+  return <Scene back onBack={()=>{if(!busy)setEmailForm(false);}}><Heading>{mode==='up'?'Make something yours.':mode==='confirm'?'Check your email.':'what’s your email?'}</Heading>
+    <View style={{gap:16}}>
+      <SceneField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'} returnKeyType="next" onSubmitEditing={()=>passwordInput.current?.focus()}/>
       {mode!=='confirm'&&<>
-        <FlowField ref={passwordInput} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onSubmitEditing={submit}/>
+        <SceneField ref={passwordInput} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onSubmitEditing={submit}/>
         {mode==='up'&&<>
           <FlowText quiet>Use at least 8 characters.</FlowText>
           <View style={flowStyles.row}><View style={{flex:1}}><FlowText quiet>I am 18 or older and agree to the Terms and Privacy Policy.</FlowText></View><Switch accessibilityLabel="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onValueChange={setAgreed} disabled={busy}/></View>
@@ -93,11 +97,11 @@ export default function SignIn() {
     </View>
     {mode==='confirm'&&<FlowButton secondary busy={busy&&action==='resend'} label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>}
     {mode==='in'&&<>
-      {process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1'&&<FlowButton secondary busy={busy&&action==='google'} label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
+      {<FlowButton secondary busy={busy&&action==='google'} label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
       <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
       <FlowButton secondary label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>
     </>}
     <FlowButton secondary label={mode==='in'?'New to Lynxr? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>
     {mode==='confirm'&&<FlowButton secondary label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>}
-  </FlowScreen>;
+  </Scene>;
 }

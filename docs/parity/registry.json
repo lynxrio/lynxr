@@ -235,7 +235,7 @@
   },
   "nativeScreens": {
     "mobile/app/sign-in.tsx": {
-      "sha256": "cf8f98413861d501f36b09e2f9c27f19523232ec6f9ca7fb5146b37ad9b8b618",
+      "sha256": "47e6e3d3038ba88fb8f222682362458c95e02d32dba32cd21f647df456bc4a78",
       "states": {
         "loading": {
           "anchor": "Creating account\u2026",
@@ -251,12 +251,12 @@
         },
         "unavailable": {
           "anchor": "!client",
-          "reason": "Unconfigured client refuses requests; Google Sign-In stays hidden in App Store release mode and registration stays available over guarded HTTPS transport."
+          "reason": "Google uses the existing production system-browser OAuth handler and registered native callback. Missing configured client refuses requests; browser cancellation and secure-storage failures remain explicit."
         }
       }
     },
     "mobile/app/(creator)/settings.tsx": {
-      "sha256": "24ca9175040007991d4fb9047561040abc28f0388d2dd137e8cd064d51655b34",
+      "sha256": "f12245bc4a197817d91317172b1b9f6f7f540ec2015381f6522765ff432f5fcc",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
@@ -298,7 +298,7 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "45b249fde081b81247d93e1cb6224db657a25e2ffee29b85e6505fd193f6d0cd",
+      "sha256": "015b6a824e284cc66024d16d58e2265b22739f86225e2c96bba653fcdfd90393",
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
@@ -529,23 +529,23 @@
       }
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "3f629a5e61fd7d5a96efcd55efc1758df8e1d3b5bf951fd7eb3892837f5a4fbf",
+      "sha256": "db60fb79d6b70a525537585230f312c895da444094e40b36dd0714aec71800bf",
       "states": {
         "loading": {
           "anchor": "Loading your saved setup\u2026",
-          "reason": "Initial profile loading disables save; errors permit explicit retry without creating a default profile over unknown state."
+          "reason": "Read existing owner profile before rendering editable fields; retry retains owner boundary."
         },
         "error": {
           "anchor": "<FlowError",
-          "reason": "CAS conflicts retain draft fields; explicit reload exposes latest values while preserving the draft for review."
+          "reason": "Failed saves retain the draft. A CAS conflict requires explicit reload; brand and profile use one owner CAS."
         },
         "empty": {
-          "anchor": "Your name",
-          "reason": "Name and adult attestation are required at the profile step; niches, account connections, brand and voice steps remain optional."
+          "anchor": "what should we call you?",
+          "reason": "Unfinished accounts enter preview-designed setup with real name, age, niche and weekly goal validation; existing data is retained."
         },
         "unavailable": {
-          "anchor": "unavailable in this version.",
-          "reason": "Distribution disables unapproved provider integration, background analysis, avatar and calibration setup. Optional steps remain skippable; development retains the original functional flows. Kevin owns activation after privacy and physical acceptance."
+          "anchor": "Native practice is unavailable. Your setup is saved; continue to your workspace.",
+          "reason": "Tutorial illustrations are labeled; native practice creates a real empty local project. Unavailable camera or storage never creates a filmed/posting claim."
         }
       }
     },
