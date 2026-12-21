@@ -17,6 +17,7 @@ import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import type { Project, Shot } from '../../../src/studio/model';
 import { studioService } from '../../../src/studio/service';
+import {AudioEditor} from '../../../src/studio/AudioEditor';
 import { Recorder } from '../../../src/studio/Recorder';
 import { LocalPreview, Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
@@ -127,7 +128,7 @@ export default function Studio() {
     void journal.persist(snapshot).then(()=>{if(current()&&draftRef.current?.id===snapshot.id)setDraftStatus('saved');})
       .catch(()=>{if(current()&&draftRef.current?.id===snapshot.id){setDraftStatus('failed');setError('Couldn’t save the local editing draft. Keep this view open and copy your edits. Existing project and media are retained.');}});
   }
-  async function perform(run: () => Promise<void>) {
+  async function perform(run: () => Promise<void>, propagate = false) {
     if (lock.current) return;
     const operation=Symbol();activeOperation.current=operation;
     lock.current = true;
@@ -142,6 +143,7 @@ export default function Studio() {
             ? e.message
             : 'Couldn’t complete the studio operation.',
         );
+      if(propagate)throw e;
     } finally {
       if(activeOperation.current===operation){
         activeOperation.current=null;lock.current=false;
@@ -632,6 +634,7 @@ export default function Studio() {
               </>}
             </>
           )}
+          {mode==='edit'&&<AudioEditor key={`${owner}:${id}`} owner={owner} project={p} disabled={busy||camera||!!publishing||exporting} apply={mix=>perform(async()=>{const saved=await saveDraft();await save({...saved,audioMix:mix});},true)} importTrack={(uri,agreed)=>perform(async()=>{const saved=await saveDraft();const next=await api.importAudio(id,uri,saved.revision,agreed);if(current())setProject(next);},true)}/>}
           {mode === 'export' && (
             <>
               <Text style={styles.h2}>Your finished video</Text>

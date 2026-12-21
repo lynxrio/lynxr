@@ -1,5 +1,5 @@
 {
-  "base": "5aeca9b7838009f4894fc4791722a0f954450206",
+  "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
   "summary": "Serialize first Stripe checkout attempts with durable service-only reservations, receipt reconciliation and owner-lock account deletion; reject blind retries and stale worker updates.",
   "mobileImpact": "Server-only source candidate stacked on PR47. Existing no-ID deletion RPC and active_subscription error remain compatible; current native Studio cleanup runs only after server success. No native purchase path, entitlement change, media code or binary update. Web generic checkout errors remain unchanged; support and sandbox acceptance gate activation.",
   "owner": "Kevin implementation; Junsa product decisions",
@@ -17,13 +17,13 @@
       "sha256": "6f07837b52a4b28b31f32a5c06cc3277b56157c1a38b984a297eeb1159900092"
     },
     "EXPANSION_STATUS.md": {
-      "sha256": "60d3201cbb5608c677f84ba64d0a77d4ad7a930a7e325a7cc2a2d2d99f870c40"
+      "sha256": "06ae5a6fe9467fab86a52e89e3af3e911f818f14c25f018a39192b7b3b8ee749"
     },
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "40693746b1cec30db4b574c959035430bd99eb63a4efd39f3b2441e6fc3439e0"
+      "sha256": "238097180bfacf3b41585d2bdc40b84c32e9701accf49ea9c32c9ea50b4df323"
     },
     "docs/parity/MATRIX.md": {
-      "sha256": "96652785b1c974d5a112bbd3d23c1931947215d238ec30f32499fc72ebbbe141"
+      "sha256": "87b5e3a6d36cb917ae7c4df07a3256a58e521696b007a6f6095b4270d74a8854"
     },
     "docs/release/CHECKOUT_RESERVATIONS.md": {
       "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
@@ -49,8 +49,14 @@
     "supabase/functions/test_edge_billing.mjs": {
       "sha256": "fd22ae8d0dd86b43337a1bf862ae49c0c138395d0fefa7f4bf2d13608d98f5ec"
     },
+    "supabase/migrations/20261220060000_protect_unresolved_subscriptions_on_deletion.sql": {
+      "sha256": "393e5f1241538378df3c059a2c93141089850b69bdbe72a7a864ef6c478838b1"
+    },
     "supabase/migrations/20261220070000_serialize_checkout_attempts.sql": {
       "sha256": "d0b2f3ed811a0e60ccda54cbe79fea37783f620ec6c8d0d517ac19d08f6ef799"
+    },
+    "supabase/rollbacks/20261220060000_unresolved_subscription_deletion_guard.sql": {
+      "sha256": "de6b7d0aa4657dcd49f0185da474d32043b96cd6d9be29699433ebae65b2dd7d"
     },
     "tools/billing/test_checkout_attempts.py": {
       "sha256": "e43ae12df2b84d6adac592639572ccd826fb59c63b9815e88ac871528923106f"
