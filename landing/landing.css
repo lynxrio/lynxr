@@ -1,0 +1,290 @@
+@font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:swap}
+/* tip 10 design system + tip 4 one warm hue for every neutral */
+:root{--bg:#FFFDFB;--ink:#141412;--ink-2:#3A3935;--muted:#66635E;--field:#F1F0EC;--chip:#EFEEEA;--tint:rgba(20,20,18,.06);--line:rgba(20,20,18,.10);
+--gum:#EE95CD;--ember:#FF5B3A;--star:#F4D23C;--sky:#79BDFF;--neon:#E043C9;--paper:#F6F6EF;
+--shadow-card:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.07);
+--shadow-phone:0 2px 6px rgba(80,30,60,.08),0 30px 60px -20px rgba(150,50,110,.28);
+--edge:clamp(20px,5vw,64px);--max:1120px;
+--font:ui-sans-serif,system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;hanging-punctuation:first last;-webkit-text-size-adjust:100%}            /* tip 12 */
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--neon);outline-offset:3px;border-radius:12px}               /* tip 11 */
+.num{font-variant-numeric:tabular-nums slashed-zero;font-feature-settings:"zero" 1,"tnum" 1}   /* tip 7 */
+.mono{font-family:var(--mono);font-size:14px}
+.wrap{width:100%;max-width:calc(var(--max) + var(--edge)*2);margin:0 auto;padding:0 var(--edge)}  /* tip 1 one edge */
+.anton{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:0;line-height:.9}
+.full{min-height:100vh;min-height:100svh}                                                       /* tip 15 */
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:22px;letter-spacing:-.03em}
+.brand svg{width:30px;height:30px;filter:drop-shadow(0 4px 10px rgba(20,20,18,.16))}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:24px}
+/* tip 9: hover pill sticks out, label stays on the line */
+.nav .right a.link{display:block;padding:8px 12px;margin:0 -12px;text-decoration:none;font-size:15px;font-weight:500;border-radius:999px}
+.nav .right a.link:hover{background:var(--tint)}
+
+/* buttons. tip 5 one line */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;flex-shrink:0;font:600 16px/1 var(--font);text-decoration:none;border:0;cursor:pointer;border-radius:999px;padding:0 22px;height:48px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px;flex-shrink:0}
+.btn-ink{background:var(--ink);color:#FFFDFB;box-shadow:0 6px 18px -6px rgba(20,20,18,.45)}
+.btn-white{background:#FFFDFB;color:var(--ink);box-shadow:0 6px 18px -6px rgba(20,20,18,.25)}
+.btn-gum{background:var(--gum);color:var(--ink);box-shadow:0 10px 26px -8px rgba(190,60,140,.5)}   /* tip 16 */
+.btn-sm{height:38px;padding:0 16px;font-size:14px}
+.appstore{height:58px;padding:0 26px 0 20px}
+.appstore svg{width:26px;height:26px}
+.appstore .two{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.appstore .two small{font-size:11px;font-weight:500;opacity:.8}
+.appstore .two span{font-size:18px;font-weight:600;letter-spacing:-.01em}
+
+/* phone */
+.phone{aspect-ratio:780/1688;border-radius:40px;overflow:hidden;background:#FFFDFB;box-shadow:var(--shadow-phone);outline:8px solid #FFFDFB;outline-offset:-1px}
+.phone img{width:100%;height:100%;object-fit:cover}
+.phone.dark{outline-color:#1c1c1a}
+
+.guy{filter:drop-shadow(0 6px 16px rgba(20,20,18,.16))}
+.spots{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-2);margin:0}
+.spots .dot{width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 4px rgba(255,91,58,.16)}
+.fine{font-size:15px;color:var(--muted);margin:0}
+.sticker{display:inline-block;font-weight:700;font-size:15px;white-space:nowrap;padding:8px 14px;border-radius:12px}
+
+/* eased mesh (tip 6) */
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#FFFDFB}
+.mesh::before,.mesh::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%}
+.mesh::before{left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#FCF4E6,rgba(252,244,230,.74) 19%,rgba(252,244,230,.54) 34%,rgba(252,244,230,.38) 47%,rgba(252,244,230,.24) 59%,rgba(252,244,230,.13) 71%,rgba(252,244,230,.05) 84%,rgba(252,244,230,0))}
+.mesh::after{right:-25vmax;bottom:-35vmax;background:radial-gradient(closest-side,#FBEAF4,rgba(251,234,244,.74) 19%,rgba(251,234,244,.54) 34%,rgba(251,234,244,.38) 47%,rgba(251,234,244,.24) 59%,rgba(251,234,244,.13) 71%,rgba(251,234,244,.05) 84%,rgba(251,234,244,0))}
+
+/* tip 3: transform/opacity only */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* sticky mobile app bar: the whole page funnels to one button on phones */
+.mbar{display:none}
+@media (max-width:760px){
+  .nav .right a.link{display:none}
+  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;align-items:center;gap:12px;
+    background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:10px 10px 10px 14px;color:var(--ink);box-shadow:0 10px 30px -8px rgba(60,30,50,.25)}
+  .mbar .t{flex:1;min-width:0;font-size:14px;line-height:1.25}
+  .mbar .t b{display:block;font-size:15px}
+  .mbar svg.g{width:36px;height:36px;flex-shrink:0}
+}
+
+/* frenzy-style shell for mockups 31-40. read with base.css */
+@font-face{font-family:"Archivo Black";src:url(fonts/ArchivoBlack.woff2) format("woff2");font-display:swap}
+:root{--plum:#1E0A17;--plum-2:#3A1330;--fzbg:var(--plum);--fzink:#FFFDFB;--glow:rgba(238,149,205,.55)}
+body.fz{background:var(--fzbg);color:var(--fzink);transition:background-color .7s var(--ease),color .7s var(--ease)}
+body.fz.scrolled{--fzbg:var(--gum);--fzink:var(--ink)}
+body.fz.light{--fzbg:#FFFDFB;--fzink:var(--ink)}
+body.fz.light.scrolled{--fzbg:#FFF4FA}
+body.fz.neon.scrolled{--fzbg:#12060F;--fzink:#FFFDFB}
+
+/* film grain + vignette on the hero (tip 6: vignette is an eased multi-stop fade) */
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;transition:opacity .7s;
+ background:radial-gradient(closest-side at 50% 48%,rgba(0,0,0,0),rgba(0,0,0,.06) 40%,rgba(0,0,0,.16) 60%,rgba(0,0,0,.3) 78%,rgba(0,0,0,.45) 100%)}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.10;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.scrolled .vig{opacity:.25}
+body.light .vig{opacity:.12}
+
+/* the fixed center object: big in the hero, shrinks to the "lens" spot once you scroll */
+.center{position:fixed;left:50%;top:50%;z-index:6;transform:translate(-50%,-52%) scale(1);transition:transform .8s var(--ease);pointer-events:none}
+body.scrolled .center{transform:translate(-50%,-50%) scale(var(--small,.42))}
+.center .halo{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),rgba(238,149,205,.28) 40%,rgba(238,149,205,.1) 70%,rgba(238,149,205,0));z-index:-1;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.8}}
+.gguy{width:min(42vmin,380px);height:auto;display:block;filter:drop-shadow(0 30px 50px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(2deg)}}
+.tile{width:min(44vmin,400px);aspect-ratio:1;border-radius:24%;position:relative;display:grid;place-items:center;
+ background:linear-gradient(160deg,#F7B9DE 0%,#EE95CD 45%,#D86FB2 100%);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -14px 30px rgba(120,20,80,.35),0 0 60px rgba(238,149,205,.65),0 30px 60px -20px rgba(0,0,0,.5)}
+.tile::before{content:"";position:absolute;left:18%;right:18%;top:7%;height:9%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.15))}
+.tile .gguy{width:62%;animation:none;filter:drop-shadow(0 16px 20px rgba(120,20,80,.45))}
+.island-big{width:min(46vmin,420px);height:min(12vmin,110px);border-radius:999px;background:#0B0B0A;position:relative;box-shadow:0 0 0 2px rgba(255,255,255,.06),0 0 70px rgba(238,149,205,.5)}
+.island-big::after{content:"";position:absolute;right:9%;top:50%;width:28%;max-width:44px;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 38% 36%,#5a6a95,#121624 60%,#05060a)}
+.cphone{height:min(60vh,560px);aspect-ratio:780/1688;border-radius:46px;overflow:hidden;position:relative;outline:8px solid #1c1c1a;box-shadow:0 0 80px rgba(238,149,205,.45),0 40px 80px -30px rgba(0,0,0,.6)}
+.cphone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.cphone img.on{opacity:1}
+
+/* wordmark: debossed + big in the hero, small top-left once scrolled */
+.mark{position:fixed;z-index:7;left:50%;top:8vh;transform:translateX(-50%);font:900 clamp(56px,8vw,110px)/1 "Archivo Black",var(--font);letter-spacing:-.05em;text-decoration:none;
+ color:transparent;background:linear-gradient(#ffffff26,#ffffff10);-webkit-background-clip:text;background-clip:text;
+ text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.6);transition:all .7s var(--ease)}
+body.scrolled .mark{left:var(--edge);top:22px;transform:none;font-size:28px;color:var(--fzink);text-shadow:none;background:none}
+body.light .mark{color:var(--ink);background:none;text-shadow:none}
+
+/* cta pill: bottom-center in the hero, top-right once scrolled. tip 5 one line */
+.cta{position:fixed;z-index:8;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);transition:all .7s var(--ease)}
+body.scrolled .cta{left:auto;right:var(--edge);bottom:auto;top:16px;transform:none}
+.pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;background:#FBF8F2;color:var(--ink);font:700 18px/1 var(--font);text-decoration:none;white-space:nowrap;
+ box-shadow:0 10px 30px -8px rgba(238,149,205,.6);transition:transform .25s var(--ease),height .7s var(--ease),font-size .7s var(--ease)}
+.pill svg{width:22px;height:22px}
+body.scrolled .pill{height:44px;font-size:15px;padding:0 18px}
+.pill:hover{transform:scale(1.04)}
+.qr{position:absolute;top:calc(100% + 12px);right:0;width:200px;background:#FFFDFB;color:var(--ink);border-radius:22px;padding:16px;text-align:center;box-shadow:0 20px 50px -14px rgba(60,20,50,.45);
+ opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+body:not(.scrolled) .qr{top:auto;bottom:calc(100% + 12px);right:50%;transform:translate(50%,6px)}
+.cta:hover .qr,.cta:focus-within .qr{opacity:1;transform:none}
+body:not(.scrolled) .cta:hover .qr{transform:translate(50%,0)}
+.qr svg{width:100%;height:auto;display:block}
+.qr p{margin:10px 0 0;font-size:14px;font-weight:600}
+
+/* footer row */
+.foot{position:fixed;z-index:7;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(24px,10vw,150px);font-size:15px;font-weight:600}
+.foot a{text-decoration:none;opacity:.6}.foot a:hover{opacity:1}
+.foot small{position:absolute;left:var(--edge);font-size:13px;font-weight:400;opacity:.6}
+.foot small.r{left:auto;right:var(--edge)}
+
+/* the teleprompter track: giant lines scroll behind the fixed center object */
+.spacer{height:100svh}
+.track{position:relative;z-index:4;text-align:center;padding:0 var(--edge) 70svh}
+.ln{margin:0 auto;max-width:14ch;font:400 clamp(56px,10.5vw,150px)/.94 "Archivo Black",var(--font);letter-spacing:-.035em;text-transform:uppercase;padding:7vh 0;
+ --d:1;filter:blur(calc(var(--d) * 14px));opacity:calc(1 - var(--d) * .35);
+ text-shadow:calc(var(--d) * -7px) 0 rgba(255,40,120,.55),calc(var(--d) * 7px) 0 rgba(40,190,255,.55);will-change:filter}
+.ln small{display:block;font:400 15px/1.4 var(--mono);letter-spacing:0;text-transform:none;margin-bottom:12px;opacity:.7}
+.ln .x{position:relative;display:inline-block;color:var(--ember)}
+.ln .x::after{content:"";position:absolute;left:-2%;right:-2%;top:50%;height:.1em;background:var(--ember);transform:scaleX(var(--cut,0));transform-origin:left;transition:transform .3s}
+body.focus .ln{--d:0!important}
+.edit-tag{display:inline-block;font:500 14px var(--mono);background:var(--ink);color:#FFFDFB;border-radius:999px;padding:6px 12px;margin-top:16px;text-transform:none;letter-spacing:0;white-space:nowrap}
+body.scrolled .edit-tag{background:var(--ink)}
+
+/* floating blurred bits around the hero, like frenzy's emoji */
+.bits{position:fixed;inset:0;z-index:3;pointer-events:none}
+.bit{position:absolute;filter:blur(var(--b,6px));opacity:.9;animation:float 6s ease-in-out infinite}
+.bit.sticker{font-size:16px}
+
+@media(max-width:760px){
+  .foot{gap:22px;font-size:14px}.foot small{display:none}
+  body.scrolled .mark{font-size:24px}
+  .ln{font-size:clamp(44px,13vw,72px)}
+  .qr{display:none}
+}
+@media(prefers-reduced-motion:reduce){.ln{filter:none!important;text-shadow:none!important;opacity:1!important}}
+
+/* the guy feels alive: blinks (sometimes twice) and glances around */
+.gguy .blink,.gguy .look{transform-box:fill-box;transform-origin:50% 60%}
+.gguy .blink{animation:blink 5.2s infinite}
+.gguy .look{animation:look 11s var(--ease) infinite}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}90%{transform:scaleY(.1)}92%{transform:scaleY(1)}95%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}98%{transform:scaleY(1)}}
+@keyframes look{0%,22%{transform:translate(0,0)}27%,44%{transform:translate(-7px,2px)}50%,58%{transform:translate(0,-2px)}63%,80%{transform:translate(7px,1px)}86%,100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.gguy .blink,.gguy .look{animation:none}}
+
+
+body.fz.light .ln{text-shadow:calc(var(--d) * -7px) 0 rgba(238,80,160,.35),calc(var(--d) * 7px) 0 rgba(80,170,255,.35)}
+body.fz.light .pill{background:var(--ink);color:#FFFDFB;box-shadow:0 10px 26px -10px rgba(20,20,18,.5)}
+.center .halo{--glow:rgba(238,149,205,.45)}
+/* wordmark in albert sans bold, same as the current lynxr.io logo type (easier to read than archivo black) */
+@font-face{font-family:"Albert Sans";font-weight:700;src:url(fonts/AlbertSans-700.woff2) format("woff2");font-display:swap}
+body.fz.light .mark{font-family:"Albert Sans",var(--font);font-weight:700;letter-spacing:-.045em}
+/* end the page when the last line sits in the reading band, not past it */
+.track{padding-bottom:max(40svh,calc(62svh - 90px))}
+@media(max-width:760px){.track{padding-bottom:70svh}}
+/* iphone dynamic island: slides in at the top once you scroll, so the lines read like they're under the camera */
+.topisland{position:fixed;z-index:9;top:14px;left:50%;width:126px;height:36px;border-radius:999px;background:#0B0B0A;
+ transform:translate(-50%,-70px) scale(.6);opacity:0;transition:transform .6s var(--ease),opacity .4s;box-shadow:0 6px 18px -6px rgba(20,20,18,.45)}
+.topisland::after{content:"";position:absolute;right:12px;top:50%;width:14px;height:14px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 38% 36%,#5a6a95,#121624 60%,#05060a)}
+body.scrolled .topisland{transform:translate(-50%,0) scale(1);opacity:1}
+/* get the app: bottom center on the first screen, top right once you scroll (base fz.css) */
+body.fz.light .pill{height:44px;font-size:15px;padding:0 18px}
+/* the qr grows out of the button: one black shape (the ::before layer) grows on hover, no clip, no ghost outline */
+body.fz.light .cta{pointer-events:none}
+body.fz.light .ctabox{position:relative;width:172px;display:flex;flex-direction:column}
+body.fz.light:not(.scrolled) .ctabox{flex-direction:column-reverse}
+body.fz.light .ctabox::before{content:"";position:absolute;left:0;right:0;top:0;height:44px;border-radius:22px;background:var(--ink);
+ box-shadow:0 12px 26px -10px rgba(20,20,18,.45);transition:height .5s var(--ease) .14s;z-index:-1}
+body.fz.light:not(.scrolled) .ctabox::before{top:auto;bottom:0}
+body.fz.light .cta:hover .ctabox::before,body.fz.light .cta:focus-within .ctabox::before{height:100%;transition-delay:0s}
+body.fz.light .pill,body.fz.light.scrolled .pill{position:relative;width:100%;justify-content:center;background:none;box-shadow:none;transform:none;pointer-events:auto}
+body.fz.light .qr,body.fz.light:not(.scrolled) .qr{position:static;width:auto;background:none;box-shadow:none;border-radius:0;padding:2px 14px 14px;color:#FFFDFB;pointer-events:none;
+ opacity:0;transform:translateY(-10px) scale(.94);transform-origin:50% 0;transition:opacity .12s linear,transform .4s var(--ease)}
+body.fz.light:not(.scrolled) .qr{display:flex;flex-direction:column-reverse;padding:14px 14px 2px;transform:translateY(10px) scale(.94);transform-origin:50% 100%}
+body.fz.light:not(.scrolled) .qr p{margin:0 0 9px}
+body.fz.light .cta:hover .qr,body.fz.light .cta:focus-within .qr{opacity:1;transform:none;pointer-events:auto;transition:opacity .3s var(--ease) .12s,transform .55s var(--ease) .08s}
+body.fz.light .qr svg{background:#FFFDFB;border-radius:14px;padding:9px;box-sizing:border-box}
+body.fz.light .qr p{color:rgba(255,255,255,.82);font-size:13px;margin-top:9px}
+/* "um" stays ember orange; "done." in glassy pink */
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.ttf) format("truetype");font-display:swap}
+/* "done." as retro arcade text: pixel font, banded pink fill, stepped hard shadow, soft neon glow */
+.ln .glass{position:relative;display:inline-block;font-family:"Press Start 2P",monospace;font-size:.74em;letter-spacing:.02em;margin-right:-.38em;line-height:1;vertical-align:.04em;
+ color:#F7A8D8;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:repeating-linear-gradient(180deg,#FFD3EE 0 .125em,#F7A8D8 .125em .25em,#EE7FC4 .25em .375em,#E35BB5 .375em .5em);
+ text-shadow:none;filter:drop-shadow(.0625em .0625em 0 #B23A96) drop-shadow(.0625em .0625em 0 #6E1F6B) drop-shadow(0 0 .22em rgba(238,127,196,.55))}
+/* "stop" as a stop sign, in line and at full text size: a red octagon wrapped around the word, white rim, pole behind the next line */
+.ln .stopsign{position:relative;display:inline-block;margin:0 .06em 0 .04em;text-shadow:none}
+.ln .stopsign::before{content:"";position:absolute;inset:-.04em;background:#FFFDFB;clip-path:polygon(.33em 0,calc(100% - .33em) 0,100% .33em,100% calc(100% - .33em),calc(100% - .33em) 100%,.33em 100%,0 calc(100% - .33em),0 .33em);filter:drop-shadow(0 .02em .04em rgba(0,0,0,.2))}
+.ln .stopsign b{position:relative;display:inline-block;font-weight:inherit;padding:.07em .2em .05em;color:#FFFDFB;text-shadow:none;
+ background:linear-gradient(170deg,#E8372C,#C81E17);clip-path:polygon(.3em 0,calc(100% - .3em) 0,100% .3em,100% calc(100% - .3em),calc(100% - .3em) 100%,.3em 100%,0 calc(100% - .3em),0 .3em)}
+.ln .stopsign::after{content:"";position:absolute;z-index:-1;left:50%;top:100%;width:.07em;height:1.2em;transform:translateX(-50%);
+ background:#A3AAAF}
+/* desktop fun layer (fun.js): eyes follow the mouse, frenzy-style cursor trail, hover = he becomes the gif */
+.guywrap{position:relative;pointer-events:none;animation:float 5s ease-in-out infinite}
+.guywrap .gguy{animation:none;transition:opacity 0s linear .44s}
+.guywrap.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1),float 5s ease-in-out infinite}
+@keyframes pop{40%{scale:1.1}100%{scale:1}}
+body.tracking .gguy .look,body.tracking .geyes .look{animation:none;transition:transform .16s ease-out}
+.guyhit,.gifball,.geyes{position:absolute;left:50%;top:50%;width:92%;height:92%;translate:-50% -50%}
+.geyes{width:100%;height:100%;opacity:0;pointer-events:none;z-index:1}
+.guyhit{border-radius:50%;pointer-events:auto;cursor:pointer;z-index:2}
+/* his white body: sits exactly on the ball, then squishes and stretches into the gif's shape */
+.gifball{border-radius:50%;overflow:hidden;background:#FFFDFB;pointer-events:none;opacity:0;
+ box-shadow:0 30px 50px -14px rgba(60,20,50,.42),inset 0 -14px 28px rgba(120,90,110,.12);
+ transition:width .45s cubic-bezier(.34,1.3,.64,1),height .45s cubic-bezier(.34,1.3,.64,1),border-radius .4s var(--ease),opacity 0s linear .46s}
+body.gifmode .gifball{opacity:1;width:var(--gw,92%);height:var(--gh,92%);border-radius:0;animation:squish .38s cubic-bezier(.3,1.4,.6,1);
+ transition:width .55s cubic-bezier(.34,1.45,.64,1) .14s,height .55s cubic-bezier(.34,1.45,.64,1) .14s,border-radius .45s var(--ease) .14s,opacity 0s}
+@keyframes squish{0%{scale:1 1}40%{scale:1.13 .84}70%{scale:.95 1.06}100%{scale:1 1}}
+body.gifmode .gguy{opacity:0;transition-delay:0s}
+body.gifmode .guyhit{width:max(92%,var(--gw,92%));height:max(92%,var(--gh,92%));border-radius:0}
+/* his eyes hang on for a beat, widen, then he "becomes" the gif; on the way back they return first */
+body.gifmode .geyes{animation:eyesout .6s ease-out forwards}
+body.gifleave .geyes{animation:eyesin .5s ease-out forwards}
+@keyframes eyesout{0%{opacity:1;scale:1}45%{opacity:1;scale:1.12}100%{opacity:0;scale:1.6}}
+@keyframes eyesin{0%{opacity:0;scale:1.4}55%{opacity:1;scale:1}100%{opacity:1;scale:1}}
+.gifball img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;scale:.9;transition:opacity .12s,scale .2s}
+body.gifmode .gifball img.on{opacity:1;scale:1;transition:opacity .25s ease .32s,scale .45s cubic-bezier(.34,1.56,.64,1) .32s}
+/* cursor trail */
+.flylayer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden} /* behind lynxr (z 6), so they get sucked in behind him */
+.fly{position:absolute;left:0;top:0;will-change:transform,opacity;opacity:0}
+.fly.emo{font-size:96px;line-height:1;filter:drop-shadow(0 8px 10px rgba(60,20,50,.25))}
+.fly.gif,.fly.reel{border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 16px 30px -12px rgba(60,20,50,.5)}
+.fly.gif{width:210px;height:210px}
+.fly.reel{width:160px;height:284px;border-radius:14px}
+@media(max-width:760px){.ln .stopsign::after{width:.1em;height:2.9em}}
+@media(max-width:760px){.fly.emo{font-size:60px}.fly.gif{width:130px;height:130px}.fly.reel{width:96px;height:170px}}
+.fly img,.fly video{width:100%;height:100%;object-fit:cover;display:block}
+/* phones: one last get-the-app at the end of the scroll, button + qr */
+.endcta{display:flex;flex-direction:column;align-items:center;position:relative;z-index:7;margin-top:-30svh;padding-bottom:10svh}
+.endcta .bigpill{display:none}
+.endqr{display:block;width:168px;background:#FFFDFB;border-radius:24px;padding:14px;text-align:center;color:var(--ink);text-decoration:none;
+ box-shadow:0 22px 44px -18px rgba(60,20,50,.4);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+.endqr:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 28px 54px -18px rgba(60,20,50,.5)}
+.endqr svg{width:100%;height:auto;display:block}.endqr p{margin:9px 0 0;font-size:14px;font-weight:700}
+.endqr .ph{display:none}
+@media(max-width:760px){.endcta .bigpill{display:inline-flex}.endqr .ph{display:block}.endqr .dt{display:none}
+ .endcta{display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;z-index:7;margin-top:-44svh;padding-bottom:12svh}
+ .bigpill{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;min-width:250px;padding:0 28px;border-radius:999px;background:var(--ink);color:#FFFDFB;font:700 19px/1 var(--font);text-decoration:none;box-shadow:0 14px 30px -12px rgba(20,20,18,.55)}
+ .bigpill svg{width:21px;height:21px}
+ .endqr{width:170px;background:#FFFDFB;border-radius:22px;padding:14px;text-align:center;box-shadow:0 18px 40px -16px rgba(60,20,50,.35)}
+ .endqr svg{width:100%;height:auto;display:block}.endqr p{margin:9px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
+ body.fz.light.scrolled.atend .cta{opacity:0;pointer-events:none}
+ body.fz.light.scrolled.atend .center{transform:translate(-50%,-50%) translateY(-15svh) scale(var(--small))}}
+/* phones: a bigger guy, on the first screen and while scrolling */
+@media(max-width:760px){body.fz.light .gguy{width:56vw}body.fz.light .center{--small:.56}}
+/* phones: bottom center on the first screen, top right once you scroll (smaller so it clears the island) */
+@media(max-width:760px){body.fz.light.scrolled .cta{top:15px;right:12px;left:auto;bottom:auto;transform:none}
+ body.fz.light.scrolled .ctabox{width:auto}
+ body.fz.light .qr,body.fz.light:not(.scrolled) .qr{display:none}
+ body.fz.light .ctabox::before,body.fz.light .cta:hover .ctabox::before{height:100%;border-radius:999px}
+ body.fz.light.scrolled .pill{height:36px;font-size:14px;padding:0 12px;gap:6px}
+ body.fz.light.scrolled .pill svg{width:15px;height:15px}
+ .topisland{width:96px;height:32px;top:17px}}
+
+.svgsprite{position:absolute}
+/* wordmark load-in: "focus" (owner's pick, 2026-12-21): it comes out of the fog, blurry to sharp */
+.mark{animation:markfocus 1.3s cubic-bezier(.22,1,.36,1) both .1s}
+@keyframes markfocus{0%{filter:blur(24px);opacity:0;letter-spacing:.02em}100%{filter:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.mark{animation:none}}

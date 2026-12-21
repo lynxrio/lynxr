@@ -15,7 +15,7 @@ function routes(source) {
   return [...new Set([...source.matchAll(/VIEW\.kind\s*===\s*["']([^"']+)["']|go\(\s*\{\s*kind:\s*["']([^"']+)["']/g)].map(m=>m[1]||m[2]))].sort();
 }
 function relevant(p) {
-  return /^(?:[^/]+\.(?:js|css)|index\.html|agencyonly\/|creatorsonly\/|shared\/|integrations\/|supabase\/|pipeline\/(?:process_adaptations|creator_revision|fixer|backfill_views_null)\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
+  return /^(?:[^/]+\.(?:js|css)|index\.html|app\/|agencyonly\/|creatorsonly\/|shared\/|integrations\/|supabase\/|pipeline\/(?:process_adaptations|creator_revision|fixer|backfill_views_null)\.py|mobile\/(?:app\/|src\/|modules\/|backend\/|metro.config.js|app.config.js|app.json))/.test(p);
 }
 function audit(r=root) {
   const errors=[];
@@ -55,7 +55,7 @@ function audit(r=root) {
     check(new RegExp('const '+name+'\\s*=\\s*LynxrProduct.flags.'+name+'\\s*;').test(web),'Divergent web feature switch: '+name);
   }
   check(web.includes('LynxrProduct.keepPristine(a)')&&web.includes('const norm = LynxrProduct.normalizeEditText'),'Web must execute shared script edit rules.');
-  const htmlRoot=read(r,'index.html');
+  const htmlRoot=read(r,'app/index.html'); // the creator web app moved from / to /app/ on 2026-12-21
   check(htmlRoot.indexOf('/shared/product.js?')>=0&&htmlRoot.indexOf('/shared/product.js?')<htmlRoot.indexOf('/creator.js?'),'Shared product must load before creator.js.');
   const tokens=json(r,'shared/design-tokens.json');
   check(tokens.webCSSSHA256===sha(read(r,'app.css')),'Web design tokens changed: refresh rendered-token review/provenance.');

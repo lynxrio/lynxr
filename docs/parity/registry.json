@@ -63,9 +63,14 @@
   },
   "pages": {
     "index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Public marketing home page since 2026-12-21; it sends visitors to the App Store and has no product behavior."
+    },
+    "app/index.html": {
       "feature": "creator",
       "mobile": "native workspace",
-      "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+      "reason": "The creator web app, moved here from / on 2026-12-21 (agency-only use); native product impact assessed on behavior changes."
     },
     "waitlist/index.html": {
       "feature": "public-web",
