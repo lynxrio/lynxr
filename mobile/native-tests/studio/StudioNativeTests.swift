@@ -18,6 +18,89 @@ final class StudioNativeTests: XCTestCase {
     try FileManager.default.copyItem(at: source, to: store.mediaURL(owner, id, record["file"] as! String))
     return try await store.finishCapture(owner, id, record, kind: "synthetic_fixture", interrupted: false)
   }
+  func audioFixture() async throws -> URL {
+    let source = Bundle(for: Self.self).url(forResource: "green", withExtension: "mp4")!
+    let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
+    let session = AVAssetExportSession(asset: AVURLAsset(url: source), presetName: AVAssetExportPresetAppleM4A)!
+    session.outputURL = path; session.outputFileType = .m4a
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+      session.exportAsynchronously { if session.status == .completed { continuation.resume() } else { continuation.resume(throwing: StudioError("Audio fixture failed")) } }
+    }
+    return path
+  }
+  func testAudioImportConsentOwnerCASWaveformAndRemovalPreserveBytes() async throws {
+    let (store, p) = try setupProject(shotCount: 1); let id = p["id"] as! String
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) }
+    let original = try Data(contentsOf: source)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: false); XCTFail("Consent required") } catch {}
+    let imported = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: true)
+    let mix = imported["audioMix"] as! StudioJSON; let track = mix["track"] as! StudioJSON
+    let wave = track["waveform"] as! [Double]
+    XCTAssertEqual(wave.count, 64); XCTAssertGreaterThan(wave.max()!, 0.02)
+    let copied = try store.mediaURL(owner, id, track["file"] as! String)
+    XCTAssertEqual(try Data(contentsOf: copied), original)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: true); XCTFail("Stale revision required") } catch {}
+    var bad = imported; var badMix = mix; var badTrack = track
+    badTrack["trimEnd"] = 900.0; badMix["track"] = badTrack; bad["audioMix"] = badMix
+    XCTAssertThrowsError(try store.save(owner, bad, expected: imported["revision"] as! Int))
+    var removed = imported; removed["audioMix"] = ["originalVolume": 1.0]
+    _ = try store.save(owner, removed, expected: imported["revision"] as! Int)
+    XCTAssertEqual(try Data(contentsOf: copied), original, "Removal retains original imported bytes")
+    try store.setOwner(other)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 2, agreed: true); XCTFail("Foreign owner") } catch {}
+    XCTAssertEqual(try Data(contentsOf: source), original)
+  }
+  func testCorruptAudioManifestFallsBackAndRetainsImportedBytes() async throws {
+    let (store, initial) = try setupProject(shotCount: 1); let id = initial["id"] as! String
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) }
+    let original = try Data(contentsOf: source)
+    var p = try await StudioAudio.importTrack(store, owner, id, source: source, expected: initial["revision"] as! Int, agreed: true)
+    var mix = p["audioMix"] as! StudioJSON; var track = mix["track"] as! StudioJSON
+    let copy = try store.mediaURL(owner, id, track["file"] as! String)
+    track["waveform"] = "corrupt waveform"; mix["track"] = track; p["audioMix"] = mix
+    try JSONSerialization.data(withJSONObject: p).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
+    let recovered = try store.load(owner, id)
+    XCTAssertEqual(recovered["revision"] as? Int, initial["revision"] as? Int)
+    XCTAssertNil(recovered["audioMix"])
+    XCTAssertEqual(try Data(contentsOf: copy), original)
+  }
+  func testSoundtrackActuallyReplacesMutedOriginalInRenderedExport() async throws {
+    let (store, initial) = try setupProject(shotCount: 1); let id = initial["id"] as! String
+    let shot = (initial["shots"] as! [StudioJSON])[0]["id"] as! String
+    var p = try await take(store, initial, shot, "red") // Original tone440 Hz.
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) } // Track660 Hz.
+    p = try await StudioAudio.importTrack(store, owner, id, source: source, expected: p["revision"] as! Int, agreed: true)
+    var mix = p["audioMix"] as! StudioJSON; mix["originalVolume"] = 0.0
+    var track = mix["track"] as! StudioJSON; track["trimStart"] = 0.25; track["trimEnd"] = 2.0; track["volume"] = 0.5
+    mix["track"] = track; p["audioMix"] = mix; p = try store.save(owner, p, expected: p["revision"] as! Int)
+    p = try await StudioMedia.export(store, owner, id, includeText: false)
+    let result = (p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(result["status"] as? String, "done"); XCTAssertEqual(result["duration"] as! Double, 3, accuracy: 0.2)
+    let url = try store.mediaURL(owner, id, result["file"] as! String)
+    let asset = AVURLAsset(url: url); let stream = try await asset.loadTracks(withMediaType: .audio).first!
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: stream, outputSettings: [AVFormatIDKey:kAudioFormatLinearPCM, AVLinearPCMBitDepthKey:32, AVLinearPCMIsFloatKey:true, AVLinearPCMIsNonInterleaved:false, AVSampleRateKey:8000, AVNumberOfChannelsKey:1])
+    reader.add(output); XCTAssertTrue(reader.startReading())
+    var samples = [Double]()
+    while let sample = output.copyNextSampleBuffer() {
+      if let block = CMSampleBufferGetDataBuffer(sample) {
+        var length=0; var pointer:UnsafeMutablePointer<Int8>?
+        XCTAssertEqual(CMBlockBufferGetDataPointer(block, atOffset:0, lengthAtOffsetOut:nil, totalLengthOut:&length, dataPointerOut:&pointer), 0)
+        let values=UnsafeRawPointer(pointer!).assumingMemoryBound(to:Float.self)
+        for i in 0..<(length/4) { samples.append(Double(values[i])) }
+      }
+    }
+    XCTAssertEqual(reader.status, .completed)
+    func energy(_ frequency:Double) -> Double {
+      var a=0.0,b=0.0
+      for i in 800..<min(8000,samples.count) { let phase=2*Double.pi*frequency*Double(i)/8000;a += samples[i]*cos(phase);b += samples[i]*sin(phase) }
+      return a*a+b*b
+    }
+    XCTAssertGreaterThan(energy(660), energy(440)*100, "Rendered audio must contain selected soundtrack, not muted source tone")
+    let tail=samples.suffix(4000).map { abs($0) }.reduce(0,+)/4000
+    XCTAssertLessThan(tail,0.002,"Short soundtrack ends naturally without looping")
+    let attachment=XCTAttachment(contentsOfFile:url);attachment.name="SYNTHETIC-soundtrack-trim-mix.mp4";attachment.lifetime = .keepAlways;add(attachment)
+  }
   func testAccountDeletionRefusesForeignOwnerLiveWorkAndPreservesOtherFolder() throws {
     let (store, p) = try setupProject()
     let otherDir = store.root.appendingPathComponent(other)

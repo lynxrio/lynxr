@@ -44,7 +44,12 @@ export type Export = {
   reason?: string;
   processingSeconds?: number;
 };
+export type AudioMix = {
+  originalVolume:number;
+  track?:{kind:'imported';file:string;duration:number;trimStart:number;trimEnd:number;volume:number;waveform:number[];usageAcknowledgedAt:string};
+};
 export type Project = {
+  audioMix?:AudioMix;
   version: 1;
   id: string;
   ownerId: string;
