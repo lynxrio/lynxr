@@ -315,7 +315,7 @@
   }
   function feedbackEnvelope(input) {
     if (!input || input.consent !== true) throw new Error('Confirm sending this feedback.');
-    const categories = ['rating','correction','bug','request'];
+    const categories = ['rating','correction','bug','request','general','billing','account'];
     if (!categories.includes(input.category)) throw new Error('Choose a feedback type.');
     const message = typeof input.message === 'string' ? input.message.trim() : '';
     if (!message || message.length > 2000) throw new Error('Write 1–2000 characters.');

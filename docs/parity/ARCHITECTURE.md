@@ -1,5 +1,35 @@
 # Web-first product, native execution
 
+## Feedback workflow extension — proposal before implementation
+
+Reuse the existing consented v1 envelope and `lynxr_feedback` privacy boundary.
+Add `general`, `billing` and `account` categories in both clients; older servers
+retain these envelopes as legacy rows until the additive categorizer is installed.
+No new automatic diagnostics, script/media upload or training permission.
+
+Add nullable staff assignment (`assigned_to` -> existing `lynxr_staff`), a nullable
+related-report UUID, and a monotonic positive `revision` on each feedback row.
+Creator insert triggers erase all staff-controlled values. A staff-only directory
+returns IDs and an optional bounded `feedback_label` on existing staff membership;
+fallback labels use a short ID, never Auth metadata/email. No membership is seeded
+or granted by this change. Gawin owns intake, Junsa priorities, Kevin remediation.
+
+New `staff_update_feedback_v2` checks current staff membership, known values,
+assignment membership, related-report existence and expected revision atomically.
+Every update increments revision, including FK cleanup; stale writes fail without
+overwriting another staff member's changes. Existing list RPC remains compatible
+and gains additive fields. Legacy update RPC returns `client_update_required`
+instead of allowing a revisionless overwrite; new web code remains read-only if
+the v2 directory/revisions are unavailable. Coordinate this staff-only transition
+with cache invalidation and verify the missing-migration/error states.
+
+Internal notes reuse existing private resolution notes. Assignment, report links,
+staff labels, notes and search query never enter the standard metadata export.
+The PR42 single-normalization fix and consent allowlist remain. Both clients keep
+text drafts on failures; no native Studio, camera, recording or export changes.
+Validate real local RLS/CAS/retention/deletion plus actual browser handlers before
+any hosted migration. No App Store submission or Build22 update is authorized.
+
 ## Decision and scope
 
 The web application is Lynxr's product source of truth. Supported web behavior drives the iOS backlog and release gates. Web and native use the same owner-authorized backend contracts. Native capture, teleprompter, editing, and export remain native; no WebView is introduced.

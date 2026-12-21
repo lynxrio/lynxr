@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {feedbackEnvelope} from '../../shared/product';
+test('general, billing and account feedback require consent and do not attach diagnostics implicitly',()=>{
+ for(const category of ['general','billing','account'] as const){
+  assert.equal(feedbackEnvelope({category,message:'Synthetic report',consent:true}).category,category);
+  assert.throws(()=>feedbackEnvelope({category,message:'Synthetic report',consent:false}));
+  assert.equal(feedbackEnvelope({category,message:'Synthetic report',consent:true,context:{build:'22'}}).context,undefined);
+ }
+});
 test('feedback requires explicit consent and never implicitly attaches context',()=>{
  assert.throws(()=>feedbackEnvelope({category:'bug',message:'Bug',consent:false}));
  const result=feedbackEnvelope({category:'correction',message:'Correct this hook',consent:true,context:{generationId:'owned-id',modelVersion:'sk_secret'}});

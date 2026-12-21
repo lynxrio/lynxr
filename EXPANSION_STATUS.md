@@ -1,145 +1,81 @@
 # Lynxr expansion status
 
-December 19, 2026. Foundation branch `codex/expansion-foundation`; current feedback branch `codex/expansion-feedback`, isolated at
-`/Users/sadius/.codex/worktrees/lynxr-expansion/lynxr`, based on
-`b9fb062d44eb32b3747ea90d5e8d930652bd5848` (native signup Build 22 source).
-This document records measured implementation state, not a claim that ten
-expansion phases are complete.
+December 20, 2026. This is an implementation and deployment inventory, not a claim
+that all ten expansion phases are complete. New feedback-workflow candidate:
+`codex/expansion-feedback-workflow`, based on PR42 `621d716fe5dd1bf907d4faef1a3cf8178eb4d809`.
+Foundation remains `c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc`.
 
-## Release preservation
+## Build22 and production
 
-Build 22's signup source is committed on `codex/native-signup-build22`. No signed
-Build 22 archive/upload was found in the existing local release artifacts during
-this audit; do not describe it as shipped or approved by Apple. Build 21's
-archive and the development installation remain separate and untouched. No
-phone installation, App Store submission or automatic-release setting changed
-by expansion work. Existing production baseline remains the approved PR38 rollout
-unless a fresh production check establishes otherwise. No new live smoke test
-has been performed in this expansion checkout.
+Build22 signup source `b9fb062d44eb32b3747ea90d5e8d930652bd5848` remains on its
+original `codex/native-signup-build22` branch. Expansion work has not installed,
+uninstalled, uploaded or submitted any iPhone app, changed signing identities,
+or touched Studio files. Existing camera, teleprompter, recording, editing and
+export are preserved. A fresh signed Build22 archive, physical acceptance and
+Apple recording are not established by these expansion tests.
 
-## Audit: reuse before implementation
+A narrow production deletion guard from PR47 was deployed under the owner's
+conditional deployment authorization. Exact source, pre/post definition checks,
+permissions, anonymous REST refusal, advisor scope and rollback artifacts are
+recorded in [the production receipt](docs/release/PRODUCTION_DELETION_GUARD_20261220.md).
+No customer deletion, subscription cancellation, charge or entitlement change was
+performed. No production migration history was invented. No Apple submission.
+All other expansion deployments remain unverified/unperformed here.
 
-| Domain | Existing implementation / evidence | Remaining gap |
+## Current source inventory
+
+| Work | State and evidence | Remaining gate |
 |---|---|---|
-| Auth/account | Supabase Auth, encrypted native sessions, signup source b9fb062d, HTTPS email confirmation, reset and owner deletion | Build 22 archive/physical registration and Apple recording remain unverified here |
-| Native media | AVFoundation Studio, local immutable script snapshots, take/trim/caption editing, preview, 1080x1920 export, Photos and share sheet | No imported music/waveform/mixing controls found in current app; no new physical media QA performed |
-| Payments | supabase/billing.sql, billing-checkout + billing-webhook; server my_plan/my_allowance, subscription/event ledger, idempotent webhook source | StoreKit absent; historical production receipt notes Pro price configured, no automatic price or entitlement changes authorized |
-| Plans | Seeded Free 3/7 days, Pro 150/30 days daily30, Max 300/30 days daily40; prices external to SQL | Current prices/customer inventory require authorized read-only provider audit; don't infer no paying customers from limited ledger |
-| Generation | pipeline/process_adaptations.py, ASR/audio and sampled vision/OCR, Claude provider; owner revision checks | Provider quality and physical workflow acceptance distinct from contract tests |
-| Social | insights-connect Edge Function + platform_insights.sql, AES-GCM token storage, disconnect, pipeline/insights.py | Old TikTok connector documents guessed endpoints; publishing API is not implemented by native share fallback |
-| Feedback | Consent-bounded web/native envelope, account deletion purge, existing RLS and count-only tools/feedback/review.py | Existing branch feat/web-feedback-infrastructure at45e44785 includes shared contract, staff triage, status/assignment and additive migration; review/integrate rather than recreate |
-| Admin | Existing agency app.js and server is_staff/my_roles | Verify team membership without broadening staff permissions; Gawin intake, Junsa priority, Kevin implementation |
-| Trends/music | Existing feat/trend-intelligence-v2 research/trend_intelligence including music_intelligence.py, official_providers.py, fusion and historical prototypes | Research payload assumptions and simulated results are not an approved live ingestion service |
-| Evaluation | Existing codex/script-evaluation-release, pipeline multimodal ablation and rights manifest tooling | Reuse splits/rubrics; approved real meme corpus still unverified; no training permission implied |
-| Infrastructure | GitHub Pages web, Fly worker, Supabase DB/Auth/Edge, GitHub workflows | Staging verification required before any new deployment; no new migration applied |
+| PR41 foundation / CML | Merged by owner into designated branch; existing official CML reader, consent/licensing checks and seven isolated provider-contract tests | Credentials, approved scopes and genuine provider validation; no live music feed, preview/export rights or scraping fallback |
+| PR43 native export | Merged by owner into foundation; progressive export details, preparation/errors, existing native Photos/share preserved; synthetic actual-file verification harness | Representative physical export quality/timing; no fabricated resolution selector or universal performance claim |
+| PR44 billing guards | Merged into foundation at c731; guards known Stripe subscriber states across plans and removes raw exception logging;74 isolated contracts | Edge production rollout and Stripe sandbox lifecycle validation; no StoreKit or new product/price |
+| PR42 feedback privacy | Draft source621d716f; single normalization retains rating/context; exports exclude text, notes, email, URLs and search queries;10 regressions and real rolled-back RLS/deletion checks | Coordinated staging and production assets/schema; no real staff membership grants |
+| New feedback workflow | Extends PR42: General/Billing/Account categories in web/native, assignment, related reports, private notes, revision CAS, retained in-memory drafts, account-change clearing, platform/priority/status/category filters | Hosted staff/browser acceptance and coordinated migration; no attachments, new automatic diagnostics or native install. See [workflow and tests](docs/release/FEEDBACK_WORKFLOW.md) |
+| PR45 local audio | Draft37276912; local import, rights acknowledgement, waveform, trim, gain, preview and native mixing; actual synthetic export/decode verification and Simulator compile | Physical audio/camera/export/accessibility acceptance, review and later signed build. No licensed platform track downloading |
+| PR46 publishing durability | Drafte913866c; fixture-only adapters, SQLite owner journal, claims/checkpoints/restart recovery, conservative uncertain outcomes;32 isolated publishing tests | Real provider OAuth/approvals, encrypted tokens, authorized hosting, tenant/Auth/RLS and production rate handling. Production mode remains rejected; no actual posts |
+| PR47 deletion guard | Draft5aeca9b7, exact guard deployed separately;7 actual local SQL tests and exact-head CI green | Source merge/release tracking; provider reconciliation gaps remain. Emergency rollback reopens unresolved-subscription deletion |
+| PR48 checkout reservations | Draft43928bfa stacked on PR47; owner reservations, durable uncertainty, service-only reconciliation;12 actual local DB/API tests plus7 deletion regressions and11 Edge fixtures | Not deployed or activated. Sandbox Stripe, legacy open-session reconciliation and support readiness; no timer reset of uncertain purchases |
 
-## Implemented in this branch
+## New feedback candidate validation
 
-- Actual server-only TikTok CML discovery reader, fixed official API origin,
-  no redirects, bounded network responses, client-token refresh in memory,
-  filtered requests, cache/dedup validation, rate backoff and sanitized failures.
-- Source-faithful rank/history normalization, unavailable metrics left null,
-  provenance and observation window attached, platform-specific usage restriction.
-- Executable server smoke CLI; unavailable credentials return an explicit
-  unavailable state rather than fabricated tracks.
-- Seven isolated contract tests; fixtures are synthetic and never imported into
-  production. No live TikTok API connection or sandbox approval is claimed.
-- API_REQUIREMENTS.md with verified official references and remaining approvals.
+Passed:21 shared/dashboard feedback regressions with synthetic DOM/RPCs;7 actual
+Postgres workflow regressions with exact migrations applied twice and rolled back;
+existing feedback migration/RLS/retention/deletion regression; actual local Auth/
+PostgREST and simultaneous staff CAS acceptance, with synthetic fixtures cleaned
+up;73 shared/web parity regressions;143 mobile tests and typecheck; web source-link
+and showcase regressions; local backend compatibility. Cache/parity and exact-head
+CI must also pass before review. No real-browser/native-device result is inferred
+from handler fixtures. Local security advisors report the preexisting mutable
+search-path warning for public.touch_updated_at; new feedback routines pin paths.
+Local CLI migration listing is informational; tests use explicit local SQL, not
+fabricated migration-history entries.
 
-Changed files: EXPANSION_STATUS.md, API_REQUIREMENTS.md, integrations/music/{README.md,
-tiktok_cml.py,cli.py,test_tiktok_cml.py}. No database or shared schema changes.
+## Remaining expansion work
 
-## Verification / deployment
+- Feedback: optional attachments need a consented private-storage, owner/staff RLS,
+  file validation and deletion/retention contract. Expanded script accept/reject,
+  corrections, export and regeneration instrumentation require separate explicit
+  consent/data-minimization review; current generation ratings are retained.
+- Social: fixture contracts and durable queue exist, but no live authenticated
+  publishing service is complete. Preserve OS sharing as the actual native fallback.
+- Trends/music: reuse historical/taxonomy/ingestion work and the CML reader.
+  Licensed observations, multi-worker caching/rate control, serving and full
+  web/native Discover remain incomplete. Never present fixtures as live statistics.
+- Performance analytics: authorized account/media metrics, timestamped outcomes
+  and normalized comparisons remain unwired; correlations must not imply causality.
+- Expert evaluation: reuse existing script harness, rights manifests and rubric
+  work before adding evaluator roles, blind assignment, adjudication and agreement.
+  Full portal and held-out genuine evaluations remain incomplete. No auto training.
+- Trend-aware generation: preserve the existing generator/fallback and experimental
+  flags. Approved retrieval, provider measurements, reranking and representative
+  human quality evidence remain prerequisites; no accuracy result is invented.
+- Payments: retain centralized server entitlements, existing grants and customer
+  IDs. Native StoreKit/restore/server verification and actual sandbox lifecycle
+  remain incomplete; credentials alone must never unlock purchases.
 
-New CML contracts: 7/7 passed. Shared regressions 73/73 and mobile 142/142 passed; mobile typecheck,
-web link/showcase checks, parity and local backend compatibility passed. No deployment,
-new entitlement, customer charge, subscription change, social publication or
-customer-media model training performed. Rollback is discarding this unmerged
-branch; there is no production state to undo.
-
-## Next implementation gates
-
-P0: review/reconcile existing feedback branch and migration with release deletion
-contract; real local RLS tests before staging. Audit media internals before adding
-local audio tracks. Keep Build22 release work isolated from expansion UX. Reuse
-billing resolver with sandbox StoreKit verification before purchases.
-P1: wire approved music observations into ingestion/Discover, reuse historical
-models without fabricated observations, implement publishing state machine and
-provider adapters using verified APIs. CML previews/export require separate policy.
-P2: reuse expert/evaluation work and held-out rights manifests, then gated
-trend-grounded generation with existing generation fallback. No automatic training.
-
-Known limitations: CML reader cache/rate limiter is process-local; multi-worker
-production ingestion needs a shared limiter. Discovery is not wired to a public
-endpoint/UI or scheduler. No music preview URL is exposed yet. Credentials,
-provider app approval, genuine sandbox calls and a rights-cleared corpus remain
-external requirements. The ten-phase mission remains in progress.
-
-## Feedback implementation checkpoint
-
-Foundation commit: 9ea87778. This branch reuses the prior shared feedback parser,
-additive migration and staff UI, preserving the current creator intake instead
-of replacing it with a competing envelope. Adds staff status/category/search,
-priority and resolution/issue references, explicit retention cleanup and redacted
-exports. New account-change guards discard late inbox responses and fence staff
-updates/exports. Removes obsolete Google Sheet CSP origins from root intake.
-Admin CSS is a separate scoped file; native design tokens and media code unchanged.
-
-Local migration/RLS/retention/deletion tests pass in a rolled-back transaction.
-Six web/contract tests pass, including an actual delayed-response account-switch
-test. Shared73/mobile142/typecheck/backend/link/showcase regressions pass. Browser
-staging with an authorized staff account and production smoke are still pending;
-no deployment or staff grants occurred. Assignments, attachments, related-report
-links and additional categories are still missing, not represented as complete.
-## Subscription guard checkpoint
-
-Separate branch codex/expansion-billing-guards. Existing checkout permitted a
-second Stripe subscription when a current subscriber selected a different plan.
-The candidate blocks active, trialing, past-due, paused, incomplete and unpaid
-Stripe states across plans. Complimentary/internal grants remain separate;
-canceled subscriptions can use the existing flow. Removed raw exception logging.
-74/74 isolated Edge billing tests pass; no Stripe network calls or customer
-changes. This does not resolve simultaneous first-checkout races; those require
-a persisted pending checkout contract. No StoreKit bridge or new product added.
-
-Other draft candidates: #41 foundation/music reader; #42 feedback triage;
-#43 native export Build23 source. They remain unmerged. Native Build22 source
-branch is preserved, with no App Store submission by expansion work.
-## Native export checkpoint
-
-Branch codex/expansion-native-export, based on foundation9ea87778. Build23 source
-only; Build22 remains separate and untouched. Primary controls now use finished
-video / save or share language. Fixed encoding details are progressively
-disclosed, with a live accessible preparation message and existing cancellation.
-No resolution selector is fabricated: the current engine is fixed1080x1920/30fps.
-No camera, recording, trimming or encoder implementation changed.
-
-Added tools/media/verify_export.py: local ffprobe metadata, display rotation,
-expected-duration tolerance, stream-start offset, full decode and content hash.
-No upload or raw path/media diagnostics. Three actual encoded synthetic fixture
-tests pass (valid file, duration mismatch, corrupt file); these establish harness
-behavior, not physical export quality. Perceptual sync still requires playback.
-Imported audio, waveform, mixing controls and true quality presets remain undone.
-Native export and feedback source are reconciled in this candidate. No production deployment.
-
-## PR42 export correction
-
-Inbox export now explicitly consumes already-normalized rows, preserving rating,
-platform/stage, application/build, generation/model identifiers and timestamps.
-Standard exports are metadata-only: prose, resolution notes, arbitrary references,
-page URLs and search queries are excluded. Retained identifiers are pseudonymous;
-this is not an anonymization claim. Original messages remain in the staff inbox.
-Missing shared export code fails closed. Search remains in browser memory only
-and is cleared on account changes; it is not included in export payloads.
-Ten regression tests cover raw/inbox equivalence, actual download payloads and
-PII-bearing prose, notes, URLs, context and query. CI runs these tests plus local
-RLS/migration checks. Foundation native-export changes are retained after conflict
-reconciliation; Build22 and production remain unchanged by this correction.
-
-## Current PR reconciliation
-
-PR41 merged into its designated native-signup branch; PR43 merged into foundation.
-PR44 merged into foundation atc731f3cf after all five CI checks passed on exact
-head99a1fd7f. This feedback candidate now includes those billing safeguards and
-preserves the native-export functionality. PR42 remains unmerged for review.
-No production deployment, new customer charge or Apple submission occurred.
+Credentials do not block local contract, safety and integration preparation.
+Provider-specific scopes/redirects/approvals are in [API_REQUIREMENTS.md](API_REQUIREMENTS.md).
+No paid enrollment, new commercial agreement, customer-data training or real social
+publication is authorized by these tests. Gawin owns intake, Junsa prioritization,
+Kevin remediation. Continue independent work in isolated drafts, then validate
+hosted dependencies before enabling real transports.
