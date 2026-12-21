@@ -82,7 +82,7 @@
     let lx = -999, ly = -999, gi = 0, ri = (Math.random() * 20) | 0, raf = 0, last = 0;
     const rnd = (a, z) => a + Math.random() * (z - a);
 
-    const spawn = (x, y, burst = 0) => {
+    const spawn = (x, y, burst = 0, calmPop = false) => { // calmPop: phone auto-pops drift slowly
       const roll = Math.random(), el = document.createElement('div');
       let type = 'emo';
       if (roll > .58 && GIFS.length) type = 'gif';
@@ -103,7 +103,7 @@
         im.src = GIFS[gi++ % GIFS.length];
         el.appendChild(im);
       }
-      const z = rnd(.78, 1.15), ang = burst ? burst : rnd(0, Math.PI * 2), sp = burst ? rnd(520, 820) * Math.max(.55, Math.min(1, innerWidth / 1200)) : rnd(120, 420); // phones: shorter, so bursts stay on screen
+      const z = rnd(.78, 1.15), ang = burst ? burst : rnd(0, Math.PI * 2), sp = burst ? rnd(520, 820) * Math.max(.55, Math.min(1, innerWidth / 1200)) : calmPop ? rnd(50, 150) : rnd(120, 420); // phones: shorter, so bursts stay on screen
       if (z < .86) el.style.filter = `blur(${((.86 - z) * 16).toFixed(1)}px)`; // far away = soft
       layer.appendChild(el);
       items.push({ el, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60, r: rnd(-25, 25), vr: rnd(-90, 90),
@@ -192,12 +192,15 @@
     });
 
     // phone: no cursor, so every second 3-4 things pop up somewhere above the button
-    if (!calm && !fine) setInterval(() => {
-      if (!atTop() || document.hidden) return;
-      const top = innerHeight * .1, bot = ctaEl ? ctaEl.getBoundingClientRect().top - 20 : innerHeight * .8;
-      const n = 3 + (Math.random() < .5 ? 1 : 0);
-      for (let k = 0; k < n; k++) setTimeout(() => spawn(rnd(innerWidth * .1, innerWidth * .9), rnd(top, Math.max(top + 40, bot))), k * rnd(120, 240));
-    }, 1000);
+    if (!calm && !fine) { // starts right away on load, at a calmer pace (owner: "a bit overstimulating")
+      const pop = () => {
+        if (!atTop() || document.hidden) return;
+        const top = innerHeight * .1, bot = ctaEl ? ctaEl.getBoundingClientRect().top - 20 : innerHeight * .8;
+        const n = 1 + (Math.random() < .5 ? 1 : 0); // 1-2 at a time
+        for (let k = 0; k < n; k++) setTimeout(() => spawn(rnd(innerWidth * .1, innerWidth * .9), rnd(top, Math.max(top + 40, bot)), 0, true), k * rnd(200, 400));
+      };
+      pop(); setInterval(pop, 1300);
+    }
 
     // ---- hover: he becomes the gif; click: next gif ----
     let i = 0, front = 0, leaveT;

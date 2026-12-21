@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- MOVED HERE FROM / ON 2026-12-21 (briefly at /app/, now /lmg/ — owner: "can i make it /lmg"): the home page is now the marketing page (owner: "Move it to lynxr.io/app").
+     Links to "/" that carry app state are forwarded here by /landing/forward.js. -->
+<!-- THE MERGED HOME NOW HOSTS THE CREATOR APP, so it carries the app's CSP
+     below rather than the old marketing-only one that made no network call at
+     all. Every form on this page — the hero composer, the gate, the app's own
+     forms — is handled in JS, so form-action 'none' still holds regardless. -->
+<!-- Same strict CSP as the agency app: no inline script or style, nothing
+     off-origin, native form posts blocked.
+     media-src, CHANGED 2026-08-24: the original video used to play in a
+     cross-origin iframe (frame-src was removed the same day). It is now a
+     self-hosted 480p proxy played in a native <video>, so media-src gains the
+     Supabase origin — already trusted in img-src and connect-src for the
+     cover frame. The creator's OWN scripts still load no third-party frame.
+     blob: stays for the teleprompter's MediaRecorder preview (creator.js).
+     ONE PLAIN LINE ON WHAT THAT MEANS: the clip lives in a PUBLIC storage
+     bucket at an unguessable, content-hashed path — anyone holding the URL
+     can fetch the video bytes with no sign-in. Row-level security protects
+     which creator can see which row, not the file once its URL is known.
+     frame-src, REMOVED 2026-09-24. It was added on 2026-09-23 for one surface only, the TikTok and
+     Instagram players on an agency brief's "the original". Briefs now play the self-hosted clip in the
+     same native <video> as a creator's own scripts (owner: "native to lynxr"), so nothing on this page
+     frames anything and default-src 'none' refuses every frame again. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://api.allorigins.win https://api.codetabs.com https://www.tiktok.com https://www.youtube.com https://esakjfogplfszievvabi.supabase.co https://script.google.com https://script.googleusercontent.com https://api.giphy.com; img-src 'self' https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.tiktokcdn-eu.com https://*.giphy.com; media-src 'self' blob: https://esakjfogplfszievvabi.supabase.co https://cdn.lynxr.io; form-action 'none'; base-uri 'none'; object-src 'none'">
+<!-- maximum-scale=1 SUPPRESSES iOS SAFARI'S FOCUS-ZOOM, and it is here in
+     exchange for the find bar's type size: the search and sort controls came
+     off the 16px floor on 2026-08-19 (owner's call) so they sit proportionally
+     with the cards they filter, and this is what is meant to stop Safari
+     zooming the page when one of them takes focus.
+
+     THIS NOW APPLIES TO A PUBLIC MARKETING PAGE, which the comment below
+     explicitly said it should not — that was true while / and /creatorsonly/
+     were separate documents. The merged home carries the app's find bar on
+     this URL now, so the app's rule wins for the whole document.
+
+     ON THE TWO APP PAGES ONLY. It is deliberately absent from /waitlist/,
+     /privacy/ and /terms/ — the find bar does not exist there, and a scale cap
+     on a public marketing or legal page costs a low-vision reader their
+     pinch-zoom for nothing. `user-scalable=no` is deliberately NOT used:
+     Safari has ignored it since iOS 10 and it would only ever have blocked
+     zoom on Android.
+
+     UNVERIFIED ON A REAL iPHONE — it cannot be tested from here.
+
+     THE FALLBACK WAS TAKEN ON 2026-08-23, for the popup-size reason rather
+     than this one: the sort control is now a `<button>` plus a `.find-sort-
+     menu` listbox, not a `<select>`, because macOS was drawing the native
+     popup at the select's own --fs-135 and it was unreadable. This tag SURVIVES
+     that change and stays on this page regardless: the search input is still a
+     real `<input type="search">` at --fs-135, under the 16px floor, and is
+     still a focus-zoom trigger exactly like the select was. Retiring the tag
+     needed both controls off the floor, and only the sort control left. See
+     the .find-bar block in app.css for the full history. -->
+<!-- overlays-content, NOT resizes-content, while this page is the marketing
+     hero: the hero is 100svh, and a keyboard that RESIZES the layout viewport
+     re-solves that height and re-centers the group — the "it scrolls down on
+     mobile" the owner reported when tapping the paste box. The signed-in app
+     needs the opposite (its composer must ride ABOVE the keyboard), so
+     enterApp() in creator.js rewrites this meta to resizes-content when the
+     app takes the page. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=overlays-content">
+<title>lynxr | makes you viral</title>
+<meta name="description" content="lynxr is the UGC creator tool. Paste any TikTok or Instagram video and get a script for your next brand video: it reads the format underneath — hook, beats, turn, close — and rewrites it for the brand you make content for. Free to start: 3 scripts a week, no card.">
+<meta property="og:title" content="lynxr | makes you viral">
+<meta property="og:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="lynxr">
+<meta property="og:url" content="https://lynxr.io/lmg/">
+<meta property="og:image" content="https://lynxr.io/og-v6.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="lynxr | makes you viral">
+<meta name="twitter:description" content="Paste a link. Get a script for your next UGC video, written for the brand you make it for.">
+<meta name="twitter:image" content="https://lynxr.io/og-v6.png">
+<link rel="canonical" href="https://lynxr.io/lmg/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261221c">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.png?v=20261221c">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=20261221c">
+<link rel="shortcut icon" href="/favicon.ico?v=20261221c">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261221c">
+<link rel="manifest" href="/site.webmanifest?v=20261221c">
+<script src="/lynxr-guy.js?v=20261221c" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261221c">
+<script src="/theme.js?v=20261221c"></script>
+<script src="/backdrop.js?v=20261221c" defer></script>
+<!-- BEGIN SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lynxr.io/#organization",
+      "name": "lynxr",
+      "legalName": "lynxr LLC",
+      "disambiguatingDescription": "lynxr (lynxr.io) is the UGC creator tool: a web app that turns a TikTok or Instagram video into a script for a brand, made by lynxr LLC in Allston, Massachusetts. It is unrelated to the Honeywell and Ademco LYNXR, LYNXR-2 and LYNXR-I security control panels, to the Lynx R-1 and R-2 mixed reality headsets, and to lynxr.com.",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr LLC"
+      ],
+      "url": "https://lynxr.io/",
+      "slogan": "the UGC creator tool",
+      "description": "lynxr LLC makes lynxr, the UGC creator tool: paste a TikTok or Instagram video and it writes that video's format as a script for the brand you make content for. lynxr LLC is a partner company of Lynx Media Group, the UGC agency.",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://lynxr.io/#logo",
+        "url": "https://lynxr.io/lynxr-logo-v3.png",
+        "contentUrl": "https://lynxr.io/lynxr-logo-v3.png",
+        "width": 512,
+        "height": 512,
+        "caption": "lynxr"
+      },
+      "image": {
+        "@id": "https://lynxr.io/#logo"
+      },
+      "email": "hello@lynxr.io",
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxmediagroup.org/#gawin"
+        },
+        {
+          "@id": "https://lynxmediagroup.org/#junsa"
+        }
+      ],
+      "knowsAbout": [
+        "short-form video scripts",
+        "UGC scripts",
+        "video formats",
+        "hooks",
+        "TikTok",
+        "Instagram Reels"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://lynxmediagroup.org/#org",
+      "name": "Lynx Media Group",
+      "legalName": "Lynx Media Group LLC",
+      "url": "https://lynxmediagroup.org/",
+      "description": "A UGC agency in Allston, Massachusetts that runs creator campaigns for brands. Its partner company, lynxr LLC, makes lynxr.",
+      "logo": "https://lynxmediagroup.org/imgs/logo-social.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "57 Glenville Ave",
+        "addressLocality": "Allston",
+        "addressRegion": "MA",
+        "postalCode": "02134",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://www.instagram.com/lynxmediagroup/",
+        "https://www.tiktok.com/@lynxmediagroup",
+        "https://www.linkedin.com/company/lynxmediagroup"
+      ],
+      "founder": [
+        {
+          "@id": "https://lynxmediagroup.org/#gawin"
+        },
+        {
+          "@id": "https://lynxmediagroup.org/#junsa"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://lynxmediagroup.org/#junsa",
+      "name": "Junsa Hwang",
+      "jobTitle": "Co-founder & CTO",
+      "description": "Co-founder and CTO of Lynx Media Group and creator of lynxr.",
+      "worksFor": {
+        "@id": "https://lynxmediagroup.org/#org"
+      },
+      "sameAs": [
+        "https://www.instagram.com/junsahwang/"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://lynxmediagroup.org/#gawin",
+      "name": "Gawin Hsu",
+      "jobTitle": "Co-founder & CEO",
+      "worksFor": {
+        "@id": "https://lynxmediagroup.org/#org"
+      },
+      "sameAs": [
+        "https://www.instagram.com/gawinhsu/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lynxr.io/#website",
+      "url": "https://lynxr.io/",
+      "name": "lynxr",
+      "alternateName": [
+        "lynxr.io",
+        "lynxr app",
+        "lynxr script tool"
+      ],
+      "inLanguage": "en",
+      "publisher": { "@id": "https://lynxr.io/#organization" },
+      "about": {
+        "@id": "https://lynxr.io/#lynxr"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://lynxr.io/#lynxr",
+      "name": "lynxr",
+      "url": "https://lynxr.io/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser",
+      "description": "lynxr is the UGC creator tool. It turns a short-form video into a script. You send it a public link to a TikTok or Instagram video; it watches the video, transcribes what is said, works out the format underneath — the hook, the beats, the order they come in — and rewrites that format as a script for the company you are making content for.",
+      "featureList": [
+        "Reads a public TikTok or Instagram link. There is no file upload.",
+        "Transcribes the video and extracts the format underneath it: the hook, the beats and the order they come in.",
+        "Writes one script per company from a single link, reading the video only once.",
+        "Never asks for a platform password and never posts anything on your behalf."
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "UGC creators: people who make short-form videos for brands, and the people who brief them"
+      },
+      "isAccessibleForFree": true,
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/LimitedAvailability",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Free to start: every account gets 3 scripts a week, no card required. New accounts open in batches from the waitlist."
+        },
+        {
+          "@type": "Offer",
+          "name": "lynxr pro",
+          "price": "24.99",
+          "priceCurrency": "USD",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "24.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitText": "month"
+          },
+          "availability": "https://schema.org/InStock",
+          "url": "https://lynxr.io/pricing/",
+          "description": "Up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours, billed monthly. Tax is added at checkout where it applies."
+        }
+      ],
+      "author": {
+        "@id": "https://lynxmediagroup.org/#junsa"
+      },
+      "publisher": { "@id": "https://lynxr.io/#organization" },
+      "sameAs": [
+        "https://www.instagram.com/lynxr.io/",
+        "https://www.tiktok.com/@lynxr.io",
+        "https://www.linkedin.com/company/lynxr",
+        "https://github.com/lynxrio/lynxr"
+      ],
+      "alternateName": "lynxr.io"
+    }
+  ]
+}
+</script>
+<!-- END SHARED ENTITY JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "dateModified": "2026-12-08",
+  "@id": "https://lynxr.io/#webpage",
+  "url": "https://lynxr.io/",
+  "name": "lynxr — the UGC creator tool",
+  "description": "lynxr is the UGC creator tool. Send a TikTok or Instagram link; lynxr pulls out the format underneath it — the hook, the beats, the order they come in — and rewrites it as a script for your next video for the brand you make content for.",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://lynxr.io/#website" },
+  "about": { "@id": "https://lynxr.io/#lynxr" },
+  "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "url": "https://lynxr.io/og-v6.png",
+    "width": 1200,
+    "height": 630
+  }
+}
+</script>
+</head>
+<!-- THE MERGED HOME. `class="home"`, NOT `class="lp"` — `.lp` unsets the app's
+     bare main{} container (`.lp main { padding: 0; max-width: none; margin: 0
+     }`, (0,1,1)), which would beat `.pane`'s `max-width: 100%` (also (0,1,1)
+     but losing to the more specific ancestor selector) and reopen the sideways
+     scroll `.pane`'s own comment in app.css records. `body.home` is the flag
+     the new CSS state machine and creator.js both key on instead. -->
+<body class="lp home">
+
+<header class="lp-bar">
+  <!-- THE LIVE COUNT (owner, 2026-12-08: "at the top in the middle, have a pill with a red dot blinking and it saying
+       waitlist: x people" -> "creators", counting up from 1 in 1.2s). Hidden until the waitlist function answers its
+       "count" action with a real number (home.js liveCount); never a made-up one. -->
+  <p class="lp-live" id="lp-live" hidden><span class="lp-live-dot" aria-hidden="true"></span><span class="lp-live-t" aria-hidden="true">Waitlist: <span class="lp-live-n" id="lp-live-n">0</span> <span id="lp-live-w">creators</span></span><span class="sr-only" id="lp-live-sr"></span></p>
+  <div class="lp-in lp-bar-in">
+    <!-- THE BAR IS THE WORD ONLY (owner, 2026-12-08, landing mockups 11 and main-21: the top bar holds just "lynxr", at
+         the left; the guy stands over the big word on the first screen). The bar is absolute (app.css), so it scrolls
+         away with the first screen and the footer screen has no bar. -->
+    <a class="wordmark" href="/"><span>lynxr</span></a>
+    <!-- THE LANDING'S BAR IS THE WORDMARK AND "SIGN IN" (owner, 2026-11-13: "The top nav bar is pretty much gone ...
+         There is no need for an FAQ or How It Works tab at the top"; plan ~/.claude/plans/landing-video-first.md).
+         How it works, faq and pricing live in the footer. "sign in" is top right (Jakob) and a text link, not the ink
+         pill: the page's one primary button is under the video. No burger and no phone menu here. site.js needs
+         neither (it checks for both), and every other public page keeps its own bar, links and menu. -->
+    <span class="lp-actions">
+      <a class="lp-signin" href="/" data-gate="in">sign in</a>
+    </span>
+  </div>
+</header>
+
+<main id="lp-main">
+
+  <!-- THE FIRST SCREEN (owner, 2026-12-08: of landing mockup main-21 "the combo", "lets make this the real site now"; it
+       sits on mockup 11's two screens, "just the main screen and then as soon as i scroll its just the footer").
+       Mockups ~/Lynxr-redesign/directions-1201/landing/main-21-combo/ and 11-screen-then-footer/; plan
+       ~/.claude/plans/lynxr-two-screen-landing.md. One screen, centred:
+       - the guy. His ^^ follow a mouse, else glance at the email field, at you and at the big word; they lift while the
+         field is hovered or focused; he blinks (home.js landingFirst). Always the circle, never a mouth (BRAND.md).
+       - the big word "lynxr" (decoration).
+       - the h1, "Turn ___ into your script". Screen readers get one fixed sentence; the drawn line, whose underlined word
+         cycles through ten formats, is hidden from them. The button laid over the line holds the word (WCAG 2.2.2).
+       - the email field. It joins the waitlist through the join card's own code (home.js wlJoinInline), then shows the
+         queue page. The form has no action: with JS off it cannot submit (the CSP's form-action 'none' blocks one too).
+       - the meme beside the field, and its copy beside the guy for touch screens (decoration, alt="").
+       - A FRIEND'S LINK (/?join=CODE) is this same landing with a sticky note beside the guy, "psst. a friend
+         invited you" (owner, 2026-12-09, picking mockup 13 of ~/Lynxr-redesign/directions-1201/invited: "lets go with
+         13-sticky-note"), and its line for screen readers; the email field stays and carries the friend's code.
+       - THE INVITE CARD (owner, 2026-11-20 and 2026-11-21): an invite link (/?gift=CODE), or one that is used, broken or
+         paused, shows #lp-invite and the original join button (#lp-first-cta) in one card, and the email field steps
+         aside (home.js WL_UI.banner). Its text is set by textContent in home.js.
+       No inline styles (CSP). -->
+  <section class="lp-one" id="lp-one" aria-labelledby="lp-one-h">
+    <div class="lp-one-in">
+      <div class="lp-one-guy" id="lp-guy" aria-hidden="true"><svg viewBox="40 45 320 320" focusable="false"><path d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z" fill="#f2f2f0"/><g class="lp-guy-face"><g class="lp-guy-blink" fill="none" stroke="#141414" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5"/><polyline points="224,227.5 257.8,182.5 291.5,227.5"/></g></g></svg></div>
+      <img class="lp-meme lp-meme-g" id="lp-meme-g" src="/assets/landing/reaction-luffy.webp" width="480" height="384" alt="" decoding="async">
+      <!-- the GIPHY credit (owner, 2026-12-08: "Go with (a) Giphy"): shown only with a GIPHY pick, as GIPHY's API terms ask -->
+      <span class="lp-meme-by" id="lp-meme-by" aria-hidden="true" hidden>powered by <span class="entity">GIPHY</span></span>
+      <p class="lp-one-word" aria-hidden="true">lynxr<span class="lp-sticky" id="lp-sticky" hidden><span>Psst.</span><span>A friend invited you</span></span></p>
+      <div class="lp-fill" id="lp-fill">
+        <p class="sr-only" id="lp-sticky-sr" hidden>A friend invited you.</p>
+        <h1 class="lp-fill-h" id="lp-one-h"><span class="sr-only">Turn a viral video, like a GRWM, a storytime or an unboxing, into my viral script</span><span class="lp-fill-v" aria-hidden="true"><span>Turn </span><span class="lp-art" id="lp-art">a</span> <span class="lp-slot" id="lp-slot"><span class="lp-w is-on">storytime</span></span><span class="lp-fill-tail"><span class="lp-tail-into"> into</span><span class="lp-tail-rest"> my <span class="lp-vs">viral script</span>,</span></span></span></h1>
+        <button class="lp-fill-ctl" id="lp-fill-ctl" type="button" aria-label="Hold the changing word while this is focused"></button>
+      </div>
+      <!-- ONE WORD CHANGES (owner, 2026-12-08: "have the letter a be the same as the other text color. and then the oragne that changes words stay orange so now only one word changes in this setnce"): the article is fixed text (#lp-art, the frame's grey) and only the format cycles, in orange. data-art="an" makes home.js turn the article into "an" while that word shows. -->
+      <template id="lp-fill-words"><span>storytime</span><span><span class="acr">GRWM</span></span><span data-art="an">unboxing</span><span><span class="acr">POV</span></span><span>day in my life</span><span>product demo</span><span>before and after</span><span>haul</span><span>tutorial</span><span>review</span></template>
+      <div class="lp-first-go">
+        <div class="lp-invite" id="lp-invite" hidden>
+          <span class="lp-invite-x" data-lx-mood="giggle" aria-hidden="true"></span>
+          <p class="lp-invite-t" id="lp-invite-t">A friend is inviting you to lynxr</p>
+          <p class="lp-invite-s" id="lp-invite-s">Join the waitlist and you'll help them move up 10 places.</p>
+        </div>
+        <a class="btn lp-first-cta onb-shim" id="lp-first-cta" href="/?signup=1" data-gate="wait" hidden>Join the waitlist</a>
+        <div class="lp-join-row" id="lp-join-row">
+          <form class="lp-join" id="lp-join" novalidate>
+            <label class="sr-only" for="lp-email">Your email</label>
+            <!-- THE SENTENCE (owner, 2026-12-08, type mockup 41): "Turn a ___ into my script, count me in at ___" with the
+                 email as the second blank. On phones the h1's tail moves here, so the lines break by phrase: "turn a ___" /
+                 "my viral script, count me in at" / the email and the arrow ("into" ends the first line, owner same
+                 day: "make the 'into' the first line"). "viral script" is orange (owner, same
+                 day: "have it say viral script and make the orange accent"). Decorative copy (the label names the field). -->
+            <span class="lp-sj-lead" aria-hidden="true"><span class="lp-sj-phone">my <span class="lp-vs">viral script</span>, </span>count me in at</span>
+            <input class="lp-join-in" id="lp-email" type="email" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your email" aria-describedby="lp-join-msg">
+            <button class="lp-join-go" id="lp-join-go" type="submit" aria-label="Join the waitlist"><svg class="lp-join-arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"/></svg><span class="lp-join-spin" aria-hidden="true"></span></button>
+            <p class="lp-join-done" id="lp-join-done" tabindex="-1" hidden><svg class="lp-join-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 10.5l3.2 3.2L15 7"/></svg><span>You're on the list. We'll email you when it's your turn.</span></p>
+          </form>
+          <img class="lp-meme" id="lp-meme" src="/assets/landing/reaction-luffy.webp" width="480" height="384" alt="" decoding="async">
+          <div class="lp-join-note" id="lp-join-note">
+            <!-- NO CONSENT LINE UNDER THE FIELD (owner, 2026-12-08: "cant we just get rid of it and the privacy policy is in
+                 the footer", then "do the privacy policy thing"). The promise was narrowed to match: someone who joins
+                 from here gets waitlist emails only (their place, their turn, invites), no product updates, consent tag
+                 waitlist-queue-v4 (home.js CONSENT), and privacy/index.html says so. The slot stays for the result and
+                 error line. -->
+            <p class="lp-join-msg" id="lp-join-msg" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Moved INSIDE #lp-main (it lived after </main> before the merge) so it
+       disappears the moment the marketing layer is removed on sign-in — see
+       enterApp() in creator.js. This is the MARKETING footer and keeps its
+       ids; the app's own in-pane footer below cannot carry the same ones. -->
+  <!-- THE FOOTER IS THE SECOND SCREEN (owner, 2026-12-08: "you can get rid of this" for the big word, the guy under it
+       and the end line; "for the footer have it just say lynxr small on the top right of the footer with the logo with
+       following eyes", then "top left on the footer"). From the top: the small word with the guy beside it, his ^^
+       following a mouse (home.js landingFirst), as a link back to the first screen; the four link columns, their
+       labels in the orange ("make the accent colors the oragne we have"); the legal line. It has no .foot-wordmark,
+       so footer.js leaves it alone (no split-flap letters, no fit-to-fold margin). The app's in-pane footer below keeps
+       its word. -->
+  <footer id="site-footer" class="lp-foot">
+    <div class="lp-foot-top">
+      <a class="lp-foot-mark" href="#lp-one" aria-label="lynxr, back to the top"><span>lynxr</span><span class="lp-foot-guy" id="lp-foot-guy" aria-hidden="true"><svg viewBox="40 45 320 320" focusable="false"><path d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z" fill="#f2f2f0"/><g class="lp-guy-face"><g class="lp-guy-blink" fill="none" stroke="#141414" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5"/><polyline points="224,227.5 257.8,182.5 291.5,227.5"/></g></g></svg></span></a>
+    </div>
+    <nav class="foot-grid lp-foot-cols" aria-label="Footer">
+      <div class="foot-col">
+        <div class="foot-label">lynxr</div>
+        <a class="foot-link" href="/" aria-current="page">home</a>
+        <!-- no "how it works" during the waitlist (owner, 2026-12-09): the first screen's one line already says it, and
+             that page pushes a trial that isn't open yet. The page stays live for search. -->
+        <a class="foot-link" href="/faq/">faq</a>
+        <a class="foot-link" href="/pricing/">pricing</a>
+        <a class="foot-link" href="/about/">about</a>
+        <!-- Visible label "join the waitlist", accessible name "join the waitlist — lynxr opens in batches of
+             100". The .sr-only tail is inside the <a>, so it is part of the name computation rather than a
+             title attribute nobody hears. -->
+        <a class="foot-link" href="/" data-gate="wait">join the waitlist<span class="sr-only"> &mdash; lynxr opens in batches of 100</span></a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-label">guides</div>
+        <a class="foot-link" href="/blog/">blog</a>
+        <a class="foot-link" href="/what-is-a-video-format/">video formats</a>
+        <a class="foot-link" href="/turn-a-video-into-a-script/">video to script</a>
+        <a class="foot-link" href="/short-form-script-structure/">script structure</a>
+        <a class="foot-link" href="/glossary/">glossary</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-label">company</div>
+        <a class="foot-link entity" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">Lynx Media Group</a>
+        <a class="foot-link" href="/privacy/">privacy policy</a>
+        <a class="foot-link" href="/terms/">terms of service</a>
+        <a class="foot-link" href="/accessibility/">accessibility</a>
+      </div>
+      <div class="foot-col">
+        <div class="foot-label">socials</div>
+        <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </nav>
+    <!-- THIS LINE CARRIES THE AFFILIATION. .entity opts the registered name out
+         of the sitewide lowercase text-transform. -->
+    <div class="foot-legal">
+      &copy; <span class="entity">lynxr LLC</span> 2026
+    </div>
+  </footer>
+
+</main>
+
+<div id="gate">
+  <!-- THE TEASE BEHIND THE SIGN-UP (owner, 2026-09-25: "once I paste in a link and it leads me to the
+       login, have a blurred screen of their script in the background to entice them", then "get rid of
+       the your script for this box, and then add the video they added thumbnail"). Shown ONLY on the
+       paste path (creator.js wireHeroComposer; showGate hides it for every other way in). The script
+       is a blurred STAND-IN with a script's shape — theirs does not exist until they sign up, when
+       consumePendingPaste sends it. The frame on the right shows THEIR
+       video's thumbnail when TikTok's oEmbed (already fetched for the banner's title) returns one;
+       Instagram has no sign-in-free thumbnail, so it keeps the gradient. aria-hidden and inert:
+       decoration, never read or focused. -->
+  <div class="gate-tease" id="gate-tease" aria-hidden="true" inert hidden>
+    <div class="gate-tease-sheet">
+      <div class="gate-tease-main">
+        <p class="gate-tease-title">your script</p>
+        <div class="gate-tease-hook">"i spent a month doing this the hard way"</div>
+        <p class="gate-tease-lbl">your script</p>
+        <div class="gate-tease-beat"><span class="gate-tease-chip">say</span><span>open on the moment it went wrong — no intro</span><span class="gate-tease-chip">do</span><span class="gate-tease-do">look straight into the lens, phone at chest height</span></div>
+        <div class="gate-tease-beat"><span class="gate-tease-chip">say</span><span>name the one thing you wish you'd known sooner</span><span class="gate-tease-chip">do</span><span class="gate-tease-do">cut to the product in your hand</span></div>
+        <div class="gate-tease-beat"><span class="gate-tease-chip">say</span><span>show it working in under three seconds</span><span class="gate-tease-chip">do</span><span class="gate-tease-do">close-up, natural light from the window</span></div>
+        <div class="gate-tease-beat"><span class="gate-tease-chip">say</span><span>say who it's for, in your own words</span><span class="gate-tease-chip">do</span><span class="gate-tease-do">back to you, a half step closer</span></div>
+        <div class="gate-tease-beat"><span class="gate-tease-chip">say</span><span>end on the question your viewers keep asking</span><span class="gate-tease-chip">do</span><span class="gate-tease-do">hold the last frame for a beat</span></div>
+      </div>
+      <div class="gate-tease-vid"><img id="gate-tease-thumb" alt="" referrerpolicy="no-referrer" decoding="async" hidden></div>
+    </div>
+  </div>
+  <div class="gate-card">
+    <!-- FIRST CHILD, so it reads before the wordmark rather than after the
+         form. Closes the gate: a real history entry was pushed when the gate
+         opened (see showGate() in creator.js), so Back does the same thing;
+         this is the same action for someone who never touched the URL bar. -->
+    <button type="button" class="linkish gate-back" id="gate-back">&larr; back to lynxr</button>
+    <!-- THE JOIN POP-UP'S CLOSE (owner, 2026-12-08: "once i enter my email for the waitlist have it be a pop up instead of
+         a new page"): shown only while the queue card is a pop-up over the landing (app.css), and the same action as
+         gate-back, so Back, Escape, a click outside and this all close it the same way (home.js). -->
+    <button type="button" class="wl-pop-x" id="wl-pop-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="wordmark"><svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg><span>lynxr</span></div>
+    <p class="tagline" id="gate-tagline">for creators</p>
+    <!-- THE AGREEMENT (owner, 2026-09-25: replace the tick box with a plain line, the way the landing's
+         .hxs card already reads). Above every way to continue — the Google button and the email form — so
+         it is read before either is pressed. setGateMode() shows it in create and sign-in (Google on the
+         sign-in card makes an account for a new address) and hides it for reset and "check your email".
+         The privacy link opens the in-page policy (creator.js openPolicy); terms opens in a new tab so the
+         card is not lost. -->
+    <p class="gate-consent" id="gate-consent">By continuing you agree to the
+      <a href="/terms/" target="_blank" rel="noopener">terms</a> and
+      <a href="/privacy/">privacy policy</a>.</p>
+    <!-- PROVIDER SIGN-IN. Above the email form because it is the shorter path,
+         and because Apple's guidelines ask that its button be no less prominent
+         than the ones beside it — equal width and equal height is how that is
+         satisfied here.
+
+         REDIRECT, NEVER A POPUP. `script-src 'self'` forbids loading Google's or
+         Apple's own JS, so neither provider's official button SDK can run on this
+         page at all. The session comes back in the URL fragment, which is exactly
+         what sessionFromLink() in creator.js already reads for confirmation and
+         recovery links — so there is no second session path and no second storage
+         key. A top-level navigation is not what `form-action 'none'` blocks.
+
+         THE DIVIDER LIVES INSIDE THE BLOCK so one `hidden` hides both. creator.js
+         owns that: applyOauthState() hides the whole thing while invites are the
+         gate, because an invite code has nowhere to ride on a provider signup.
+
+         The mark is an <img> of the official asset rather than inlined paths:
+         Google forbids altering the logo and a hand-copied path is an alteration
+         waiting to happen. No `?v=` on it — the file is new, so there is no cached
+         copy to bust, and an unwatched stamp is the exact trap 404.html already
+         is (check_stamp.py only scans .css/.js references). If it is ever redrawn,
+         rename the file rather than stamping it. -->
+    <div id="gate-oauth">
+      <button type="button" class="oauth-btn g" id="oauth-google">
+        <img src="/assets/google-g-mark.svg" alt="" aria-hidden="true" width="18" height="18">
+        <span class="oauth-label">Continue with Google</span>
+      </button>
+      <button type="button" class="oauth-btn a" id="oauth-apple" hidden>
+        <span class="oauth-label">Continue with Apple</span>
+      </button>
+      <p class="oauth-or"><span>or</span></p>
+    </div>
+    <form class="field login" id="gate-form" novalidate>
+      <input type="email" id="email" placeholder="Email" autofocus
+             autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="pw-wrap">
+        <input type="password" id="pw" placeholder="Password"
+               autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="button" class="toggle" id="toggle-pw" aria-pressed="false" aria-label="Show password" title="Show password">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6.4 0 10 7 10 7a15.4 15.4 0 0 1-3.1 3.9M6.6 6.6A15.4 15.4 0 0 0 2 13s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/>
+            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="3" y1="3" x2="21" y2="21"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pw-wrap" id="pw2-wrap" hidden>
+        <input type="password" id="pw2" placeholder="Confirm password"
+               autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </div>
+      <!-- Shown only when the database says invites are the gate. An invite link
+           fills this in, so most people never see it typed. -->
+      <div class="pw-wrap" id="invite-wrap" hidden>
+        <input type="text" id="invite" placeholder="Invite code"
+               autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false">
+      </div>
+      <button type="submit" class="btn" id="gate-go">Enter</button>
+    </form>
+    <!-- CHECK YOUR EMAIL (owner, 2026-09-25). Shown only in setGateMode("sent"), after a sign-up; filled
+         by showSent() in creator.js: which address, what the link does, a resend with a cooldown, and a
+         way back to fix a typo. No word about a pasted video — the old "got your video" banner was removed
+         at the owner's request ("get rid of this"); the blurred tease behind the card stays. -->
+    <div class="gate-sent" id="gate-sent" hidden>
+      <p class="gate-sent-to" id="gate-sent-to" tabindex="-1">We sent a confirmation link to <strong id="gate-sent-addr"></strong></p>
+      <p class="gate-sent-how">Open it to confirm your email — it signs you straight in.</p>
+      <p class="gate-other">Nothing yet? Check spam, or
+        <button type="button" class="linkish" id="gate-sent-resend">send it again</button></p>
+      <p class="gate-other"><button type="button" class="linkish" id="gate-sent-change">Use a different email</button></p>
+      <!-- The link was opened in another tab of this browser (creator.js listens for the session appearing). -->
+      <p class="gate-other" id="gate-sent-done" hidden>You're signed in on the tab the link opened.
+        <button type="button" class="linkish" id="gate-sent-here">Continue here</button></p>
+    </div>
+    <!-- THE WAITLIST (owner, 2026-11-20; plans ~/.claude/plans/waitlist-referral-queue.md, waitlist-beli-referrals.md, and
+         the simplification the same day: "the most simple and easy to follow thing ever ... enter their email and then they
+         get sent to a refer a friend ... but they can also just leave that page and go to their queue position display").
+         Four more modes of this card, set by creator.js setGateMode and painted by home.js (WL_UI):
+           "wait"   the join card: one field, one button, the one legal line.
+           "spot"   THE QUEUE PAGE, their home while they wait, and where a join lands ("lynxr sent you an email" over the
+                    number, 2026-11-23): no card and no app chrome (body.wl-page), the backdrop, the x in the corner, the
+                    place in line huge with its label small, ONE button (Invite a friend), at most two quiet links.
+           "refer"  from the queue page's button: +10 places a friend, the optional first name the first time, INVITE A
+                    FRIEND (an sms: link on a phone, the share sheet on a computer), copy the link, back.
+           "gift"   a friend's ?gift= invite ("you're invited").
+         "refer" and "spot" are pages (body.wl-page), "wait" and "gift" stay cards. Every string a server answer fills is
+         set with textContent by home.js; nothing here is interpolated, the sms: href is built by home.js, and the Discord
+         link has no href until home.js has checked one. The one moving thing per screen is one .onb-shim button: #wl-go
+         once an email is typed, #wlr-text (phone), #wlr-share (computer with a share sheet) or #wlr-copy (without) on
+         the refer screen, the queue page's one button (made by home.js), #wlg-go on the gift card. -->
+    <div class="gate-wait" id="gate-wait" hidden>
+      <!-- FILL IN THE BLANK (owner, 2026-11-26: "have it be like this style of fill in the blank [an Instagram post of a
+           form written as a sentence with blanks in it], but our style"). The join card is one sentence with the email
+           as its blank, big soft-white words on the night, the blank an underline that grows as you type. Still ONE
+           field (the email, nothing new is collected) and the same ids, so home.js and creator.js are unchanged. -->
+      <form class="field login wl-form wl-mad" id="wl-form" novalidate>
+        <p class="wl-mad-line"><span class="wl-mad-w wl-mad-1">Hi lynxr, save my spot.</span> <span class="wl-mad-w">Email me at</span>
+          <input type="email" id="wl-email" placeholder="your email" aria-label="Your email" autocomplete="email"
+               autocapitalize="none" autocorrect="off" spellcheck="false"><span class="wl-mad-w">when it's my turn.</span></p>
+        <button type="submit" class="btn onb-shim" id="wl-go" disabled>Join the waitlist</button>
+      </form>
+      <!-- "remove whatever we dont need" (owner, 2026-11-26): the promise is cut to what someone must know before
+           pressing: we email them (their spot, then their turn; since 2026-12-08 no product updates, consent tag v4) and where the rules are. The unsubscribe
+           link is in every email itself. -->
+      <p class="wl-promise">We'll email your spot, and again when it's your turn. <a href="/privacy/">Privacy</a></p>
+    </div>
+    <div class="gate-refer" id="gate-refer" hidden>
+      <div class="wl-main">
+        <p class="wl-num is-plus" id="wlr-big" tabindex="-1"><span class="sr-only">Move up </span>+10</p>
+        <p class="wl-num-lbl" id="wlr-lbl">places for every friend who joins with your link</p>
+        <!-- NO FIRST NAME (owner, 2026-12-08: "dont do the first name thing, have it just be a friend, thats fine"): the
+             name field and its "change" line are gone, so a friend's banner always reads "a friend is inviting you to
+             lynxr". home.js's name code needs all of those elements (nameOk) and goes quiet without them. -->
+        <p class="wl-link" id="wlr-link" hidden></p>
+      </div>
+      <div class="wl-acts wl-r-acts">
+        <a class="btn onb-shim wl-r-go" id="wlr-text" href="sms:" hidden>Invite a friend</a>
+        <button type="button" class="btn onb-shim wl-r-go" id="wlr-share" hidden>Invite a friend</button>
+        <button type="button" class="ghost wl-r-alt" id="wlr-copy">Copy link</button>
+        <p class="gate-other"><button type="button" class="linkish" id="wlr-skip">Back to my place in line</button></p>
+      </div>
+    </div>
+    <div class="gate-spot" id="gate-spot" hidden>
+      <div class="wl-main">
+        <p class="wl-num" id="wl-num" tabindex="-1"></p>
+        <p class="wl-num-lbl" id="wl-num-lbl"></p>
+        <p class="wl-title" id="wl-title" hidden><svg class="wl-title-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.4l-5.4 3 1.2-5.9-4.4-4.1 6-.7z"/></svg><span>Founding creator</span></p>
+        <p class="wl-line" id="wl-line"></p>
+        <p class="wl-batch" id="wl-batch" hidden></p>
+        <p class="wl-friends" id="wl-friends" hidden></p>
+      </div>
+      <div class="wl-acts" id="wl-acts"></div>
+      <p class="wl-discord-row" id="wl-discord-row" hidden><a class="wl-discord" id="wl-discord" target="_blank" rel="noopener noreferrer">Join the lynxr Discord</a></p>
+    </div>
+    <div class="gate-gift" id="gate-gift" hidden>
+      <p class="wl-num is-word" id="wlg-big" tabindex="-1">You're invited</p>
+      <p class="wl-num-lbl" id="wlg-lbl">A friend gave you an invite to lynxr.</p>
+      <p class="wl-line" id="wlg-line">Claim it with your email and make your account now.</p>
+      <form class="field login wl-form" id="wlg-form" novalidate>
+        <input type="email" id="wlg-email" placeholder="Email" aria-label="Your email" autocomplete="email"
+               autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="submit" class="btn onb-shim" id="wlg-go" disabled>Claim my invite</button>
+      </form>
+      <p class="wl-promise" id="wlg-promise">We'll email you a link to make your account. Nothing else. <a href="/privacy/">Privacy policy</a></p>
+      <div class="wl-acts" id="wlg-acts"></div>
+    </div>
+    <div class="err" id="err" role="status" aria-live="polite"></div>
+    <!-- SEATS-FULL FALLBACK, HOME ONLY. applySeatState() in creator.js reveals
+         this when SEATS_OPEN === false; hidden otherwise. data-carry-utm is
+         home.js's loop (Step A6) — an inbound ?ref=/?utm_ tag outranks the
+         composer's own platform intent. -->
+    <p class="gate-other" id="gate-full" hidden>
+      <a id="gate-full-link" href="/" data-carry-utm>back to the homepage</a>
+    </p>
+    <!-- A refused sign-up (not invited, not released yet): creator.js signupError() unhides this, and the button
+         opens the waitlist card with the typed email. Hidden again on every mode change. -->
+    <p class="gate-other" id="gate-wl-offer" hidden><button type="button" class="linkish" id="gate-wl-offer-go">join the waitlist</button></p>
+    <p class="gate-other" id="resend-wrap" hidden>
+      <button type="button" class="linkish" id="gate-resend">Send me the confirmation link again</button>
+    </p>
+    <p class="gate-other" id="forgot-wrap">
+      <button type="button" class="linkish" id="gate-forgot">Forgot your password?</button>
+    </p>
+    <p class="gate-switch">
+      <span id="switch-lede">Don't have an account?</span>
+      <button type="button" class="linkish" id="switch-mode">Create one</button>
+    </p>
+    <!-- One policy covers all of lynxr, but it has to be reachable from HERE:
+         this gate is where an account is created, which is the point the app
+         starts collecting an email, a password, and everything the creator goes
+         on to put in. A policy linked only from the public home page is not
+         reachable from the app at all — a creator handed this URL directly
+         never sees that page. -->
+    <!-- Shown only where the agreement line above is hidden (reset, check your email), so the policy is
+         always one tap away without printing it twice. It claims no agreement. -->
+    <p class="gate-fine"><a href="/privacy/">privacy policy</a></p>
+  </div>
+</div>
+
+<div id="app">
+  <div class="shell">
+
+    <!-- The rail: New script, Library, Posts, and the account row at the bottom. Library is the one place every original
+         video lives, once, and where the brands are (grouped by brand). -->
+    <nav class="side" id="side" aria-label="Main">
+      <div class="side-brand">
+        <!-- THE LOGO GOES HOME, and home is New script (owner, 2026-09-12).
+             Only the mark + wordmark are the button: the theme toggle beside
+             them is a button of its own and cannot sit inside another. The
+             name keeps the visible word "lynxr" in it, so "click lynxr" by
+             voice still finds it. Wired in creator.js next to #nav-new. -->
+        <button type="button" class="side-home lx-guy lx-guy--black" id="nav-home" aria-label="lynxr — New script">
+          <svg class="mark" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+          <span class="wordmark"><span>lynxr</span></span>
+        </button>
+        <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch between light and dark mode">
+          <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6z"/></svg>
+          <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></g></svg>
+          <span class="tt-knob"></span>
+        </button>
+        <!-- THE DRAWER'S WAY OUT (owner, 2026-09-16: "add a left arrow indicating its going to go
+             back"). Phone only; the drawer slides back out to the left, the way it came in.
+             Wired in creator.js next to #nav-home. -->
+        <button type="button" class="side-close" id="side-close" aria-label="Close menu" title="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>
+        </button>
+      </div>
+
+
+      <!-- Shaped like a chat app: this is the new-chat button. It always lands
+           on an empty composer, and that composer is where opening lynxr starts.
+           The old "New script" page rendered the same list as the Library, which
+           is what made the two feel identical. -->
+      <button type="button" class="side-link" id="nav-new">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.8 3.8a2.1 2.1 0 0 1 3 3L8.5 18.1l-4 1 1-4z"/><path d="M14.5 6.1l3.4 3.4"/></svg>
+        <span class="side-label">New script</span>
+      </button>
+
+      <!-- THE RAIL IS THREE ROWS (owner, 2026-10-03, plan lynxr-rail-simplify.md): New script (the one filled button),
+           Library and Posts (plain rows, one style, no count). Brands are not in the rail: a brand is a folder of scripts
+           for one company, and Library groups scripts by brand. "New brand" and each brand's page are reached from there.
+           Library: every video ever sent lives here, once, with the scripts made from it nested inside. -->
+      <button type="button" class="side-link" id="nav-library">
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9v16H5.5A1.5 1.5 0 0 1 4 18.5zM11 4h3.5A1.5 1.5 0 0 1 16 5.5v13a1.5 1.5 0 0 1-1.5 1.5H11z"/><path d="M18.2 5.6l1.9 13.2"/></svg>
+        <span class="side-label">Library</span>
+      </button>
+
+      <button type="button" class="side-link" id="nav-discover"><span class="side-label">Campaigns &amp; ideas</span></button>
+
+      <!-- Posts: the videos tracked on your linked accounts (accounts with tracking only). Hidden in the markup and painted
+           in by creator.js once the app is up (renderSide, showPostsNav / hasTracking). -->
+      <button type="button" class="side-link" id="nav-posts" hidden>
+        <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/></svg>
+        <span class="side-label">Posts</span>
+      </button>
+
+      <!-- Lynx Media Group: only for the ~1% of creators on the agency
+           roster (plan: ~/.claude/plans/agency-send-brief-to-creators.md).
+           Hidden in the markup, not by CSS — the CSP allows the attribute
+           and there is nothing to paint for everyone else. Top-level, under
+           Posts. NOT #nav-agency — that id is already the staff-only
+           "Agency app" link revealAgencySwitch() injects into the account
+           menu below. viewBox, stroke-width and .side-ico match the
+           neighbouring buttons exactly or the icon sits a pixel off. -->
+      <button type="button" class="side-link" id="nav-lynx" hidden>
+        <svg class="side-ico side-ico-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.69 22.36L22.46 22.33 22.11 22.18 21.71 21.94 21.16 21.51 20.06 20.86 18.88 20.31 17.84 19.91 16.64 19.56 15.34 19.28 14.08 19.11 12.67 19.01 11.33 19.01 9.89 19.11 8.51 19.31 6.89 19.68 5.67 20.08 4.49 20.59 3.19 21.29 2.69 21.61 2.31 21.91 1.79 22.23 1.62 22.31 1.29 22.36 1.16 22.31 1.08 22.22 1.0 22.05 1.0 21.57 1.18 20.78 3.05 14.9 5.92 5.68 6.11 5.17 6.25 4.88 6.49 4.57 6.84 4.34 7.27 4.32 7.71 4.54 8.0 4.83 8.35 5.37 9.53 7.7 10.17 8.9 10.37 9.2 10.61 9.46 10.84 9.59 11.01 9.59 11.19 9.49 11.35 9.3 11.7 8.65 14.12 2.73 14.42 2.18 14.69 1.89 14.86 1.77 15.23 1.64 15.51 1.67 15.74 1.77 16.07 2.07 16.33 2.53 16.45 2.85 22.82 20.79 22.97 21.45 23.0 21.99 22.9 22.25 22.84 22.31 22.69 22.36Z"/></svg>
+        <span class="side-label">Lynx Media Group</span>
+        <span class="side-count" id="nav-lynx-n"></span>
+      </button>
+
+      <div class="side-foot">
+        <!-- Scripts used against the account's allowance. Always visible rather
+             than only near the end: a limit you discover at 50 is a wall, and a
+             limit you can see from the first script is just how it works. It
+             sits directly above the account row on purpose: the meter is where
+             someone learns they are running out, and Plan (in the account
+             menu) is the answer to that. -->
+        <div class="side-quota" id="side-quota">
+          <span id="side-quota-text"></span>
+          <span class="quota-bar" aria-hidden="true"><i id="side-quota-fill"></i></span>
+        </div>
+        <!-- THE ACCOUNT ROW (owner, 2026-10-03, after Claude's sidebar footer): initial, name, plan, a chevron. It opens a
+             menu UPWARD with the email and sync state, then Plan, Invite friends (only while sign-up is closed and the account has
+             invites: creator.js paintInviteNav), Feedback and Settings (and, for staff, the Agency app link
+             that revealAgencySwitch() adds). The menu items keep the ids they had as rail rows. Sign out lives inside
+             Settings, not here: a rare, irreversible-feeling action one slip away from Feedback. The two dots: red when
+             sync is failing (it wins), otherwise #nav-you-dot while setup is unfinished. Wired in creator.js (acctMenu). -->
+        <div class="acct" id="acct">
+          <button type="button" class="acct-row" id="nav-account" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu">
+            <span class="acct-av" id="acct-av" aria-hidden="true"></span>
+            <span class="acct-text"><span class="acct-name" id="acct-name"></span><span class="acct-plan" id="acct-plan"></span></span>
+            <span class="side-dot" id="nav-you-dot" hidden><span class="sr-only">setup not finished</span></span>
+            <span class="side-dot side-dot-bad" id="acct-sync-dot" hidden><span class="sr-only">not syncing</span></span>
+            <svg class="side-chev acct-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+          </button>
+          <div class="acct-menu" id="acct-menu" role="menu" aria-label="Account" hidden>
+            <div class="side-who acct-who"><span id="side-who"></span><span id="sync-state" class="sync-state"></span></div>
+            <button type="button" class="side-link" id="nav-plan" role="menuitem" tabindex="-1">
+              <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>
+              <span class="side-label">Plan</span>
+            </button>
+            <button type="button" class="side-link" id="nav-invite" role="menuitem" tabindex="-1" hidden>
+              <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>
+              <span class="side-label">Invite friends</span>
+              <span class="side-count" id="nav-invite-n"></span>
+            </button>
+            <button type="button" class="side-link" id="nav-feedback" role="menuitem" tabindex="-1">
+              <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5a8.4 8.4 0 0 1-.8-3.6 8.4 8.4 0 0 1 8.4-8.4h.5a8.4 8.4 0 0 1 8 8Z"/></svg>
+              <span class="side-label">Feedback</span>
+            </button>
+            <button type="button" class="side-link" id="nav-you" role="menuitem" tabindex="-1">
+              <svg class="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+              <span class="side-label">Settings</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- One pane. Everything the app shows is rendered into pane-head and
+         pane-body by creator.js — a brand's scripts, the Library, Settings,
+         Feedback, the composer. The rail says where you are; this says what.
+         A <div>, NOT a <main> — one <main> per document, and #lp-main is it.
+         .pane already neutralises every main{} declaration (padding: 0;
+         margin: 0; max-width: 100%), so this carries no visual change. -->
+    <div class="pane">
+      <!-- Phones only (see .pane-mark): the rail is a drawer there, so this is
+           the only lynxr mark on screen once it is closed. -->
+      <svg class="pane-mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+      <div class="pane-scroll" id="pane-scroll">
+        <div class="pane-head" id="pane-head" tabindex="-1"></div>
+        <div class="pane-body" id="pane-body"></div>
+
+        <!-- Placed inside .pane-scroll, not after .shell: this is the element
+             that actually scrolls at desktop widths (.shell is min-height:
+             100svh and never scrolls itself), so it is both where the footer
+             belongs visually and what makes the wordmark animate.
+             class="site-footer", NOT id — the merged home already has the
+             marketing footer's id="site-footer" above, and two elements
+             cannot share an id. Same for .foot-wordmark. -->
+        <footer class="site-footer">
+          <div class="foot-wordmark" aria-hidden="true">lynxr</div>
+          <div class="foot-grid">
+            <div class="foot-brand">
+              <svg class="mark lx-guy lx-guy--black" viewBox="50 55 300 300" aria-hidden="true" focusable="false"><g class="lx-squish"><path class="lx-body" fill="var(--lx-body)" d="M50,205 A150,150 0 1 1 350,205 A150,150 0 1 1 50,205 Z"/><g class="lx-eyes"><g class="lx-blink" fill="none" stroke="var(--lx-eye)" stroke-width="22.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="108.5,227.5 142.2,182.5 176,227.5" vector-effect="non-scaling-stroke"/><polyline points="224,227.5 257.8,182.5 291.5,227.5" vector-effect="non-scaling-stroke"/></g></g></g></svg>
+              <p>Let's go viral</p>
+            </div>
+            <div class="foot-col">
+              <div class="foot-label">lynxr</div>
+              <!-- Feedback is a view, not a URL — wired in creator.js exactly
+                   like nav-feedback, rather than navigating. -->
+              <button type="button" class="foot-link" id="foot-feedback">Feedback</button>
+              <a class="foot-link" href="/privacy/">privacy policy</a>
+              <a class="foot-link" href="/terms/">terms of service</a>
+              <a class="foot-link" href="/accessibility/">accessibility</a>
+            </div>
+            <div class="foot-col">
+              <div class="foot-label">socials</div>
+              <a class="foot-link" href="https://www.instagram.com/lynxr.io/" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a class="foot-link" href="https://www.tiktok.com/@lynxr.io" target="_blank" rel="noopener noreferrer">TikTok</a>
+              <a class="foot-link" href="https://www.linkedin.com/company/lynxr" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+            <div class="foot-col">
+              <div class="foot-label"><span class="entity">Lynx Media Group</span></div>
+              <a class="foot-link" href="https://lynxmediagroup.org/" target="_blank" rel="noopener noreferrer">lynxmediagroup.org</a>
+            </div>
+          </div>
+          <div class="foot-legal">&copy; <span class="entity">lynxr LLC</span> 2026. All rights reserved.</div>
+        </footer>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- The privacy policy, shown without leaving the page. Deliberately EMPTY: the
+     text is fetched from /privacy/ at open time rather than duplicated here, so
+     there is exactly one copy of the policy to keep accurate. A second copy
+     pasted into this file would be wrong the first time the real one changed,
+     and nobody would notice. -->
+<div class="modal" id="policy-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="policy-modal-h">
+    <div class="modal-head">
+      <span class="modal-title" id="policy-modal-h">privacy policy</span>
+      <button type="button" class="ghost icon-only" id="policy-close" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="policy-body" tabindex="0"></div>
+  </div>
+</div>
+
+<!-- THE SETUP STEPPER, AFTER SIGN-IN (owner, 2026-10-01: account first). Full-screen first run for a brand-new
+     account (its own page: .setup-full hides the app behind it), an overlay for an account that has not finished it.
+     One question per screen; creator.js renderSetup() fills #setup-body-post. Closing it is not finishing it
+     (Settings keeps a marker). -->
+<div class="modal setup-modal" id="setup-modal" hidden>
+  <div class="modal-card setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-q-post">
+    <button type="button" class="ghost icon-only setup-close" id="setup-close" aria-label="Close">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="setup-body" id="setup-body-post"></div>
+  </div>
+</div>
+
+<!-- THE SEND CONFIRMATION. Opened when a link is sent, showing the lynxr
+     mark working, which phase the worker is in, and how long is left. IT
+     DOES NOT CLOSE ITSELF — not when the script lands, not on a timer, not
+     on a backdrop click (owner, 2026-08-17: "dont close it unless the user
+     presses to close it"). Only the X, Escape, or the "Read it" button
+     close it. Empty here; creator.js fills #send-body. -->
+<div class="modal sendmodal" id="send-modal" hidden>
+  <div class="sendbox" role="dialog" aria-modal="true" aria-labelledby="send-title">
+    <div class="sendbox-head">
+      <span class="sendbox-title" id="send-title">your script</span>
+      <button type="button" class="ghost icon-only" id="send-close" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sendbox-body" id="send-body"></div>
+  </div>
+</div>
+
+<!-- THE TELEPROMPTER. The reading band is first and pinned to the top of the
+     viewport on purpose: the front camera sits above the screen, so text read
+     from the middle produces footage of someone looking down. Controls go at
+     the bottom, out of frame and within thumb reach.
+     Everything here is empty — creator.js fills it. No ${...} in this file. -->
+<div class="tp" id="tp" hidden>
+  <div class="tp-band" id="tp-band">
+    <div class="tp-scroll" id="tp-scroll"></div>
+    <div class="tp-mark" aria-hidden="true"></div>
+  </div>
+
+  <!-- The camera fills the gap between the reading band and the controls. It is
+       muted and playsinline on purpose: an unmuted preview feeds the mic back
+       through the speaker, and without playsinline iOS takes the video
+       fullscreen and covers the teleprompter with it. -->
+  <div class="tp-stage" id="tp-stage">
+    <video class="tp-cam" id="tp-cam" muted playsinline autoplay></video>
+    <span class="tp-dot" id="tp-dot">rec</span>
+    <div class="tp-count" id="tp-count" role="status" aria-live="assertive" hidden></div>
+  </div>
+
+  <div class="tp-foot">
+    <div class="tp-meta">
+      <span class="tp-brand" id="tp-brand"></span>
+      <!-- Appears once a take exists. A plain download link, not an upload:
+           the file goes straight to the device and never touches a server. -->
+      <a class="tp-save" id="tp-save" download hidden>save take</a>
+      <span class="tp-len" id="tp-len"></span>
+    </div>
+
+    <!-- Icon-only, so every aria-label carries the entire meaning: with no text
+         inside, a screen reader would announce these as just "button".
+         Speed uses chevrons and text size uses the two A's, deliberately NOT
+         two identical minus/plus pairs — side by side those are impossible to
+         tell apart at a glance, which is the one thing that matters when you
+         are reaching for one mid-take. -->
+    <div class="tp-row">
+      <button type="button" class="ghost icon-only" id="tp-slower" aria-label="Slower" title="Slower">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>
+      </button>
+      <span class="tp-rate" id="tp-rate">1.0&#215;</span>
+      <button type="button" class="ghost icon-only" id="tp-faster" aria-label="Faster" title="Faster">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg>
+      </button>
+
+      <span class="tp-gap"></span>
+
+      <button type="button" class="ghost icon-only" id="tp-smaller" aria-label="Smaller text" title="Smaller text">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M7.5 17l4.5-9 4.5 9M9.4 13.6h5.2"/></svg>
+      </button>
+      <button type="button" class="ghost icon-only" id="tp-bigger" aria-label="Bigger text" title="Bigger text">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M4 19l8-14 8 14M7.6 13.5h8.8"/></svg>
+      </button>
+    </div>
+
+    <div class="tp-row tp-main">
+      <button type="button" class="ghost icon-only" id="tp-restart" aria-label="Start again" title="Start again">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+
+      <!-- Both faces live in the markup and CSS swaps them on aria-pressed, the
+           same way the password eye does. Writing textContent onto this button
+           would delete its svg outright — the bug armDelete already shipped
+           once, and it is not worth shipping twice. -->
+      <button type="button" class="btn tp-play" id="tp-play" aria-pressed="false"
+        aria-label="Start recording" title="Start recording">
+        <svg class="ico icon-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+          ><circle cx="12" cy="12" r="8"/></svg>
+        <svg class="ico icon-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+          ><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+
+      <button type="button" class="ghost icon-only" id="tp-close" aria-label="Done" title="Done">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Root-relative, because this file lives at /preview/ during Stage A and at
+     the root from Stage B on — root-relative resolves correctly from both.
+     home.js before creator.js: creator.js's hero composer only sets a `ref` on
+     the seats-full link when nothing inbound has already claimed one, and
+     home.js's carry-utm loop must have run first for that check to mean
+     anything. -->
+<script src="/site.js?v=20261221c" defer></script>
+<script src="/footer.js?v=20261221c" defer></script>
+<script src="/home.js?v=20261221c" defer></script>
+<script src="/avatar.js?v=20261221c" defer></script>
+<script src="/shared/product.js?v=20261221c" defer></script>
+<script src="/shared/auth.js?v=20261221c" defer></script>
+<script src="/shared/campaign.js?v=20261221c" defer></script>
+<script src="/campaign-ui.js?v=20261221c" defer></script>
+<script src="/creator.js?v=20261221c" defer></script>
+</body>
+</html>

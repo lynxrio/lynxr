@@ -605,7 +605,7 @@ function cdnUrl(u) {
 /* Where confirmation and password-reset emails send people back to. The home
    page since /creatorsonly/ was retired (2026-09-15); that path is now a stub
    that forwards here, so links already sitting in inboxes still work. */
-const CREATOR_PATH = "/app/"; // moved from "/" on 2026-12-21, when the home page became the marketing page
+const CREATOR_PATH = "/lmg/"; // moved from "/" on 2026-12-21 (home page became the marketing page), then from /app/ to /lmg/ the same day
 const SB_SESSION_KEY = "lynxr_creator_session";
 
 let SB_TOKEN = null, SB_EMAIL = null, SB_UID = null, SB_REFRESHING = null;
