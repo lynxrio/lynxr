@@ -41,7 +41,7 @@ test('distribution configuration requires functional production identity and an 
  assert.equal(read().ios.buildNumber,'25');
  assert.equal(read().ios.appleTeamId,'G2JZAB7Q74');
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
- assert.equal(read().ios.infoPlist.NSAppTransportSecurity,undefined);
+ assert.deepEqual(read().ios.infoPlist.NSAppTransportSecurity,{NSAllowsArbitraryLoads:false,NSAllowsLocalNetworking:false});
  assert.equal(read().ios.privacyManifests.NSPrivacyTracking,false);
  assert.equal(read().ios.privacyManifests.NSPrivacyCollectedDataTypes.length,7);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='1';

@@ -37,6 +37,7 @@ module.exports = ({ config }) => {
     ...config.ios?.infoPlist,
     ITSAppUsesNonExemptEncryption: false,
   };
+  if (isRelease) baseInfoPlist.NSAppTransportSecurity = {NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false};
   if (!isRelease) {
     baseInfoPlist.NSLocalNetworkUsageDescription =
       'Connect to your Lynxr workspace on this network.';
