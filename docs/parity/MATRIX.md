@@ -167,3 +167,18 @@ Audio component states: preview waits for native readiness; import disables
 controls; errors retain files and settings; absent soundtrack defaults to original
 audio; platform discovery remains unavailable. Foreign project owners are hidden
 synchronously, and file URLs resolve only through the owner-scoped native service.
+
+## Internal44-frame design preview — Build24 candidate
+
+Desktop051edb0 is integrated as an opt-in in-memory native walkthrough, not44
+production service screens. Simulated registration, camera, editing, billing and
+posting do not use Auth, Studio, providers or purchases. Exit restores original
+product routes; original authentication/deletion/native media source is unchanged.
+Preview palette is isolated from shared product tokens. Foundation b476b0bc audio
+and export improvements are retained; Build22 rollback checkout remains untouched.
+The build is restricted to internal TestFlight with testFlightInternalTestingOnly.
+Apple closed the approved 1.0 train; only this preview Release configuration uses
+1.0.1 (24). General production version settings and selected Build22 stay intact.
+Current source assessment: assessments/white-design-preview.json. Measured release
+evidence and pending gates: [Build 24 verification](../../mobile/launch/BUILD24_VERIFICATION.md).
+No public App Review or production change is authorized.

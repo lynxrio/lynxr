@@ -1,6 +1,6 @@
 {
   "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
-  "summary": "Consolidate feedback PR42/49, publishing PR46 and deletion/checkout PR47/48 with foundation PR43/44/45, preserving native media, metadata and rollback points.",
+  "summary": "Consolidate feedback PR42/49, publishing PR46 and deletion/checkout PR47/48 with foundation PR43/44/45, preserving native media, metadata and rollback points. Preserve desktop and Mac PR50 source as design reference; standalone tour remains explicitly simulated pending functional integration.",
   "mobileImpact": "Existing native Auth, deletion, camera, teleprompter, Studio, audio and export remain intact. Native consented feedback matches web categories. Publishing remains fixture-only until authenticated provider transports and approvals are completed.",
   "owner": "Kevin technical implementation; Junsa product/UX; Gawin feedback intake",
   "releaseGate": "No production changes/main merge. Require all mobile/shared/local backend and feedback/publishing regression suites, current-base parity/cache checks, then real-device and approved-provider acceptance before claiming new capability.",
@@ -531,7 +531,7 @@
       "sha256": "0516ea0b24a5d49f7550843f82d36b7b790d145d2dd783a34317017ad2dceee6"
     },
     "docs/parity/MATRIX.md": {
-      "sha256": "85d97e0194ecc89f049dfa25890a234d609247e31b1157fab51395637e6c4d61"
+      "sha256": "3e0eb98cfc5537204bff812a83d0aa9ed046f929e4d1772f2a66f5d8a6870392"
     },
     "docs/release/CHECKOUT_RESERVATIONS.md": {
       "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
@@ -614,14 +614,59 @@
     "join/index.html": {
       "sha256": "e82913ab6fa806f8b20cd0c0a15c102c3f90faeaf7c227a4882219ceb9b8a39d"
     },
+    "mobile/app.config.js": {
+      "sha256": "1fbdcc3cfabfcbe961195bb97fdf24d099d53f31f3d92b43cccb5f677f375f8f"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "03349dee0ef0076084e5571268a259bf64039609340338ef62b5e272bbfb982d"
+    },
+    "mobile/assets/fonts/Anton.ttf": {
+      "sha256": "97aae409210d255fb3b92f18c8af2ed14941e10a1ee134a35bb91f52086de1d0"
+    },
+    "mobile/assets/fonts/OFL-Anton.txt": {
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+    },
     "mobile/backend/tests/bootstrap_local.py": {
       "sha256": "8d62741f115ad2440782463ed3f29e98fc48df1ba3f14fe1b3ec2c30f46ea645"
+    },
+    "mobile/eas.json": {
+      "sha256": "a8ac40e3106a2b1475ae3a0f3fb50e0479a6a107c5c9f848525881abda3bca02"
+    },
+    "mobile/launch/BUILD24_VERIFICATION.md": {
+      "sha256": "e49a6a84bba42e02b3d31a3ef33bb8bfdf3795dbc713da9defb808ac584e2917"
+    },
+    "mobile/launch/DESIGN_TESTFLIGHT.md": {
+      "sha256": "53d6abadaa52daa7c27cf646cde2027d5c94499789b4b5df14120fca39325a2e"
+    },
+    "mobile/native-tests/design/DesignPreviewTests.swift": {
+      "sha256": "9993e30bd665cece160dab1982f28f2d817bf3321fe96888ed2e6b6b38ca21e1"
     },
     "mobile/src/Feedback.tsx": {
       "sha256": "09d92dffccd64013248b5a5b516c728c97c534ebb9f2e7b9477d1cce88e4becf"
     },
+    "mobile/src/preview/DesignPreview.tsx": {
+      "sha256": "faf5910736cddeae90cc1a209d043bdbf875ed3ebd27912795745ab3d2b90d0f"
+    },
+    "mobile/src/preview/LynxrGuy.tsx": {
+      "sha256": "7e49c1fb2595fcf7ed36f949d266f757de37c8a02218f8a54723f5edf1c8d638"
+    },
+    "mobile/src/preview/flow.ts": {
+      "sha256": "19ef8575673ca52e4fe7a484115f6a92ae724bbaa6a04b60ffda66a34b723339"
+    },
+    "mobile/src/preview/theme.ts": {
+      "sha256": "ff0379f89b169918a77564b228c4af2b23d9deff2ea523748ce6ca3810da8612"
+    },
+    "mobile/tests/design-preview.test.ts": {
+      "sha256": "be30acb5e454cb53b31bec4514edd659be9573d6d042696c5b902ecee68fc9db"
+    },
     "mobile/tests/feedback.test.ts": {
       "sha256": "2f41e9bc658efc97001d7abe4c0fd7af22237f4f8af408d2c27a0a3447ffb1af"
+    },
+    "mobile/tools/add_design_ui_tests.js": {
+      "sha256": "819b0597c7eab86a7254ad847732a69a5e1c7e19ecbaac7b8e77bf6971c30e7b"
+    },
+    "mobile/tools/archive-design-preview.sh": {
+      "sha256": "2c9f18290f3fe54b18b9807b66375a80eeaea781d0c45878a10c0a4e1b7b6ba6"
     },
     "pricing/index.html": {
       "sha256": "76f1d56278ebdb70dec9b0c31e26882dbdbc5193d71eea78397249ecba0fc297"
