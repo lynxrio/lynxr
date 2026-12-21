@@ -227,6 +227,36 @@ concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
 
+## Durable publishing rehearsal proposal — before implementation
+
+Reuse the existing fixture-only `integrations/social/adapters.cjs` and disabled
+shared web/native publishing capabilities. Add a private local SQLite journal for
+rehearsing upload/container jobs across worker restarts. This is not a hosted
+schema, HTTP endpoint, credential vault or authorization source. Only trusted
+server code supplies the authenticated owner; a future HTTP layer must derive it
+from verified Auth, never a client owner parameter. Production mode remains
+rejected. No publishing UI or native binary changes are introduced.
+
+Persist only allowlisted owner/account/operation/export identifiers, media digest
+and dimensions, caption digest, provider receipt IDs, enum states, timestamps and
+bounded retry counters. Resolve actual bytes, captions and approved hosting URLs
+in memory; never persist OAuth grants, token handles, source/transfer URLs or raw
+provider errors. Separate sending/hosting consent from Instagram final publication
+confirmation. The existing native share fallback remains independent.
+
+Journal claims are atomic across processes, bound to a lease and the exact
+operation. Checkpoint the remote receipt before transfer; restore only after a
+fresh matching fixture connection. A timed-out or crashed upload/publication
+becomes uncertain and is never reinitialized automatically. Read-only status
+polling has persisted backoff; inbox delivery and ready containers are not posts.
+A late response cannot overwrite another worker's recovery. Unresolved operations
+retain deduplication history; owner-authorized explicit local erasure must not be
+mistaken for remote deletion. Local tests must exercise disk reopen, concurrent
+claims, consent, owner switches, payload mutation, interrupted publication and
+secret-free journal bytes. Live rollout still requires reviewed server storage,
+Auth/RLS, encrypted token lifecycle, media hosting/retention, provider approval,
+rate limits, sandbox calls and account-owner publication confirmation.
+
 ## Local soundtrack proposal — expansion, before implementation
 
 Build23 expansion only: optional `audioMix` in the existing version-1 local Studio
