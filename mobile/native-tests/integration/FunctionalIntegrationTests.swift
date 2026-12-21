@@ -4,6 +4,7 @@ import XCTest
 final class FunctionalIntegrationUITests: XCTestCase {
  let app=XCUIApplication(bundleIdentifier:"io.lynxr.mobile")
  override func setUpWithError() throws {continueAfterFailure=false}
+ override func tearDownWithError() throws {capture("Final observed state")}
  func tap(_ label:String){
   let b=app.buttons[label].firstMatch
   XCTAssertTrue(b.waitForExistence(timeout:20),label)
@@ -15,14 +16,21 @@ final class FunctionalIntegrationUITests: XCTestCase {
  func type(_ field:XCUIElement,_ value:String){XCTAssertTrue(field.waitForExistence(timeout:20));XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"hittable == true"),object:field)],timeout:15),.completed);field.tap();for c in value {field.typeText(String(c))}}
  func testPreviewDesignIsFunctionalOnboarding(){
   app.launch()
-  XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout:30));capture("01 Ready — real Google entry")
-  tap("Continue introduction")
-  // Reduce Motion retains explicit progression without flashing.
-  for _ in 0..<9 {if app.buttons["Continue introduction"].exists {tap("Continue introduction")}}
+  XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout:30));capture("01 Real Google entry")
+  // The same control changes its label when the timed introduction finishes.
+  // Match both labels so an animation tick cannot invalidate a pending tap.
+  for _ in 0..<10 {
+   if app.buttons["See next introduction"].exists {break}
+   let intro=app.buttons.matching(NSPredicate(format:"label == %@ OR label == %@","Continue introduction","See next introduction")).firstMatch
+   XCTAssertTrue(intro.waitForExistence(timeout:5));intro.tap()
+  }
   capture("02 Less scroll more post — production landing")
   tap("Use email");XCTAssertTrue(app.buttons["Continue with Google"].exists);capture("03 Actual email and password")
   type(app.textFields["Email"],"release26-onboarding@example.invalid")
   type(app.secureTextFields["Password"],"LynxrLocalOnly42!");tap("Sign in")
+  // Reject the optional iOS credential-saving prompt on this disposable account.
+  let savePrompt=app.buttons["Not Now"].firstMatch
+  if savePrompt.waitForExistence(timeout:8){savePrompt.tap()}
   XCTAssertTrue(app.staticTexts["what should we call you?"].waitForExistence(timeout:40));capture("04 Name — persistent onboarding")
   type(app.textFields["Your name"],"Preview Creator")
   app.switches["I am 18 or older"].tap();tap("Save and continue")

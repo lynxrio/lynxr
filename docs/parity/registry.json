@@ -302,7 +302,7 @@
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
-          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles return a declarative router Redirect after owner data loads, avoiding workspace controls during the Auth handoff."
+          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles render a declarative onboarding redirect after owner data loads; no sample account is shown."
         },
         "error": {
           "anchor": "<FlowError",

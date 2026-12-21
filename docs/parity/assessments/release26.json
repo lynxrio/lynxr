@@ -16,7 +16,7 @@
       "sha256": "3fc82dcee714a83d4cdb9cca17b93e4a4e37524540e4b3aedd2c0cace7a736b1"
     },
     "docs/parity/registry.json": {
-      "sha256": "e2570b72f77914f5ce807fba540bbbce875a748b2216de1d1108360f3f85a1ef"
+      "sha256": "5b616d78c51266311432396f3d26688e5eae177e4c91df3a9868e7716cb988eb"
     },
     "mobile/app/(creator)/index.tsx": {
       "sha256": "bd54de83e01f3ba19c908b8be1a1e2a00496dd4a272401028ffcd31f906ace21"
@@ -31,7 +31,7 @@
       "sha256": "47e6e3d3038ba88fb8f222682362458c95e02d32dba32cd21f647df456bc4a78"
     },
     "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
-      "sha256": "cdb0526dc97015a4fdf0e2180bbd0af3626fa40de21a46f921b1d775c77ea9b0"
+      "sha256": "c5419a1ef943439a8c358e130ec0911a6c95ef89c6066b55f2fd22673c8cc25a"
     },
     "mobile/src/product-api.ts": {
       "sha256": "e48f469034789e23ed6d8eb739b642f0e5a6f4d5877e72a409a4d0946d35bdf6"
@@ -50,6 +50,12 @@
     },
     "mobile/tests/onboarding-practice.test.ts": {
       "sha256": "e38d98dc634d29ee33abced8c9a5759d02e20d3cd67d6790541c7462f2330f39"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "5ef2fff806ab2a9348c3332f495827169ef5c4a4a6c1c92339326b2429698d27"
+    },
+    "mobile/app/(creator)/_layout.tsx": {
+      "sha256": "1fe4037aa79eb7eddc1cb4df138be54a506c138222a7d7373e81a7a0483eb608"
     }
   }
 }
