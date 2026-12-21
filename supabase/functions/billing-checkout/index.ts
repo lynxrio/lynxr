@@ -6,8 +6,11 @@
 // user id so the webhook can attribute the payment to an account rather than
 // trusting a page to say who it is.
 //
-// DEPLOY: Supabase dashboard → Edge Functions → `billing-checkout` → Code →
-//         paste this whole file → deploy. Verify JWT: OFF (as deployed since
+// SOURCE CANDIDATE: coordinated reservation migration + explicit owner rollout
+// approval are required. Checkout is disabled unless
+// LYNXR_DURABLE_CHECKOUT_ENABLED=1; the portal remains independent. Do not roll
+// back to an unreserved writer with pending attempts. See
+// docs/release/CHECKOUT_RESERVATIONS.md. Verify JWT: OFF (as deployed since
 //         2026-09-21). The project is on the new JWT signing keys and the
 //         gateway's legacy check rejects real user tokens. This code does its
 //         own auth — callerFromToken() asks /auth/v1/user — so nothing reaches
@@ -92,13 +95,62 @@ const json = (body: unknown, status: number, origin: string | null) =>
     headers: { ...cors(origin), "Content-Type": "application/json" },
   });
 
-/** PostgREST as the service role. Reads only; this function never writes. */
+/** PostgREST as the service role; prices and existing billing remain authoritative. */
 async function sbSelect(path: string) {
   const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
     headers: { apikey: SB_SERVICE, Authorization: `Bearer ${SB_SERVICE}` },
   });
   if (!res.ok) throw new Error(`select ${res.status}`);
   return await res.json();
+}
+
+async function checkoutRPC(name: string, body: Record<string, unknown>) {
+  const response = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: {apikey: SB_SERVICE, Authorization: `Bearer ${SB_SERVICE}`, 'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw Error('checkout_store_unavailable');
+  const raw = await response.text(); // PostgREST void RPCs may return204/empty.
+  return raw ? JSON.parse(raw) : null;
+}
+
+const attemptID = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+const sessionID = (value: unknown): value is string => typeof value === 'string' && /^cs_[A-Za-z0-9_]{1,200}$/.test(value);
+const subscriptionID = (value: unknown): value is string => typeof value === 'string' && /^sub_[A-Za-z0-9]{1,200}$/.test(value);
+function checkoutURL(value: unknown): value is string {
+  try {
+    if (typeof value !== 'string') return false;
+    const u = new URL(value);
+    return u.protocol === 'https:' && u.hostname === 'checkout.stripe.com' && !u.username && !u.password && !u.port && u.pathname.startsWith('/c/');
+  } catch { return false; }
+}
+
+async function recordSession(creator: string, attempt: string, session: any) {
+  if (!sessionID(session?.id) || session.mode !== 'subscription' || session.client_reference_id !== creator
+      || session.metadata?.checkout_attempt_id !== attempt || session.metadata?.creator_id !== creator
+      || !['open','complete','expired'].includes(session.status)
+      || !Number.isSafeInteger(session.expires_at) || session.expires_at < 1
+      || session.subscription != null && !subscriptionID(session.subscription)) throw Error('unconfirmed_checkout_receipt');
+  const expires = new Date(session.expires_at * 1000);
+  if (!Number.isFinite(expires.getTime())) throw Error('unconfirmed_checkout_receipt');
+  await checkoutRPC('record_checkout_session', {p_creator:creator,p_attempt:attempt,p_session:session.id,p_state:session.status,p_subscription:session.subscription ?? null,p_expires:expires.toISOString()});
+}
+
+async function resumeCheckout(creator: string, claim: any, origin: string | null) {
+  if (!sessionID(claim.sessionId) || !attemptID(claim.attemptId)) throw Error('invalid_checkout_claim');
+  const response = await fetch(`${STRIPE}/checkout/sessions/${claim.sessionId}`, {
+    headers:{Authorization:`Bearer ${STRIPE_KEY}`},redirect:'error',signal:AbortSignal.timeout(10000),
+  });
+  if (!response.ok) return json({error:'checkout_pending'},409,origin);
+  const session = await response.json();
+  if (session.id !== claim.sessionId) throw Error('unconfirmed_checkout_receipt');
+  await recordSession(creator,claim.attemptId,session);
+  if (session.status === 'expired') return json({error:'checkout_expired'},409,origin);
+  if (session.status !== 'open' || session.expires_at*1000<=Date.now() || claim.canResume !== true || !checkoutURL(session.url)) return json({error:'checkout_pending'},409,origin);
+  return json({url:session.url},200,origin);
 }
 
 /** Who is calling. Asking the auth server beats decoding the JWT here: it
@@ -202,12 +254,9 @@ Deno.serve(async (req) => {
     // Allow-list, not a pass-through: 'free' has no price and must never reach
     // Stripe, and an unknown string must not become a query against the table.
     if (plan !== "pro" && plan !== "max") return json({ error: "unknown_plan" }, 400, origin);
-
-    const rows = await sbSelect(
-      `lynxr_billing_plans?code=eq.${plan}&select=code,provider_price_id,label`,
-    );
-    const price = rows?.[0]?.provider_price_id;
-    if (!price) return json({ error: "not_for_sale", plan }, 409, origin);
+    // A coordinated source rollout must apply the reviewed migration first.
+    // No fallback to the unreserved writer if the flag or RPC is unavailable.
+    if (Deno.env.get('LYNXR_DURABLE_CHECKOUT_ENABLED') !== '1') return json({error:'checkout_unavailable'},503,origin);
 
     // An existing subscriber keeps their Stripe customer, so a second purchase
     // does not create a second customer record with the same card.
@@ -222,10 +271,16 @@ Deno.serve(async (req) => {
       return json({ error: "already_subscribed", plan }, 409, origin);
     }
 
+    const claim = await checkoutRPC('begin_checkout_attempt', {p_creator:caller.id,p_plan:plan});
+    if (claim?.result === 'resume') return await resumeCheckout(caller.id,claim,origin);
+    if (['already_subscribed','not_for_sale','checkout_pending'].includes(claim?.result)) return json({error:claim.result,plan},409,origin);
+    if (claim?.result !== 'created' || !attemptID(claim.attemptId) || claim.plan !== plan
+        || typeof claim.priceId !== 'string' || !claim.priceId) throw Error('invalid_checkout_claim');
+
     const site = siteFor(origin);
     const form = new URLSearchParams({
       mode: "subscription",
-      "line_items[0][price]": price,
+      "line_items[0][price]": claim.priceId,
       "line_items[0][quantity]": "1",
       success_url: `${site}/?billing=done`,
       cancel_url: `${site}/?billing=cancelled`,
@@ -233,30 +288,43 @@ Deno.serve(async (req) => {
       // checkout.session.completed, the subscription for every later event.
       client_reference_id: caller.id,
       "metadata[creator_id]": caller.id,
+      "metadata[checkout_attempt_id]": claim.attemptId,
       "subscription_data[metadata][creator_id]": caller.id,
+      "subscription_data[metadata][checkout_attempt_id]": claim.attemptId,
       billing_address_collection: "required",
       allow_promotion_codes: "true",
     });
     if (managedOn()) form.set("managed_payments[enabled]", "true");
-    if (existing?.provider_customer_id) form.set("customer", existing.provider_customer_id);
+    if (claim.customerId) form.set("customer", claim.customerId);
     else if (caller.email) form.set("customer_email", caller.email);
 
-    const res = await fetch(`${STRIPE}/checkout/sessions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${STRIPE_KEY}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: form,
-    });
-    const session = await res.json();
-    if (!res.ok || !session?.url) {
-      // Stripe's message can name the account or the price; log the code only.
-      console.error("stripe checkout failed", res.status, session?.error?.code ?? "");
-      return json({ error: "checkout_failed" }, 502, origin);
+    let receivedSession: string | null = null;
+    try {
+      const res = await fetch(`${STRIPE}/checkout/sessions`, {
+        method: "POST",
+        redirect: 'error',
+        signal: AbortSignal.timeout(20000),
+        headers: {
+          Authorization: `Bearer ${STRIPE_KEY}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+          'Idempotency-Key': claim.attemptId,
+        },
+        body: form,
+      });
+      const session = await res.json();
+      if (sessionID(session?.id)) receivedSession = session.id;
+      if (!res.ok || !checkoutURL(session?.url)) {
+        console.error("stripe checkout failed", res.status); // No provider text.
+        throw Error('unconfirmed_checkout');
+      }
+      await recordSession(caller.id,claim.attemptId,session);
+      if (session.status !== 'open' || session.expires_at*1000<=Date.now()) return json({error:'checkout_pending'},409,origin);
+      console.log("checkout created", plan, caller.id.slice(0, 8));
+      return json({ url: session.url }, 200, origin);
+    } catch {
+      try { await checkoutRPC('mark_checkout_uncertain',{p_creator:caller.id,p_attempt:claim.attemptId,p_session:receivedSession}); } catch { /* Durable claim still blocks another POST. */ }
+      return json({error:'checkout_failed'},502,origin);
     }
-    console.log("checkout created", plan, caller.id.slice(0, 8));
-    return json({ url: session.url }, 200, origin);
   } catch (e) {
     console.error("checkout error"); // Never log raw provider/network exceptions.
     return json({ error: "server" }, 500, origin);

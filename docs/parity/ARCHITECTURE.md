@@ -227,6 +227,52 @@ concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
 
+## Unresolved billing deletion guard — proposal before implementation
+
+Reuse the existing no-argument `delete_own_account` RPC and its literal
+`active_subscription` response, preserving existing web/native handling. Stripe
+`paused`, `incomplete` and `unpaid` ledger states must block deletion regardless
+of scheduled-cancellation metadata; they are unresolved subscriptions, not proof
+of termination. Continue blocking `past_due`; retain the existing active/trialing
+period-end cancellation rule. Non-Stripe complimentary/internal grants and
+terminal ledger states keep their current behavior. Add a versioned migration
+that replaces only this function/grants, without rewriting applied migrations,
+changing a shared signature, charging, canceling or changing entitlements.
+
+Test the exact migration twice in rolled-back local SQL, owner isolation,
+blocked Auth/feedback/billing retention, terminal cleanup and unchanged anonymous
+denial. This guards known ledger states, not a missing/delayed webhook or concurrent
+first checkout. Durable pending checkout and provider reconciliation remain
+separate gaps; deployment still needs production authorization.
+
+## Pending checkout serialization — proposal before implementation
+
+Add one service-only `lynxr_checkout_attempts` row per Auth owner, retaining a
+random attempt UUID, authoritative plan/price, state, provider session/subscription
+IDs and timestamps. Never persist payment URLs, card details, caller email,
+credentials or raw provider payloads. RLS denies browser/native access. Service
+RPCs serialize claims on the Auth row and check current unresolved billing before
+creating any Stripe session. The Edge Function alone verifies Auth and calls
+Stripe; clients keep the existing checkout/portal request shape.
+
+Only a newly created durable claim may POST a Checkout Session, with its attempt
+UUID as the Stripe idempotency key and metadata. A timeout or lost response is
+uncertain, never a reason to create another attempt. Known open session IDs can
+be retrieved with the same owner's verified metadata; expired sessions become
+terminal only after a provider response. Completion blocks another checkout until
+the matching subscription's terminal state has reconciled. An unknown attempt
+without a session ID requires authorized operator reconciliation; wall-clock
+expiry alone cannot prove an earlier payment did not complete.
+
+Account deletion locks the same Auth row, blocks pending/unknown/open/complete
+attempts and removes only terminal attempt rows before deleting Auth. Foreign-key
+restriction supplies a second barrier. This closes the first-checkout/deletion
+race for this coordinated writer, not externally created subscriptions or missing
+historical customer records. Reuse existing Stripe prices/customers, entitlements,
+webhooks and portal; no automatic charges, cancellation or product creation.
+New schema/RPC/migration requires local concurrency/RLS/deletion tests and a
+coordinated source-only rollout plan. No production deployment is authorized.
+
 ## Local soundtrack proposal — expansion, before implementation
 
 Build23 expansion only: optional `audioMix` in the existing version-1 local Studio

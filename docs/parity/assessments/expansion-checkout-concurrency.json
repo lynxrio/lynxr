@@ -1,0 +1,68 @@
+{
+  "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
+  "summary": "Serialize first Stripe checkout attempts with durable service-only reservations, receipt reconciliation and owner-lock account deletion; reject blind retries and stale worker updates.",
+  "mobileImpact": "Server-only source candidate stacked on PR47. Existing no-ID deletion RPC and active_subscription error remain compatible; current native Studio cleanup runs only after server success. No native purchase path, entitlement change, media code or binary update. Web generic checkout errors remain unchanged; support and sandbox acceptance gate activation.",
+  "owner": "Kevin implementation; Junsa product decisions",
+  "releaseGate": "Real isolated Postgres concurrency/RLS/deletion tests, stateful Edge fixtures, all local/mobile/parity CI; coordinated migration and default-off writer with sandbox/provider and legacy-session reconciliation before separately authorized production activation. No deployment, charges or Apple submission.",
+  "features": [
+    "entitlements",
+    "settings",
+    "release"
+  ],
+  "files": {
+    ".github/workflows/product-parity.yml": {
+      "sha256": "3c3ee35d85ef50ad66e5b897d7c06b3ba53f62eb5be3403978a25df29c954775"
+    },
+    "API_REQUIREMENTS.md": {
+      "sha256": "6f07837b52a4b28b31f32a5c06cc3277b56157c1a38b984a297eeb1159900092"
+    },
+    "EXPANSION_STATUS.md": {
+      "sha256": "06ae5a6fe9467fab86a52e89e3af3e911f818f14c25f018a39192b7b3b8ee749"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "238097180bfacf3b41585d2bdc40b84c32e9701accf49ea9c32c9ea50b4df323"
+    },
+    "docs/parity/MATRIX.md": {
+      "sha256": "87b5e3a6d36cb917ae7c4df07a3256a58e521696b007a6f6095b4270d74a8854"
+    },
+    "docs/release/CHECKOUT_RESERVATIONS.md": {
+      "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
+    },
+    "docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md": {
+      "sha256": "441496a5a4a1ae38a886f591d2bff88fc2b9003d708bcad62ded6179a93f2eeb"
+    },
+    "mobile/backend/tests/bootstrap_local.py": {
+      "sha256": "8d62741f115ad2440782463ed3f29e98fc48df1ba3f14fe1b3ec2c30f46ea645"
+    },
+    "supabase/billing_checkout_attempts.sql": {
+      "sha256": "2604eff2ecbc38514c98dd920ef6ba4de3d9e33be8ce9752871c4c5ae3379b95"
+    },
+    "supabase/delete_account.sql": {
+      "sha256": "322d9e3bfb2cfb84272cd57528a9ab0db6dcfb3ca490bcfd360d9165fc129a2c"
+    },
+    "supabase/functions/billing-checkout/index.ts": {
+      "sha256": "4a3f14499551dcbde0c35fcbf164672d6259523a84c1178e48d39305925635dd"
+    },
+    "supabase/functions/test_checkout_concurrency.mjs": {
+      "sha256": "096546b7d10f3c206b6eb994ce056b4f64841e07b6018f3c01ae92c972798ce4"
+    },
+    "supabase/functions/test_edge_billing.mjs": {
+      "sha256": "fd22ae8d0dd86b43337a1bf862ae49c0c138395d0fefa7f4bf2d13608d98f5ec"
+    },
+    "supabase/migrations/20261220060000_protect_unresolved_subscriptions_on_deletion.sql": {
+      "sha256": "393e5f1241538378df3c059a2c93141089850b69bdbe72a7a864ef6c478838b1"
+    },
+    "supabase/migrations/20261220070000_serialize_checkout_attempts.sql": {
+      "sha256": "d0b2f3ed811a0e60ccda54cbe79fea37783f620ec6c8d0d517ac19d08f6ef799"
+    },
+    "supabase/rollbacks/20261220060000_unresolved_subscription_deletion_guard.sql": {
+      "sha256": "de6b7d0aa4657dcd49f0185da474d32043b96cd6d9be29699433ebae65b2dd7d"
+    },
+    "tools/billing/test_checkout_attempts.py": {
+      "sha256": "e43ae12df2b84d6adac592639572ccd826fb59c63b9815e88ac871528923106f"
+    },
+    "tools/billing/test_deletion_guard.py": {
+      "sha256": "7655f60573cf54cfa7951605bea48e6faa6ef04d5f38c9a54c9442a0f3f11e85"
+    }
+  }
+}

@@ -21,6 +21,14 @@ and tenant isolation, then activate the appropriate flag. Mere secret presence
 must never report a connected account or enable publication. All actual posting
 requires the account owner's final confirmation.
 
+Billing reservation candidate additionally requires the reviewed additive
+`billing_checkout_attempts.sql` / coordinated migration and the explicit activation
+flag `LYNXR_DURABLE_CHECKOUT_ENABLED=1`. Checkout is disabled by default in that
+candidate; portal/entitlement reads remain independent. This is not a replacement
+payment provider or StoreKit bridge. Sandbox Stripe and legacy open-session
+reconciliation must pass before owner-authorized activation. See
+`docs/release/CHECKOUT_RESERVATIONS.md`; no production deployment authorized.
+
 Official references checked for this audit:
 
 - [TikTok developer portal](https://developers.tiktok.com/)

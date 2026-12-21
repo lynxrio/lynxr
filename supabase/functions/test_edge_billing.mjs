@@ -18,6 +18,7 @@ const ENV = {
   SUPABASE_SECRET_KEYS: JSON.stringify({ "sb_secret_x": "service-role-key" }),
   STRIPE_SECRET_KEY: "sk_test_x",
   STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
+  LYNXR_DURABLE_CHECKOUT_ENABLED: "1",
 };
 const UID = "11111111-2222-3333-4444-555555555555";
 
@@ -50,6 +51,14 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.includes("lynxr_script_charges?")) return new Response(JSON.stringify(scriptRows), { status: 200 });
   if (u.includes("lynxr_billing_events?")) return new Response(JSON.stringify(priorRefunds), { status: 200 });
   if (u.includes("lynxr_billing?")) return new Response(JSON.stringify(billingRows), { status: 200 });
+  // Each legacy scenario gets an independent synthetic reservation. Stateful
+  // duplicate/recovery cases live in test_checkout_concurrency.mjs; the actual
+  // SQL serialization/RLS/deletion boundary is tested in tools/billing.
+  if (u.endsWith('/rpc/begin_checkout_attempt')) {
+    const p=JSON.parse(init.body),price=plans.find(v=>v.code===p.p_plan)?.provider_price_id;
+    return new Response(JSON.stringify(price?{result:'created',attemptId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',priceId:price,plan:p.p_plan,customerId:billingRows[0]?.provider_customer_id??null}:{result:'not_for_sale'}));
+  }
+  if (u.endsWith('/rpc/record_checkout_session') || u.endsWith('/rpc/mark_checkout_uncertain')) return new Response('null');
   if (u.includes("api.stripe.com/v1/invoices/")) return new Response(JSON.stringify(stripeInvoice), { status: 200 });
   if (u.includes("api.stripe.com/v1/refunds")) return refundReply();
   if (u.includes("api.stripe.com/v1/subscriptions/")) return new Response(JSON.stringify({ id: "sub_1", status: "canceled" }), { status: 200 });
@@ -58,7 +67,7 @@ globalThis.fetch = async (url, init = {}) => {
       ? "https://billing.stripe.com/p/session/test_1"
       : "https://checkout.stripe.com/c/pay/cs_test_1";
     return stripeOk
-      ? new Response(JSON.stringify({ url }), { status: 200 })
+      ? new Response(JSON.stringify({ url, id:'cs_test_1',mode:'subscription',status:'open',expires_at:1900000000,subscription:null,client_reference_id:UID,metadata:{creator_id:UID,checkout_attempt_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'} }), { status: 200 })
       : new Response(JSON.stringify({ error: { code: "resource_missing" } }), { status: 400 });
   }
   if (u.includes("/rpc/ingest_billing_event")) {

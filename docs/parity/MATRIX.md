@@ -51,6 +51,21 @@ Legend: **partial** = some behavior implemented; **gap** = missing; **blocked** 
 
 ## Required next release evidence
 
+Pending-checkout increment (stacked on the deletion guard): service-only owner
+reservations serialize first purchases and deletion, with durable uncertainty,
+provider-ID reconciliation and default-off checkout activation. Neither client
+gains an IAP/subscription feature or entitlement. Existing native account-deletion
+and web generic checkout errors remain compatible; operator/support UX and real
+sandbox acceptance are release gates. See `docs/release/CHECKOUT_RESERVATIONS.md`.
+
+Known-state deletion follow-up: the existing no-ID account-deletion RPC now blocks
+Stripe paused/incomplete/unpaid records as well as past_due, preserving active/
+trialing period-end rules and non-Stripe grant behavior. Web/native retain the
+same error code and existing billing/support instructions. Exact source migration
+is exercised twice in rolled-back local SQL, including owner/feedback retention;
+no hosted migration or native binary change. Pending checkout/provider-event races
+remain separate. See `docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md`.
+
 Run shared/web and native tests; exercise real isolated owner RLS/CAS and server entitlement compatibility; render native changed screens on the simulator; verify physical same-team over-install, pre/post Studio hashes, saved session, nonprivate capture/retake/export and external playback. Provider generation, OAuth, billing transactions, private research serving and production schema changes need their own prerequisites and approval.
 
 ## Remaining P0 concurrency limit
