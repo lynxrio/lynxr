@@ -31,9 +31,7 @@ remain disabled. No cloud schema or production migration is needed.
 174 mobile tests, TypeScript, 109 shared/parity tests, web source/showcase/feedback,
 privacy/Edge regressions and existing local backend/Auth/RLS/CAS checks passed.
 Native Studio and OAuth runtime files are byte-identical to Build 25, whose native
-suite passed 19 tests with one optional real-media fixture skipped. New native
-compilation, onboarding UI and distribution evidence must be recorded below before
-calling this candidate delivered. Artifacts: `~/.lynxr-builds/release26/`.
+suite passed 19 tests with one optional real-media fixture skipped. Current native compilation, onboarding UI and distribution evidence are recorded below. The candidate is not delivered until Apple accepts the upload and internal QA access is verified. Artifacts: `~/.lynxr-builds/release26/`.
 
 ## Physical acceptance and public-submission gates
 
@@ -54,3 +52,47 @@ Google primary-account login also needs an equivalent privacy-preserving login s
 
 Use standard App Store Connect export with `testFlightInternalTestingOnly=false`,
 no automatic build-number management, and only the existing internal QA groups.
+
+
+## Measured candidate and current upload blocker
+
+Runtime source: `32d122337f8454789c7f86bc2a3ba7d64cdd133a`; all six CI checks passed
+at that source. Later QA-test/documentation changes do not change the archived app.
+The standard signed export passes strict signature verification, non-debug Store
+provisioning, original bundle/team/Keychain/App Group comparison, all seven privacy
+declarations, permission strings, production network restrictions and app/dSYM UUID
+matching. The actual production backend is embedded; the local QA backend and QA
+account are absent. The runtime file manifest still matches the archived source.
+IPA SHA-256: `2f2c3aa8675e63bc9b5a66bfc9d40658c5fc4df828f5c0736e5bd6acd4782672`
+(18,026,108 bytes). Xcode can re-export during upload; this is the local export hash.
+
+The Release-configuration iPhone 17e simulator test passed in 66.137 seconds with
+App Store UI gates enabled and the named disposable local backend/session. It
+entered a name and age confirmation, saved niches and weekly goal, resumed after
+termination, saved a real brand, advanced the reference/beat/camera-entry/Day 1
+screens, completed setup, opened Home and found the saved brand in Brands. An
+independent local database read confirmed name `Preview Creator`, niche `tech`,
+weekly goal 4, completed step and brand `Preview Brand`. This is actual local
+persistence evidence, not a production write or physical-device capture claim.
+
+Earlier clean-simulator runs verified Google visibility on both entry screens and
+successful local password authentication. iOS's Save Password sheet then blocked
+further automation; a captured screenshot identified it. An attempted route guard
+also selected the wrong fallback and was removed before the final archive. An
+intro-animation locator race was corrected in the QA test. The passing setup test
+uses the existing local QA session after cold launch; it does not claim fresh live
+Google authentication or successful camera capture. Optional practice is verified
+at the owner/project model boundary; the UI run used Skip practice. Native Studio
+implementation is byte-identical to the prior tested source. Failed diagnostic
+runs and earlier packages remain separately retained; no failed run is relabeled
+as a pass.
+
+The first upload attempt returned exit 70 with `Failed to Use Accounts`: Xcode
+requires App Store Connect access for the existing distribution team. Export and
+signing succeeded, but Apple has not accepted this upload. Xcode's Apple sign-in
+sheet is prepared for the existing account; the owner must enter their Apple
+password/2FA privately. After reauthentication, retry the same archive with
+`UploadOptions26.plist`, then verify Apple processing and assignment to the existing
+internal groups. Do not create a new binary or change the build number merely for
+a credential refresh. No public or external submission, backend deployment or
+hosted migration has occurred. Builds 22, 24 and 25 remain byte-for-byte intact.
