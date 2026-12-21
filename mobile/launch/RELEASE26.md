@@ -50,5 +50,7 @@ Additionally:
 
 Public submission/release remains unauthorized and gated on physical acceptance,
 live Google login, actual production generation-to-export and product approval.
+Google primary-account login also needs an equivalent privacy-preserving login service or a documented applicable exception under [Apple Guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services). Apple login is currently disabled in shared/auth.js; email/password alone does not establish the private-email option. Treat this as an unresolved public-submission gate, not an internal QA upload blocker.
+
 Use standard App Store Connect export with `testFlightInternalTestingOnly=false`,
 no automatic build-number management, and only the existing internal QA groups.

@@ -16,10 +16,10 @@
       "sha256": "3fc82dcee714a83d4cdb9cca17b93e4a4e37524540e4b3aedd2c0cace7a736b1"
     },
     "docs/parity/registry.json": {
-      "sha256": "8d7b5903c3ff47d02f20670c023e5d893163bc17ca0a9923f03eeda63ef89485"
+      "sha256": "e2570b72f77914f5ce807fba540bbbce875a748b2216de1d1108360f3f85a1ef"
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "015b6a824e284cc66024d16d58e2265b22739f86225e2c96bba653fcdfd90393"
+      "sha256": "bd54de83e01f3ba19c908b8be1a1e2a00496dd4a272401028ffcd31f906ace21"
     },
     "mobile/app/(creator)/onboarding.tsx": {
       "sha256": "db60fb79d6b70a525537585230f312c895da444094e40b36dd0714aec71800bf"
@@ -31,7 +31,7 @@
       "sha256": "47e6e3d3038ba88fb8f222682362458c95e02d32dba32cd21f647df456bc4a78"
     },
     "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
-      "sha256": "cd93a3f1b338e1b32610e2d082cb02afca622b395d0b0e0484e19c63b1720209"
+      "sha256": "cdb0526dc97015a4fdf0e2180bbd0af3626fa40de21a46f921b1d775c77ea9b0"
     },
     "mobile/src/product-api.ts": {
       "sha256": "e48f469034789e23ed6d8eb739b642f0e5a6f4d5877e72a409a4d0946d35bdf6"

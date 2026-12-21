@@ -1,6 +1,6 @@
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
-import {useFocusEffect,useRouter} from 'expo-router';
+import {Redirect,useRouter} from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {useSession} from '../../src/auth';
 import {useLibrary} from '../../src/library';
@@ -22,12 +22,12 @@ export default function CreatorHome(){
  useEffect(()=>{alive.current=true;void loadMetrics();return()=>{alive.current=false;};},[api]);
  let model:ReturnType<typeof homeModel>|null=null,profileError:string|null=null;
  try{if(data)model=homeModel(data,posts);}catch(e){profileError=e instanceof Error?e.message:'Your profile is unavailable.';}
- useFocusEffect(useCallback(()=>{if(!loading&&data&&model&&!model.profile.completedAt)router.replace('/onboarding');},[loading,data,router]));
  async function action(id:string,state:'saved'|'dismissed'|null){
   if(lock.current)return;lock.current=true;setBusy(true);setActionError(null);
   try{const product=productApi(client!,owner),row=await product.read();await product.sourceAction(id,state,row?.updated_at??null);await refresh();}catch(e){if(alive.current)setActionError(e instanceof Error?e.message:'Couldn’t save this source action.');}finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  async function view(url:string){try{await WebBrowser.openBrowserAsync(url,{presentationStyle:WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN});}catch{if(alive.current)setActionError('Couldn’t open the original source. Try again.');}}
+ if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
  return <FlowScreen avatar={model?.profile.avatar} onProfile={()=>router.push('/settings')} title={model?.name?`Hey, ${model.name}.`:'Your next idea starts here.'} detail="Your creator workspace." footer={<View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Library" onPress={()=>router.push('/library')}/></View><View style={{flex:1}}><FlowButton secondary label="Brands" onPress={()=>router.push('/brands')}/></View><View style={{flex:1}}><FlowButton secondary label="Profile" onPress={()=>router.push('/settings')}/></View></View>}>
   <FlowError message={error||profileError}/>{loading&&!data&&<FlowText>Loading your workspace…</FlowText>}
   <CreationButton onPress={()=>router.push('/create')}/>

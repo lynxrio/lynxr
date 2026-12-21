@@ -298,11 +298,11 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "015b6a824e284cc66024d16d58e2265b22739f86225e2c96bba653fcdfd90393",
+      "sha256": "bd54de83e01f3ba19c908b8be1a1e2a00496dd4a272401028ffcd31f906ace21",
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
-          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
+          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles return a declarative router Redirect after owner data loads, avoiding workspace controls during the Auth handoff."
         },
         "error": {
           "anchor": "<FlowError",

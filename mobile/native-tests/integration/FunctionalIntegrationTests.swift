@@ -12,7 +12,7 @@ final class FunctionalIntegrationUITests: XCTestCase {
   XCTAssertTrue(b.isHittable,label);b.tap()
  }
  func capture(_ name:String){let a=XCTAttachment(screenshot:app.screenshot());a.name=name;a.lifetime = .keepAlways;add(a)}
- func type(_ field:XCUIElement,_ value:String){XCTAssertTrue(field.waitForExistence(timeout:20));field.tap();for c in value {field.typeText(String(c))}}
+ func type(_ field:XCUIElement,_ value:String){XCTAssertTrue(field.waitForExistence(timeout:20));XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"hittable == true"),object:field)],timeout:15),.completed);field.tap();for c in value {field.typeText(String(c))}}
  func testPreviewDesignIsFunctionalOnboarding(){
   app.launch()
   XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout:30));capture("01 Ready — real Google entry")
