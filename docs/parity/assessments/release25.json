@@ -38,6 +38,9 @@
     },
     "mobile/app/(creator)/index.tsx": {
       "sha256": "45b249fde081b81247d93e1cb6224db657a25e2ffee29b85e6505fd193f6d0cd"
+    },
+    "mobile/app.json": {
+      "sha256": "5f9faa4afbe5a3599b912ae5a0d69f3f536110f506d713e6ff7424176b329544"
     }
   }
 }
