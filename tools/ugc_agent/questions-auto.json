@@ -862,5 +862,140 @@
     "slug": "keep-notes-on-brands-you-pitch",
     "target_query": "track ugc pitches",
     "angle": "A simple record of who, when and what was sent, so follow-ups stay timely. No named tools."
+  },
+  {
+    "id": "a097",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "How do you turn a transcript into a caption for your post?",
+    "slug": "post-caption-from-video-transcript",
+    "target_query": "post caption from transcript",
+    "angle": "Writing the text under the video, not on-screen captions: pulling one line from the transcript, adding context, and not repeating the hook word for word. No figures, no tools."
+  },
+  {
+    "id": "a098",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "Why should you read your own transcript before filming again?",
+    "slug": "read-your-own-transcript",
+    "target_query": "read your own video transcript",
+    "angle": "Spotting filler, slow starts and repeated points in your past videos from the text, and turning them into notes for the next script. No figures."
+  },
+  {
+    "id": "a099",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "How do you find the hook in a video transcript?",
+    "slug": "find-the-hook-in-a-transcript",
+    "target_query": "find hook in transcript",
+    "angle": "Locating where the hook ends and the setup starts in a transcript, and what the text misses about a visual hook. Example worked on a described video."
+  },
+  {
+    "id": "a100",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "How do you turn a long video transcript into short clips?",
+    "slug": "long-transcript-into-short-clips",
+    "target_query": "transcript into short clips",
+    "angle": "Marking self-contained moments in a long talk or livestream transcript and giving each its own hook and close. No tools named."
+  },
+  {
+    "id": "a101",
+    "theme": "creator-transcripts",
+    "priority": 3,
+    "question": "Can you use a transcript to write subtitles in another language?",
+    "slug": "transcript-for-translated-subtitles",
+    "target_query": "translate video transcript subtitles",
+    "angle": "Cleaning the transcript first, keeping lines short, and checking slang and jokes with a fluent speaker. No named tools, no claims about reach."
+  },
+  {
+    "id": "a102",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you script a video when you have no idea what to say?",
+    "slug": "script-when-you-have-nothing-to-say",
+    "target_query": "what to say in a tiktok",
+    "angle": "Starting from one moment, question or opinion and building hook, beats and close around it; example script for a described video idea."
+  },
+  {
+    "id": "a103",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you write a storytime script for your own account?",
+    "slug": "storytime-script-for-your-account",
+    "target_query": "storytime tiktok script",
+    "angle": "Choosing a story with a turn, cutting the backstory, ending on the payoff; example script for a described story. Not for brand work."
+  },
+  {
+    "id": "a104",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you script a tutorial video so people follow along?",
+    "slug": "script-a-tutorial-video",
+    "target_query": "tutorial video script",
+    "angle": "Showing the result first, one step per beat, saying and showing each step together; example script for a described tutorial."
+  },
+  {
+    "id": "a105",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you write a series of videos that people come back for?",
+    "slug": "script-a-video-series",
+    "target_query": "tiktok series script",
+    "angle": "Planning a repeatable opening line and shape, ending each part with a clear next step; example script for part one of a described series. No promises about growth."
+  },
+  {
+    "id": "a106",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you script an opinion video without rambling?",
+    "slug": "script-an-opinion-video",
+    "target_query": "opinion video script",
+    "angle": "Stating the opinion first, giving two or three reasons as beats, and ending on a question; example script for a described opinion."
+  },
+  {
+    "id": "a107",
+    "theme": "creator-scripts",
+    "priority": 3,
+    "question": "How do you rewrite an old video script that flopped?",
+    "slug": "rewrite-a-script-that-flopped",
+    "target_query": "rewrite a tiktok script",
+    "angle": "Keeping the idea, diagnosing hook, length and payoff, and writing a new version; example rewritten script. No numbers about performance."
+  },
+  {
+    "id": "a108",
+    "theme": "creator-coaching",
+    "priority": 3,
+    "question": "How do you tell if your hook or your idea was the problem?",
+    "slug": "hook-or-idea-problem",
+    "target_query": "was it the hook or the idea",
+    "angle": "Separating the opening from the topic when a video did not land, with a decision table and what to test next. No statistics, no claims about ranking."
+  },
+  {
+    "id": "a109",
+    "theme": "creator-coaching",
+    "priority": 3,
+    "question": "How do you decide when to stop making a type of video?",
+    "slug": "stop-making-a-type-of-video",
+    "target_query": "when to stop a content series",
+    "angle": "Setting a fair number of attempts in words, changing one thing at a time, and deciding to keep, change or drop. No figures, no ranking claims."
+  },
+  {
+    "id": "a110",
+    "theme": "creator-coaching",
+    "priority": 3,
+    "question": "How do you plan a week of videos without burning out?",
+    "slug": "plan-a-week-of-videos",
+    "target_query": "plan a week of tiktoks",
+    "angle": "Batching ideas, scripting and filming, mixing easy and hard videos, and leaving room for rest. No health advice, no posting-frequency claims."
+  },
+  {
+    "id": "a111",
+    "theme": "creator-coaching",
+    "priority": 3,
+    "question": "How do you read comments to work out what to make next?",
+    "slug": "use-comments-to-pick-next-video",
+    "target_query": "video ideas from comments",
+    "angle": "Sorting comments into questions, disagreements and requests, and turning the best into a script idea. No figures."
   }
 ]

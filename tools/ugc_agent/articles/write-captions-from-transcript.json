@@ -1,0 +1,220 @@
+{
+  "question_id": "q070",
+  "slug": "write-captions-from-transcript",
+  "theme": "creator-transcripts",
+  "title": "How do you write captions from a transcript?",
+  "description": "How to write captions from a transcript for your own short videos: fix the text, break lines at natural pauses, cut filler, keep your words and time each line.",
+  "short_answer": "To write captions from a transcript, correct the transcript first, then split it into short chunks that break where you pause or change thought. Cut filler sounds and false starts, keep your own wording, and time each chunk to appear as you start saying it. A viewer should be able to read every line at a glance.",
+  "sections": [
+    {
+      "heading": "How are captions different from the transcript itself?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A transcript is a full record of what was said, while captions are short timed pieces of it, written to be read while the video plays.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A [transcript](/glossary/#transcript) can be one long block of words and still do its job. Captions cannot, because the viewer reads them in the second or two each line is on screen while also watching your face and hands. So the work is not typing the words again. It is deciding where each line starts and stops, what to leave out, and when it appears. Remember that the words are only part of the video: [what a transcript leaves out of a short video](/blog/what-a-transcript-leaves-out/) covers the pauses, actions and on-screen moments your captions should make room for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What should you fix in the transcript before you start?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Fix misheard words, names of things and punctuation first, because every error in the transcript becomes an error on screen.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Play the video with the transcript open and correct any word that was misheard, especially words that sound alike.",
+            "Spell product types, places and slang the way you would write them yourself, so the captions sound like you.",
+            "Add full stops where you finished a thought, because those are your first clues for where captions break.",
+            "Mark where you paused, laughed or did something on camera, so you can leave a gap or a short line there."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The full checking routine is in [how to check a video transcript for mistakes](/blog/check-video-transcript-for-mistakes/). For the opening line, also check it still lands as a [hook](/glossary/#hook) when read in silence, since anyone watching with the sound off meets the first caption before they hear you; for opening shapes that read well as text, see [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Where should each caption line break?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Break each caption where you naturally pause or start a new thought, and keep every chunk short enough to read in one glance.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Raw transcript",
+            "Caption chunks",
+            "Why it breaks there"
+          ],
+          "table_rows": [
+            [
+              "so um basically I I started doing this every morning because honestly my coffee kept going cold",
+              "I started doing this every morning / because my coffee kept going cold",
+              "The break sits on because, where the reason starts"
+            ],
+            [
+              "and the thing nobody tells you is you have to do it before you open your phone",
+              "The thing nobody tells you? / do it before you open your phone",
+              "The setup and the answer get a line each, so the answer lands on its own"
+            ],
+            [
+              "like I tried it for a whole week and you know it actually stuck",
+              "I tried it for a whole week / and it stuck",
+              "A short final line gives the point room after the longer line"
+            ],
+            [
+              "okay so step one fill the kettle step two",
+              "Step one: fill the kettle",
+              "Each step gets its own caption, timed to the action"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use these rules as you split. Never break between words that belong together, such as my and coffee, or a number word and what it counts. Keep a line to roughly what fits across the middle of the screen without shrinking the text. If one sentence needs three lines, it is two captions.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What filler should you cut, and what must you keep?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Cut sounds and false starts that carry no meaning, and keep every word that carries your meaning or your way of talking.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Cut um, uh, repeated words like I I, and sentences you started and abandoned, because they slow reading without adding anything.",
+            "Usually cut so, like, basically and you know at the start of a line, unless taking them out changes the tone you meant.",
+            "Keep your own word choice even when it is casual. Turning I was so done with it into I was frustrated makes the caption sound like someone else.",
+            "Keep words you stressed or repeated on purpose, such as every single morning, because that repetition is part of the point.",
+            "Never add a claim or a word you did not say, so a viewer reading with the sound off gets the same video as one listening."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A useful test is to read the captions aloud over the video. If they still sound like you, the cuts are right. If they sound tidier than you, put a word or two back.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you time captions to your speech?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Make each caption appear the moment you start saying it and disappear when the next one starts, so the words on screen never run ahead of you.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Line up the start of each caption with the first sound of its first word, because a caption that appears early gives away the line before you say it.",
+            "Let a caption stay through a short pause, but clear the screen during a longer silence or an action, so the viewer looks at what you are doing.",
+            "Put the first caption up from the very first frame if you speak straight away, so a viewer watching in silence knows what the video is about.",
+            "Place captions where they do not cover your mouth, your hands or anything you are showing.",
+            "Watch the whole video once with the sound off. Anywhere you lose the thread, a caption is late, too long or missing."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Once the captions are done, keep the cleaned-up version of the transcript. It is the easiest starting point when you want to reuse the idea, and the steps for that are in [how to turn a video transcript into your own script](/blog/turn-video-transcript-into-script/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-21",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 4,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "question_id": "q063",
+  "slug": "ugc-pov-video",
+  "theme": "ugc-formats",
+  "title": "How do you script a POV UGC video?",
+  "description": "How to script a POV UGC video for a brand job: check the product suits a scene, pick who the camera is, write silent pauses and keep the brief inside it.",
+  "short_answer": "To script a POV UGC video, first decide who the camera is, then build one small scene where that person would naturally meet the product. The on-screen label names the situation, every line stays inside the scene, and the product arrives at the turn. If the brief's points cannot be said in character, choose a different format.",
+  "sections": [
+    {
+      "heading": "Does this brand's product suit a POV video at all?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A product suits a POV video when you can picture one ordinary moment where someone reaches for it without explaining it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before you write a line, read the [brief](/glossary/#brief) and sort it with the table below. The beat map and the label itself are covered in [how to write a POV video script](/blog/pov-video-script/); this answer is about the decisions a paid UGC job adds on top, so you can tell the brand early whether the format fits.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What the brief asks for",
+            "Does a POV scene fit?",
+            "What to do"
+          ],
+          "table_rows": [
+            [
+              "Show the product being used in a real moment",
+              "Yes",
+              "Write the scene around that moment and bring the product in at the turn"
+            ],
+            [
+              "Explain three features in order",
+              "Rarely, because nobody in a scene lists features",
+              "Offer one feature in the scene and the rest in a different video"
+            ],
+            [
+              "Say a required line about the product word for word",
+              "Only if a person in the scene would say it",
+              "Test the line aloud in character before you commit"
+            ],
+            [
+              "Show you talking to camera as yourself",
+              "No",
+              "Suggest a talking-to-camera format instead of forcing a label on it"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Who should the camera be for this brief?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Make the camera the viewer when the product shows up in how someone reacts, and make it your own eyes when the product shows up in your hands.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A sleep mask, a shared kitchen gadget or a gift all change how other people behave around you, so the camera works as the person on the other side of that moment. A tool, a recipe kit or a planner is about what your hands do, so the camera works as your eyes looking down at them. Each choice also changes how you film it. As the viewer, the phone sits on a tripod at the height of the person it stands for and you speak into the lens. As your own eyes, you hold the phone near your chin, tilted down, and keep both hands busy in frame. Write the choice at the top of the script so the brand reads it before the lines. A [POV video](/glossary/#pov-video) that mixes both loses the viewer, however good the lines are.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you write lines for a viewer who never speaks?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Write a pause wherever the viewer would answer, and make your next line react to what they would have said.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Put the viewer's silent reply in the camera column, such as: pause, as if the viewer groans, so you know what you are reacting to when you film.",
+            "Follow every pause with a line that only makes sense as a reply, because that is what makes the viewer feel present.",
+            "Keep each spoken line short enough to say in one breath, since long speeches turn the scene back into a pitch.",
+            "Hold the pause slightly longer than feels natural when you film, because you can trim it in the edit but cannot add it.",
+            "Use no more than two or three pauses, so the scene keeps moving toward the turn."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a POV UGC script look like for a real product?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It looks like a tiny scene with a label, two or three short lines, one silent reply and the product arriving at the turn.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a clip-on book light with a warm, dim setting",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "I know, I know. One more chapter and then I'm done.",
+              "do": "On-screen text reads: POV: you share a bed with someone who reads late. Creator lies in bed with a book, a bright bedside lamp on, glancing sideways into the lens."
+            },
+            {
+              "part": "setup",
+              "say": "You've pulled the duvet over your head, so I'm guessing that's a no.",
+              "do": "Pause, as if the viewer groans. Creator looks at the lens, then up at the bright lamp."
+            },
+            {
+              "part": "beat 1",
+              "say": "Fine. Big light's going off.",
+              "do": "Creator switches the bedside lamp off and the room goes dark."
+            },
+            {
+              "part": "turn",
+              "say": "But this little one just lights up my page.",
+              "do": "Creator clips the book light onto the cover and switches it on, leaving a small warm patch of light on the page and the rest of the room dim."
+            },
+            {
+              "part": "close",
+              "say": "Night. Probably one more chapter, though.",
+              "do": "Creator turns a page, glances at the lens with a small smile, cut."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The product is named once, in words a partner would use, and the only claim is what the camera shows. The [turn](/glossary/#the-turn) changes the scene from an argument to a truce, which gives the viewer a reason to watch to the end.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you fit the brand's required points into the scene?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Give each required point to the character as something they would say or do, and move anything that will not fit into on-screen text at the close.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A point about a feature can often become an action: the warm setting is shown by the dim room, not described. A point that has to be read out exactly, and sounds wrong in the scene, belongs in a caption over the last shot or in a different format. Ask before filming rather than after: The required line reads as an advert when the character says it. Could it sit as on-screen text at the end instead? To sort fixed lines from yours before you start, use [how to turn a brand brief into a script](/blog/brief-to-script/), and [the main types of UGC video](/blog/types-of-ugc-videos/) helps you suggest an alternative if the scene cannot hold them.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check a POV script before sending it to the brand?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Read it once without the label and once as the viewer, and fix anything that only works because the label is there.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hide the label and read the lines aloud. If what remains is you pitching to camera, drop the label and film it as a talking video, or rewrite it as a scene.",
+            "Check the camera is the same person from the first line to the last.",
+            "Check the label names a situation the viewer is in, never the product.",
+            "Check every pause has a reply after it.",
+            "Add one line to your approval note saying who the camera is, so the brand reviews the scene the way you meant it."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-21",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "I know, I know. One more chapter and then I'm done."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

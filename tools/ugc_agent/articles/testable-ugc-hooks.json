@@ -1,0 +1,242 @@
+{
+  "question_id": "q047",
+  "slug": "testable-ugc-hooks",
+  "theme": "ugc-hooks",
+  "title": "How do you write UGC hooks a brand can test against each other?",
+  "description": "How to write UGC hooks a brand can test against each other: change one thing per hook, keep the rest of the video identical, and label each version clearly.",
+  "short_answer": "Write testable UGC hooks by changing one thing per version, such as the opening line, the hook shape or the first visual, and keeping everything after the hook identical. Then any difference between the versions points back to that single change, and the brand learns something it can use in its next brief.",
+  "sections": [
+    {
+      "heading": "Why should test hooks differ in only one way?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Hooks that differ in one way give the brand a clear answer, while hooks that differ in several ways only show which whole video won.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Say you send three versions, and one has a new line, a new first shot and a different outfit. If that one does better, nobody can tell which of the three changes did it, so the next brief is a guess again. If the three versions share the same first shot and outfit and only the spoken line changes, the result says something about the line. That is the difference between handing over three videos and handing over a test. For raw material, start with the openings in [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/); this answer is about arranging them so they can be compared.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Which one thing should each hook version change?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pick one variable for the whole set: the opening line, the hook shape or the first visual, and hold the other two still.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Variable you test",
+            "What changes between versions",
+            "What stays exactly the same"
+          ],
+          "table_rows": [
+            [
+              "Opening line",
+              "The words you say, written in the same shape, such as three different complaints",
+              "First shot, framing, outfit, on-screen text style, everything after the hook"
+            ],
+            [
+              "Hook shape",
+              "The kind of opening: a complaint, a question, a confession, a result you saw yourself",
+              "First shot, framing, rough length of the line, everything after the hook"
+            ],
+            [
+              "First visual",
+              "What the camera shows in the opening second, such as the mess, your face or the product in hand",
+              "The spoken line word for word, framing of the rest, everything after the hook"
+            ],
+            [
+              "On-screen text",
+              "The caption over the opening shot",
+              "The spoken line, the first shot and everything after the hook"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the [brief](/glossary/#brief) does not say which variable the brand wants to learn about, ask before you write: Would it help more to test different opening lines, or different first shots with the same line? One short question saves you writing a set that answers the wrong thing. Visual tests lean on the ideas in [what a visual hook is in UGC](/blog/ugc-visual-hooks/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you keep everything after the hook identical?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Film the rest of the video once and reuse that exact footage behind every hook, so the only new material is the opening.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Write the body of the script first and lock it, so no hook tempts you to tweak the setup to suit it.",
+            "End every hook on the same word or the same action, so the cut into the shared body lands at the same point each time.",
+            "Keep each spoken hook close in length, because a much longer hook delays the body and changes the test.",
+            "Film all the hook versions in one sitting, with the same light and outfit, so nothing but the planned variable shifts.",
+            "Use the same caption font, size and position on every version unless the caption is the thing being tested."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each [hook](/glossary/#hook) still has to set up the same [payoff](/glossary/#payoff) in the body. A line that promises something the shared body does not deliver will lose viewers for reasons that have nothing to do with the opening, which [hook and payoff](/blog/hook-payoff/) explains.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a testable hook set look like in a script?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It looks like one normal script with a single hook beat, plus two or three alternate hook lines written in the same shape underneath.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a reusable lint roller that rinses clean",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "Every time I wear this black coat, I end up tearing sticky sheets off a roll by the front door.",
+              "do": "Medium shot by the front door, creator in a dark coat tearing a sheet off a paper lint roll."
+            },
+            {
+              "part": "setup",
+              "say": "And the used ones end up in a little pile on the shelf.",
+              "do": "Camera tilts down to a small heap of used sticky sheets on the hall shelf."
+            },
+            {
+              "part": "beat 1",
+              "say": "This one has no sheets. I just roll it.",
+              "do": "Close-up of the reusable roller moving down the coat sleeve."
+            },
+            {
+              "part": "beat 2",
+              "say": "When it stops picking anything up, it goes under the tap.",
+              "do": "Roller held under a running kitchen tap, then stood upright on a tea towel."
+            },
+            {
+              "part": "turn",
+              "say": "Once it's dry, I roll the same sleeve again.",
+              "do": "Creator rolls the sleeve a second time, then holds the roller up to the lens."
+            },
+            {
+              "part": "close",
+              "say": "Roller's linked below, for anyone else whose coat collects everything.",
+              "do": "Coat back on its hook by the door, the shelf below now empty."
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "To test the opening line, keep that front-door shot and swap only the words. Alternate lines in the same complaint shape: There's a pile of used sticky sheets on my shelf, and it all came from one coat. Or: I can't leave the house in this coat without a roll of sticky sheets in my pocket. Each ends on the creator looking down at the sleeve, so the cut into the setup matches. To test the first visual instead, keep the first line word for word and film it once over the front-door shot, once over a close-up of fluff on the sleeve, and once with the creator holding the pile of used sheets up to the lens.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you label and send hook versions so they can be compared?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Name every file by the variable and the version, and send a short note that says what changed and what stayed fixed.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A file name such as roller-line-test-coat-complaint tells the brand at a glance which variable and which version it is opening, where hook-final-v-two tells it nothing. Add a note with the delivery: These three versions test the opening line only. The first shot, outfit, captions and everything from the setup onward are identical, so any difference between them comes from the words. Keep a copy of the note yourself. When the brand later tells you which version it kept, you know what the choice was about, and the next set can build on it. Deciding how many versions to film in the first place is covered in [how many hooks to film for one UGC video](/blog/ugc-hook-variations/).",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agree the number of hook versions with the brand in writing before you film, along with whether they sit inside the job you quoted, so extra versions are a plan rather than a surprise.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-21",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "Every time I wear this black coat, I end up tearing sticky sheets off a roll by the front door."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

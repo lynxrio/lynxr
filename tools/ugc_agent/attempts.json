@@ -664,9 +664,9 @@
     "published": "2026-12-16"
   },
   "a080": {
-    "fails": 2,
-    "last_fail": "2026-12-19",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/film-ugc-in-one-take/index.html (title/breadcrumb 'how do you film a ugc video')"
+    "fails": 3,
+    "last_fail": "2026-12-21",
+    "last_error": "originality: 1 shared 12-word run with blog/film-ugc-in-one-take/index.html ('lynxr questions filming and editing how do you film a ugc video'), from the breadcrumb plus question title, not the body"
   },
   "a088": {
     "fails": 0,
@@ -693,14 +693,15 @@
     "published": "2026-12-19"
   },
   "q040": {
-    "fails": 1,
-    "last_fail": "2026-12-19",
-    "last_error": "originality: 1 shared 12-word run(s) with blog/ugc-script-for-an-app/index.html (title/breadcrumb 'how do you write a ugc script for')"
+    "fails": 2,
+    "last_fail": "2026-12-21",
+    "last_error": "originality: shared 12-word run with blog/ugc-script-for-an-app/index.html ('lynxr questions ugc scripts how do you write a ugc script for'), from breadcrumb plus question title; unfixable in the body"
   },
   "q047": {
     "fails": 1,
     "last_fail": "2026-12-19",
-    "last_error": "shape: description is 161 characters or contains a double quote (need 120-160, no quotes)"
+    "last_error": "shape: description is 161 characters or contains a double quote (need 120-160, no quotes)",
+    "published": "2026-12-21"
   },
   "a092": {
     "fails": 0,
@@ -713,5 +714,13 @@
   "q062": {
     "fails": 0,
     "published": "2026-12-20"
+  },
+  "q063": {
+    "fails": 0,
+    "published": "2026-12-21"
+  },
+  "q070": {
+    "fails": 0,
+    "published": "2026-12-21"
   }
 }
