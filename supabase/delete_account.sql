@@ -66,6 +66,25 @@ begin
   if uid is null then
     raise exception 'not signed in';
   end if;
+  -- Same lock as begin_checkout_attempt: no checkout may appear between the
+  -- pending check and Auth deletion. FK RESTRICT is a second safety barrier.
+  perform 1 from auth.users where id=uid for update;
+  if exists (
+    select 1 from public.lynxr_checkout_attempts a
+    where a.creator_id=uid and a.state<>'expired'
+      and not (a.state='complete' and a.provider_subscription_id is not null and exists (
+        select 1 from public.lynxr_billing b
+        where b.creator_id=uid and b.provider='stripe'
+          and b.provider_subscription_id=a.provider_subscription_id
+          and (b.status in ('canceled','refunded') or (
+            b.status in ('active','trialing') and b.cancel_at is not null
+            and b.current_period_end is not null and b.cancel_at<=b.current_period_end
+          ))
+      ))
+  ) then
+    raise exception 'active_subscription'
+      using hint='An existing checkout needs reconciliation before deletion. Contact support; do not start another purchase.';
+  end if;
   if exists (
     select 1 from public.lynxr_billing b
      where b.creator_id = uid
@@ -84,6 +103,7 @@ begin
   -- Feedback may contain a creator's explicitly submitted personal information.
   -- Remove linked content before the FK can detach it permanently.
   delete from public.lynxr_feedback where creator_id = uid;
+  delete from public.lynxr_checkout_attempts where creator_id = uid;
   delete from auth.users where id = uid;
 end
 $$;

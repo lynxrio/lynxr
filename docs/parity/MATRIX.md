@@ -51,6 +51,13 @@ Legend: **partial** = some behavior implemented; **gap** = missing; **blocked** 
 
 ## Required next release evidence
 
+Pending-checkout increment (stacked on the deletion guard): service-only owner
+reservations serialize first purchases and deletion, with durable uncertainty,
+provider-ID reconciliation and default-off checkout activation. Neither client
+gains an IAP/subscription feature or entitlement. Existing native account-deletion
+and web generic checkout errors remain compatible; operator/support UX and real
+sandbox acceptance are release gates. See `docs/release/CHECKOUT_RESERVATIONS.md`.
+
 Known-state deletion follow-up: the existing no-ID account-deletion RPC now blocks
 Stripe paused/incomplete/unpaid records as well as past_due, preserving active/
 trialing period-end rules and non-Stripe grant behavior. Web/native retain the

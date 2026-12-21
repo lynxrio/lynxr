@@ -42,7 +42,7 @@ deleted account or cancel a remote subscription.
 Run `python3 -m unittest discover -s tools/billing -p test_deletion_guard.py -v`
 with the existing **local** `supabase_db_lynxr-ios-local` Docker database. The test
 helper uses that fixed container; it reads no hosted configuration or credentials.
-Every case applies the exact migration twice inside a transaction, then rolls
+Every case applies the latest versioned deletion-function migration twice inside a transaction, then rolls
 back, including on psql failure. Synthetic account/billing/feedback fixtures do
 not survive. No real account deletion or Stripe operation is invoked.
 
