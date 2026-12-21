@@ -59,7 +59,7 @@ class VaultFixture:
         platform = getattr(self,"platform","tiktok")
         api = getattr(self,"api","tiktok_display_v2")
         if platform == "instagram":
-            self.fields.update(platform_user_id="17841400000000001",refresh_cipher=None,refresh_expires_at=None,
+            self.fields.update(platform_user_id="17841400000000001",subject_hash=uuid.uuid4().hex+uuid.uuid4().hex,refresh_cipher=None,refresh_expires_at=None,
                                key_id="instagram-v25:1234abcd",scopes="instagram_business_basic,instagram_business_manage_insights")
         sql(f"""insert into auth.users(id,email) values
           ('{self.owner}','display-{self.owner}@example.invalid'),('{self.other}','display-{self.other}@example.invalid');

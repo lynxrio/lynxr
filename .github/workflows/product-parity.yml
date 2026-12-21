@@ -27,6 +27,7 @@ jobs:
           node --experimental-strip-types supabase/functions/test_edge_insights.mjs
           node --experimental-strip-types --test supabase/functions/test_tiktok_display.mjs
           node --experimental-strip-types --test supabase/functions/test_instagram_login.mjs
+          node --experimental-strip-types --test supabase/functions/test_meta_privacy.mjs
           node --experimental-strip-types --test supabase/functions/test_checkout_concurrency.mjs
       - name: Feedback export privacy regressions
         run: node --test tools/feedback/test_web_feedback.mjs tools/feedback/test_workflow_web.mjs
@@ -78,6 +79,7 @@ jobs:
           python3 tools/parity/local_flow.py
           python3 -m unittest discover -s tools/parity -p test_display_vault.py -v
           python3 -m unittest discover -s tools/parity -p test_private_insight_writes.py -v
+          python3 -m unittest discover -s tools/parity -p test_meta_privacy.py -v
           python3 tools/parity/auth_local_flow.py
           python3 tools/feedback/test_feedback_db.py
           python3 -m unittest discover -s tools/feedback -p test_workflow.py -v

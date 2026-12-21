@@ -1,3 +1,4 @@
+import {readMetaPrivacyEvent, metaSubjectHash, metaCodeHash, MetaPrivacyFailure} from "../_shared/meta-privacy.ts";
 import {DISPLAY_API, tiktokDisplay, TikTokFailure, type DisplayGrant} from "../_shared/tiktok-display.ts";
 import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instagram-login.ts";
 // insights-connect — owner-authorized Instagram insights and TikTok Display
@@ -10,12 +11,12 @@ import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instag
 // platform rejects is deleted. All three are kept by ONE database function, public.revoke_insights() (supabase/platform_insights.sql),
 // and every route below that has to forget a creator calls it rather than deleting anything itself.
 //
-// WHY ONE FUNCTION WITH FIVE ROUTES. A dashboard-pasted function is one file with no imports. Splitting it would duplicate
-// serviceKey(), the CORS block, the AES helper and the token exchange. Supabase sends everything under
+// Deploy the checked-in function directory with its shared modules using Supabase-supported tooling.
+// Shared helpers bound provider protocols; this router owns auth, vault and database lifecycle. Supabase sends everything under
 // /functions/v1/insights-connect/... to this file; routeOf() below reads the path after the function name.
 //
-// DEPLOY: Supabase dashboard → Edge Functions → Deploy a new function → Via Editor → name `insights-connect` → paste this whole
-//         file → deploy. Verify JWT: OFF. The platform's redirect arrives with no JWT at all, and this code does its own auth
+// DEPLOY (separate production authorization): deploy the complete `insights-connect` directory and imported shared modules.
+//         Verify JWT: OFF. The platform's redirect arrives with no JWT at all, and this code does its own auth
 //         (callerFromToken() for the creator's own calls, the service key for the worker, an HMAC for Meta). After EVERY redeploy,
 //         confirm the toggle is still off.
 // SECRETS (Edge Functions → Secrets; they apply immediately, no redeploy). Nothing here is a default you can rely on unless marked:
@@ -42,6 +43,8 @@ import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instag
 //   GET  /tt, /tt/    TikTok Login Kit Web callback. Native SDK/PKCE is not implied.
 //   POST /token       SERVICE ROLE ONLY. The worker's only door to a token. No CORS, and a 404 to anything that fails the bearer check.
 //   POST /ig-deauth   Meta's deauthorize callback. Anonymous, HMAC-verified. No CORS.
+//   POST /ig-delete   Meta's verified data-deletion callback; atomic receipt + private-data purge.
+//   GET /ig-deletion-status?code=…  Opaque receipt capability, exact scope; no identifiers or analytics.
 //
 // ENCRYPTION. AES-256-GCM through WebCrypto: 12 random bytes of nonce, ciphertext (with its tag) appended, the lot base64'd into
 // token_cipher; key_id = first 8 hex of sha256(raw key). THE KEY NEVER GOES TO FLY: the worker asks /token for a usable token instead of
@@ -117,7 +120,6 @@ const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const b64url = (b: Uint8Array) => b64(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const unb64url = (s: string) => unb64(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "="));
 
 /** Constant-time equality over bytes: an equal-length check, then an XOR loop that never exits early. Never `===` on a secret. */
 function safeEqual(a: Uint8Array, b: Uint8Array): boolean {
@@ -305,7 +307,7 @@ async function igCallback(url: URL) {
     const grant = await igLogin().exchange(code, st.handle);
     const saved = await sb("rpc/complete_insights_connect", {method: "POST", body: {
       p_state: st.state, p_claim: st.claim_id, p_api: INSTAGRAM_API,
-      p_fields: {platform_user_id: grant.appScopedId, token_cipher: await encrypt(grant.accessToken, key),
+      p_fields: {platform_user_id: grant.appScopedId, subject_hash: await metaSubjectHash(env("IG_APP_ID"), grant.appScopedId, key), token_cipher: await encrypt(grant.accessToken, key),
         refresh_cipher: null, refresh_expires_at: null, key_id: "instagram-v25:" + await keyId(key),
         scopes: grant.scopes.join(","), expires_at: grant.expiresAt},
     }});
@@ -646,55 +648,60 @@ async function refreshTikTok(refresh: string | null) {
 
 // ── (e) POST /ig-deauth — Meta's deauthorize callback ─────────────────────────────────────────────
 
-async function igDeauth(req: Request) {
-  if (req.method !== "POST") return plain(405);
-  const secret = env("IG_APP_SECRET");
-  let signed = "";
+const privacyHeaders = {
+  "Cache-Control":"no-store", "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff",
+  "Content-Security-Policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+};
+const privacyJson = (body: unknown, status = 200) => Response.json(body, {status, headers:privacyHeaders});
+const privacyPage = (status: number, body: string) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lynxr data deletion</title><main>${body}</main></html>`,
+  {status, headers:{...privacyHeaders,"Content-Type":"text/html; charset=utf-8"}});
+function validDeletionReceipt(value: any): value is {status:"completed"; completedAt:string; expiresAt:string} {
+  return value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).sort().join(",")==="completedAt,expiresAt,status" && value.status==="completed" &&
+    [value.completedAt,value.expiresAt].every(d=>typeof d==="string" && d.length<=40 && Number.isFinite(Date.parse(d))) &&
+    Date.parse(value.completedAt)<=Date.now()+300000 && Date.parse(value.expiresAt)>Date.now() && Date.parse(value.expiresAt)>Date.parse(value.completedAt);
+}
+async function igPrivacy(req: Request, deletion: boolean) {
+  if (req.method !== "POST") return privacyJson({error:"method"},405);
   try {
-    if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/x-www-form-urlencoded")) throw new Error("format");
-    const reader = req.body?.getReader(); let bytes = 0; const chunks: Uint8Array[] = [];
-    if (!reader) throw new Error("body");
-    const timer = setTimeout(() => { void reader.cancel().catch(() => {}); }, 5000);
-    try { while (true) { const next = await reader.read(); if (next.done) break;
-      bytes += next.value.length; if (bytes > 32768) { await reader.cancel(); throw new Error("size"); } chunks.push(next.value);
-    } } finally { clearTimeout(timer); reader.releaseLock(); }
-    const body = new Uint8Array(bytes); let offset = 0;
-    for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
-    const values = new URLSearchParams(new TextDecoder().decode(body)).getAll("signed_request");
-    if (values.length !== 1) throw new Error("format");
-    signed = values[0];
-  } catch { /* Fixed refusal below; no raw request or exception logging. */ }
-  // Meta sends <signature>.<payload>: the FIRST part is the signature. Anything wrong is a 200 with an empty body, never a 4xx that
-  // tells a prober it guessed the format.
-  const parts = signed.split("."), [sigPart, payloadPart] = parts;
-  let valid = false;
-  let payload: any = null;
-  try {
-    if (secret && signed.length <= 16384 && parts.length === 2 && /^[A-Za-z0-9_-]{43}$/.test(sigPart) && /^[A-Za-z0-9_-]{1,16000}$/.test(payloadPart)) {
-      const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const want = new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(payloadPart)));
-      valid = safeEqual(want, unb64url(sigPart));
-      if (valid) payload = JSON.parse(new TextDecoder().decode(unb64url(payloadPart)));
+    const event = await readMetaPrivacyEvent(req, env("IG_APP_ID"), env("IG_APP_SECRET"), rawKey());
+    // Construct only from the trusted project URL, never incoming Host headers.
+    const base = new URL(SB_URL);
+    if (base.protocol!=="https:" || base.username || base.password || base.pathname!=="/" || base.search || base.hash) return privacyJson({error:"unavailable"},503);
+    const result = await sb(deletion ? "rpc/complete_meta_deletion" : "rpc/record_meta_disconnect", {method:"POST",body:{
+      p_subject:event.subjectHash,p_user:event.appScopedId,p_before:event.before,
+      ...(deletion ? {p_request:event.requestHash,p_code:event.codeHash} : {}),
+    }});
+    if (result.status!==200 || (deletion ? !validDeletionReceipt(result.data) : !Number.isInteger(result.data) || result.data<0)) return privacyJson({error:"unavailable"},503);
+    if (!deletion) return privacyJson({});
+    const url = new URL("/functions/v1/insights-connect/ig-deletion-status",base);
+    url.searchParams.set("code",event.confirmationCode);
+    return privacyJson({url:url.href,confirmation_code:event.confirmationCode});
+  } catch (error) {
+    if (error instanceof MetaPrivacyFailure && error.kind==="invalid") {
+      // Preserve Meta deauthorization's existing empty acknowledgement for invalid
+      // messages. A deletion request needs an explicit failure, never a receipt.
+      if (!deletion) { console.warn("ig-deauth: signature did not verify"); return new Response("",{status:200,headers:privacyHeaders}); }
+      return privacyJson({error:"invalid_request"},400);
     }
-  } catch { valid = false; }
-  if (!valid || !payload) { console.warn("ig-deauth: signature did not verify"); return new Response("", { status: 200 }); }
-
-  // App-scoped ID, not the separate professional-account `user_id` on /me.
-  const uid = payload.user_id, issued = payload.issued_at;
-  if (payload.algorithm !== "HMAC-SHA256" || typeof uid !== "string" || !/^[0-9]{1,32}$/.test(uid) ||
-      !Number.isSafeInteger(issued) || issued <= 0 || issued > Date.now()/1000 + 300) return Response.json({}, {status: 200});
-  const before = new Date((issued + 1) * 1000).toISOString();
-  const rows = await sb(`lynxr_platform_tokens?platform=eq.instagram&platform_user_id=eq.${q(uid)}&select=creator_id,handle,grant_revision,connected_at`);
-  if (rows.status !== 200 || !Array.isArray(rows.data)) return plain(503);
-  let n = 0;
-  for (const row of rows.data) {
-    if (!UUID_RE.test(row.creator_id) || !HANDLE_RE.test(row.handle) || !UUID_RE.test(row.grant_revision)) return plain(503);
-    const removed = await revokeRevision(row.creator_id, "instagram", row.handle, row.grant_revision, before);
-    if (removed.status !== 200 || !Number.isInteger(removed.data)) return plain(503);
-    n += removed.data;
+    return privacyJson({error:"unavailable"},503);
   }
-  console.log("ig-deauth: revoked", n);
-  return Response.json({}, { status: 200 });
+}
+async function igDeletionStatus(req: Request) {
+  if (req.method!=="GET") return privacyPage(405,"<h1>Method not supported</h1>");
+  const codes = new URL(req.url).searchParams.getAll("code");
+  const missing = () => privacyPage(404,"<h1>Receipt unavailable</h1><p>This receipt is invalid or has expired. Contact support@lynxr.io for help.</p>");
+  if (codes.length!==1) return missing();
+  const hash = await metaCodeHash(codes[0]); if (!hash) return missing();
+  try {
+    const result = await sb("rpc/meta_deletion_status",{method:"POST",body:{p_code:hash}});
+    if (result.status!==200) return privacyPage(503,"<h1>Temporarily unavailable</h1><p>Please try again later.</p>");
+    if (result.data===null) return missing();
+    if (!validDeletionReceipt(result.data)) return privacyPage(503,"<h1>Temporarily unavailable</h1><p>Please try again later.</p>");
+    // ISO serialization, rather than interpolation of database strings, prevents
+    // stored markup. No user identity, counts, code or request digest is rendered.
+    const completed = new Date(result.data.completedAt).toISOString(), expires = new Date(result.data.expiresAt).toISOString();
+    return privacyPage(200,`<h1>Instagram connection data deleted</h1><p>Completed: <time>${completed}</time>.</p><p>The matching Instagram connection credentials, private insights, associated processing identifiers and derived watch summaries were removed. An authorization explicitly started after this request can connect again.</p><p>This request does not delete your separate Lynxr account, independently submitted public tracking, or local Studio recordings. Use Lynxr account settings for account deletion.</p><p>This receipt expires on <time>${expires}</time>. Contact support@lynxr.io for help.</p>`);
+  } catch { return privacyPage(503,"<h1>Temporarily unavailable</h1><p>Please try again later.</p>"); }
 }
 
 // ── routing ───────────────────────────────────────────────────────────────────────────────────────
@@ -713,7 +720,9 @@ Deno.serve(async (req) => {
   const route = routeOf(req.url);
   try {
     if (route === "/token") return await tokenRoute(req);
-    if (route === "/ig-deauth") return await igDeauth(req);
+    if (route === "/ig-deauth") return await igPrivacy(req, false);
+    if (route === "/ig-delete") return await igPrivacy(req, true);
+    if (route === "/ig-deletion-status") return await igDeletionStatus(req);
     if (route === "/ig") return req.method === "GET" ? await igCallback(new URL(req.url)) : plain(405);
     if (route === "/tt") return req.method === "GET" ? await ttCallback(new URL(req.url)) : plain(405);
     if (route === "/") {

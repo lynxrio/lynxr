@@ -105,8 +105,7 @@ Instagram callback/refresh/deauthorization source now shares atomic completion
 and revision-conditional revocation, with bounded official protocol requests and
 rollback-fenced grants. See [Instagram implementation and activation gates](INSTAGRAM_LOGIN.md).
 This resolves the earlier source cancellation audit gap; real app-role testing,
-supported insights serving, the data-deletion callback/status mechanism, publishing
-and authentic review evidence remain incomplete. No Meta developer submission
+supported insights serving, publishing and authentic review evidence remain incomplete. The later data-deletion callback/status source candidate is described in META_PRIVACY.md; actual Meta delivery is unverified. No Meta developer submission
 has been made and no hosted credentials or code were changed.
 
 The subsequent private-writer audit is resolved in source by revision-fenced

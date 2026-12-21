@@ -43,7 +43,7 @@ revision and event cutoff, preserves later grants/authorization attempts, and
 deletes private figures for the matching grant. Provider timestamps have only
 whole-second precision; ordering within that second is not established. Actual
 Meta payload compatibility and replay behavior remain app-role acceptance gates.
-This deauthorization endpoint is not a data-deletion callback/status receipt.
+A separate source-only /ig-delete callback and opaque /ig-deletion-status receipt now reuse this boundary; see META_PRIVACY.md. Both need actual provider acceptance before activation.
 
 ## Exact activation checklist
 
@@ -55,14 +55,14 @@ This deauthorization endpoint is not a data-deletion callback/status receipt.
    authorized professional tester accounts; their private sign-in is manual.
 3. Configure the byte-identical `/functions/v1/insights-connect/ig` callback on the
    approved backend base and `/functions/v1/insights-connect/ig-deauth` deauthorize
-   URL. The candidate defaults to no trailing slash. Production is not deployed.
+   URL, plus `/functions/v1/insights-connect/ig-delete` as the data-deletion callback. The candidate defaults to no trailing slash. Production is not deployed.
 4. Configure IG_APP_ID, IG_APP_SECRET, INSIGHTS_TOKEN_KEY and any exact optional
    IG_REDIRECT_URI in an authorized secret manager. Do not copy values into chat,
    the repository, review recordings or client binaries.
 5. In an authorized nonproduction environment apply platform_insights.sql then
    social_display.sql before deploying the reviewed function. The middleware must
    allow anonymous OAuth/deauthorization delivery; function routes enforce their
-   own creator Auth, claims, service credentials and signature checks.
+   own creator Auth, claims, service credentials and signature checks. Deploy the full function directory and shared modules, not a single pasted file. Configure/monitor daily purge_expired_meta_privacy cleanup before activation.
 6. Exercise actual grant/deny, identity matching, expiry/refresh, disconnect and
    delayed deauthorization with professional app-role accounts. Confirm the
    existing insights worker returns only supported metrics and null for missing
@@ -70,8 +70,7 @@ This deauthorization endpoint is not a data-deletion callback/status receipt.
    serving integration; this hardening does not establish analytics or publication.
 7. Provide an accurate deployed privacy policy, data-deletion mechanism, authentic
    permission demonstrations and owner business/legal attestations. Do not submit
-   Advanced Access for previews or unsupported permissions. Data-deletion callback
-   with an authentic status receipt remains separate implementation work.
+   Advanced Access for previews or unsupported permissions. The deletion callback/status candidate is locally tested; authentic provider delivery and its real app-scoped ID still need verification.
 
 Official contracts checked: [Business Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login),
 [account identifiers](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started),

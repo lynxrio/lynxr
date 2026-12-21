@@ -94,7 +94,7 @@ artifacts have not been overwritten.
   Instagram now shares atomic callback completion, revision-fenced refresh and
   signed-event revocation in source. Its provider protocol/DB checks are synthetic
   or local; no live Meta account analytics or publishing is claimed. Exact gates
-  and configuration are in INSTAGRAM_LOGIN.md.
+  and configuration are in INSTAGRAM_LOGIN.md. Meta deletion callback/status now has a source/local candidate with first-grant withdrawal and refresh-race tests; real provider delivery, scheduled retention cleanup and policy review remain gated in META_PRIVACY.md.
   Private watching metrics and derived summaries now use atomic service writes
   and actual snapshot provenance; late background work cannot restore withdrawn
   data in local concurrency tests. Production activation is separately gated in

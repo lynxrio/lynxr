@@ -74,6 +74,8 @@ alter table public.lynxr_oauth_states add column if not exists claim_id uuid;
 alter table public.lynxr_platform_tokens add column if not exists provider_api text
   check (provider_api is null or (platform='instagram' and provider_api='instagram_graph_v25') or (platform='tiktok' and provider_api='tiktok_display_v2'));
 alter table public.lynxr_platform_tokens add column if not exists grant_revision uuid not null default gen_random_uuid();
+alter table public.lynxr_platform_tokens add column if not exists authorization_started_at timestamptz
+  check (authorization_started_at is null or isfinite(authorization_started_at));
 alter table public.lynxr_platform_tokens add column if not exists refresh_expires_at timestamptz;
 alter table public.lynxr_platform_tokens add column if not exists refresh_state text not null default 'idle'
   check (refresh_state in ('idle','refreshing','uncertain'));
@@ -102,6 +104,27 @@ begin
   return old;
 end $$;
 
+-- Minimal, pseudonymous privacy-event state. No raw provider ID, owner, payload,
+-- token or receipt capability. Expired entries require operator cleanup as well
+-- as the opportunistic cleanup in callback/status RPCs.
+create table if not exists public.lynxr_meta_withdrawals (
+  subject_hash text primary key check (subject_hash ~ '^[0-9a-f]{64}$'),
+  deleted_before timestamptz not null check (isfinite(deleted_before)),
+  expires_at timestamptz not null
+);
+create table if not exists public.lynxr_meta_deletions (
+  code_hash text primary key check (code_hash ~ '^[0-9a-f]{64}$'),
+  request_hash text not null unique check (request_hash ~ '^[0-9a-f]{64}$'),
+  completed_at timestamptz not null default now(),
+  expires_at timestamptz not null default now()+interval '30 days'
+);
+create index if not exists lynxr_meta_withdrawals_expiry_idx on public.lynxr_meta_withdrawals(expires_at);
+create index if not exists lynxr_meta_deletions_expiry_idx on public.lynxr_meta_deletions(expires_at);
+alter table public.lynxr_meta_withdrawals enable row level security;
+alter table public.lynxr_meta_deletions enable row level security;
+revoke all on public.lynxr_meta_withdrawals, public.lynxr_meta_deletions from public,anon,authenticated;
+grant all on public.lynxr_meta_withdrawals, public.lynxr_meta_deletions to service_role;
+
 create or replace function public.complete_insights_connect(p_state text,p_claim uuid,p_api text,p_fields jsonb)
 returns boolean language plpgsql volatile security definer set search_path = ''
 as $$
@@ -111,6 +134,16 @@ begin
   if provider_platform is null then return false; end if;
   select * into pending from public.lynxr_oauth_states where state=p_state;
   if not found or pending.claim_id is distinct from p_claim or pending.provider_api is distinct from p_api or pending.platform is distinct from provider_platform or pending.expires_at<=now() then return false; end if;
+  if p_api='instagram_graph_v25' then
+    if jsonb_typeof(p_fields) is distinct from 'object' or coalesce(p_fields->>'subject_hash','') !~ '^[0-9a-f]{64}$' then
+      raise exception 'invalid Meta subject metadata';
+    end if;
+    -- The first callback may not yet have a mapped grant when withdrawal arrives.
+    -- Same lock order as the provider event: subject, then Auth/profile/state.
+    perform pg_advisory_xact_lock(hashtextextended('lynxr-meta:'||(p_fields->>'subject_hash'),0));
+    if exists(select 1 from public.lynxr_meta_withdrawals where subject_hash=p_fields->>'subject_hash'
+       and expires_at>now() and pending.created_at<deleted_before) then return false; end if;
+  end if;
   select id into owned from auth.users where id=pending.creator_id for update;
   if not found then return false; end if;
   perform 1 from public.lynxr_profiles where creator_id=pending.creator_id and platform=provider_platform and handle=pending.handle and verified_at is not null for update;
@@ -118,7 +151,7 @@ begin
   select * into pending from public.lynxr_oauth_states where state=p_state and claim_id=p_claim for update;
   if not found or pending.creator_id<>owned or pending.provider_api is distinct from p_api or pending.platform is distinct from provider_platform or pending.expires_at<=now() then return false; end if;
   if jsonb_typeof(p_fields) is distinct from 'object' or
-     (select array_agg(k order by k) from jsonb_object_keys(p_fields) k) is distinct from
+     (select array_agg(k order by k) from jsonb_object_keys(case when p_api='instagram_graph_v25' then p_fields-'subject_hash' else p_fields end) k) is distinct from
        array['expires_at','key_id','platform_user_id','refresh_cipher','refresh_expires_at','scopes','token_cipher']::text[] or
      exists(select 1 from jsonb_each(p_fields) f where f.key not in ('refresh_cipher','refresh_expires_at') and jsonb_typeof(f.value)<>'string') or
      length(coalesce(p_fields->>'platform_user_id','')) not between 1 and 64 or
@@ -145,12 +178,12 @@ begin
   -- A new authorization replaces a consent boundary; refresh does not. Purge
   -- the previous connection's private observations through the existing trigger.
   delete from public.lynxr_platform_tokens where creator_id=pending.creator_id and platform=provider_platform and handle=pending.handle;
-  insert into public.lynxr_platform_tokens(creator_id,platform,handle,platform_user_id,token_cipher,refresh_cipher,key_id,scopes,expires_at,refresh_expires_at,provider_api)
-   values(pending.creator_id,provider_platform,pending.handle,p_fields->>'platform_user_id',p_fields->>'token_cipher',p_fields->>'refresh_cipher',p_fields->>'key_id',p_fields->>'scopes',(p_fields->>'expires_at')::timestamptz,(p_fields->>'refresh_expires_at')::timestamptz,p_api)
+  insert into public.lynxr_platform_tokens(creator_id,platform,handle,platform_user_id,token_cipher,refresh_cipher,key_id,scopes,expires_at,refresh_expires_at,provider_api,authorization_started_at)
+   values(pending.creator_id,provider_platform,pending.handle,p_fields->>'platform_user_id',p_fields->>'token_cipher',p_fields->>'refresh_cipher',p_fields->>'key_id',p_fields->>'scopes',(p_fields->>'expires_at')::timestamptz,(p_fields->>'refresh_expires_at')::timestamptz,p_api,pending.created_at)
    on conflict(creator_id,platform,handle) do update set
     platform_user_id=excluded.platform_user_id,token_cipher=excluded.token_cipher,refresh_cipher=excluded.refresh_cipher,key_id=excluded.key_id,scopes=excluded.scopes,
     expires_at=excluded.expires_at,refresh_expires_at=excluded.refresh_expires_at,provider_api=excluded.provider_api,
-    grant_revision=gen_random_uuid(),connected_at=now(),refreshed_at=null,provider_snapshot=null,
+    grant_revision=gen_random_uuid(),connected_at=now(),authorization_started_at=excluded.authorization_started_at,refreshed_at=null,provider_snapshot=null,
     refresh_state='idle',refresh_attempt=null,refresh_started_at=null,status='active',poll_fails=0;
   delete from public.lynxr_oauth_states where state=p_state and claim_id=p_claim;
   update public.lynxr_posts set insights_state='pending',insights_fails=0
@@ -203,7 +236,7 @@ begin
   perform 1 from auth.users where id=p_creator for update;
   perform 1 from public.lynxr_profiles where creator_id=p_creator and platform=p_platform and handle=p_handle for update;
   perform 1 from public.lynxr_platform_tokens where creator_id=p_creator and platform=p_platform and handle=p_handle
-    and grant_revision=p_revision and (p_before is null or connected_at<p_before) for update;
+    and grant_revision=p_revision and (p_before is null or coalesce(authorization_started_at,connected_at)<p_before) for update;
   if not found then return 0; end if;
   delete from public.lynxr_oauth_states where creator_id=p_creator and platform=p_platform and handle=p_handle
     and (p_before is null or created_at<p_before);
@@ -213,6 +246,84 @@ begin
 end $$;
 revoke all on function public.revoke_insights_revision(uuid,text,text,uuid,timestamptz) from public,anon,authenticated;
 grant execute on function public.revoke_insights_revision(uuid,text,text,uuid,timestamptz) to service_role;
+
+-- These RPCs are private service contracts. The Edge callback verifies Meta's
+-- signed event and derives the keyed subject digest before calling them.
+create or replace function public.purge_expired_meta_privacy()
+returns void language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  -- Never let overlapping opportunistic sweeps invert a callback's subject-row
+  -- locks. A busy sweep is skipped; the monitored maintenance job must retry and
+  -- verify expired-row counts. Deletion/status still enforce expiry themselves.
+  if not pg_try_advisory_xact_lock(hashtextextended('lynxr-meta-cleanup:v1',0)) then return; end if;
+  delete from public.lynxr_meta_deletions where expires_at<=now();
+  delete from public.lynxr_meta_withdrawals where expires_at<=now();
+end $$;
+create or replace function public.record_meta_disconnect(p_subject text,p_user text,p_before timestamptz)
+returns int language plpgsql volatile security definer set search_path = ''
+as $$
+declare grant_row record; current_revision uuid; n int := 0;
+begin
+  if p_subject is null or p_subject !~ '^[0-9a-f]{64}$' or p_user is null or p_user !~ '^[0-9]{1,32}$' or
+     p_before is null or not isfinite(p_before) or p_before>now()+interval '301 seconds' then raise exception 'invalid Meta privacy event'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('lynxr-meta:'||p_subject,0));
+  perform public.purge_expired_meta_privacy();
+  insert into public.lynxr_meta_withdrawals(subject_hash,deleted_before,expires_at)
+    values(p_subject,p_before,now()+interval '30 days') on conflict(subject_hash) do update
+    set deleted_before=greatest(lynxr_meta_withdrawals.deleted_before,excluded.deleted_before),expires_at=excluded.expires_at;
+  -- Legacy grants also store the app-scoped ID. Later explicit authorizations
+  -- survive delayed callbacks; the conditional revoker locks Auth/profile/grant.
+  for grant_row in select creator_id,handle from public.lynxr_platform_tokens
+      where platform='instagram' and platform_user_id=p_user order by creator_id,handle loop
+    perform 1 from auth.users where id=grant_row.creator_id for update;
+    perform 1 from public.lynxr_profiles where creator_id=grant_row.creator_id and platform='instagram' and handle=grant_row.handle for update;
+    -- Refresh rotates grant_revision without changing consent/connected_at. Read
+    -- the CURRENT revision under the row lock; an earlier snapshot must not let
+    -- a concurrent refresh escape a user's provider-side withdrawal.
+    select grant_revision into current_revision from public.lynxr_platform_tokens
+      where creator_id=grant_row.creator_id and platform='instagram' and handle=grant_row.handle
+        and platform_user_id=p_user and coalesce(authorization_started_at,connected_at)<p_before for update;
+    if found then
+      n := n+public.revoke_insights_revision(grant_row.creator_id,'instagram',grant_row.handle,current_revision,p_before);
+    end if;
+  end loop;
+  return n;
+end $$;
+create or replace function public.complete_meta_deletion(p_subject text,p_user text,p_before timestamptz,p_request text,p_code text)
+returns jsonb language plpgsql volatile security definer set search_path = ''
+as $$
+declare receipt public.lynxr_meta_deletions%rowtype;
+begin
+  if p_request is null or p_request !~ '^[0-9a-f]{64}$' or p_code is null or p_code !~ '^[0-9a-f]{64}$' then raise exception 'invalid Meta receipt'; end if;
+  -- Revocation and receipt commit together. A receipt can never acknowledge an
+  -- uncommitted purge. Same subject/request replays are serialized and idempotent.
+  perform public.record_meta_disconnect(p_subject,p_user,p_before);
+  insert into public.lynxr_meta_deletions(code_hash,request_hash) values(p_code,p_request)
+    on conflict(request_hash) do nothing;
+  select * into receipt from public.lynxr_meta_deletions where request_hash=p_request;
+  if receipt.code_hash is distinct from p_code then raise exception 'Meta receipt conflict'; end if;
+  return jsonb_build_object('status','completed','completedAt',receipt.completed_at,'expiresAt',receipt.expires_at);
+end $$;
+create or replace function public.meta_deletion_status(p_code text)
+returns jsonb language plpgsql volatile security definer set search_path = ''
+as $$
+declare receipt public.lynxr_meta_deletions%rowtype;
+begin
+  perform public.purge_expired_meta_privacy();
+  if p_code is null or p_code !~ '^[0-9a-f]{64}$' then return null; end if;
+  select * into receipt from public.lynxr_meta_deletions where code_hash=p_code and expires_at>now();
+  if not found then return null; end if;
+  return jsonb_build_object('status','completed','completedAt',receipt.completed_at,'expiresAt',receipt.expires_at);
+end $$;
+revoke all on function public.purge_expired_meta_privacy() from public,anon,authenticated;
+revoke all on function public.record_meta_disconnect(text,text,timestamptz) from public,anon,authenticated;
+revoke all on function public.complete_meta_deletion(text,text,timestamptz,text,text) from public,anon,authenticated;
+revoke all on function public.meta_deletion_status(text) from public,anon,authenticated;
+grant execute on function public.purge_expired_meta_privacy() to service_role;
+grant execute on function public.record_meta_disconnect(text,text,timestamptz) to service_role;
+grant execute on function public.complete_meta_deletion(text,text,timestamptz,text,text) to service_role;
+grant execute on function public.meta_deletion_status(text) to service_role;
 
 -- Project known fields only, even if a future service accidentally stores more.
 -- No Auth email, open_id, scopes, grant revision, token/cipher or refresh state.
@@ -271,7 +382,7 @@ revoke all on function public.my_insights() from public,anon;
 grant execute on function public.my_insights() to authenticated;
 
 -- Keep new private columns unavailable through table SELECT, including staff.
-revoke select (provider_api,grant_revision,refresh_expires_at,refresh_state,refresh_attempt,refresh_started_at,provider_snapshot)
+revoke select (provider_api,grant_revision,authorization_started_at,refresh_expires_at,refresh_state,refresh_attempt,refresh_started_at,provider_snapshot)
   on public.lynxr_platform_tokens from anon, authenticated;
 notify pgrst, 'reload schema';
 commit;

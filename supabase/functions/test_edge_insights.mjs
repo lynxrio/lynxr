@@ -112,6 +112,14 @@ globalThis.fetch = async (url, init = {}) => {
     return res(200, selected(tokens,u).map(t=>({...t})));
   }
   if (u.includes("/rest/v1/lynxr_posts")) return res(204);
+  if (u.includes("/rest/v1/rpc/record_meta_disconnect")) {
+    const b=JSON.parse(init.body); rpc.push(b);
+    const old=tokens.filter(t=>t.platform==="instagram"&&t.platform_user_id===b.p_user).map(t=>({...t}));
+    if(revokeHook){const override=await revokeHook(b);if(override)return override;}
+    const removed=tokens.filter(t=>old.some(previous=>previous.grant_revision===t.grant_revision)&&Date.parse(t.connected_at)<Date.parse(b.p_before));
+    tokens=tokens.filter(t=>!removed.includes(t));
+    return res(200,removed.length);
+  }
   if (u.includes("/rest/v1/rpc/revoke_insights")) {
     const b = JSON.parse(init.body);
     if(revokeHook){const override=await revokeHook(b);if(override)return override;}
@@ -445,12 +453,12 @@ check("12. ... with one console.warn", logged.filter((l) => l.includes("signatur
 r = await deauth("garbage");
 check("12. a body that is not even shaped like a signed request -> 200, nothing revoked", r.status === 200 && rpc.length === 0);
 r = await deauth(signed({ user_id: "17841400000000001" }));
-check("12. a valid signed event conditionally revokes the matching owner and revision", r.status === 200 && rpc.length === 1 &&
-  rpc[0].p_creator === UID && rpc[0].p_platform === "instagram" && rpc[0].p_handle === HANDLE && rpc[0].p_revision === seeded.grant_revision && tokens.length === 0);
+check("12. a valid signed event invokes atomic subject withdrawal for the matching identity", r.status === 200 && rpc.length === 1 &&
+  rpc[0].p_user === seeded.platform_user_id && /^[0-9a-f]{64}$/.test(rpc[0].p_subject) && tokens.length === 0);
 check("12. ... the deauth route carries no CORS header", !r.headers.get("access-control-allow-origin"));
 tokens = [{ ...seeded }]; rpc = [];
 r = await deauth(signed({ user_id: "99999999999" }));
-check("12. a valid signature for an account lynxr has no token for revokes nothing", r.status === 200 && rpc.length === 0);
+check("12. an unknown subject records withdrawal without deleting an unrelated grant", r.status === 200 && rpc.length === 1 && tokens.length === 1);
 
 // ── Official Display HTTP orchestration. All responses and metrics are fixtures. ────────────────
 ENV.TT_CLIENT_KEY="display-client-fixture";ENV.TT_CLIENT_SECRET="display-secret-fixture";

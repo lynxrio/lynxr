@@ -574,3 +574,42 @@ The migration must preserve existing rows, owner RLS and Build22 reads. Coordina
 worker/function/migration activation and rollback are separately authorized
 production work. Until then only the named disposable local stack is changed.
 These evidence IDs prove database provenance, not meme quality or causal effects.
+
+## Proposed Meta privacy callbacks and deletion receipts
+
+Reuse the verified Instagram app-scoped identity and existing private-insights
+revocation transaction. Add service-only Meta subject-withdrawal tombstones and
+bounded deletion receipts; no raw signed request, provider ID, Auth owner, token
+or confirmation code is stored in these new tables. A domain-separated HMAC
+under the existing vault key identifies the subject; an opaque confirmation code
+is derived with the app secret and only its SHA-256 digest is persisted. These
+are standard WebCrypto operations, not new cryptographic primitives.
+
+Instagram completion receives the subject digest as private service metadata.
+Completion and provider withdrawal take the same subject advisory lock before
+Auth/profile locks. A withdrawal received before the first grant is mapped must
+still block an older in-flight callback. Later explicitly initiated authorization
+may reconnect. Event timestamps have whole-second precision; use the end of the
+event second conservatively. Drain outstanding OAuth states before vault-key or
+app-identity rotation. No external HTTP request runs inside database locks.
+
+POST /ig-delete verifies Meta's signed_request and atomically purges matching
+private grants, figures, process metadata and derived watch summaries with an
+idempotent receipt. GET /ig-deletion-status exposes only an opaque receipt's
+completion/expiry and exact deletion scope through a no-store, asset-free page.
+It does not delete the separate Lynxr account, independently submitted public
+tracking or local Studio media. No false success on a failed transaction.
+
+Receipts and pseudonymous tombstones expire after 30 days. Reads and callbacks
+remove expired rows; expose a service-only cleanup RPC for an operator's daily
+maintenance job. Scheduled cleanup and monitoring must be configured and verified
+before production activation; opportunistic cleanup alone is not a guaranteed
+physical retention deadline. Real Meta app-scoped callback identity, policy/legal
+review, provider demonstration and production approval remain release gates.
+
+Delayed Meta event ordering also needs the authorization attempt's start time:
+a grant can finish after an earlier withdrawal was issued but before its delayed
+delivery. Add private nullable authorization_started_at on grants, populated from
+the claimed state's created_at. Provider event cutoffs use this value; legacy
+grants lacking it fall back to connected_at with that uncertainty documented.
+Do not equate a later exchange completion or token refresh with fresh consent.

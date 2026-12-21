@@ -188,3 +188,28 @@ new archive, TestFlight upload, production rollout or platform review submission
 is claimed. See PRIVATE_INSIGHTS_WRITES.md for the coordinated activation/rollback
 gate. Privacy policy publication, real provider acceptance and the remaining
 functional coverage gaps still block a release-ready claim.
+
+
+## Meta privacy callback and receipt candidate
+
+Seven offline Meta signature/route cases and thirteen actual local PostgreSQL/API
+cases pass. The latter include real concurrent completion/deletion, an observed
+in-flight refresh holding the grant row, withdrawal before first grant mapping,
+later explicit authorization, atomic private-figure/summary purge, receipt replay,
+transaction rollback, retention cleanup, owner/anonymous denial and actual local
+PostgREST response compatibility. Fixtures are synthetic; no Meta traffic occurs.
+
+The new provider-withdrawal transaction reads the current grant revision under
+its row lock. This closes the refresh-rotation gap without deleting a genuinely
+later authorization. Keyed subject tombstones prevent a first late callback from
+recreating a withdrawn grant even when no owner mapping existed at event arrival.
+Receipts contain only digests/dates and expose a no-store, asset-free scope/status
+page. Expiry lookup and opportunistic cleanup work locally; a daily maintenance
+job is still a production gate, not a claimed deployed scheduler.
+
+Existing 131 lifecycle checks, official protocol fixtures and all prior vault /
+private-write checks remain required. No native source changed in this increment;
+prior compiler/simulator evidence is retained separately. See META_PRIVACY.md for
+unverified app-scoped ID semantics, exact URLs, retention/rotation requirements
+and provider/legal/production acceptance gates. No new archive, upload, hosted
+migration, developer submission or public Apple submission is claimed.
