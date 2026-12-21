@@ -1,81 +1,35 @@
-# Lynxr expansion status
+# Expansion consolidation — December 21, 2026
 
-December 20, 2026. This is an implementation and deployment inventory, not a claim
-that all ten expansion phases are complete. New feedback-workflow candidate:
-`codex/expansion-feedback-workflow`, based on PR42 `621d716fe5dd1bf907d4faef1a3cf8178eb4d809`.
-Foundation remains `c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc`.
+This branch reconciles feedback PR42 (including merged PR49) with expansion
+foundation b476b0bc, which already contains PR43 export, PR44 billing and PR45
+local soundtrack work. Source integration, local tests, provider approval and
+production deployment remain separate evidence stages.
 
-## Build22 and production
-
-Build22 signup source `b9fb062d44eb32b3747ea90d5e8d930652bd5848` remains on its
-original `codex/native-signup-build22` branch. Expansion work has not installed,
-uninstalled, uploaded or submitted any iPhone app, changed signing identities,
-or touched Studio files. Existing camera, teleprompter, recording, editing and
-export are preserved. A fresh signed Build22 archive, physical acceptance and
-Apple recording are not established by these expansion tests.
-
-A narrow production deletion guard from PR47 was deployed under the owner's
-conditional deployment authorization. Exact source, pre/post definition checks,
-permissions, anonymous REST refusal, advisor scope and rollback artifacts are
-recorded in [the production receipt](docs/release/PRODUCTION_DELETION_GUARD_20261220.md).
-No customer deletion, subscription cancellation, charge or entitlement change was
-performed. No production migration history was invented. No Apple submission.
-All other expansion deployments remain unverified/unperformed here.
-
-## Current source inventory
-
-| Work | State and evidence | Remaining gate |
+| Area | Implemented source / evidence | Remaining boundary |
 |---|---|---|
-| PR41 foundation / CML | Merged by owner into designated branch; existing official CML reader, consent/licensing checks and seven isolated provider-contract tests | Credentials, approved scopes and genuine provider validation; no live music feed, preview/export rights or scraping fallback |
-| PR43 native export | Merged by owner into foundation; progressive export details, preparation/errors, existing native Photos/share preserved; synthetic actual-file verification harness | Representative physical export quality/timing; no fabricated resolution selector or universal performance claim |
-| PR44 billing guards | Merged into foundation at c731; guards known Stripe subscriber states across plans and removes raw exception logging;74 isolated contracts | Edge production rollout and Stripe sandbox lifecycle validation; no StoreKit or new product/price |
-| PR42 feedback privacy | Draft source621d716f; single normalization retains rating/context; exports exclude text, notes, email, URLs and search queries;10 regressions and real rolled-back RLS/deletion checks | Coordinated staging and production assets/schema; no real staff membership grants |
-| New feedback workflow | Extends PR42: General/Billing/Account categories in web/native, assignment, related reports, private notes, revision CAS, retained in-memory drafts, account-change clearing, platform/priority/status/category filters | Hosted staff/browser acceptance and coordinated migration; no attachments, new automatic diagnostics or native install. See [workflow and tests](docs/release/FEEDBACK_WORKFLOW.md) |
-| PR45 local audio | Draft37276912; local import, rights acknowledgement, waveform, trim, gain, preview and native mixing; actual synthetic export/decode verification and Simulator compile | Physical audio/camera/export/accessibility acceptance, review and later signed build. No licensed platform track downloading |
-| PR46 publishing durability | Drafte913866c; fixture-only adapters, SQLite owner journal, claims/checkpoints/restart recovery, conservative uncertain outcomes;32 isolated publishing tests | Real provider OAuth/approvals, encrypted tokens, authorized hosting, tenant/Auth/RLS and production rate handling. Production mode remains rejected; no actual posts |
-| PR47 deletion guard | Draft5aeca9b7, exact guard deployed separately;7 actual local SQL tests and exact-head CI green | Source merge/release tracking; provider reconciliation gaps remain. Emergency rollback reopens unresolved-subscription deletion |
-| PR48 checkout reservations | Draft43928bfa stacked on PR47; owner reservations, durable uncertainty, service-only reconciliation;12 actual local DB/API tests plus7 deletion regressions and11 Edge fixtures | Not deployed or activated. Sandbox Stripe, legacy open-session reconciliation and support readiness; no timer reset of uncertain purchases |
+| Auth / native media | Existing email registration/verification/auth, account deletion, native camera/teleprompter/recording/editing/export and local audio retained | Physical acceptance of later functional redesign remains separate |
+| PR42 + PR49 feedback | Single-normalization metadata exports, consented categories, staff-only assignment/notes/related reports and revision-safe updates | Hosted staff/browser acceptance and coordinated migration/assets rollout; no staff access grants |
+| PR43 / PR45 | Native export simplification, local soundtrack import/trim/gain/preview/mixing | Existing synthetic AVFoundation tests do not establish physical camera/audio acceptance |
+| PR44 billing | Existing cross-plan Stripe subscription guards retained | No native StoreKit or new charges/entitlements introduced |
+| PR46 publishing | Separate fixture-only adapters and durable owner journal | Provider credentials/approvals, authenticated live transport and real publication remain incomplete |
+| PR47 + PR48 billing/deletion | Separate unresolved-subscription retention and serialized checkout proposal | Merge/release reconciliation, Stripe sandbox lifecycle and rollout remain separate |
+| Social / analytics | Existing encrypted insights token lifecycle and official CML reader reused | Approved provider configuration and measured ingestion; no fixtures presented as live metrics |
+| Redesign | Desktop051edb0 patch preserved on separate PR50, with internal TestFlight1.0.1(24) | Its 44-frame tour is simulated and must be integrated with functional routes before a customer release |
 
-## New feedback candidate validation
+Build22 source b9fb062d44eb32b3747ea90d5e8d930652bd5848 and existing installed
+apps/Studio files remain untouched. No signing, phone update, production change,
+new customer charge, public submission or main merge is performed by this
+consolidation. The narrow previously deployed PR47 deletion guard is recorded
+separately in docs/release/PRODUCTION_DELETION_GUARD_20261220.md; this is not a
+claim that the other expansion migrations were deployed.
 
-Passed:21 shared/dashboard feedback regressions with synthetic DOM/RPCs;7 actual
-Postgres workflow regressions with exact migrations applied twice and rolled back;
-existing feedback migration/RLS/retention/deletion regression; actual local Auth/
-PostgREST and simultaneous staff CAS acceptance, with synthetic fixtures cleaned
-up;73 shared/web parity regressions;143 mobile tests and typecheck; web source-link
-and showcase regressions; local backend compatibility. Cache/parity and exact-head
-CI must also pass before review. No real-browser/native-device result is inferred
-from handler fixtures. Local security advisors report the preexisting mutable
-search-path warning for public.touch_updated_at; new feedback routines pin paths.
-Local CLI migration listing is informational; tests use explicit local SQL, not
-fabricated migration-history entries.
+Feedback contract, privacy, retained-draft and rollout details remain in
+[FEEDBACK_WORKFLOW.md](docs/release/FEEDBACK_WORKFLOW.md). Existing local audio
+verification artifacts remain under ~/.lynxr-builds/expansion-audio-20261219/.
+Only executed test results may be reported as passed; provider/physical acceptance
+must not be inferred from local fixtures or source flags.
 
-## Remaining expansion work
-
-- Feedback: optional attachments need a consented private-storage, owner/staff RLS,
-  file validation and deletion/retention contract. Expanded script accept/reject,
-  corrections, export and regeneration instrumentation require separate explicit
-  consent/data-minimization review; current generation ratings are retained.
-- Social: fixture contracts and durable queue exist, but no live authenticated
-  publishing service is complete. Preserve OS sharing as the actual native fallback.
-- Trends/music: reuse historical/taxonomy/ingestion work and the CML reader.
-  Licensed observations, multi-worker caching/rate control, serving and full
-  web/native Discover remain incomplete. Never present fixtures as live statistics.
-- Performance analytics: authorized account/media metrics, timestamped outcomes
-  and normalized comparisons remain unwired; correlations must not imply causality.
-- Expert evaluation: reuse existing script harness, rights manifests and rubric
-  work before adding evaluator roles, blind assignment, adjudication and agreement.
-  Full portal and held-out genuine evaluations remain incomplete. No auto training.
-- Trend-aware generation: preserve the existing generator/fallback and experimental
-  flags. Approved retrieval, provider measurements, reranking and representative
-  human quality evidence remain prerequisites; no accuracy result is invented.
-- Payments: retain centralized server entitlements, existing grants and customer
-  IDs. Native StoreKit/restore/server verification and actual sandbox lifecycle
-  remain incomplete; credentials alone must never unlock purchases.
-
-Credentials do not block local contract, safety and integration preparation.
-Provider-specific scopes/redirects/approvals are in [API_REQUIREMENTS.md](API_REQUIREMENTS.md).
-No paid enrollment, new commercial agreement, customer-data training or real social
-publication is authorized by these tests. Gawin owns intake, Junsa prioritization,
-Kevin remediation. Continue independent work in isolated drafts, then validate
-hosted dependencies before enabling real transports.
+Gawin owns feedback intake, Junsa product/UX, Kevin technical implementation.
+Official OAuth scopes/redirects/approval gates remain in API_REQUIREMENTS.md.
+Do not add customer training, unapproved media processing or direct posting as
+part of consolidation. Native OS sharing is distinct from provider publication.

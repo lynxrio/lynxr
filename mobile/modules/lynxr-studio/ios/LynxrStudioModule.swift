@@ -26,6 +26,10 @@ public final class LynxrStudioModule: Module {
       guard let source = URL(string: sourceURI), source.isFileURL else { throw StudioError("Choose a local video file.") }
       return try self.json(await StudioStore.shared.importMedia(owner, project, shot, source: source))
     }
+    AsyncFunction("importAudio") { (owner: String, project: String, uri: String, expected: Int, agreed: Bool) async throws -> String in
+      guard let source = URL(string: uri), source.isFileURL else { throw StudioError("Choose a local audio file.") }
+      return try self.json(await StudioAudio.importTrack(StudioStore.shared, owner, project, source: source, expected: expected, agreed: agreed))
+    }
     AsyncFunction("transcribe") { (owner: String, project: String, shot: String, take: String) async throws -> String in
       try self.json(await StudioSpeech.transcribe(StudioStore.shared, owner, project, shot, take))
     }

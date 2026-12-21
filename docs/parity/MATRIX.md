@@ -127,3 +127,20 @@ PR47's narrow deletion guard was separately deployed to production from exact
 source5aeca9b7; signature/grants and anonymous REST denial verified. This is not
 a deployment of the feedback candidate or checkout reservations. Receipt:
 ../release/PRODUCTION_DELETION_GUARD_20261220.md.
+
+## Local soundtrack expansion — Build23 source candidate
+
+Native-only optional audio import, measured waveform, saved trim preview, volume
+and removal reuse owner-scoped Studio storage and revision checks. Sources remain
+local and byte-identical; removal detaches rather than deletes imported bytes.
+The native mixer starts the trimmed track at video0 and ends it naturally.
+Original audio controls default to the legacy level. Camera/recording code is
+unchanged; audio preview stops while recording, picking files, exporting or sharing.
+Synthetic AVFoundation tests verify actual rendered tone selection and tail silence.
+Full simulator app compilation passed; physical speaker/latency/permission UX and
+Crash acceptance remain pending. No Build22 installation or App Store submission.
+
+Audio component states: preview waits for native readiness; import disables
+controls; errors retain files and settings; absent soundtrack defaults to original
+audio; platform discovery remains unavailable. Foreign project owners are hidden
+synchronously, and file URLs resolve only through the owner-scoped native service.
