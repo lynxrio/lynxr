@@ -1,6 +1,10 @@
-# Official publishing adapters — fixture transport only
+# Official publishing adapters — isolated rehearsal only
 
 `adapters.cjs` is a server-only contract prototype. It rejects live mode and has no built-in network transport, authorization URL, secret/token input or persistence. Tests use fictional byte arrays and provider responses. This is not a working production OAuth connection or posting service. Web and native expose the same disabled official capabilities from `shared/product.js`. Existing native iOS sharing and Photos save work independently; no social username, bio code or OAuth connection is required to create, record or export.
+
+`journal.cjs` now adds durable **local fixture** orchestration to these same
+adapters. It does not replace the existing encrypted insights connector or enable
+live publishing. See [journal contract and verification](JOURNAL.md).
 
 ## Existing infrastructure audit
 
@@ -20,4 +24,4 @@ The mock connection requires a professional account and `instagram_business_basi
 
 The current Auth owner is checked before/after async operations. Receipts omit credential references, hosted source URLs and token-bearing transfer URLs. Foreign owner access, wrong/missing scopes, expiry, disconnect during transfer, changed media hashes and unsupported paths stop. Disconnect removes mock authorization before revocation, retains uncertain receipts and cannot undo remote uploads. Mock memory is not a durable credential vault or upload journal.
 
-Before live use: approve provider clients/scopes/redirects and Instagram API version; implement authenticated server endpoints and encrypted credential lifecycle; durable owner/operation idempotency, restart recovery and ambiguous-response reconciliation; per-provider rate limits/backoff and webhook validation; TikTok chunked transfer/regions; approved media hosting with DNS/SSRF controls, upload rights/retention/deletion; account and publish review UX; provider app review and real-device testing. No mock output may be shown as an actual user connection or published post. No provider request, posting, recording upload or production write was performed.
+Before live use: approve provider clients/scopes/redirects and Instagram API version; implement authenticated server endpoints and integrate encrypted credential lifecycle; move the rehearsed journal guarantees to reviewed hosted storage with Auth/RLS, deletion integration and ambiguous-response reconciliation; service-wide provider quotas and webhook validation; TikTok chunked transfer/regions; approved media hosting with DNS/SSRF controls, upload rights/retention/deletion; account and publish review UX; provider app review and real-device testing. No mock output may be shown as an actual user connection or published post. No provider request, posting, recording upload or production write was performed.

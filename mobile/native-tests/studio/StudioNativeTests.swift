@@ -1,10 +1,65 @@
 import XCTest
 import AVFoundation
 import UIKit
+import ImageIO
+import UniformTypeIdentifiers
 
 final class StudioNativeTests: XCTestCase {
   let owner = "10000000-0000-4000-8000-000000000001"
   let other = "10000000-0000-4000-8000-000000000002"
+  @MainActor func testAvatarThumbnailStripsMetadataAndBoundsSelectedImage() throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 800)).image { context in
+      UIColor.blue.setFill(); context.fill(CGRect(x: 0, y: 0, width: 1200, height: 800))
+    }
+    let input = NSMutableData()
+    let destination = CGImageDestinationCreateWithData(input, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, image.cgImage!, [kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 37.5, kCGImagePropertyGPSLongitude: -122.4], kCGImagePropertyExifDictionary: [kCGImagePropertyExifUserComment: "PRIVATE FIXTURE METADATA"]] as CFDictionary)
+    XCTAssertTrue(CGImageDestinationFinalize(destination))
+    let uri = try CreatorAvatar.thumbnail(input as Data)
+    let output = Data(base64Encoded: String(uri.dropFirst("data:image/jpeg;base64,".count)))!
+    XCTAssertLessThanOrEqual(output.count, 48 * 1024)
+    let source = CGImageSourceCreateWithData(output as CFData, nil)!
+    let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)! as NSDictionary
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 240)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 240)
+    XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
+    XCTAssertNil((properties[kCGImagePropertyExifDictionary] as? NSDictionary)?[kCGImagePropertyExifUserComment])
+    XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data("not an image".utf8)))
+    XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data(repeating: 0, count: 16 * 1024 * 1024 + 1)))
+  }
+  @MainActor func testCalibrationSummaryDeletionAndOwnerIsolationWithoutMicrophone() throws {
+    let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    try store.setOwner(owner)
+    let calibration = VoiceCalibration(store: store)
+    let dir = store.root.appendingPathComponent(owner).appendingPathComponent("VoiceCalibration")
+    try store.prepare(dir)
+    let ids = (0..<3).map { _ in UUID().uuidString }
+    let rows: [StudioJSON] = try ids.enumerated().map { slot, id in
+      let file = UUID().uuidString + ".m4a"
+      try Data("SYNTHETIC STORAGE FIXTURE; NOT AUDIO".utf8).write(to: dir.appendingPathComponent(file))
+      return ["id": id, "slot": slot, "file": file, "duration": 4.0, "recordedAt": "2026-12-21T01:00:00Z", "speech": ["engine": "apple_on_device", "locale": "en-US", "cues": [["text": "Synthetic timing fixture only", "start": 0.1, "end": 3.0]]]]
+    }
+    try JSONSerialization.data(withJSONObject: ["version": 1, "recordings": rows]).write(to: dir.appendingPathComponent("calibration.json"))
+    let summary: StudioJSON = ["version": 1, "kind": "on_device_timing_estimate", "measuredAt": "2026-12-21T01:05:00.123Z", "hooks": 3, "recognizedWords": 12, "durationSeconds": 12.0, "speechSeconds": 8.7, "pauseSeconds": 3.3, "suggestedWpm": 60, "deliveryPreference": "", "pronunciationPreference": ""]
+    let raw = String(data: try JSONSerialization.data(withJSONObject: summary), encoding: .utf8)!
+    XCTAssertThrowsError(try calibration.saveSummary(owner, json: raw, recordingIDs: Array(ids.dropLast()) + [UUID().uuidString]))
+    var snapshot = try calibration.saveSummary(owner, json: raw, recordingIDs: ids)
+    XCTAssertEqual((snapshot["summary"] as? StudioJSON)?["suggestedWpm"] as? Int, 60)
+    XCTAssertNil((snapshot["recordings"] as! [StudioJSON])[0]["file"])
+    try store.setOwner(other)
+    XCTAssertThrowsError(try calibration.snapshot(owner))
+    XCTAssertThrowsError(try calibration.deleteAll(owner))
+    try store.setOwner(owner)
+    snapshot = try calibration.deleteRecordings(owner)
+    XCTAssertTrue((snapshot["recordings"] as! [StudioJSON]).isEmpty)
+    XCTAssertNotNil(snapshot["summary"])
+    XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: dir.path).contains { $0.hasSuffix(".m4a") })
+    snapshot = try calibration.deleteAll(owner)
+    XCTAssertNil(snapshot["summary"])
+    var invalid = summary; invalid["rawTranscript"] = "MUST NEVER BE SAVED"
+    XCTAssertThrowsError(try VoiceCalibration.validateSummary(invalid))
+  }
   func setupProject(shotCount: Int = 3) throws -> (StudioStore, StudioJSON) {
     let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     try store.setOwner(owner)

@@ -83,7 +83,7 @@ export function Button({ label, onPress, secondary, disabled, testID, compact, b
   </Pressable>;
 }
 
-export function Back({ onPress, label = 'Back to library', disabled }: { onPress: () => void; label?: string; disabled?: boolean }) {
+export function Back({ onPress, label = 'Back to home', disabled }: { onPress: () => void; label?: string; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => ({ minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, opacity: pressed ? 0.5 : 1 })}>
     <Icon name="chevron.left" fallback="‹" size={18} />

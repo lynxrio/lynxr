@@ -227,6 +227,15 @@ enum StudioSpeech {
     let url = try store.mediaURL(owner, id, file), info = try await StudioMedia.inspect(url)
     let duration = info["duration"] as! Double
     guard duration <= 60.1, info["hasAudio"] as? Bool == true else { throw StudioError("On-device transcription currently accepts clips up to 60 seconds with audio. The original is retained.") }
+    let result = try await recognize(store, owner, url: url, duration: duration)
+    var next = project, updated = takes
+    let index = updated.firstIndex { $0["id"] as? String == takeID }!
+    updated[index]["speech"] = ["engine": "apple_on_device", "locale": "en-US", "cues": result, "createdAt": ISO8601DateFormatter().string(from: Date())]
+    next["takes"] = updated
+    return try store.save(owner, next, expected: project["revision"] as! Int)
+  }
+  static func recognize(_ store: StudioStore, _ owner: String, url: URL, duration: Double) async throws -> [StudioJSON] {
+    guard duration.isFinite, duration > 0, duration <= 60.1 else { throw StudioError("Record a clip up to 60 seconds for on-device recognition.") }
     let auth = await withCheckedContinuation { (c: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
     try store.check(owner)
     // The system permission sheet briefly makes the app inactive. Wait for its
@@ -249,11 +258,7 @@ enum StudioSpeech {
       else { operation.finish(.failure(StudioError("Transcription interrupted. Reopen Lynxr to try again."))) }
     }
     try store.check(owner)
-    var next = project, updated = takes
-    let index = updated.firstIndex { $0["id"] as? String == takeID }!
-    updated[index]["speech"] = ["engine": "apple_on_device", "locale": "en-US", "cues": result, "createdAt": ISO8601DateFormatter().string(from: Date())]
-    next["takes"] = updated
-    return try store.save(owner, next, expected: project["revision"] as! Int)
+    return result
   }
   private final class Recognition {
     let id = UUID(), recognizer: SFSpeechRecognizer, duration: Double

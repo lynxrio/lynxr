@@ -1,5 +1,35 @@
 # Web-first product, native execution
 
+## Feedback workflow extension — proposal before implementation
+
+Reuse the existing consented v1 envelope and `lynxr_feedback` privacy boundary.
+Add `general`, `billing` and `account` categories in both clients; older servers
+retain these envelopes as legacy rows until the additive categorizer is installed.
+No new automatic diagnostics, script/media upload or training permission.
+
+Add nullable staff assignment (`assigned_to` -> existing `lynxr_staff`), a nullable
+related-report UUID, and a monotonic positive `revision` on each feedback row.
+Creator insert triggers erase all staff-controlled values. A staff-only directory
+returns IDs and an optional bounded `feedback_label` on existing staff membership;
+fallback labels use a short ID, never Auth metadata/email. No membership is seeded
+or granted by this change. Gawin owns intake, Junsa priorities, Kevin remediation.
+
+New `staff_update_feedback_v2` checks current staff membership, known values,
+assignment membership, related-report existence and expected revision atomically.
+Every update increments revision, including FK cleanup; stale writes fail without
+overwriting another staff member's changes. Existing list RPC remains compatible
+and gains additive fields. Legacy update RPC returns `client_update_required`
+instead of allowing a revisionless overwrite; new web code remains read-only if
+the v2 directory/revisions are unavailable. Coordinate this staff-only transition
+with cache invalidation and verify the missing-migration/error states.
+
+Internal notes reuse existing private resolution notes. Assignment, report links,
+staff labels, notes and search query never enter the standard metadata export.
+The PR42 single-normalization fix and consent allowlist remain. Both clients keep
+text drafts on failures; no native Studio, camera, recording or export changes.
+Validate real local RLS/CAS/retention/deletion plus actual browser handlers before
+any hosted migration. No App Store submission or Build22 update is authorized.
+
 ## Decision and scope
 
 The web application is Lynxr's product source of truth. Supported web behavior drives the iOS backlog and release gates. Web and native use the same owner-authorized backend contracts. Native capture, teleprompter, editing, and export remain native; no WebView is introduced.
@@ -227,6 +257,106 @@ concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
 
+## Expansion feedback review integration proposal (December 19)
+
+Reuse the unmerged feat/web-feedback-infrastructure migration and agency triage
+interface rather than implement a second inbox. Existing creator feedback JSON
+and INSERT-only access remain unchanged. Add normalized category/status/priority,
+resolution metadata, staff-only list/update RPCs and explicit detached-retention
+cleanup. No staff member is provisioned by this change. Native Build22 payloads
+must remain accepted; account deletion must continue purging linked feedback.
+Apply and test migration twice in a rolled-back local transaction before staging.
+Review staff authorization, escaping and graceful unavailable states before any
+production rollout. Assignment, attachments and extra feedback categories remain
+future additive contracts, not claimed by the reused implementation.
+
+## Feedback export privacy correction — before implementation
+
+Inbox rows are normalized once when loaded. Export accepts an explicit normalized
+input option to preserve rating, diagnostic context and timestamps without
+reparsing a plain message as an envelope. Default raw-row callers stay compatible.
+Standard exports contain bounded structured metadata only: no message, resolution
+notes, arbitrary action references, page URLs, email/owner IDs or search query.
+This is a pseudonymous authorized support export, not a claim of anonymization.
+Keep originals in the staff inbox; no regex-based anonymization claim for prose.
+Missing shared export code fails closed rather than falling back to text export.
+
+## Durable publishing rehearsal proposal — before implementation
+
+Reuse the existing fixture-only `integrations/social/adapters.cjs` and disabled
+shared web/native publishing capabilities. Add a private local SQLite journal for
+rehearsing upload/container jobs across worker restarts. This is not a hosted
+schema, HTTP endpoint, credential vault or authorization source. Only trusted
+server code supplies the authenticated owner; a future HTTP layer must derive it
+from verified Auth, never a client owner parameter. Production mode remains
+rejected. No publishing UI or native binary changes are introduced.
+
+Persist only allowlisted owner/account/operation/export identifiers, media digest
+and dimensions, caption digest, provider receipt IDs, enum states, timestamps and
+bounded retry counters. Resolve actual bytes, captions and approved hosting URLs
+in memory; never persist OAuth grants, token handles, source/transfer URLs or raw
+provider errors. Separate sending/hosting consent from Instagram final publication
+confirmation. The existing native share fallback remains independent.
+
+Journal claims are atomic across processes, bound to a lease and the exact
+operation. Checkpoint the remote receipt before transfer; restore only after a
+fresh matching fixture connection. A timed-out or crashed upload/publication
+becomes uncertain and is never reinitialized automatically. Read-only status
+polling has persisted backoff; inbox delivery and ready containers are not posts.
+A late response cannot overwrite another worker's recovery. Unresolved operations
+retain deduplication history; owner-authorized explicit local erasure must not be
+mistaken for remote deletion. Local tests must exercise disk reopen, concurrent
+claims, consent, owner switches, payload mutation, interrupted publication and
+secret-free journal bytes. Live rollout still requires reviewed server storage,
+Auth/RLS, encrypted token lifecycle, media hosting/retention, provider approval,
+rate limits, sandbox calls and account-owner publication confirmation.
+
+## Unresolved billing deletion guard — proposal before implementation
+
+Reuse the existing no-argument `delete_own_account` RPC and its literal
+`active_subscription` response, preserving existing web/native handling. Stripe
+`paused`, `incomplete` and `unpaid` ledger states must block deletion regardless
+of scheduled-cancellation metadata; they are unresolved subscriptions, not proof
+of termination. Continue blocking `past_due`; retain the existing active/trialing
+period-end cancellation rule. Non-Stripe complimentary/internal grants and
+terminal ledger states keep their current behavior. Add a versioned migration
+that replaces only this function/grants, without rewriting applied migrations,
+changing a shared signature, charging, canceling or changing entitlements.
+
+Test the exact migration twice in rolled-back local SQL, owner isolation,
+blocked Auth/feedback/billing retention, terminal cleanup and unchanged anonymous
+denial. This guards known ledger states, not a missing/delayed webhook or concurrent
+first checkout. Durable pending checkout and provider reconciliation remain
+separate gaps; deployment still needs production authorization.
+
+## Pending checkout serialization — proposal before implementation
+
+Add one service-only `lynxr_checkout_attempts` row per Auth owner, retaining a
+random attempt UUID, authoritative plan/price, state, provider session/subscription
+IDs and timestamps. Never persist payment URLs, card details, caller email,
+credentials or raw provider payloads. RLS denies browser/native access. Service
+RPCs serialize claims on the Auth row and check current unresolved billing before
+creating any Stripe session. The Edge Function alone verifies Auth and calls
+Stripe; clients keep the existing checkout/portal request shape.
+
+Only a newly created durable claim may POST a Checkout Session, with its attempt
+UUID as the Stripe idempotency key and metadata. A timeout or lost response is
+uncertain, never a reason to create another attempt. Known open session IDs can
+be retrieved with the same owner's verified metadata; expired sessions become
+terminal only after a provider response. Completion blocks another checkout until
+the matching subscription's terminal state has reconciled. An unknown attempt
+without a session ID requires authorized operator reconciliation; wall-clock
+expiry alone cannot prove an earlier payment did not complete.
+
+Account deletion locks the same Auth row, blocks pending/unknown/open/complete
+attempts and removes only terminal attempt rows before deleting Auth. Foreign-key
+restriction supplies a second barrier. This closes the first-checkout/deletion
+race for this coordinated writer, not externally created subscriptions or missing
+historical customer records. Reuse existing Stripe prices/customers, entitlements,
+webhooks and portal; no automatic charges, cancellation or product creation.
+New schema/RPC/migration requires local concurrency/RLS/deletion tests and a
+coordinated source-only rollout plan. No production deployment is authorized.
+
 ## Local soundtrack proposal — expansion, before implementation
 
 Build23 expansion only: optional `audioMix` in the existing version-1 local Studio
@@ -242,3 +372,244 @@ and does not loop or stretch it. Original audio and soundtrack volume are mixed
 natively. Original/no-soundtrack exports keep the existing render path. Waveforms
 are measured amplitude, not speech recognition. Existing immutable snapshots,
 source media and completed exports remain unchanged. Build22 is not updated.
+
+
+## Functional redesign contracts — proposal before implementation (Operation Integration)
+
+Reuse the authenticated `lynxr_creators.data` document and timestamp CAS. Add an
+optional `creatorProfile` version-1 object for a display username (not a globally
+unique identity), at most three allowlisted niches, weekly posting target (1–21),
+consistency goal, adult eligibility attestation timestamp, resumable onboarding
+step/completion timestamp and explicit account-analysis consent with policy version.
+No birth date, precise age, appearance traits, credentials or provider tokens belong
+in this document. Existing name/brands/scripts/campaigns and all unknown fields
+must survive mutations. Unknown profile versions must not be overwritten.
+
+A narrow shared profile mutation validates every supplied field, permits moving
+back through onboarding, requires a name and adult attestation before completion,
+and never grants entitlements, account connections or background-analysis success.
+Analysis authorization records permission only; no analysis is claimed until a
+verified server job returns provenance-bearing results. Revocation clears consent.
+Legacy users retain access to their existing library/Studio and can complete setup
+voluntarily; new users receive resumable setup after confirmed authentication.
+Optional brand/campaign setup reuses current CAS forms; completion routes home.
+Profile read/save failures preserve the visible form and require conflict review.
+
+Saved/dismissed source interactions will be keyed to existing owner library IDs,
+not arbitrary remote content or guessed publication IDs. Homepage analytics will
+read existing authenticated post/insights RPCs and display unknown values as
+unavailable. Local export is never a verified publication. Homepage composition
+remains provisional pending CTO visual input.
+
+Share Extension correction: retain per-owner queue files across account switches;
+never adopt anonymous legacy files into the next account. Capture a non-secret
+owner/epoch before asynchronous attachment loading, then reject a changed epoch
+at atomic batch insertion. Per-owner capacity and deduplication precede writes.
+Only the active matching owner can list/acknowledge an item; inspect its stored
+owner before removal. Sign-out disables new captures; retained items remain private
+to the original owner. No Auth token goes in the App Group. Link capture remains
+offline-only and requires a separate in-app AI/rights confirmation for processing.
+Extension versions follow the host version/build on every prebuild. App Group
+provisioning and physical host-share acceptance remain explicit release gates.
+
+Native social reads/writes reuse `lynxr_profiles`, `my_insights`,
+`set_my_profile`, `request_profile_check`, `remove_my_profile` and
+`disconnect_my_insights`; no new provider grants are inferred. Requests pin the
+original account bearer token in memory, scope table reads to that owner, reject
+redirects and check session identity after each response. Profile verification is
+not OAuth. Adding a public profile requires explicit tracking authorization;
+OAuth starts only when the server offers that platform and the profile is verified.
+Only exact official authorization URLs returned by the authenticated existing
+service may open. Native return refreshes status, never assumes authorization.
+Provider configuration remains fail closed. TikTok's existing unverified Business
+connector must not be represented as approved Login Kit/Display API support.
+
+Homepage publication observations reuse read-only `lynxr_posts` owner rows with
+explicit observation timestamps and source labels. These are Lynxr tracking
+snapshots, not evidence of API publication or platform-wide trends. A capped feed
+must disclose coverage; missing counts stay null. No client writes metric values.
+
+Source persistence proposal: `sourceStates` is an optional version-1 dictionary of
+existing library IDs to saved/dismissed state and update timestamp. Add-source
+accepts only the existing shared Instagram/TikTok canonical URL parser and a
+bounded unique ID. Deduplicate against the owner's library before inserting;
+never queue inference or create fabricated transcript/title/metrics. Unknown state
+versions fail closed. Owner revision/CAS surrounds source additions and actions.
+Share links are acknowledged locally only after a confirmed cloud save; ambiguous
+network failures retain the item, so retry can deduplicate safely. Discard removes
+only the selected active owner's local capture after an explicit action.
+
+The Auth observer is the only non-destructive writer of the Share Inbox owner.
+It changes the native owner synchronously before rendering a new account. Screens
+only list/acknowledge the expected owner; they must never rebind storage from a
+late async load. Successful sign-out clears the owner through Auth; a failed sign-
+out retains the actual account. Account deletion separately purges only that
+owner's captured links. Tests must cover late account-switch work and no silent
+anonymous adoption.
+
+Provider review hardening proposal: Instagram callback must obtain the authorized
+account username before persisting its grant and require a verified match to the
+state-bound profile. An absent/malformed identity, provider outage or network
+failure is unknown identity, not permission to attach a grant. Reuse the consumed
+single-use state and existing failure redirect; no schema or client contract
+change and no production deployment. Exercise mismatch, missing, invalid and
+failing identity responses, replay refusal and successful matching identity in
+the existing no-network Edge Function harness before review submission.
+
+## Native avatar and optional voice calibration — proposal before implementation
+
+A user-selected avatar is a bounded JPEG thumbnail in the existing private
+owner profile document, not a public bucket or remote tracking URL. Use the iOS
+system photo picker for one selected image, downsample with ImageIO, redraw and
+JPEG-encode at at most 240px/48KiB so original metadata and full-size bytes are not
+uploaded. The form previews locally; an explicit Save confirms cloud upload via
+owner CAS. Removal clears only the avatar field. Account deletion removes it with
+the creator document. No blanket photo-library permission, face analysis or new
+storage migration. Picker completion must check the same active native owner and
+close on account changes; cancellation never reports a saved avatar.
+
+Optional voice calibration uses three original authored hook prompts, real native
+microphone recording and the existing on-device-only speech recognition engine.
+Audio remains in a private per-owner folder excluded from backup, never in the
+App Group or cloud. Pace/pause estimates must be computed from actual recognized
+timing and recording duration, labelled estimates, with no guessed measurements
+on silence/unavailable recognition. Delivery/pronunciation preferences are manual
+creator input, not personality/accent/competence inferences. Derived summary sync
+requires separate opt-in, revision-safe save and no raw audio/transcript upload.
+Suggested teleprompter speed is an editable default; manual controls remain.
+Stop/cancel on background, interruption, sign-out and owner switch; isolate the
+camera/audio sessions and preserve existing Studio captures. Provide separate
+recording deletion and calibration-data removal. Incomplete recording/recognition
+must remain retryable and must not claim three-hook calibration success.
+
+## Official TikTok Display integration — proposal before implementation
+
+Reuse `insights-connect`, its authenticated single-use state, encrypted grant
+storage, owner/profile binding and disconnect/delete lifecycle. The unverified
+Business API connector is not Login Kit/Display API and must not receive Display
+tokens. New connections will require explicit `TT_API_MODE=display_v2` and an
+allowlisted, dashboard-approved scope configuration: user.info.basic,
+user.info.profile and video.list, with user.info.stats optional. Publishing and
+commercial-music permissions are separate; this connection cannot grant them.
+
+The server protocol client will use fixed official HTTPS endpoints, bounded
+responses, rejected redirects, timeouts and sanitized errors. Code exchange and
+refresh use the documented top-level token envelope, actual expiry fields and
+rotating refresh tokens. A successful exchange alone is insufficient: read the
+authorized open_id and username and match both to the grant and state-bound
+verified handle before saving. Unknown identity fails closed. Browser Login Kit
+is a web integration; native SDK/PKCE and Universal Links remain a separate gate,
+never claimed from opening an authorization URL in the system browser.
+
+Proposed additive private grant metadata will distinguish API family and grant
+revision, plus scoped refresh claims/uncertain outcomes and a bounded latest
+provider-evidence snapshot. In-flight state also records the API family. Old
+Business grants are not converted. A Display-specific key-ID namespace makes an
+old function fail closed during rollback rather than return a Display token to a
+Business caller. Workers must explicitly accept the API family. Missing migration
+or configuration is unavailable, never a legacy fallback. No migration is deployed.
+
+Display API exposes video/profile counts, not watch time, completion or retention.
+Never populate existing watch-time fields with counts or infer absent metrics.
+Reuse private grant lifecycle for a bounded latest snapshot before adding a
+historical store: provenance, observed time, authorized scopes/fields, page limit
+and truncation accompany actual nullable values. No customer token or raw provider
+payload enters creator JSON or a client receipt. Owner-only read contracts expose
+only normalized evidence. Disconnect/profile/account deletion must remove this
+snapshot; public tracking observations remain a separate consent/lifecycle.
+Atomic grant-revision checks must prevent late sync or refresh from recreating
+revoked data. Refresh ambiguity must not trigger automatic duplicate rotation.
+Rights and account authorization do not imply model-training permission.
+
+Display callback state will be claimed once but retained until a service-only
+atomic completion RPC verifies the same claim, expiry, active Auth owner and
+verified profile. Start cancels older in-flight Display states for that profile.
+Disconnect locks the Auth/profile boundary, removes pending states and deletes
+the grant. Completion uses the same lock order, so an already-started callback
+cannot reconnect after a completed disconnect. No external HTTP request is made
+while database locks are held. Existing Instagram callback completion needs the
+same cancellation audit before Meta review; its identity hardening alone does not
+establish that race guarantee.
+
+## Proposed Instagram callback completion hardening
+
+Reuse the private state claim and Auth/profile lock boundary for Instagram too.
+Promote the Display completion implementation into a service-only provider-aware
+completion RPC; retain the existing Display RPC as a compatible wrapper. A strict
+API/platform pairing and provider-specific token-field checks precede persistence.
+Instagram callbacks retain their claimed state through external HTTP, validate a
+lossless provider ID and actual token expiry, and complete atomically only if the
+same verified owner/profile and unexpired claim still exist. New starts cancel
+older profile attempts. Disconnect or profile removal must beat a late completion.
+Do not revoke an unrelated/newer provider authorization as failed-callback cleanup.
+
+Provider requests need bounded responses, explicit timeouts and refused redirects;
+errors/logs may contain only fixed safe categories. Refresh and deauthorization
+also need grant-revision fencing so an old response cannot change a replacement
+connection. This reuses existing tables and client routes, introduces no public
+metrics or publishing permission, and does not establish live Meta acceptance.
+The local migration remains a proposal requiring separate production approval.
+
+## Proposed atomic private-insights writes and derived-source proof
+
+The legacy insights worker checks a token before separate figure/post writes;
+the brain worker can persist an earlier private summary after disconnect. Add a
+service-only record_platform_insights RPC that locks Auth/profile/grant, verifies
+the exact service-token grant revision, and writes figures/process metadata in
+one transaction. New per-observation evidence_revision UUIDs identify actual
+stored snapshots independently of rotating tokens. Direct legacy private writes
+must fail closed, and stale process metadata cannot imply a retained insight.
+Newly tagged Instagram token requests require an explicit API family and return
+their grant revision only to the authenticated service caller.
+
+Keep the existing numerical derivation. The brain worker carries the actual
+counted observation revisions in how_people_watch.source_revisions. A service-only
+store_creator_brain RPC locks Auth before its row, validates every supplied source
+against current owner observations, and removes the private subsection when
+consent/source data changed. A table guard strips unproven private summaries from
+old direct writers. Other public/derived sections and unknown fields are retained.
+Auth-before-row locking avoids inversion with disconnect's deletion trigger.
+
+The migration must preserve existing rows, owner RLS and Build22 reads. Coordinated
+worker/function/migration activation and rollback are separately authorized
+production work. Until then only the named disposable local stack is changed.
+These evidence IDs prove database provenance, not meme quality or causal effects.
+
+## Proposed Meta privacy callbacks and deletion receipts
+
+Reuse the verified Instagram app-scoped identity and existing private-insights
+revocation transaction. Add service-only Meta subject-withdrawal tombstones and
+bounded deletion receipts; no raw signed request, provider ID, Auth owner, token
+or confirmation code is stored in these new tables. A domain-separated HMAC
+under the existing vault key identifies the subject; an opaque confirmation code
+is derived with the app secret and only its SHA-256 digest is persisted. These
+are standard WebCrypto operations, not new cryptographic primitives.
+
+Instagram completion receives the subject digest as private service metadata.
+Completion and provider withdrawal take the same subject advisory lock before
+Auth/profile locks. A withdrawal received before the first grant is mapped must
+still block an older in-flight callback. Later explicitly initiated authorization
+may reconnect. Event timestamps have whole-second precision; use the end of the
+event second conservatively. Drain outstanding OAuth states before vault-key or
+app-identity rotation. No external HTTP request runs inside database locks.
+
+POST /ig-delete verifies Meta's signed_request and atomically purges matching
+private grants, figures, process metadata and derived watch summaries with an
+idempotent receipt. GET /ig-deletion-status exposes only an opaque receipt's
+completion/expiry and exact deletion scope through a no-store, asset-free page.
+It does not delete the separate Lynxr account, independently submitted public
+tracking or local Studio media. No false success on a failed transaction.
+
+Receipts and pseudonymous tombstones expire after 30 days. Reads and callbacks
+remove expired rows; expose a service-only cleanup RPC for an operator's daily
+maintenance job. Scheduled cleanup and monitoring must be configured and verified
+before production activation; opportunistic cleanup alone is not a guaranteed
+physical retention deadline. Real Meta app-scoped callback identity, policy/legal
+review, provider demonstration and production approval remain release gates.
+
+Delayed Meta event ordering also needs the authorization attempt's start time:
+a grant can finish after an earlier withdrawal was issued but before its delayed
+delivery. Add private nullable authorization_started_at on grants, populated from
+the claimed state's created_at. Provider event cutoffs use this value; legacy
+grants lacking it fall back to connected_at with that uncertainty documented.
+Do not equate a later exchange completion or token refresh with fresh consent.

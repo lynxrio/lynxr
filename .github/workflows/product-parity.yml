@@ -23,6 +23,14 @@ jobs:
         run: |
           node tools/test_link_shape.mjs
           node tools/test_showcase.mjs
+          node --experimental-strip-types supabase/functions/test_edge_billing.mjs
+          node --experimental-strip-types supabase/functions/test_edge_insights.mjs
+          node --experimental-strip-types --test supabase/functions/test_tiktok_display.mjs
+          node --experimental-strip-types --test supabase/functions/test_instagram_login.mjs
+          node --experimental-strip-types --test supabase/functions/test_meta_privacy.mjs
+          node --experimental-strip-types --test supabase/functions/test_checkout_concurrency.mjs
+      - name: Feedback export privacy regressions
+        run: node --test tools/feedback/test_web_feedback.mjs tools/feedback/test_workflow_web.mjs
       - name: Offline permission, paired ablation and feedback redaction checks
         run: |
           python3 -m unittest discover -s pipeline -p test_multimodal_ablation.py -v
@@ -44,6 +52,9 @@ jobs:
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_video_limits.py
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_canary.py
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_ai_retry.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_insights.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_brain.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_brain_prompt.py
       - run: node tools/parity/check.cjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -64,6 +75,13 @@ jobs:
           python3 mobile/tools/start_local.py
           python3 mobile/backend/tests/bootstrap_local.py
           python3 tools/parity/backend.py
+          python3 -m unittest discover -s tools/billing -p 'test_*.py' -v
           python3 tools/parity/local_flow.py
+          python3 -m unittest discover -s tools/parity -p test_display_vault.py -v
+          python3 -m unittest discover -s tools/parity -p test_private_insight_writes.py -v
+          python3 -m unittest discover -s tools/parity -p test_meta_privacy.py -v
           python3 tools/parity/auth_local_flow.py
+          python3 tools/feedback/test_feedback_db.py
+          python3 -m unittest discover -s tools/feedback -p test_workflow.py -v
+          python3 tools/feedback/test_workflow_api.py
       # This workflow has no deployment credentials, signing, publish or install steps.

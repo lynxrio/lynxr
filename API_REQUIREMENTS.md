@@ -21,6 +21,22 @@ and tenant isolation, then activate the appropriate flag. Mere secret presence
 must never report a connected account or enable publication. All actual posting
 requires the account owner's final confirmation.
 
+Prepared without credentials: `integrations/social/journal.cjs` now rehearses
+durable queue/history, owner/account isolation, explicit rights/sending/hosting
+and final publish consent, restart recovery and bounded status backoff using the
+existing isolated adapters. Production mode is refused. The private SQLite file
+stores no tokens, captions or media URLs. See `integrations/social/JOURNAL.md` for
+the exact local evidence and remaining hosted Auth/RLS, quota, media/deletion and
+provider approval gates. Secret presence alone never activates this service.
+
+Billing reservation candidate additionally requires the reviewed additive
+`billing_checkout_attempts.sql` / coordinated migration and the explicit activation
+flag `LYNXR_DURABLE_CHECKOUT_ENABLED=1`. Checkout is disabled by default in that
+candidate; portal/entitlement reads remain independent. This is not a replacement
+payment provider or StoreKit bridge. Sandbox Stripe and legacy open-session
+reconciliation must pass before owner-authorized activation. See
+`docs/release/CHECKOUT_RESERVATIONS.md`; no production deployment authorized.
+
 Official references checked for this audit:
 
 - [TikTok developer portal](https://developers.tiktok.com/)
@@ -40,3 +56,14 @@ Guidelines 3.1.1 and 3.1.3 depend on storefront and business model; no exemption
 has been established here. Sandbox StoreKit integration must preserve web billing
 identifiers and existing grants. No real purchase, price edit or cancellation has
 been performed.
+
+## Feedback workflow / existing Supabase
+
+The assignment/category extension needs no new external provider key. It reuses
+existing authenticated feedback inserts and staff-only RPCs. Operators must verify
+actual Gawin/Junsa/Kevin staff identities and optional bounded display labels; no
+membership is automatically granted. The connector account cannot access Lynxr,
+but the existing CLI session can. Never switch to its unrelated project. Hosted
+feedback activation still needs coordinated migration/assets and staff acceptance;
+its prerequisite deletion definition must not undo the production PR47 guard.
+See docs/release/FEEDBACK_WORKFLOW.md and the dated production deletion receipt.

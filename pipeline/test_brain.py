@@ -421,6 +421,8 @@ class FakeT:
     def rest(self, key, path, method="GET", body=None, prefer=None):
         self.calls.append((method, path, body))
         if method == "POST":
+            if path == "/rest/v1/rpc/store_creator_brain":
+                return 200, True
             return (self.note_post_status if "lynxr_coach_notes" in path else 201), None
         if path.startswith("/rest/v1/lynxr_post_shape?"):
             return self.shape_status, (self.shapes if self.shape_status == 200 else None)
@@ -448,6 +450,12 @@ class FakeT:
 
     def writes(self):
         return [(m, p) for m, p, _ in self.calls if m != "GET"]
+
+
+def brain_row(body):
+    # Assertions inspect the request's semantic document; PostgreSQL separately
+    # verifies proof validation, locks and actual durable write behavior.
+    return {"creator_id":body["p_creator"],"body":body["p_body"],"built_at":body["p_built_at"]} if "p_body" in body else body
 
 
 class Boom(Exception):
@@ -490,9 +498,9 @@ out, costs, made = lane(t, voice=False)
 check("lane, voice OFF: both creators built", (out["brain_due"], out["built"], out["voiced"], out["voice_failed"], out["brain_failed"]), (2, 2, 0, 0, 0))
 check("lane, voice OFF: no Anthropic client was even built", made, [])
 check("lane, voice OFF: no cost row", costs, [])
-check("lane: the ONLY writes are upserts into lynxr_creator_brain",
-      sorted(set((m, p.split("?")[0]) for m, p in t.writes())), [("POST", "/rest/v1/lynxr_creator_brain")])
-stored = [b for m, p, b in t.calls if m == "POST"]
+check("lane: brain writes only use the consent/provenance RPC",
+      sorted(set((m, p.split("?")[0]) for m, p in t.writes())), [("POST", "/rest/v1/rpc/store_creator_brain")])
+stored = [brain_row(b) for m, p, b in t.calls if m == "POST"]
 check("lane: the stored body has captions but no voice line while the flag is off",
       ("read_as" in stored[0]["body"]["how_you_sound"], len(stored[0]["body"]["how_you_sound"]["samples"])), (False, 6))
 check("lane: the row carries the creator id and a built_at", (stored[0]["creator_id"], stored[0]["built_at"]), (C1, "2026-10-07T12:00:00Z"))
@@ -502,7 +510,7 @@ fc = FakeClient(answer="short, plain, no emoji")
 out, costs, made = lane(t, voice=True, client=fc)
 check("lane, voice ON: one client built once for two creators, two calls", (len(made), len(fc.calls), out["voiced"], out["voice_failed"]), (1, 2, 2, 0))
 check("lane, voice ON: the spend is recorded per call as 'brain'", [(c[0], c[1]) for c in costs], [("brain", True), ("brain", True)])
-check("lane, voice ON: the line is stored", [b["body"]["how_you_sound"]["read_as"] for _, _, b in [c for c in t.calls if c[0] == "POST"]],
+check("lane, voice ON: the line is stored", [brain_row(b)["body"]["how_you_sound"]["read_as"] for _, _, b in [c for c in t.calls if c[0] == "POST"]],
       ["short, plain, no emoji"] * 2)
 
 t = FakeT()
@@ -522,7 +530,7 @@ check("lane: a queued script ends the pass before any creator is read", (out["bu
 t = FakeT(brains=[{"creator_id": C1, "built_at": "2026-10-07T11:00:00Z"}, {"creator_id": C2, "built_at": "2026-10-05T11:00:00Z"}])
 out, _, _ = lane(t)
 check("lane: a brain built an hour ago is not due; one built two days ago is", (out["brain_due"], out["built"]), (1, 1))
-check("lane: ... and only that creator was rebuilt", [b["creator_id"] for m, p, b in t.calls if m == "POST"], [C2])
+check("lane: ... and only that creator was rebuilt", [brain_row(b)["creator_id"] for m, p, b in t.calls if m == "POST"], [C2])
 
 # ── 13. watch time (plan lynxr-social-insights.md) ───────────────────────────────────────────────
 def wsnap(i, ms, day=7, fin=None, skip=None):
@@ -606,12 +614,12 @@ check("NOT_KNOWN_WATCH promises no curve", any(w in B.NOT_KNOWN_WATCH.lower() fo
 ins_rows = [wsnap(i, 5000 + i * 100, fin=0.2) for i in range(1, 7)]
 t = FakeT(insights=ins_rows, durations=[{"id": i, "duration_s": 14} for i in range(1, 7)])
 out, _, _ = lane(t)
-written = [b for m, p, b in t.calls if m == "POST" and b]
+written = [brain_row(b) for m, p, b in t.calls if m == "POST" and b]
 check("lane: a creator with watch rows gets how_people_watch in the stored body", ("how_people_watch" in written[0]["body"], out["built"]), (True, 2))
 check("lane: ... with the video lengths read separately", written[0]["body"]["how_people_watch"].get("your_median_watched_fraction") is not None, True)
 t = FakeT(insights_status=500)
 out, _, _ = lane(t)
-written = [b for m, p, b in t.calls if m == "POST" and b]
+written = [brain_row(b) for m, p, b in t.calls if m == "POST" and b]
 check("lane: a failed insight read degrades only its own section: the brain is still built, without it",
       (out["built"], out["brain_failed"], "how_people_watch" in written[0]["body"], written[0]["body"]["not_known"][-1]), (2, 0, False, B.NOT_KNOWN_WATCH))
 t = FakeT(insights_status=404)
@@ -676,12 +684,12 @@ t = FakeT()
 lane(t)
 check("coach off: the lane reads neither lynxr_post_shape nor lynxr_coach_notes, and its writes are exactly the brain's",
       ([p for m, p, b in t.calls if "lynxr_post_shape" in p or "lynxr_coach_notes" in p], sorted(set(p.split("?")[0] for m, p in t.writes()))),
-      ([], ["/rest/v1/lynxr_creator_brain"]))
+      ([], ["/rest/v1/rpc/store_creator_brain"]))
 
 t = FakeT(shapes=SHAPE_ROWS)
 out, costs, made = with_coach(lambda: lane(t))
 notes = [b for m, p, b in t.calls if m == "POST" and "lynxr_coach_notes" in p]
-brains = [b for m, p, b in t.calls if m == "POST" and "lynxr_creator_brain" in p]
+brains = [brain_row(b) for m,p,b in t.calls if m=="POST" and p=="/rest/v1/rpc/store_creator_brain"]
 check("coach on: both creators get a brain AND a note", (out["built"], out["coached"], out["coach_failed"], len(notes)), (2, 2, 0, 2))
 check("coach on: the brain row carries the one line, the note row carries the evidence", (brains[0]["body"]["working_on"], "because" in json.dumps(notes[0]["body"])),
       ([{"said": "start talking inside the first second"}], True))
@@ -707,7 +715,7 @@ check("coach on, rebuilt from a note: the three videos already written keep thei
 
 t = FakeT(shape_status=404)
 out, _, _ = with_coach(lambda: lane(t))
-written = [b for m, p, b in t.calls if m == "POST" and "lynxr_creator_brain" in p]
+written = [brain_row(b) for m, p, b in t.calls if m == "POST" and p == "/rest/v1/rpc/store_creator_brain"]
 check("coach on, lynxr_post_shape missing (404): the brain is built exactly as before, working_on []", (out["built"], out["brain_failed"], written[0]["body"]["working_on"]), (2, 0, []))
 t = FakeT(shapes=SHAPE_ROWS, shape_status=500)
 out, _, _ = with_coach(lambda: lane(t))
@@ -736,6 +744,27 @@ t = NoPosts()
 out, _, _ = with_coach(lambda: lane(t))
 check("coach on, a creator with nothing measured and no earlier note gets NO note row (my_coach answers 'none' for no row)",
       (out["built"], out["coached"], [p for m, p in t.writes() if "lynxr_coach_notes" in p]), (2, 0, []))
+
+# Source IDs are provenance only: adding them cannot alter numerical conclusions.
+proof_posts = wposts(4)
+plain_watch = {i:[wsnap(i,1000*i)] for i in range(1,5)}
+proof_watch = {i:[{**rows[0],"evidence_revision":f"00000000-0000-4000-8000-{i:012d}"}] for i,rows in plain_watch.items()}
+plain_summary=B.how_people_watch(proof_posts,plain_watch,"tiktok",NOW)
+proof_summary=B.how_people_watch(proof_posts,proof_watch,"tiktok",NOW)
+check("watch provenance: exactly the counted observation IDs accompany unchanged numerical derivation",
+      ({k:v for k,v in proof_summary.items() if k!="source_revisions"},len(proof_summary["source_revisions"])),(plain_summary,4))
+proof_watch[1]=plain_watch[1]
+check("missing source revision cannot be invented", "source_revisions" in B.how_people_watch(proof_posts,proof_watch,"tiktok",NOW),False)
+
+class MissingBrainRpc(FakeT):
+    def rest(self,key,path,method="GET",body=None,prefer=None):
+        if method=="POST" and path=="/rest/v1/rpc/store_creator_brain":
+            self.calls.append((method,path,body))
+            return 404,None
+        return super().rest(key,path,method,body,prefer)
+t=MissingBrainRpc();out,_,_=lane(t)
+check("missing atomic migration cannot trigger a direct brain-write fallback",
+      (out["built"],out["brain_failed"],sorted(set(p for m,p in t.writes()))),(0,2,["/rest/v1/rpc/store_creator_brain"]))
 
 if FAILS:
     print(f"\n{len(FAILS)} FAILED: " + ", ".join(FAILS))

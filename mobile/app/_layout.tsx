@@ -1,6 +1,7 @@
+import { DesignPreview } from '../src/preview/DesignPreview';
 import { Text } from '../src/ui';
 import { Stack, useSegments } from 'expo-router';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { analytics } from '../src/analytics';
 import { screenName } from '../src/analytics/policy';
 import { StatusBar } from 'expo-status-bar';
@@ -19,7 +20,9 @@ function Routes() {
   useEffect(() => {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+  const routeParts:readonly string[]=segments;
+  const lightRoute = ['sign-in','onboarding','connections','inbox'].some(route=>routeParts.includes(route)) || routeParts[0]==='(creator)' && (routeParts.length===1 || routeParts[1]==='index');
+  return <><StatusBar style={lightRoute?'dark':'light'}/><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />
@@ -27,12 +30,19 @@ function Routes() {
     <Stack.Protected guard={!!session}>
       <Stack.Screen name="(creator)" />
     </Stack.Protected>
-  </Stack>;
+  </Stack></>;
 }
 
 export default function RootLayout() {
+  const [preview, setPreview] = useState(process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW === '1');
+  if (__DEV__ && preview) return <DesignPreview exit={() => setPreview(false)} />;
+  return <ProductLayout />;
+}
+
+function ProductLayout() {
   const [fonts, fontError] = useFonts({
     AlbertSans: require('../assets/fonts/AlbertSans.ttf'),
+    Anton: require('../assets/fonts/Anton.ttf'),
     IBMPlexMono: require('../assets/fonts/IBMPlexMono-Regular.ttf'),
     IBMPlexMonoSemiBold: require('../assets/fonts/IBMPlexMono-SemiBold.ttf'),
   });
@@ -40,7 +50,6 @@ export default function RootLayout() {
     ? <Screen><Text style={styles.error}>Couldn’t load the interface. Close and reopen Lynxr.</Text></Screen>
     : <Loading label="Opening lynxr…" />}</>;
   return <>
-    <StatusBar style="light" />
     {client ? <AuthProvider loading={<Loading label="Opening lynxr…" />}><Routes /></AuthProvider>
       : <Screen>
         <Text accessibilityRole="header" style={styles.h1}>lynxr</Text>

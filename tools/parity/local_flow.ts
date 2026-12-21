@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
+import {socialApi} from '../../mobile/src/social-api';
 import {createHash} from 'node:crypto';
 import {analyzeBrief,confirmCampaign,initialValues,reviewMatches} from '../../shared/campaign';
 import * as sharedProduct from '../../shared/product';
@@ -37,6 +39,38 @@ async function run() {
   row=(await api.update({kind:'profile',name:'Parity owner'},stale))!;
   await assert.rejects(api.update({kind:'profile',name:'Must not overwrite'},stale),ProductConflict);
   assert.equal((await api.read())!.data.name,'Parity owner');
+  {
+  row=await api.profileSave({adult:true,niches:['tech','food'],weeklyGoal:4,step:'niches'},(await api.read())!.updated_at);
+  const resumed=(await api.read())!;
+  assert.equal(resumed.data.creatorProfile?.step,'niches');assert.deepEqual(resumed.data.creatorProfile?.niches,['tech','food']);
+  assert.equal((await other.read())!.data.creatorProfile,undefined);
+  await assert.rejects(api.profileSave({step:'goals'},stale),ProductConflict);
+  const savedSourceId=await api.sourceSave({id:'fixture-saved-reference',url:'https://www.instagram.com/reel/FixtureABC1/'});
+  const beforeRetry=(await api.read())!;
+  assert.equal(await api.sourceSave({id:'retry-reference',url:'https://www.instagram.com/reel/FixtureABC1/?utm_source=fixture'}),savedSourceId);
+  assert.equal((await api.read())!.updated_at,beforeRetry.updated_at);
+  row=await api.sourceAction(savedSourceId,'saved',beforeRetry.updated_at);
+  assert.equal((row.data.sourceStates as any).items[savedSourceId].state,'saved');
+  assert.equal((await other.read())!.data.sourceStates,undefined);
+  console.log('PASS real owner RLS/CAS resumes onboarding, stores consented metadata and deduplicates cloud references without inference.');
+  const social=socialApi(a,owners[0],url,key),socialOther=socialApi(b,owners[1],url,key);
+  const handleA='fixture_'+owners[0].replaceAll('-','').slice(0,12),handleB='fixture_'+owners[1].replaceAll('-','').slice(0,12);
+  await social.add('instagram',handleA,true);await socialOther.add('tiktok',handleB,true);
+  const status=await social.connections();assert.equal(status.profiles.length,1);assert.equal(status.profiles[0].handle,handleA);assert.equal(status.profiles[0].verified_at,null);assert.equal(status.connected.length,0);
+  await social.check('instagram',handleA);
+  const session=(await a.auth.getSession()).data.session!;
+  const foreign=await fetch(url+'/rest/v1/lynxr_profiles?creator_id=eq.'+owners[1]+'&select=handle',{headers:{apikey:key,Authorization:'Bearer '+session.access_token}});
+  assert.equal(foreign.status,200);assert.deepEqual(await foreign.json(),[]);
+  const denied=await fetch(url+'/rest/v1/lynxr_profiles?creator_id=eq.'+owners[0],{method:'PATCH',headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({verified_at:new Date().toISOString()})});assert.ok(denied.status>=400);
+  const sql=`insert into public.lynxr_posts(creator_id,platform,handle,url,canonical_url,caption,posted_at,views,likes,comments,metrics_at) values ('${owners[0]}','instagram','${handleA}','https://www.instagram.com/reel/FixtureABC1/','https://www.instagram.com/reel/FixtureABC1/','Synthetic contract fixture; not provider evidence',now(),null,3,null,now());`;
+  execFileSync('docker',['exec','-i','supabase_db_lynxr-ios-local','psql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-q'],{input:sql,stdio:['pipe','pipe','pipe']});
+  const observed=await social.posts();assert.equal(observed.length,1);assert.equal(observed[0].views,null);assert.equal(observed[0].likes,3);assert.deepEqual(await socialOther.posts(),[]);
+  await social.disconnect('instagram',handleA);await social.remove('instagram',handleA);await socialOther.remove('tiktok',handleB);
+  assert.equal((await social.connections()).profiles.length,0);assert.deepEqual(await social.posts(),[]);
+  console.log('PASS real Auth/PostgREST profile verification requests, owner-isolated observations, denied client verification writes and cascading removal. Synthetic metrics only; no provider OAuth or publication.');
+  }
+
+
   assert.equal(row.data.fixtureProvenance,'Synthetic fixture; no provider generation');
   const crossRead=await a.from('lynxr_creators').select('id,data,updated_at').eq('id',owners[1]).maybeSingle();
   assert.equal(crossRead.data,null);

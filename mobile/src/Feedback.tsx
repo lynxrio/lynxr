@@ -35,8 +35,8 @@ export function Feedback({owner,generationId,modelVersion,stage='settings'}:{own
   }
   return <Disclosure label="Feedback" detail="Rate a script, suggest a correction or report a problem">
     <View style={styles.spread}>
-      <Text style={styles.dim}>Sent only to Lynxr support. Do not include passwords, private media or confidential client details. Feedback is not automatically used for training.</Text>
-      {(['rating','correction','bug','request'] as const).map(c=><Button key={c} compact secondary disabled={busy||sent} label={(category===c?'✓ ':'')+({rating:'Generation rating',correction:'Suggest a correction',bug:'Report a bug',request:'Feature request'}[c])} onPress={()=>setCategory(c)}/>)}
+      <Text style={styles.dim}>Sent only to Lynxr support. Do not include passwords, card numbers, private media or confidential client details. Feedback is not automatically used for training.</Text>
+      {(['rating','correction','bug','request','general','billing','account'] as const).map(c=><Button key={c} compact secondary disabled={busy||sent} label={(category===c?'✓ ':'')+({rating:'Generation rating',correction:'Suggest a correction',bug:'Report a bug',request:'Feature request',general:'General feedback',billing:'Billing issue',account:'Account issue'}[c])} onPress={()=>setCategory(c)}/>)}
       {category==='rating'&&<View style={styles.bar}>{[1,2,3,4,5].map(n=><Button key={n} compact secondary disabled={busy||sent} label={`${rating===n?'✓ ':''}${n}`} accessibilityLabel={`Rate generation ${n} out of 5`} onPress={()=>setRating(n)}/>)}</View>}
       <Field accessibilityLabel="Feedback message or correction" multiline maxLength={2000} editable={!busy&&!sent} value={message} onChangeText={setMessage}/>
       <ToggleRow label="Include technical context" detail={`App/build, ${stage} stage${generationId?', generation identifier':''}. ${modelVersion?'Reported model version.':'Model version is unavailable in this record.'} No script, transcript, URL or recording attached.`} value={context} disabled={busy||sent} onValueChange={setContext}/>

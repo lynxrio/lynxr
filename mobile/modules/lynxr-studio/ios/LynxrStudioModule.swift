@@ -9,12 +9,21 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("setOwner") { (owner: String?) in
       StudioMedia.cancelAll()
       try StudioStore.shared.setOwner(owner)
-      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
     }
     AsyncFunction("deleteOwnerData") { (owner: String) in
       try StudioStore.shared.deleteOwnerData(owner)
-      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": ""]) }
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": ""]) }
     }
+    AsyncFunction("voiceSnapshot") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.snapshot(owner)) }
+    AsyncFunction("voiceStart") { (owner: String, slot: Int, consent: Bool) async throws -> String in try self.json(await VoiceCalibration.shared.start(owner, slot: slot, consent: consent)) }
+    AsyncFunction("voiceStop") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.stop(owner)) }
+    AsyncFunction("voiceAnalyze") { (owner: String, consent: Bool) async throws -> String in try self.json(await VoiceCalibration.shared.analyze(owner, consent: consent)) }
+    AsyncFunction("voiceCancel") { (owner: String) async throws in try await VoiceCalibration.shared.cancel(owner) }
+    AsyncFunction("voiceDeleteRecordings") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.deleteRecordings(owner)) }
+    AsyncFunction("voiceSaveSummary") { (owner: String, summary: String, recordingIDs: [String]) async throws -> String in try self.json(await VoiceCalibration.shared.saveSummary(owner, json: summary, recordingIDs: recordingIDs)) }
+    AsyncFunction("voiceDeleteAll") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.deleteAll(owner)) }
+    AsyncFunction("chooseAvatar") { (owner: String) async throws -> String? in try await CreatorAvatar.shared.choose(owner) }
     AsyncFunction("recoverLocalOwner") { (owner: String, previous: String) in try StudioStore.shared.recoverLocalOwner(owner, previous) }
     AsyncFunction("list") { (owner: String) in try self.json(StudioStore.shared.list(owner)) }
     AsyncFunction("load") { (owner: String, id: String) async throws -> String in try self.json(await StudioStore.shared.recover(owner, id)) }

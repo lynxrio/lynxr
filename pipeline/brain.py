@@ -238,6 +238,9 @@ def watch_at(snaps):
             continue
         if best is None or d > best["day"]:
             best = {"ms": ms, "finished_rate": _rate(s.get("finished_rate")), "skipped_3s_rate": _rate(s.get("skipped_3s_rate")), "day": d}
+            revision = s.get("evidence_revision")
+            if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", revision):
+                best["evidence_revision"] = revision
     return best
 
 
@@ -284,6 +287,9 @@ def how_people_watch(posts, watch_by_post, lead, now):
         out["they_stayed_longest"] = [item(r) for r in longest]
         if soonest:
             out["they_left_soonest"] = [item(r) for r in soonest]
+    revisions = [r.get("evidence_revision") for r in rows]
+    if all(revisions) and len(set(revisions)) == len(revisions):
+        out["source_revisions"] = sorted(revisions)
     return out
 
 
@@ -717,7 +723,7 @@ def read_creator(T, key, cid, coach=None):
         snaps.setdefault(s.get("post_id"), []).append(s)
     # Watch time (supabase/platform_insights.sql). Degrades only its own field: a creator whose insight read blipped, or a database where
     # that file is not applied yet, still gets the rest of their brain, and `watch` stays empty.
-    st, ins = T.rest(key, f"/rest/v1/lynxr_post_insights?creator_id=eq.{c}&select=post_id,day,avg_watch_ms,finished_rate,skipped_3s_rate"
+    st, ins = T.rest(key, f"/rest/v1/lynxr_post_insights?creator_id=eq.{c}&select=post_id,day,avg_watch_ms,finished_rate,skipped_3s_rate,evidence_revision"
                           "&order=post_id.desc,day.asc&limit=2000")
     watch = {}
     for s in ins if st == 200 and isinstance(ins, list) else []:
@@ -835,10 +841,9 @@ def brain_pass(key, now, dry=False, T=None):
                     stats["voiced"] += 1
                 else:
                     stats["voice_failed"] += 1
-            status, _ = T.rest(key, f"{BRAINS}?on_conflict=creator_id", method="POST",
-                               body={"creator_id": r["creator_id"], "body": body, "built_at": iso(now)},
-                               prefer="resolution=merge-duplicates,return=minimal")
-            if 200 <= status < 300:
+            status, saved = T.rest(key, "/rest/v1/rpc/store_creator_brain", method="POST",
+                                   body={"p_creator": r["creator_id"], "p_body": body, "p_built_at": iso(now)})
+            if status == 200 and saved is True:
                 stats["built"] += 1
                 if note is not None:
                     write_note(T, key, r["creator_id"], note, got["prev_note"], now, get_client, stats)

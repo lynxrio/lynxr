@@ -51,6 +51,29 @@ Legend: **partial** = some behavior implemented; **gap** = missing; **blocked** 
 
 ## Required next release evidence
 
+Publishing durability increment: isolated fixture adapters now support remote-ID
+checkpoints and receipt restoration through a private local SQLite journal.
+Queue/history, atomic leases, owner/account/digest checks, separate consent and
+restart/backoff tests are implemented without changing either client. Web/native
+official API capabilities remain disabled; Photos/native sharing is unchanged.
+This is not deployed hosted Auth/RLS, real provider authorization, media hosting
+or published-content evidence. See `integrations/social/JOURNAL.md`.
+
+Pending-checkout increment (stacked on the deletion guard): service-only owner
+reservations serialize first purchases and deletion, with durable uncertainty,
+provider-ID reconciliation and default-off checkout activation. Neither client
+gains an IAP/subscription feature or entitlement. Existing native account-deletion
+and web generic checkout errors remain compatible; operator/support UX and real
+sandbox acceptance are release gates. See `docs/release/CHECKOUT_RESERVATIONS.md`.
+
+Known-state deletion follow-up: the existing no-ID account-deletion RPC now blocks
+Stripe paused/incomplete/unpaid records as well as past_due, preserving active/
+trialing period-end rules and non-Stripe grant behavior. Web/native retain the
+same error code and existing billing/support instructions. Exact source migration
+is exercised twice in rolled-back local SQL, including owner/feedback retention;
+no hosted migration or native binary change. Pending checkout/provider-event races
+remain separate. See `docs/release/UNRESOLVED_SUBSCRIPTION_DELETION.md`.
+
 Run shared/web and native tests; exercise real isolated owner RLS/CAS and server entitlement compatibility; render native changed screens on the simulator; verify physical same-team over-install, pre/post Studio hashes, saved session, nonprivate capture/retake/export and external playback. Provider generation, OAuth, billing transactions, private research serving and production schema changes need their own prerequisites and approval.
 
 ## Remaining P0 concurrency limit
@@ -111,6 +134,23 @@ only. No SQL migration or native camera/export change for this fix. See
 [reference recovery](../../mobile/launch/app-store-20261216/REFERENCE_MEDIA_RECOVERY.md)
 for actual media, stubbed-provider distinctions and remaining production/Crash gates.
 
+## Feedback assignment candidate — December 20, 2026
+
+Both web and native intake add General/Billing/Account to the same consented v1
+envelope. Authorized staff assignment, related-report links, private notes and
+revision-checked updates are web-only role tools; creator mobile has no staff
+table access. Platform/priority/category/status filters cover at most200 reports.
+Drafts remain in memory across refresh/filter/conflict and clear on account
+changes. Metadata exports retain approved rating/context and exclude notes,
+assignment, links, prose and search queries. Local DB/API/CAS and actual-handler
+fixtures are separate from hosted browser/physical acceptance. No new native
+media code or Build22 installation. Release/rollback: ../release/FEEDBACK_WORKFLOW.md.
+
+PR47's narrow deletion guard was separately deployed to production from exact
+source5aeca9b7; signature/grants and anonymous REST denial verified. This is not
+a deployment of the feedback candidate or checkout reservations. Receipt:
+../release/PRODUCTION_DELETION_GUARD_20261220.md.
+
 ## Local soundtrack expansion — Build23 source candidate
 
 Native-only optional audio import, measured waveform, saved trim preview, volume
@@ -127,3 +167,18 @@ Audio component states: preview waits for native readiness; import disables
 controls; errors retain files and settings; absent soundtrack defaults to original
 audio; platform discovery remains unavailable. Foreign project owners are hidden
 synchronously, and file URLs resolve only through the owner-scoped native service.
+
+## Internal44-frame design preview — Build24 candidate
+
+Desktop051edb0 is integrated as an opt-in in-memory native walkthrough, not44
+production service screens. Simulated registration, camera, editing, billing and
+posting do not use Auth, Studio, providers or purchases. Exit restores original
+product routes; original authentication/deletion/native media source is unchanged.
+Preview palette is isolated from shared product tokens. Foundation b476b0bc audio
+and export improvements are retained; Build22 rollback checkout remains untouched.
+The build is restricted to internal TestFlight with testFlightInternalTestingOnly.
+Apple closed the approved 1.0 train; only this preview Release configuration uses
+1.0.1 (24). General production version settings and selected Build22 stay intact.
+Current source assessment: assessments/white-design-preview.json. Measured release
+evidence and pending gates: [Build 24 verification](../../mobile/launch/BUILD24_VERIFICATION.md).
+No public App Review or production change is authorized.

@@ -46,6 +46,7 @@ export default function Settings() {
         if(!cloudDeleted){await deleteCloudAccount(client!,session.user.id);setDeletedAccount(session.user.id);}
         if(!studioNative)throw Error('Cloud account deleted. Local Studio cleanup is unavailable; remove this app to clear its local data.');
         await studioNative.deleteOwnerData(session.user.id);
+        await shareInbox.deleteOwnerData(session.user.id);
         await shareInbox.setOwner(null);
         await submissionOutbox(storage,session.user.id).clear();
         await client!.auth.signOut({scope:'local'});
@@ -56,7 +57,6 @@ export default function Settings() {
   async function signOut() {
     setBusy(true); setError(null);
     try {
-      await shareInbox.setOwner(null);
       await submissionOutbox(storage,session.user.id).clear();
       const {error}=await client!.auth.signOut({scope:'local'});
       if(error) throw new Error('Couldn’t sign out. Check your connection and try again.');
@@ -80,12 +80,8 @@ export default function Settings() {
       <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
       <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
     </View>}
-    <Disclosure label="Connected accounts" detail="Instagram and TikTok · not connected"><View style={styles.card}>
-      <Text style={styles.body}>Instagram · not connected</Text>
-      <Text style={styles.body}>TikTok · not connected</Text>
-      <Text style={styles.dim}>Account connection and direct publishing aren’t configured yet. You can share a finished MP4 and choose your account in the destination app.</Text>
-      <Text style={styles.dim}>Lynxr holds no Instagram or TikTok grant to disconnect. Manage any sharing permissions in the destination app.</Text>
-    </View></Disclosure>
+    <NavigationRow label="Creator setup and goals" detail="Name, niches, posting rhythm and consent" icon="person.crop.circle" onPress={()=>router.push('/onboarding')}/>
+    <NavigationRow label="Connected accounts" detail="View actual account status and manage access" icon="link" onPress={()=>router.push('/connections')}/>
     <Feedback key={session.user.id} owner={session.user.id}/>
     <AnalyticsSettings />
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>

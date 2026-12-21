@@ -7,6 +7,10 @@ import { StudioCamera } from '../../modules/lynxr-studio';
 import { face } from '../theme';
 import type { Shot } from './model';
 import { advanceScript, followTarget, spokenWords } from './follow';
+import {readProfile,type VoiceSummary} from '../../../shared/creator-profile';
+import {useLibrary} from '../library';
+import {studioService} from './service';
+import {prompterPixelsPerSecond} from './prompter-pace';
 
 // Capture remains a full-screen native viewfinder; controls never enter the MP4.
 const ink = '#101012', white = '#fefdff', red = '#f34361';
@@ -28,6 +32,19 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
   const [state, setState] = useState('loading');
   const [font, setFont] = useState(27);
   const [speed, setSpeed] = useState(24);
+  const [localPace,setLocalPace]=useState<VoiceSummary|null>(null);
+  const [usePace,setUsePace]=useState(true);
+  const [textHeight,setTextHeight]=useState(0);
+  const {data:creator}=useLibrary();
+  let cloudPace:VoiceSummary|null=null;
+  try{cloudPace=readProfile(creator??{}).voiceCalibration??null;}catch{/* Old/incompatible profile never blocks camera or manual speed. */}
+  const pace=localPace??cloudPace;
+  const pixelsPerSecond=usePace&&pace?prompterPixelsPerSecond(pace.suggestedWpm,spokenWords(shot.spoken??'').length,textHeight):speed;
+  useEffect(()=>{
+    let active=true;
+    void studioService(owner).voiceSnapshot().then(s=>{if(active)setLocalPace(s.summary??null);}).catch(()=>{/* Manual speed remains available. */});
+    return()=>{active=false;};
+  },[owner]);
   const [playing, setPlaying] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [useCountdown, setUseCountdown] = useState(true);
@@ -52,17 +69,17 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
       if (voiceState === 'listening') {
         const delta = targetOffset.current - offset.current;
         if (Math.abs(delta) > 1) {
-          offset.current += Math.sign(delta) * Math.min(Math.abs(delta), speed / 20);
+          offset.current += Math.sign(delta) * Math.min(Math.abs(delta), Math.max(24,pixelsPerSecond) / 20);
           scroll.current?.scrollTo({ y: offset.current, animated: false });
         }
         return;
       }
-      offset.current = Math.min(maxOffset(), offset.current + speed / 20);
+      offset.current = Math.min(maxOffset(), offset.current + pixelsPerSecond / 20);
       scroll.current?.scrollTo({ y: offset.current, animated: false });
       if (offset.current >= maxOffset()) setPlaying(false);
     }, 50);
     return () => clearInterval(timer);
-  }, [playing, speed, prompt, voiceState]);
+  }, [playing, pixelsPerSecond, prompt, voiceState]);
   useEffect(() => {
     if (countdown === null) return;
     if (countdown === 0) { setCountdown(null); setRecording(true); return; }
@@ -141,7 +158,7 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
               onContentSizeChange={(_, h) => { contentHeight.current = h; }}
               onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
               scrollEventThrottle={50} onScrollBeginDrag={() => setPlaying(false)}>
-              <Text style={[s.words, { fontSize: font, lineHeight: font * 1.3 }]}>
+              <Text onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }]}>
                 {shot.spoken === null ? 'Add spoken words in the shot editor.' : shot.spoken || 'Silent beat — no spoken words.'}
               </Text>
             </ScrollView>
@@ -179,9 +196,12 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
           <Text style={s.label}>Permission settings</Text>
         </Control>}
         {settings && <View style={s.settings}>
-          <Control label={`Speed ${speed}`} onPress={() => setSpeed(speed >= 60 ? 12 : speed + 12)}>
-            <Text style={s.label}>Speed {speed}</Text><Text style={s.hint}>px / sec</Text>
+          <Control label={`Speed ${speed}`} onPress={() => {setUsePace(false);setSpeed(speed >= 60 ? 12 : speed + 12);}}>
+            <Text style={s.label}>Speed {speed}</Text><Text style={s.hint}>Manual px / sec</Text>
           </Control>
+          {pace&&<Control label={`Use estimated pace ${pace.suggestedWpm} WPM`} selected={usePace} onPress={()=>setUsePace(!usePace)}>
+            <Text style={s.label}>{pace.suggestedWpm} WPM</Text><Text style={s.hint}>{usePace?'Estimate on':'Use estimate'}</Text>
+          </Control>}
           <Control label={`Text ${font}`} onPress={() => setFont(font >= 39 ? 21 : font + 6)}>
             <Text style={s.label}>Text {font}</Text><Text style={s.hint}>Tap to resize</Text>
           </Control>
