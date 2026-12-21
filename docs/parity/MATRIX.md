@@ -111,6 +111,23 @@ only. No SQL migration or native camera/export change for this fix. See
 [reference recovery](../../mobile/launch/app-store-20261216/REFERENCE_MEDIA_RECOVERY.md)
 for actual media, stubbed-provider distinctions and remaining production/Crash gates.
 
+## Feedback assignment candidate — December 20, 2026
+
+Both web and native intake add General/Billing/Account to the same consented v1
+envelope. Authorized staff assignment, related-report links, private notes and
+revision-checked updates are web-only role tools; creator mobile has no staff
+table access. Platform/priority/category/status filters cover at most200 reports.
+Drafts remain in memory across refresh/filter/conflict and clear on account
+changes. Metadata exports retain approved rating/context and exclude notes,
+assignment, links, prose and search queries. Local DB/API/CAS and actual-handler
+fixtures are separate from hosted browser/physical acceptance. No new native
+media code or Build22 installation. Release/rollback: ../release/FEEDBACK_WORKFLOW.md.
+
+PR47's narrow deletion guard was separately deployed to production from exact
+source5aeca9b7; signature/grants and anonymous REST denial verified. This is not
+a deployment of the feedback candidate or checkout reservations. Receipt:
+../release/PRODUCTION_DELETION_GUARD_20261220.md.
+
 ## Local soundtrack expansion — Build23 source candidate
 
 Native-only optional audio import, measured waveform, saved trim preview, volume

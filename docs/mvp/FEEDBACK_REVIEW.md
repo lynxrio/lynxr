@@ -13,6 +13,11 @@ dashboard, keeps it encrypted locally with access limited to the support team,
 and runs `python3 tools/feedback/review.py private-export.json --authorized-staff-export`.
 The report prints fixed category/stage counts only; it never prints messages,
 emails, creator IDs or generation IDs. Legacy rows are counted separately.
+The tool accepts the dashboard's metadata-only `{count, items, filters}` JSON
+directly, including General/Billing/Account categories; search filters/queries,
+notes and arbitrary extra fields are ignored and never echoed. Authorized legacy
+raw-row arrays remain supported locally, but text export is unnecessary for
+routine recurring-problem counts. Invalid wrapper shapes/counts are rejected.
 Explicit technical-context consent is separate from send consent and analytics.
 Do not treat manually typed feedback as free of personal data.
 

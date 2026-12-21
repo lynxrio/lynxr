@@ -1,5 +1,35 @@
 # Web-first product, native execution
 
+## Feedback workflow extension — proposal before implementation
+
+Reuse the existing consented v1 envelope and `lynxr_feedback` privacy boundary.
+Add `general`, `billing` and `account` categories in both clients; older servers
+retain these envelopes as legacy rows until the additive categorizer is installed.
+No new automatic diagnostics, script/media upload or training permission.
+
+Add nullable staff assignment (`assigned_to` -> existing `lynxr_staff`), a nullable
+related-report UUID, and a monotonic positive `revision` on each feedback row.
+Creator insert triggers erase all staff-controlled values. A staff-only directory
+returns IDs and an optional bounded `feedback_label` on existing staff membership;
+fallback labels use a short ID, never Auth metadata/email. No membership is seeded
+or granted by this change. Gawin owns intake, Junsa priorities, Kevin remediation.
+
+New `staff_update_feedback_v2` checks current staff membership, known values,
+assignment membership, related-report existence and expected revision atomically.
+Every update increments revision, including FK cleanup; stale writes fail without
+overwriting another staff member's changes. Existing list RPC remains compatible
+and gains additive fields. Legacy update RPC returns `client_update_required`
+instead of allowing a revisionless overwrite; new web code remains read-only if
+the v2 directory/revisions are unavailable. Coordinate this staff-only transition
+with cache invalidation and verify the missing-migration/error states.
+
+Internal notes reuse existing private resolution notes. Assignment, report links,
+staff labels, notes and search query never enter the standard metadata export.
+The PR42 single-normalization fix and consent allowlist remain. Both clients keep
+text drafts on failures; no native Studio, camera, recording or export changes.
+Validate real local RLS/CAS/retention/deletion plus actual browser handlers before
+any hosted migration. No App Store submission or Build22 update is authorized.
+
 ## Decision and scope
 
 The web application is Lynxr's product source of truth. Supported web behavior drives the iOS backlog and release gates. Web and native use the same owner-authorized backend contracts. Native capture, teleprompter, editing, and export remain native; no WebView is introduced.
@@ -226,6 +256,30 @@ confirmation responses indistinguishable, sanitize service failures and prevent
 concurrent actions. Server signup/invitation limits remain authoritative. This
 adds no database schema, provider configuration or entitlement grant and changes
 no Studio, camera, recording, editing or export implementation.
+
+## Expansion feedback review integration proposal (December 19)
+
+Reuse the unmerged feat/web-feedback-infrastructure migration and agency triage
+interface rather than implement a second inbox. Existing creator feedback JSON
+and INSERT-only access remain unchanged. Add normalized category/status/priority,
+resolution metadata, staff-only list/update RPCs and explicit detached-retention
+cleanup. No staff member is provisioned by this change. Native Build22 payloads
+must remain accepted; account deletion must continue purging linked feedback.
+Apply and test migration twice in a rolled-back local transaction before staging.
+Review staff authorization, escaping and graceful unavailable states before any
+production rollout. Assignment, attachments and extra feedback categories remain
+future additive contracts, not claimed by the reused implementation.
+
+## Feedback export privacy correction — before implementation
+
+Inbox rows are normalized once when loaded. Export accepts an explicit normalized
+input option to preserve rating, diagnostic context and timestamps without
+reparsing a plain message as an envelope. Default raw-row callers stay compatible.
+Standard exports contain bounded structured metadata only: no message, resolution
+notes, arbitrary action references, page URLs, email/owner IDs or search query.
+This is a pseudonymous authorized support export, not a claim of anonymization.
+Keep originals in the staff inbox; no regex-based anonymization claim for prose.
+Missing shared export code fails closed rather than falling back to text export.
 
 ## Local soundtrack proposal — expansion, before implementation
 
