@@ -542,13 +542,13 @@
       "sha256": "0386c02d1917fbb9300373948414e8a666fc6f917a4d34e6cca64ac4d3a49adf"
     },
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "f39051817a9f63d52082191992998aa43cc227c45c756f475bf02295c20ebce0"
+      "sha256": "e8e5efcf3265ba3940b365f9a93424c50342da31f91a70e80f2602b0aca4ec25"
     },
     "docs/parity/MATRIX.md": {
       "sha256": "3e0eb98cfc5537204bff812a83d0aa9ed046f929e4d1772f2a66f5d8a6870392"
     },
     "docs/parity/registry.json": {
-      "sha256": "5e9832b92ac317df564727723ff0ebbc5b603932469351d4e043c8c10d902643"
+      "sha256": "201971ff7afc6e4e26295615ec1a6980d9162a47b05f4c2a45b7f2f2c42445d7"
     },
     "docs/release/CHECKOUT_RESERVATIONS.md": {
       "sha256": "74311177926067810eea8f6441b2d1c2637ef0d8eb7fe8cc7d9aacb2e4d176d1"
@@ -644,13 +644,13 @@
       "sha256": "531c5fc4a71882a61e22959596e1b593df4c0715d3b979d0f63219775a6af25e"
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "27d4f6c4e8471eb3a04ee83354068231f1afbfd708ddc3380a2fc690a5210f09"
+      "sha256": "94faa17859632f92ae01667fb2f63db1b5a0c4791d31339ff67f2bb478fcd0dc"
     },
     "mobile/app/(creator)/library.tsx": {
       "sha256": "0d97db1fd99fd0f821417cc346d53e5585181f9a60145e9b28edd2f0bd185813"
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "16c3736cd99e575d4d59d81d8c06be008ff03f11082319bc16d41f7bae024703"
+      "sha256": "4894d75402efe14d8abf17aa18084dba4bceaede14a43b89bfc2df6b5c9b818a"
     },
     "mobile/app/(creator)/settings.tsx": {
       "sha256": "24ca9175040007991d4fb9047561040abc28f0388d2dd137e8cd064d51655b34"
@@ -728,7 +728,7 @@
       "sha256": "0a12e2d5f8be1744c93d28603e914455d5c0b19445035284d68ce4735c1d0add"
     },
     "mobile/src/redesign/ui.tsx": {
-      "sha256": "8c6e75e7fbfecd548d5cf4a7bb8b80cc74c9597f496bd6289d4db4510898f4e4"
+      "sha256": "dbbf03633355d8caf4b770526ff42171d6231dc074c4f77402478358dc986b65"
     },
     "mobile/src/social-api.ts": {
       "sha256": "4d6085a2087b8d74519e1e34f71b7f601258a971ce6cc9c6908c78e8f01c2cd5"
@@ -776,10 +776,10 @@
       "sha256": "1c7dcf1a32821e7c3946739f3426490902a8fb49d536d3fc70dbf6ff01ee1f40"
     },
     "shared/creator-profile.d.ts": {
-      "sha256": "1aaa96fd61e9d0f0ef79dedd0eb85d8857d64277074e2967b95cc08bca8a0387"
+      "sha256": "c57cae47fe2b876b243536865ea0361f95503bf82d35d3fc795e17b03ebc6a60"
     },
     "shared/creator-profile.js": {
-      "sha256": "93e40c638a827ff5a6c91b6b2e47cab5e39ca877aa88f33ec72ef57fc11ca32f"
+      "sha256": "129a23134a237bf0772dbdea21dc88594caea3d843f64a69917ca8675aeecf70"
     },
     "shared/creator-sources.d.ts": {
       "sha256": "14f3c640804c5b021d0d5c58059fc352ebdac45289e571d5e062bda2ee097a2d"
@@ -903,6 +903,27 @@
     },
     "what-is-a-video-format/index.html": {
       "sha256": "5945c8508045703a45fc3c8a87737f825af897be5a18c37239ea91a7e00673ad"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "3b36e98893001c2d885bccfbe7581e1dbc60ef19ac7a4c49a09f1033a45aa922"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "941d00b61b828dad2feaf692bdc2e452f2476f463e545353c406f3cc6ab59ce3"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "5ebc876076ed7b8d80db37b949e919271b01d31026df223f1075ce5eedf21974"
+    },
+    "mobile/modules/lynxr-studio/ios/CreatorAvatar.swift": {
+      "sha256": "59a8c539bfac53513a6b153d6175d3c86d213dbf5cb1cff8b3658dfb342fa6ea"
+    },
+    "mobile/modules/lynxr-studio/ios/VoiceCalibration.swift": {
+      "sha256": "9105a3eefef23ecfc1e24166d1b626903d290fe8ac12cf93dca7c4fa14ab7ad2"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "f517d4b01cd27f45c20ec5d5236a6b434026a6ec953497f16c68d4076da495c9"
+    },
+    "mobile/src/voice-calibration.ts": {
+      "sha256": "4b1d3c9cbdd5ef48971966b5749be715d98940e7fed8da278b15d95b46b81835"
     }
   }
 }

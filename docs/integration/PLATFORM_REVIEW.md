@@ -63,11 +63,15 @@ Do not silently publish media, grant staff access or broaden scopes while waitin
   Standard and Advanced Access have different availability; successful app-role
   testing alone does not establish access for external creators.
 
-## Confirmed source hardening
+## Confirmed source hardening & live Supabase secret audit (Dec 21, 2026)
 
-Instagram callback previously continued when the authorized username could not be
-read. The candidate now rejects absent/malformed/unavailable identity as well as
-mismatch, consumes the OAuth state once and never stores an unconfirmed grant.
-Existing no-network Edge Function harness passes 78 checks including five unknown
-identity cases and state replay. This is source/fixture evidence, not a deployed
-fix or provider authorization demonstration.
+- Read-only `supabase functions list --project-ref esakjfogplfszievvabi` shows **only** `billing-checkout`, `billing-webhook`, `waitlist`, and `waitlist_count` deployed (`insights-connect` is **NOT** yet deployed on production).
+- Read-only `supabase secrets list --project-ref esakjfogplfszievvabi` (names/digests only, no values read) shows:
+  - `TIKTOK_CLIENT_KEY` (updated `2026-12-21T06:35Z`) and `tiktok_client_secret` (lowercase, updated `2026-12-21T06:36Z`) exist under **mismatched names** — `insights-connect/index.ts` expects **`TT_CLIENT_KEY`** and **`TT_CLIENT_SECRET`**.
+  - Missing required secrets: **`TT_SCOPES`**, **`INSIGHTS_TOKEN_KEY`**, **`IG_APP_ID`**, **`IG_APP_SECRET`**.
+- Instagram callback previously continued when the authorized username could not be
+  read. The candidate now rejects absent/malformed/unavailable identity as well as
+  mismatch, consumes the OAuth state once and never stores an unconfirmed grant.
+  Existing no-network Edge Function harness passes 78 checks including five unknown
+  identity cases and state replay. This is source/fixture evidence, not a deployed
+  fix or provider authorization demonstration.

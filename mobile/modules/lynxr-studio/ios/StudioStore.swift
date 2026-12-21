@@ -15,6 +15,7 @@ final class StudioStore {
   private var owner: String?
   private var liveCaptures = Set<String>()
   private var liveExports = Set<String>()
+  func mediaBusy() -> Bool { lock.withLock { !liveCaptures.isEmpty || !liveExports.isEmpty } }
   func captureLive(_ id: String) -> Bool { lock.withLock { liveCaptures.contains(id) } }
   func exportLive(_ id: String) -> Bool { lock.withLock { liveExports.contains(id) } }
   func setCaptureLive(_ id: String, _ active: Bool) { lock.withLock { if active { liveCaptures.insert(id) } else { liveCaptures.remove(id) } } }

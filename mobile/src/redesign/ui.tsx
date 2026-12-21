@@ -1,5 +1,5 @@
 import {useRef,type ReactNode,type ComponentRef,type Ref} from 'react';
-import {ActivityIndicator,Animated,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps} from 'react-native';
+import {ActivityIndicator,Animated,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {light,mesh} from '../preview/theme';
@@ -13,12 +13,12 @@ export const flowStyles=StyleSheet.create({
  card:{borderRadius:24,padding:20,gap:14,backgroundColor:'rgba(255,255,255,.85)',borderWidth:1,borderColor:'#DDDAD4'},
  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10},
 });
-export function FlowScreen({title,detail,children,footer}:{title:string;detail?:string;children:ReactNode;footer?:ReactNode}){
+export function FlowScreen({title,detail,children,footer,avatar,onProfile}:{title:string;detail?:string;children:ReactNode;footer?:ReactNode;avatar?:string|null;onProfile?:()=>void}){
  return <SafeAreaView style={{flex:1,backgroundColor:palette.bg}}><StatusBar style="dark"/>
   <View pointerEvents="none" style={{position:'absolute',inset:0,backgroundImage:mesh.default.map((c,i)=>`radial-gradient(ellipse 70% 60% at ${i%2?'100%':'0%'} ${i<2?'0%':'100%'}, ${c}, transparent 75%)`).join(', ')}}/>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,gap:22,flexGrow:1,width:'100%',maxWidth:760,alignSelf:'center'}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:12}}><LynxrGuy size={42}/><Text style={[flowStyles.body,{fontWeight:'700'}]}>lynxr</Text></View>
+    <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Pressable accessibilityRole={onProfile?'button':undefined} accessibilityLabel={onProfile?'Open profile':undefined} disabled={!onProfile} onPress={onProfile} style={{minWidth:44,minHeight:44,justifyContent:'center'}}>{avatar?<Image accessibilityLabel="Your profile photo" source={{uri:avatar}} style={{width:44,height:44,borderRadius:22}}/>:<LynxrGuy size={42}/>}</Pressable><Text style={[flowStyles.body,{fontWeight:'700'}]}>lynxr</Text></View>
     <View style={{gap:8}}><Text accessibilityRole="header" style={flowStyles.title}>{title}</Text>{detail&&<Text style={flowStyles.note}>{detail}</Text>}</View>{children}
    </ScrollView>
    {footer&&<View style={{padding:18,gap:10,borderTopWidth:1,borderColor:'#E0DDD6',backgroundColor:palette.bg}}>{footer}</View>}

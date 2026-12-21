@@ -21,3 +21,23 @@ test('invalid fields and future profile versions cannot overwrite account data',
  assert.throws(()=>P.saveProfile({creatorProfile:{version:2}},{name:'New'},now),/newer/);
  assert.throws(()=>P.saveProfile({}, {},'invalid'));
 });
+test('avatar only accepts a bounded inline JPEG thumbnail and can be removed without touching profile fields',()=>{
+ const avatar='data:image/jpeg;base64,/9j/AAAA';
+ const d=P.saveProfile({name:'Sam',custom:'keep'},{avatar},now);assert.equal(d.creatorProfile.avatar,avatar);assert.equal(d.name,'Sam');
+ assert.equal(P.saveProfile(d,{avatar:null},now).creatorProfile.avatar,null);
+ for(const invalid of ['https://tracker.invalid/avatar.jpg','data:image/svg+xml;base64,PHN2Zz4=','data:image/jpeg;base64,/9j/a','data:image/jpeg;base64,/9j/'+ 'A'.repeat(65536)])assert.throws(()=>P.saveProfile(d,{avatar:invalid},now));
+ assert.throws(()=>P.readProfile({...d,creatorProfile:{...d.creatorProfile,avatar:'https://foreign.invalid/'}}));
+});
+test('voiceCalibration validates bounded on-device timing summaries and supports null removal',()=>{
+ const voice={version:1,kind:'on_device_timing_estimate',measuredAt:now,hooks:3,recognizedWords:24,durationSeconds:12,speechSeconds:10,pauseSeconds:2,suggestedWpm:120,deliveryPreference:'Warm',pronunciationPreference:'Lynxr'};
+ const d=P.saveProfile({name:'Sam'},{voiceCalibration:voice},now);
+ assert.deepEqual(d.creatorProfile.voiceCalibration,voice);
+ assert.equal(P.saveProfile(d,{voiceCalibration:null},now).creatorProfile.voiceCalibration,null);
+ for(const bad of [
+  {...voice,hooks:2},
+  {...voice,kind:'cloud_biometric'},
+  {...voice,suggestedWpm:300},
+  {...voice,pauseSeconds:9},
+  {...voice,audioUrl:'https://example.com/a.m4a'},
+ ])assert.throws(()=>P.saveProfile(d,{voiceCalibration:bad},now));
+});

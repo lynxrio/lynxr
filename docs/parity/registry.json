@@ -298,7 +298,7 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "27d4f6c4e8471eb3a04ee83354068231f1afbfd708ddc3380a2fc690a5210f09",
+      "sha256": "94faa17859632f92ae01667fb2f63db1b5a0c4791d31339ff67f2bb478fcd0dc",
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
@@ -529,7 +529,7 @@
       }
     },
     "mobile/app/(creator)/onboarding.tsx": {
-      "sha256": "16c3736cd99e575d4d59d81d8c06be008ff03f11082319bc16d41f7bae024703",
+      "sha256": "4894d75402efe14d8abf17aa18084dba4bceaede14a43b89bfc2df6b5c9b818a",
       "states": {
         "loading": {
           "anchor": "Loading your saved setup\u2026",
@@ -544,8 +544,8 @@
           "reason": "Name and adult attestation are required at the profile step; niches, account connections, brand and voice steps remain optional."
         },
         "unavailable": {
-          "anchor": "Voice calibration is not available",
-          "reason": "Unavailable voice calibration is disclosed; real camera/manual teleprompter remain available and setup completion opens home."
+          "anchor": "Voice calibration is unavailable on this device.",
+          "reason": "Optional 3-hook voice calibration gracefully reports unavailability without blocking setup completion; camera and manual teleprompter stay available in Studio."
         }
       }
     },

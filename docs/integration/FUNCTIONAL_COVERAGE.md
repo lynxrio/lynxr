@@ -34,7 +34,7 @@ artifacts have not been overwritten.
 | 11 | Less guess | Static introduction / bundled mascot assets; dev storyboard retained | Partial | Marketing frames are preserved as design source; functional entry is native Auth. No simulated action is reachable in a Release root. |
 | 12 | Email | sign-in.tsx email/password signup and sign-in | Working source | Existing guarded Auth contract and unit tests; current physical regression pending. |
 | 13 | Code | sign-in.tsx email confirmation/resend | Working source | Real email link confirmation, not invented OTP boxes. Real delivery depends on configured Auth mailer. |
-| 14 | Name | onboarding.tsx profileSave | Working source | Owner CAS name/display-username save and error/conflict handling; avatar not integrated. |
+| 14 | Name | onboarding.tsx profileSave + CreatorAvatar.swift | Working source | Owner CAS name/display-username and bounded 240px/48KiB JPEG avatar thumbnail save with error/conflict handling; physical photo-picker QA pending. |
 | 15 | Hello | onboarding.tsx + homepage greeting | Working source | Actual saved name; no timer asserts profile creation. |
 | 16 | Niche | onboarding.tsx niches | Working source | Zero to three allowlisted selections with deselection and persistence. |
 | 17 | Goal | onboarding.tsx goals | Working source | Weekly target/consistency persisted; progress from tracked observations only. |
@@ -42,7 +42,7 @@ artifacts have not been overwritten.
 | 19 | Drag | inbox.tsx + ShareViewController.swift | Partial | Native link intake, owner epoch and offline queue implemented; App Group provisioning and physical host sharing pending. |
 | 20 | Dropped | inbox.tsx confirmed sourceSave | Working source | Cloud save confirmed before local acknowledgement; source save never queues inference. |
 | 21 | Beats | script detail / Studio shot plan | Partial | Real source speech/OCR/visual directions preserved; onboarding instructional animation not wired to actual calibration. |
-| 22 | Practice | onboarding.tsx voice step | Unimplemented | Optional three-hook audio calibration still needs native capture, measured analysis and deletion controls. |
+| 22 | Practice | onboarding.tsx + VoiceCalibration.swift + voice-calibration.ts | Working source | Optional three-hook local recording, Apple on-device Speech timing estimates, opt-in summary sync via owner CAS, and separate deletion controls; physical mic/speech acceptance pending. |
 | 23 | Day one | index.tsx homepage | Partial | Actual profile, UTC goals, tracked posts, source hooks and navigation; final appearance awaits CTO input. |
 | 24 | New video | create.tsx request form | Working source | Manual paste and brand selection use existing queue/consent/entitlements; no simulation success. |
 | 25 | Reference | create.tsx reference review | Working source | Canonical source parser and explicit provider-processing permission retained. |

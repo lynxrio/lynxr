@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Switch,View} from 'react-native';
+import {Image,Switch,View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {niches,readProfile,steps,type CreatorProfile,type OnboardingStep} from '../../../shared/creator-profile';
 import {useSession} from '../../src/auth';
@@ -7,17 +7,25 @@ import type {CreatorRow} from '../../src/contracts';
 import {useLibrary} from '../../src/library';
 import {client} from '../../src/native-client';
 import {productApi,ProductConflict} from '../../src/product-api';
+import {studioService} from '../../src/studio/service';
+import {calibrationHooks,summarizeVoice,type VoiceSnapshot} from '../../src/voice-calibration';
 import {Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
 export default function Onboarding(){
  const owner=useSession()!.user.id,router=useRouter(),{refresh}=useLibrary();
  const api=useMemo(()=>productApi(client!,owner),[owner]),alive=useRef(true),lock=useRef(false);
  const [row,setRow]=useState<CreatorRow|null>(null),[profile,setProfile]=useState<CreatorProfile|null>(null),[name,setName]=useState(''),[username,setUsername]=useState(''),[adult,setAdult]=useState(false),[analysis,setAnalysis]=useState(false);
+ const [voiceSnap,setVoiceSnap]=useState<VoiceSnapshot|null>(null),[voiceConsent,setVoiceConsent]=useState(false),[analyzeConsent,setAnalyzeConsent]=useState(false),[syncVoice,setSyncVoice]=useState(false),[delivery,setDelivery]=useState(''),[pronunciation,setPronunciation]=useState(''),[activeSlot,setActiveSlot]=useState<number|null>(null),[voiceNote,setVoiceNote]=useState<string|null>(null);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[conflict,setConflict]=useState(false),[latest,setLatest]=useState<string|null>(null);
- useEffect(()=>{alive.current=true;void load(true);return()=>{alive.current=false;};},[api]);
+ useEffect(()=>{alive.current=true;void load(true);return()=>{alive.current=false;void studioService(owner).voiceCancel?.();};},[api,owner]);
+ async function loadVoice(){
+  try{const s=await studioService(owner).voiceSnapshot();if(alive.current){setVoiceSnap(s);setActiveSlot(s.recording?activeSlot:null);}}
+  catch(e){if(alive.current)setVoiceNote(e instanceof Error?e.message:'Voice calibration is unavailable on this device.');}
+ }
+ useEffect(()=>{if(profile?.step==='voice')void loadVoice();},[profile?.step]);
  async function load(replace:boolean){
   if(lock.current)return;lock.current=true;setLoading(true);setError(null);
   try{const r=await api.read(),p=readProfile(r?.data??{});if(!alive.current)return;setRow(r);setConflict(false);
-   if(replace){setProfile(p.step==='complete'?{...p,step:'profile'}:p);setName(r?.data.name??'');setUsername(p.username??'');setAdult(!!p.eligibilityConfirmedAt);setAnalysis(!!p.analysisConsent);}
+   if(replace){setProfile(p.step==='complete'?{...p,step:'profile'}:p);setName(r?.data.name??'');setUsername(p.username??'');setAdult(!!p.eligibilityConfirmedAt);setAnalysis(!!p.analysisConsent);setDelivery(p.voiceCalibration?.deliveryPreference??'');setPronunciation(p.voiceCalibration?.pronunciationPreference??'');}
    else setLatest(`Latest saved profile: ${r?.data.name||'No name'}, ${(p.niches||[]).join(', ')||'no niches'}, ${p.weeklyGoal} posts/week. Your draft is still shown. Review it before saving.`);
   }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Couldn’t load your setup. Try again.');}
   finally{lock.current=false;if(alive.current)setLoading(false);}
@@ -25,9 +33,32 @@ export default function Onboarding(){
  async function save(step:OnboardingStep){
   if(!profile||lock.current)return;lock.current=true;setBusy(true);setError(null);
   try{
-   const r=await api.profileSave({name,username,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),analysisConsent:analysis,step},row?.updated_at??null);
+   let voicePatch:{voiceCalibration?:CreatorProfile['voiceCalibration']}={};
+   if(profile.step==='voice'){
+    if(syncVoice&&voiceSnap&&voiceSnap.recordings.length===3&&voiceSnap.recordings.every(r=>r.speech?.engine==='apple_on_device')){
+     voicePatch={voiceCalibration:summarizeVoice(voiceSnap,{delivery,pronunciation},new Date().toISOString())};
+    }else if(profile.voiceCalibration===null){voicePatch={voiceCalibration:null};}
+   }
+   const r=await api.profileSave({name,username,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),analysisConsent:analysis,...(profile.avatar!==undefined?{avatar:profile.avatar}:{}),...voicePatch,step},row?.updated_at??null);
    if(!alive.current)return;setRow(r);setProfile(readProfile(r.data));setLatest(null);await refresh();if(alive.current&&step==='complete')router.replace('/');
   }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Couldn’t save your setup. Your draft is retained.');setConflict(e instanceof ProductConflict);}}
+  finally{lock.current=false;if(alive.current)setBusy(false);}
+ }
+ async function voiceAction(kind:'start'|'stop'|'analyze'|'delete',slot?:number){
+  if(lock.current)return;lock.current=true;setBusy(true);setError(null);setVoiceNote(null);
+  try{
+   const svc=studioService(owner);
+   if(kind==='start'){const s=await svc.voiceStart(slot!,voiceConsent);if(alive.current){setVoiceSnap(s);setActiveSlot(slot!);}}
+   else if(kind==='stop'){const s=await svc.voiceStop();if(alive.current){setVoiceSnap(s);setActiveSlot(null);}}
+   else if(kind==='analyze'){const s=await svc.voiceAnalyze(analyzeConsent);if(alive.current){setVoiceSnap(s);setVoiceNote('On-device timing estimate updated. Review below and enable sync only if you want to save the summary.');}}
+   else {const s=await svc.voiceDeleteRecordings();if(alive.current){setVoiceSnap(s);setActiveSlot(null);setSyncVoice(false);setVoiceNote('Local calibration recordings deleted.');}}
+  }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Voice calibration action failed.');}
+  finally{lock.current=false;if(alive.current)setBusy(false);}
+ }
+ async function chooseAvatar(){
+  if(lock.current||!profile)return;lock.current=true;setBusy(true);setError(null);
+  try{const image=await studioService(owner).chooseAvatar();if(alive.current&&image)setProfile({...profile,avatar:image});}
+  catch(e){if(alive.current)setError(e instanceof Error?e.message:'Couldn’t choose a profile photo.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  const step=profile?.step??'profile',index=steps.indexOf(step),blocked=loading||busy||!profile||conflict;
@@ -41,6 +72,10 @@ export default function Onboarding(){
   {!profile&&!loading&&<FlowButton label="Retry loading setup" onPress={()=>void load(true)}/>}
   {latest&&<FlowText quiet>{latest}</FlowText>}
   {profile&&step==='profile'&&<View style={flowStyles.card}>
+   {profile.avatar&&<Image source={{uri:profile.avatar}} accessibilityLabel="Profile photo preview" style={{width:96,height:96,borderRadius:48}}/>}
+   <FlowButton secondary label="Choose a profile photo" disabled={busy} onPress={()=>void chooseAvatar()}/>
+   {profile.avatar&&<FlowButton secondary label="Remove photo from profile draft" disabled={busy} onPress={()=>setProfile({...profile,avatar:null})}/>}
+   <FlowText quiet>Only a small thumbnail is saved to your private Lynxr profile when you choose Save and continue. Original photo metadata is removed. Choosing a photo alone does not upload it.</FlowText>
    <FlowField label="Your name" value={name} onChangeText={setName} maxLength={120} editable={!busy}/>
    <FlowField label="Creator username (optional)" value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} maxLength={30} editable={!busy}/>
    <FlowText quiet>This is your display username; it does not reserve a social handle.</FlowText>
@@ -50,7 +85,33 @@ export default function Onboarding(){
   {profile&&step==='goals'&&<View style={flowStyles.card}><FlowText>Videos per week</FlowText><View style={flowStyles.row}>{[1,2,3,4,5,7,10,14,21].map(n=><Choice key={n} label={String(n)} selected={profile.weeklyGoal===n} disabled={busy} onPress={()=>setProfile({...profile,weeklyGoal:n})}/>)}</View><FlowText>Consistency</FlowText><View style={flowStyles.row}>{(['build','maintain'] as const).map(n=><Choice key={n} label={n==='build'?'Build a habit':'Maintain my rhythm'} selected={profile.consistency===n} disabled={busy} onPress={()=>setProfile({...profile,consistency:n})}/>)}</View></View>}
   {step==='connections'&&<View style={flowStyles.card}><FlowText>Connect your own creator accounts to see available performance evidence. This step is optional.</FlowText><FlowButton secondary label="Manage Instagram and TikTok" onPress={()=>router.push('/connections')}/><View style={flowStyles.row}><View style={{flex:1}}><FlowText>Authorize background account analysis</FlowText><FlowText quiet>Only content and metrics from your authorized accounts. No model training permission. Analysis remains unavailable until an approved connection and processing service are ready.</FlowText></View><Switch accessibilityLabel="Authorize background account analysis" value={analysis} onValueChange={setAnalysis} disabled={busy}/></View></View>}
   {step==='brand'&&<View style={flowStyles.card}><FlowText>Working with a brand? Add its context or review a campaign brief. Both are optional.</FlowText><FlowButton secondary label="Manage brands" onPress={()=>router.push('/brands')}/><FlowButton secondary label="Campaigns and briefs" onPress={()=>router.push('/discover')}/></View>}
-  {step==='voice'&&<View style={flowStyles.card}><FlowText>Voice calibration is optional. Camera, recording and manual teleprompter controls are available in Studio.</FlowText><FlowText quiet>Voice calibration is not available in this build. You can adjust teleprompter speed manually in Studio. Finishing setup opens your homepage.</FlowText></View>}
+  {step==='voice'&&<View style={flowStyles.card}>
+   <FlowText>Optional 3-hook pace calibration. Raw audio stays only on this device and is never uploaded.</FlowText>
+   {voiceNote&&<FlowText quiet>{voiceNote}</FlowText>}
+   <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Allow local microphone recording</FlowText><FlowText quiet>Saves up to 45s per hook in a private per-owner folder.</FlowText></View><Switch accessibilityLabel="Allow local microphone recording" value={voiceConsent} onValueChange={setVoiceConsent} disabled={busy}/></View>
+   {calibrationHooks.map((prompt,slot)=>{
+    const rec=voiceSnap?.recordings.find(r=>r.slot===slot);
+    const isRec=!!voiceSnap?.recording&&activeSlot===slot;
+    return <View key={slot} style={flowStyles.card}>
+     <FlowText>{`Hook ${slot+1}: “${prompt}”`}</FlowText>
+     <FlowText quiet>{isRec?'Recording…':rec?`Recorded ${rec.duration.toFixed(1)}s${rec.speech?' · analyzed':' · not analyzed'}`:'Not recorded yet'}</FlowText>
+     <FlowButton secondary label={isRec?'Stop recording':rec?'Retake hook':'Record hook'} disabled={busy||(!isRec&&(!voiceConsent||!!voiceSnap?.recording||!!voiceSnap?.analyzing))} onPress={()=>void voiceAction(isRec?'stop':'start',slot)}/>
+    </View>;
+   })}
+   <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Allow on-device speech timing analysis</FlowText><FlowText quiet>Uses Apple on-device Speech Recognition only; no cloud upload.</FlowText></View><Switch accessibilityLabel="Allow on-device speech timing analysis" value={analyzeConsent} onValueChange={setAnalyzeConsent} disabled={busy}/></View>
+   <FlowButton secondary label={voiceSnap?.analyzing?'Analyzing…':'Analyze pace (3 hooks)'} disabled={busy||!analyzeConsent||!!voiceSnap?.recording||!!voiceSnap?.analyzing||(voiceSnap?.recordings.length??0)!==3} onPress={()=>void voiceAction('analyze')}/>
+   <FlowField label="Delivery preference (optional)" value={delivery} onChangeText={setDelivery} maxLength={300} editable={!busy}/>
+   <FlowField label="Pronunciation notes (optional)" value={pronunciation} onChangeText={setPronunciation} maxLength={300} editable={!busy}/>
+   {voiceSnap&&voiceSnap.recordings.length===3&&voiceSnap.recordings.every(r=>r.speech?.engine==='apple_on_device')&&(()=>{
+    try{const est=summarizeVoice(voiceSnap,{delivery,pronunciation},new Date().toISOString());return <View style={flowStyles.card}>
+     <FlowText>{`Estimated pace: ${est.suggestedWpm} WPM`}</FlowText>
+     <FlowText quiet>{`Speech ${est.speechSeconds}s · Pauses ${est.pauseSeconds}s across ${est.recognizedWords} recognized words. Editable suggestion only; manual controls remain in Studio.`}</FlowText>
+     <View style={flowStyles.row}><View style={{flex:1}}><FlowText>Sync timing summary to profile</FlowText><FlowText quiet>Uploads numbers and manual notes only — never audio or transcripts.</FlowText></View><Switch accessibilityLabel="Sync timing summary to profile" value={syncVoice} onValueChange={setSyncVoice} disabled={busy}/></View>
+    </View>;}catch(e){return <FlowText quiet>{e instanceof Error?e.message:'Re-record or analyze hooks to estimate pace.'}</FlowText>;}
+   })()}
+   {profile?.voiceCalibration&&<><FlowText quiet>{`Saved summary: ${profile.voiceCalibration.suggestedWpm} WPM (on-device timing estimate).`}</FlowText><FlowButton secondary label="Remove saved timing summary" disabled={busy} onPress={()=>{setProfile({...profile,voiceCalibration:null});setSyncVoice(false);}}/></>}
+   {(voiceSnap?.recordings.length??0)>0&&<FlowButton secondary label="Delete local calibration recordings" disabled={busy} onPress={()=>void voiceAction('delete')}/>}
+  </View>}
   {index>0&&index<6&&<FlowButton secondary label="Previous step" disabled={blocked} onPress={()=>void save(steps[index-1])}/>}
  </FlowScreen>;
 }

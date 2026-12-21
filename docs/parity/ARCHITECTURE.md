@@ -455,3 +455,29 @@ single-use state and existing failure redirect; no schema or client contract
 change and no production deployment. Exercise mismatch, missing, invalid and
 failing identity responses, replay refusal and successful matching identity in
 the existing no-network Edge Function harness before review submission.
+
+## Native avatar and optional voice calibration — proposal before implementation
+
+A user-selected avatar is a bounded JPEG thumbnail in the existing private
+owner profile document, not a public bucket or remote tracking URL. Use the iOS
+system photo picker for one selected image, downsample with ImageIO, redraw and
+JPEG-encode at at most 240px/48KiB so original metadata and full-size bytes are not
+uploaded. The form previews locally; an explicit Save confirms cloud upload via
+owner CAS. Removal clears only the avatar field. Account deletion removes it with
+the creator document. No blanket photo-library permission, face analysis or new
+storage migration. Picker completion must check the same active native owner and
+close on account changes; cancellation never reports a saved avatar.
+
+Optional voice calibration uses three original authored hook prompts, real native
+microphone recording and the existing on-device-only speech recognition engine.
+Audio remains in a private per-owner folder excluded from backup, never in the
+App Group or cloud. Pace/pause estimates must be computed from actual recognized
+timing and recording duration, labelled estimates, with no guessed measurements
+on silence/unavailable recognition. Delivery/pronunciation preferences are manual
+creator input, not personality/accent/competence inferences. Derived summary sync
+requires separate opt-in, revision-safe save and no raw audio/transcript upload.
+Suggested teleprompter speed is an editable default; manual controls remain.
+Stop/cancel on background, interruption, sign-out and owner switch; isolate the
+camera/audio sessions and preserve existing Studio captures. Provide separate
+recording deletion and calibration-data removal. Incomplete recording/recognition
+must remain retryable and must not claim three-hook calibration success.
