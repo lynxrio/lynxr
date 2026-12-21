@@ -41,6 +41,9 @@ module.exports = ({ config }) => {
   }
   return {
     ...config,
+    // Apple closed the approved 1.0 train. Internal previews use its next patch
+    // version; leave the existing production configuration unchanged.
+    ...(preview && isRelease ? {version: '1.0.1'} : {}),
     ...(preview ? {userInterfaceStyle: 'light'} : {}),
     name: process.env.LYNXR_DISPLAY_NAME || config.name,
     ios: {

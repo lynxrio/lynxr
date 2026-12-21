@@ -45,12 +45,15 @@ test('preview profile preserves production identity and fails closed on missing 
  assert.throws(read,/LYNXR_PREVIEW_BUILD_NUMBER/);
  }
  process.env.LYNXR_PREVIEW_BUILD_NUMBER='24';
+ assert.equal(read().version,'1.0.1');
+ assert.equal(config.version,'1.0');
  assert.equal(read().ios.buildNumber,'24');
  assert.equal(read().ios.appleTeamId,'G2JZAB7Q74');
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
  process.env.EAS_BUILD_PROFILE='production';
  assert.throws(read,/testflight-design/);
  delete process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW;
+ assert.equal(read().version,config.version);
  assert.equal(read().ios.buildNumber,config.ios.buildNumber);
  `;
   execFileSync(process.execPath, ['-e', program], {

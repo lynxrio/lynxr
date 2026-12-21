@@ -21,7 +21,7 @@ Build 22's checkout remains at b9fb062d44eb32b3747ea90d5e8d930652bd5848. No phon
 
 The six GitHub checks passed at archive source commit 7561c0b1069b3edd73cd436f50aad1696f0ed29e. The PR reports exact-head checks for the follow-up QA/documentation commit separately.
 
-## Signed distribution artifact
+## Superseded signed 1.0 candidate
 
 Xcode 27.2 (27B52), bundle `io.lynxr.mobile`, version `1.0`, build `24`, team `G2JZAB7Q74`. App Store Connect's live inventory showed uploaded build 22 as the highest build before the upload attempt; neither 23 nor 24 was listed.
 
@@ -31,10 +31,12 @@ IPA SHA-256: `f8d378193709e1369b6f3bab419f097dde303c1422196600ca2f90606486a3de` 
 
 Local evidence on the signing Mac: `~/.lynxr-builds/redesign-build24/`, including `Lynxr-1.0-build24.xcarchive`, `export/Lynxr.ipa`, `signed-export-receipt.json`, `archive-source-manifest.json`, `preservation-receipt.json`, regression logs and `StudioTests.xcresult`. Input hashes are in the adjacent `redesign-build24-preflight/` directory. These artifacts contain no exported credentials or copied customer sessions.
 
-## Upload blocker and remaining gates
+## Apple validation and replacement candidate
 
-The authorized upload attempt failed before Apple accepted the binary. Xcode reported invalid saved account credentials (`missing Xcode-Username`) and required App Store Connect access for team G2JZAB7Q74. A valid distribution signature does not prove an authenticated upload. Build 24 has not been uploaded, processed or made selectable.
+The first upload failed before acceptance because Xcode's saved account was invalid. The owner reconnected the LYNXR LLC account; Xcode now shows organization Admin access. The authenticated retry reached Apple's package/SPI validation, which rejected 1.0 (24): the approved 1.0 pre-release train is closed and CFBundleShortVersionString must exceed 1.0. Authentication is no longer the blocker.
 
-The account owner must reconnect the LYNXR LLC account in Xcode Settings → Apple Accounts, without sharing a password or verification code. Then recheck build-number availability, retry the internal-only upload, verify Apple's processing and internal TestFlight availability, and record the result here. Do not change the public version's selected Build 22, invite external testers or submit public App Review. Upload is already authorized; public submission is not.
+Only preview Release configuration advances to 1.0.1 (24), the smallest higher version. General production app configuration stays at 1.0. The replacement archive/export, upload and processing verification are pending. New evidence is retained separately under `~/.lynxr-builds/redesign-build24-1.0.1/`; the rejected 1.0 artifact and logs remain preserved. Apple also warned that the prebuilt React, ReactNativeDependencies and Hermes frameworks lack matching dSYMs; do not fabricate symbol files or report full third-party symbolication.
+
+Do not change the public version's selected Build 22, invite external testers or submit public App Review. Internal TestFlight upload is authorized; public submission is not.
 
 Before a later phone update, verify its installed identity and back up/hash Studio files. Real-device registration/authentication, provider generation, camera/teleprompter, recording, editing, MP4 export and disposable-account deletion remain separate acceptance steps. Full accessibility and physical-device acceptance remain pending. The representative small-screen/enlarged-text/theme simulator checks above do not replace them.

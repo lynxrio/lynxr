@@ -137,6 +137,8 @@ product routes; original authentication/deletion/native media source is unchange
 Preview palette is isolated from shared product tokens. Foundation b476b0bc audio
 and export improvements are retained; Build22 rollback checkout remains untouched.
 The build is restricted to internal TestFlight with testFlightInternalTestingOnly.
+Apple closed the approved 1.0 train; only this preview Release configuration uses
+1.0.1 (24). General production version settings and selected Build22 stay intact.
 Current source assessment: assessments/white-design-preview.json. Measured release
 evidence and pending gates: [Build 24 verification](../../mobile/launch/BUILD24_VERIFICATION.md).
 No public App Review or production change is authorized.

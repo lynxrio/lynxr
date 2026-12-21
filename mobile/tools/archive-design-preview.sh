@@ -5,7 +5,7 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 cd "$(dirname "$0")/.."
 [[ "$(uname -s)" == Darwin ]] || { echo "An Xcode signing Mac is required." >&2; exit 1; }
 [[ ! -e ios ]] || { echo "Use a fresh checkout without generated ios/ files." >&2; exit 1; }
-: "${LYNXR_PREVIEW_BUILD_NUMBER:?Confirm the next unused version 1.0 build in App Store Connect}"
+: "${LYNXR_PREVIEW_BUILD_NUMBER:?Confirm the next unused version 1.0.1 build in App Store Connect}"
 : "${EXPO_PUBLIC_SUPABASE_URL:?Set the approved production URL}"
 : "${EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Set the production publishable key}"
 : "${EXPO_PUBLIC_CREATOR_QUEUE_RELEASE:?Verify the coordinated writer release first}"
@@ -26,7 +26,7 @@ xcodebuild -workspace ios/Lynxr.xcworkspace -scheme Lynxr -configuration Release
 app="$out/Lynxr.xcarchive/Products/Applications/Lynxr.app"
 check_plist() { [[ "$(plutil -extract "$1" raw "$app/Info.plist")" == "$2" ]] || { echo "Unexpected $1" >&2; exit 1; }; }
 check_plist CFBundleIdentifier io.lynxr.mobile
-check_plist CFBundleShortVersionString 1.0
+check_plist CFBundleShortVersionString 1.0.1
 check_plist CFBundleVersion "$LYNXR_PREVIEW_BUILD_NUMBER"
 # Xcode-managed App Store profiles are applied by distribution export, not a
 # manually signed development archive. Verify the actual exported application.
@@ -47,7 +47,7 @@ mkdir "$out/signed-check"
 unzip -q "$out/export/"*.ipa -d "$out/signed-check"
 app="$out/signed-check/Payload/Lynxr.app"
 check_plist CFBundleIdentifier io.lynxr.mobile
-check_plist CFBundleShortVersionString 1.0
+check_plist CFBundleShortVersionString 1.0.1
 check_plist CFBundleVersion "$LYNXR_PREVIEW_BUILD_NUMBER"
 codesign -dv "$app" 2>&1 | grep -Fx 'TeamIdentifier=G2JZAB7Q74'
 codesign --verify --deep --strict "$app"
