@@ -536,7 +536,7 @@
       "sha256": "60acaa963653902a150c0b03797696e2a9a86f7bed77372bc7e654233851d436"
     },
     "docs/integration/PLATFORM_REVIEW.md": {
-      "sha256": "a97e5ae498960c1c86e812fb8f448bfa1bde212bccecc3bf706fc61ba9af5c1b"
+      "sha256": "c78b3971f5658c867407c4c493880c01d2cacc9eead561b5679ea2f35f164ad4"
     },
     "docs/integration/PRIVATE_INSIGHTS_WRITES.md": {
       "sha256": "2426369e05c0d22995b3a2a3b3a5085bcc2fb93a33160d29ac0b20894e3fd176"
@@ -821,7 +821,7 @@
       "sha256": "13e4d3ce46c394849d69b8184f02af0e74fd2606fb771b0a3bd623bf2db91e22"
     },
     "pipeline/insights.py": {
-      "sha256": "c07072d5732616c14f5d790f740ab7d1baf2700f15c338413d06f72ea7c98968"
+      "sha256": "c83de7e420cd1e3b67abb31806493fd264d180c39a14e51bf51da229d77d6f0a"
     },
     "pipeline/test_brain.py": {
       "sha256": "7a2483221f94d373ee79989cc63e595f03a468004bea8712088ed570a9d46c54"

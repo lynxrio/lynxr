@@ -10,8 +10,9 @@ WHAT IT DOES, IN ORDER (one pass: due -> token -> read -> check -> write)
     DUE. Posts on a profile that has an active token and is in one of three states: `pending` (not read yet, younger than
         INSIGHTS_FRESH_DAYS), `ok` (a view checkpoint has passed since the last read, so a snapshot lands on the same `day` as its
         lynxr_post_views row), or `failed` (under the cap and past its wait). Never unsupported, too_old or no_token.
-    TOKEN. POST {INSIGHTS_FN}/token with the service key. needs_reconnect means the function has ALREADY deleted the token and the
-        figures: every post of that profile goes to no_token and nothing is written. A transient answer or a rotated key changes nothing.
+    TOKEN. POST {INSIGHTS_FN}/token with the service key. needs_reconnect means no usable grant is available; a definitive rejection
+        purges it, while an uncertain refresh blocks reuse without claiming erasure. Every post goes to no_token and nothing is written.
+        Disconnect separately removes the retained private figures. A transient answer or a rotated key changes nothing.
     READ. Instagram: list the profile's newest media once per pass, match the post on its SHORTCODE (Apify says /p/<code>/ where the API
         says /reel/<code>/ for the same reel, so a canonical-URL join silently finds nothing), then ask for ig_reels_avg_watch_time,
         reels_skip_rate and reach. TikTok: one business-video call per profile, matched on the numeric id in the post's link.
@@ -278,7 +279,8 @@ class Ctx:
 
 def token_for(ctx, creator_id, platform, handle):
     """("ok", {"access_token", "platform_user_id", ...}) | ("needs_reconnect", None) | ("retry", None), cached for the pass.
-    needs_reconnect: the function has ALREADY deleted the token and the figures. retry: transient, a rotated key, or no row: change nothing."""
+    needs_reconnect: no usable grant; a definitive revoke purges data, but refresh uncertainty does not prove erasure.
+    retry: transient, a rotated key, or no row: change nothing."""
     k = (creator_id, platform, handle)
     if k in ctx.tokens:
         return ctx.tokens[k]

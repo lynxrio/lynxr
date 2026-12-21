@@ -63,7 +63,11 @@ Do not silently publish media, grant staff access or broaden scopes while waitin
   Standard and Advanced Access have different availability; successful app-role
   testing alone does not establish access for external creators.
 
-## Confirmed source hardening & live Supabase secret audit (Dec 21, 2026)
+## Source hardening and reported production metadata audit (Dec 21, 2026)
+
+The function/secret inventory below is Antigravity's owner-supplied read-only
+report, not a fresh production verification by this increment. No secret values
+were supplied or copied. Recheck deployment/configuration before any activation.
 
 - Read-only `supabase functions list --project-ref esakjfogplfszievvabi` shows **only** `billing-checkout`, `billing-webhook`, `waitlist`, and `waitlist_count` deployed (`insights-connect` is **NOT** yet deployed on production).
 - Read-only `supabase secrets list --project-ref esakjfogplfszievvabi` (names/digests only, no values read) shows:
