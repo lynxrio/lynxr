@@ -256,3 +256,19 @@ claims, consent, owner switches, payload mutation, interrupted publication and
 secret-free journal bytes. Live rollout still requires reviewed server storage,
 Auth/RLS, encrypted token lifecycle, media hosting/retention, provider approval,
 rate limits, sandbox calls and account-owner publication confirmation.
+
+## Local soundtrack proposal — expansion, before implementation
+
+Build23 expansion only: optional `audioMix` in the existing version-1 local Studio
+manifest carries originalVolume (0–1) and optional imported track with UUID-derived
+media path, duration, trimStart/trimEnd, volume, kind=imported, and a bounded measured
+waveform. Old projects default to originalVolume1 and no soundtrack. Native validates
+all values and owner/project paths; import and edits use existing revision CAS.
+Only explicit user-selected local audio with acknowledged usage rights is copied;
+no external music downloads, cloud sync or implied platform license. Removed tracks
+are detached from the project, with original imported bytes retained locally.
+Export starts the chosen trimmed soundtrack at video time0, truncates at video end,
+and does not loop or stretch it. Original audio and soundtrack volume are mixed
+natively. Original/no-soundtrack exports keep the existing render path. Waveforms
+are measured amplitude, not speech recognition. Existing immutable snapshots,
+source media and completed exports remain unchanged. Build22 is not updated.

@@ -1,5 +1,5 @@
 {
-  "base": "c731f3cf28c382ec9e85d2a08b12a85cdb43dbbc",
+  "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
   "summary": "Durable isolated publishing queue and history reuse existing fixture adapters with atomic worker leases, remote-receipt recovery, explicit consents and persisted retry budgets.",
   "mobileImpact": "No client capability, native route, media implementation or binary changes. Web and native API publishing remain disabled; existing native Photos and sharing remain available. This is local fixture orchestration, not a live provider connection or production upload.",
   "owner": "Kevin implementation; Junsa product/UX",
@@ -13,13 +13,13 @@
       "sha256": "0d76d270814f251e9d4b20666f20e06a37c5459620112ad655a7d9272679865f"
     },
     "EXPANSION_STATUS.md": {
-      "sha256": "93a4b8c7512b6b621c8d22758ed509f5f83057648e530a6d7b2b685904e1a8b4"
+      "sha256": "86f339f0bb867cb1595e29a3dfa7c7f699abbb8d51c223057ea8b6b8d05e05b9"
     },
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "3db5d5cee5b47a68e14daeb19cc53eb94e8609c53429e5cb3736c003ea5b9dcd"
+      "sha256": "11d0f23535114c64ce05ccb0d35371a157a33b5c5ee1cfa058369a9a3dc8b2b2"
     },
     "docs/parity/MATRIX.md": {
-      "sha256": "e44f617637ef40d0220c32384316031473665daec17cbe23524ff284987af7dd"
+      "sha256": "c92d9b1aa8e5516a75019cf6172b482707ce58b576e4b669b57545f0c776a53e"
     },
     "integrations/social/JOURNAL.md": {
       "sha256": "9a987997687a3fe5d336bcc6cdeda9cfd427417e6f4f37a288cdd8ac678ec38a"

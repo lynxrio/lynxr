@@ -55,7 +55,7 @@ final class StudioStore {
   func mediaURL(_ owner: String, _ project: String, _ relative: String) throws -> URL {
     let parts = relative.split(separator: "/").map(String.init)
     guard parts.count == 2, ["media", "exports"].contains(parts[0]),
-          ["mov", "mp4", "json"].contains((parts[1] as NSString).pathExtension),
+          (["mov", "mp4", "json"].contains((parts[1] as NSString).pathExtension) || parts[0] == "media" && ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains((parts[1] as NSString).pathExtension)),
           UUID(uuidString: (parts[1] as NSString).deletingPathExtension) != nil else { throw StudioError("Media path is outside this project.") }
     let url = try folder(owner, project).appendingPathComponent(relative)
     // No symlink traversal, including the final file.
@@ -69,6 +69,7 @@ final class StudioStore {
           let shots = value["shots"] as? [StudioJSON], !shots.isEmpty,
           value["takes"] is [StudioJSON],
           value["exports"] is [StudioJSON] else { return false }
+    guard (try? StudioAudio.validate(value["audioMix"], store: self, owner: owner, project: id)) != nil else { return false }
     return shots.allSatisfy { ($0["id"] as? String).flatMap(UUID.init(uuidString:)) != nil }
   }
   func load(_ owner: String, _ id: String) throws -> StudioJSON {
@@ -111,6 +112,7 @@ final class StudioStore {
       guard let takeID = take["id"] as? String, let shotID = take["shotId"] as? String, ids.contains(shotID), let file = take["file"] as? String, takeIDs.insert(takeID).inserted else { throw StudioError("Take identity conflict.") }
       try validID(takeID); _ = try mediaURL(owner, id, file)
     }
+    _ = try StudioAudio.validate(raw["audioMix"], store: self, owner: owner, project: id)
     try prepare(dir)
     var value = raw; value["revision"] = expected + 1; value["updatedAt"] = ISO8601DateFormatter().string(from: Date())
     let data = try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])
