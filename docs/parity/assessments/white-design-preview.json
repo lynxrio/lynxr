@@ -1,0 +1,49 @@
+{
+  "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
+  "summary": "Integrate desktop051edb0 opt-in44-frame native design preview on current expansion foundation while preserving production auth, account deletion, Studio and local audio/export. Internal TestFlight only; simulated screens do not demonstrate production services.",
+  "mobileImpact": "All44 storyboard frames are retained as isolated in-memory preview screens; exit restores the existing authenticated native product routes. No provider, subscription or publishing behavior is enabled by the preview. Camera, recording, editing, local audio, export and Build22 rollback source remain unchanged.",
+  "owner": "Kevin implementation; Junsa design/UX",
+  "releaseGate": "Pass mobile/shared/local backend and native regression checks; validate signed io.lynxr.mobile version1.0 build24 archive under LYNXR LLC G2JZAB7Q74; export with testFlightInternalTestingOnly=true; verify TestFlight processing. Never select for public App Review or modify production. Physical media acceptance remains separate.",
+  "features": [
+    "auth.onboarding",
+    "release"
+  ],
+  "files": {
+    "mobile/app.config.js": {
+      "sha256": "2f235c0a94cc963f9fcb5d69d6bad1a19b2d12b44fbb0a11a7f464eea3b8d416"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "03349dee0ef0076084e5571268a259bf64039609340338ef62b5e272bbfb982d"
+    },
+    "mobile/assets/fonts/Anton.ttf": {
+      "sha256": "97aae409210d255fb3b92f18c8af2ed14941e10a1ee134a35bb91f52086de1d0"
+    },
+    "mobile/assets/fonts/OFL-Anton.txt": {
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+    },
+    "mobile/eas.json": {
+      "sha256": "a8ac40e3106a2b1475ae3a0f3fb50e0479a6a107c5c9f848525881abda3bca02"
+    },
+    "mobile/launch/DESIGN_TESTFLIGHT.md": {
+      "sha256": "221db97727e53245275a25607671830e8c8f6ffdf696899e800a1c4d4432e5bf"
+    },
+    "mobile/src/preview/DesignPreview.tsx": {
+      "sha256": "faf5910736cddeae90cc1a209d043bdbf875ed3ebd27912795745ab3d2b90d0f"
+    },
+    "mobile/src/preview/LynxrGuy.tsx": {
+      "sha256": "7e49c1fb2595fcf7ed36f949d266f757de37c8a02218f8a54723f5edf1c8d638"
+    },
+    "mobile/src/preview/flow.ts": {
+      "sha256": "19ef8575673ca52e4fe7a484115f6a92ae724bbaa6a04b60ffda66a34b723339"
+    },
+    "mobile/src/preview/theme.ts": {
+      "sha256": "ff0379f89b169918a77564b228c4af2b23d9deff2ea523748ce6ca3810da8612"
+    },
+    "mobile/tests/design-preview.test.ts": {
+      "sha256": "4e8509eb72a1a820abbd26c36d908b5f407edca5c55174bf5f33a7322b53d430"
+    },
+    "mobile/tools/archive-design-preview.sh": {
+      "sha256": "18911490497ebe28046cbe1b86338d917ff723113fc4559fbf4f1a3fd7988b2e"
+    }
+  }
+}
