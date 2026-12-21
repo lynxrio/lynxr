@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run from a clean release checkout on a signing Mac. No upload or install.
 set -euo pipefail
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 cd "$(dirname "$0")/.."
 [[ "$(uname -s)" == Darwin ]] || { echo "An Xcode signing Mac is required." >&2; exit 1; }
 [[ ! -e ios ]] || { echo "Use a fresh checkout without generated ios/ files." >&2; exit 1; }
@@ -21,14 +22,14 @@ node_modules/.bin/expo prebuild --platform ios --no-install
 mkdir -p "$out"
 xcodebuild -workspace ios/Lynxr.xcworkspace -scheme Lynxr -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$out/Lynxr.xcarchive" \
-  DEVELOPMENT_TEAM=G2JZAB7Q74 archive
+  DEVELOPMENT_TEAM=G2JZAB7Q74 CODE_SIGNING_ALLOWED=NO archive
 app="$out/Lynxr.xcarchive/Products/Applications/Lynxr.app"
 check_plist() { [[ "$(plutil -extract "$1" raw "$app/Info.plist")" == "$2" ]] || { echo "Unexpected $1" >&2; exit 1; }; }
 check_plist CFBundleIdentifier io.lynxr.mobile
 check_plist CFBundleShortVersionString 1.0
 check_plist CFBundleVersion "$LYNXR_PREVIEW_BUILD_NUMBER"
-codesign -dv "$app" 2>&1 | grep -Fx 'TeamIdentifier=G2JZAB7Q74'
-codesign --verify --deep --strict "$app"
+# Xcode-managed App Store profiles are applied by distribution export, not a
+# manually signed development archive. Verify the actual exported application.
 cat > "$out/export.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -42,4 +43,12 @@ cat > "$out/export.plist" <<'PLIST'
 PLIST
 xcodebuild -exportArchive -archivePath "$out/Lynxr.xcarchive" \
   -exportOptionsPlist "$out/export.plist" -exportPath "$out/export"
+mkdir "$out/signed-check"
+unzip -q "$out/export/"*.ipa -d "$out/signed-check"
+app="$out/signed-check/Payload/Lynxr.app"
+check_plist CFBundleIdentifier io.lynxr.mobile
+check_plist CFBundleShortVersionString 1.0
+check_plist CFBundleVersion "$LYNXR_PREVIEW_BUILD_NUMBER"
+codesign -dv "$app" 2>&1 | grep -Fx 'TeamIdentifier=G2JZAB7Q74'
+codesign --verify --deep --strict "$app"
 shasum -a 256 "$out/export/"*.ipa
