@@ -53,6 +53,13 @@ test('Instagram missing hosting consent, unapproved origins and public-network m
  const f=fixture();await f.connect('instagram');const base={ownerId:'owner-a',id:'ig-a',videoURL:'https://media.example.invalid/reel.mp4',consent:true,hostingConsent:true};
  for(const patch of [{hostingConsent:false},{videoURL:'http://media.example.invalid/reel.mp4'},{videoURL:'https://127.0.0.1/reel.mp4'},{videoURL:'https://other.invalid/reel.mp4'}])await assert.rejects(f.api.prepareInstagram({...base,...patch}));assert.equal(f.calls.length,0);
 });
+test('Instagram numeric JSON IDs cannot be coerced into rounded container or publication receipts',async()=>{
+ const input={ownerId:'owner-a',id:'ig-a',videoURL:'https://media.example.invalid/reel.mp4',consent:true,hostingConsent:true};
+ const invalid=fixture();await invalid.connect('instagram');invalid.responses.push({id:9000000000000000001});
+ await assert.rejects(invalid.api.prepareInstagram(input),/uncertain/);assert.equal(invalid.api.receipt(input).published,false);
+ const f=fixture();await f.connect('instagram');f.responses.push({id:'777'});await f.api.prepareInstagram(input);f.responses.push({status_code:'FINISHED'});await f.api.status(input);f.responses.push({id:9000000000000000001});
+ await assert.rejects(f.api.publishInstagram({...input,confirmPublish:true}),/not confirmed/);assert.equal(f.api.receipt(input).state,'publish_unknown');assert.equal(f.api.receipt(input).published,false);
+});
 test('a lost Instagram publish response stays uncertain and cannot auto-publish again, even after FINISHED',async()=>{
  const f=fixture();await f.connect('instagram');f.responses.push({id:'777'});await f.api.prepareInstagram({ownerId:'owner-a',id:'ig-a',videoURL:'https://media.example.invalid/reel.mp4',consent:true,hostingConsent:true});f.responses.push({status_code:'FINISHED'});await f.api.status({ownerId:'owner-a',id:'ig-a'});f.responses.push(Error('private provider failure'));await assert.rejects(f.api.publishInstagram({ownerId:'owner-a',id:'ig-a',confirmPublish:true}),/not confirmed/);f.responses.push({status_code:'FINISHED'});await f.api.status({ownerId:'owner-a',id:'ig-a'});await assert.rejects(f.api.publishInstagram({ownerId:'owner-a',id:'ig-a',confirmPublish:true}),/uncertain/);assert.equal(f.calls.filter(x=>x.url?.endsWith('/media_publish')).length,1);
 });

@@ -1,8 +1,8 @@
 # Expansion consolidation — December 21, 2026
 
-This branch reconciles feedback PR42 (including merged PR49) with expansion
-foundation b476b0bc, which already contains PR43 export, PR44 billing and PR45
-local soundtrack work. Source integration, local tests, provider approval and
+This integration branch consolidates feedback PR42 (including PR49) and the
+durable publishing journal from PR46 on foundation b476b0bc, preserving PR43
+export, PR44 billing and PR45 local soundtrack work. Source integration, local tests, provider approval and
 production deployment remain separate evidence stages.
 
 | Area | Implemented source / evidence | Remaining boundary |
@@ -11,7 +11,7 @@ production deployment remain separate evidence stages.
 | PR42 + PR49 feedback | Single-normalization metadata exports, consented categories, staff-only assignment/notes/related reports and revision-safe updates | Hosted staff/browser acceptance and coordinated migration/assets rollout; no staff access grants |
 | PR43 / PR45 | Native export simplification, local soundtrack import/trim/gain/preview/mixing | Existing synthetic AVFoundation tests do not establish physical camera/audio acceptance |
 | PR44 billing | Existing cross-plan Stripe subscription guards retained | No native StoreKit or new charges/entitlements introduced |
-| PR46 publishing | Separate fixture-only adapters and durable owner journal | Provider credentials/approvals, authenticated live transport and real publication remain incomplete |
+| PR46 publishing | Integrated fixture-only adapters and durable owner journal | Provider credentials/approvals, authenticated live transport and real publication remain incomplete |
 | PR47 + PR48 billing/deletion | Separate unresolved-subscription retention and serialized checkout proposal | Merge/release reconciliation, Stripe sandbox lifecycle and rollout remain separate |
 | Social / analytics | Existing encrypted insights token lifecycle and official CML reader reused | Approved provider configuration and measured ingestion; no fixtures presented as live metrics |
 | Redesign | Desktop051edb0 patch preserved on separate PR50, with internal TestFlight1.0.1(24) | Its 44-frame tour is simulated and must be integrated with functional routes before a customer release |

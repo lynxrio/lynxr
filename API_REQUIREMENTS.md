@@ -21,6 +21,14 @@ and tenant isolation, then activate the appropriate flag. Mere secret presence
 must never report a connected account or enable publication. All actual posting
 requires the account owner's final confirmation.
 
+Prepared without credentials: `integrations/social/journal.cjs` now rehearses
+durable queue/history, owner/account isolation, explicit rights/sending/hosting
+and final publish consent, restart recovery and bounded status backoff using the
+existing isolated adapters. Production mode is refused. The private SQLite file
+stores no tokens, captions or media URLs. See `integrations/social/JOURNAL.md` for
+the exact local evidence and remaining hosted Auth/RLS, quota, media/deletion and
+provider approval gates. Secret presence alone never activates this service.
+
 Official references checked for this audit:
 
 - [TikTok developer portal](https://developers.tiktok.com/)
