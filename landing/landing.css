@@ -288,3 +288,9 @@ body.gifmode .gifball img.on{opacity:1;scale:1;transition:opacity .25s ease .32s
 .mark{animation:markfocus 1.3s cubic-bezier(.22,1,.36,1) both .1s}
 @keyframes markfocus{0%{filter:blur(24px);opacity:0;letter-spacing:.02em}100%{filter:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.mark{animation:none}}
+
+/* phones (2026-12-21): the area under the status bar uses the same tone as the top of the page, and the fake
+   dynamic island is hidden on touch phones, where the real one sits right above it */
+html{background:#EFECE5}
+body.fz.light,body.fz.light.scrolled{background:transparent} /* once html has a background, the body's own would paint over .mesh (z-index -1) and hide the glows */
+@media (hover:none) and (pointer:coarse){.topisland{display:none}}
