@@ -102,34 +102,48 @@ begin
   return old;
 end $$;
 
-create or replace function public.complete_display_connect(p_state text,p_claim uuid,p_fields jsonb)
+create or replace function public.complete_insights_connect(p_state text,p_claim uuid,p_api text,p_fields jsonb)
 returns boolean language plpgsql volatile security definer set search_path = ''
 as $$
-declare pending public.lynxr_oauth_states%rowtype; owned uuid;
+declare pending public.lynxr_oauth_states%rowtype; owned uuid; provider_platform text;
 begin
+  provider_platform := case p_api when 'tiktok_display_v2' then 'tiktok' when 'instagram_graph_v25' then 'instagram' end;
+  if provider_platform is null then return false; end if;
   select * into pending from public.lynxr_oauth_states where state=p_state;
-  if not found or pending.claim_id is distinct from p_claim or pending.provider_api is distinct from 'tiktok_display_v2' or pending.expires_at<=now() then return false; end if;
+  if not found or pending.claim_id is distinct from p_claim or pending.provider_api is distinct from p_api or pending.platform is distinct from provider_platform or pending.expires_at<=now() then return false; end if;
   select id into owned from auth.users where id=pending.creator_id for update;
   if not found then return false; end if;
-  perform 1 from public.lynxr_profiles where creator_id=pending.creator_id and platform='tiktok' and handle=pending.handle and verified_at is not null for update;
+  perform 1 from public.lynxr_profiles where creator_id=pending.creator_id and platform=provider_platform and handle=pending.handle and verified_at is not null for update;
   if not found then return false; end if;
   select * into pending from public.lynxr_oauth_states where state=p_state and claim_id=p_claim for update;
-  if not found or pending.creator_id<>owned or pending.provider_api is distinct from 'tiktok_display_v2' or pending.expires_at<=now() then return false; end if;
+  if not found or pending.creator_id<>owned or pending.provider_api is distinct from p_api or pending.platform is distinct from provider_platform or pending.expires_at<=now() then return false; end if;
   if jsonb_typeof(p_fields) is distinct from 'object' or
      (select array_agg(k order by k) from jsonb_object_keys(p_fields) k) is distinct from
        array['expires_at','key_id','platform_user_id','refresh_cipher','refresh_expires_at','scopes','token_cipher']::text[] or
-     exists(select 1 from jsonb_each(p_fields) f where jsonb_typeof(f.value)<>'string') or
-     coalesce(p_fields->>'key_id','') !~ '^display-v2:[0-9a-f]{8}$' or
+     exists(select 1 from jsonb_each(p_fields) f where f.key not in ('refresh_cipher','refresh_expires_at') and jsonb_typeof(f.value)<>'string') or
      length(coalesce(p_fields->>'platform_user_id','')) not between 1 and 64 or
      length(coalesce(p_fields->>'token_cipher','')) not between 24 and 20000 or
-     length(coalesce(p_fields->>'refresh_cipher','')) not between 24 and 20000 or
      length(coalesce(p_fields->>'scopes','')) not between 1 and 500 or
-     not ((string_to_array(p_fields->>'scopes',',')) @> array['user.info.basic','user.info.profile','video.list']) or
-     (p_fields->>'expires_at')::timestamptz<=now() or
-     (p_fields->>'refresh_expires_at')::timestamptz<=now()
-     then raise exception 'invalid Display grant metadata'; end if;
+     (p_fields->>'expires_at')::timestamptz<=now()
+     then raise exception 'invalid connected grant metadata'; end if;
+  if p_api='tiktok_display_v2' then
+    if coalesce(p_fields->>'key_id','') !~ '^display-v2:[0-9a-f]{8}$' or
+       jsonb_typeof(p_fields->'refresh_cipher') is distinct from 'string' or
+       jsonb_typeof(p_fields->'refresh_expires_at') is distinct from 'string' or
+       length(coalesce(p_fields->>'refresh_cipher','')) not between 24 and 20000 or
+       not (string_to_array(p_fields->>'scopes',',') @> array['user.info.basic','user.info.profile','video.list']) or
+       (p_fields->>'refresh_expires_at')::timestamptz<=now()
+       then raise exception 'invalid Display grant metadata'; end if;
+  else
+    if coalesce(p_fields->>'key_id','') !~ '^instagram-v25:[0-9a-f]{8}$' or
+       coalesce(p_fields->>'platform_user_id','') !~ '^[0-9]{1,32}$' or
+       p_fields->'refresh_cipher' is distinct from 'null'::jsonb or
+       p_fields->'refresh_expires_at' is distinct from 'null'::jsonb or
+       not (string_to_array(p_fields->>'scopes',',') @> array['instagram_business_basic','instagram_business_manage_insights'])
+       then raise exception 'invalid Instagram grant metadata'; end if;
+  end if;
   insert into public.lynxr_platform_tokens(creator_id,platform,handle,platform_user_id,token_cipher,refresh_cipher,key_id,scopes,expires_at,refresh_expires_at,provider_api)
-   values(pending.creator_id,'tiktok',pending.handle,p_fields->>'platform_user_id',p_fields->>'token_cipher',p_fields->>'refresh_cipher',p_fields->>'key_id',p_fields->>'scopes',(p_fields->>'expires_at')::timestamptz,(p_fields->>'refresh_expires_at')::timestamptz,'tiktok_display_v2')
+   values(pending.creator_id,provider_platform,pending.handle,p_fields->>'platform_user_id',p_fields->>'token_cipher',p_fields->>'refresh_cipher',p_fields->>'key_id',p_fields->>'scopes',(p_fields->>'expires_at')::timestamptz,(p_fields->>'refresh_expires_at')::timestamptz,p_api)
    on conflict(creator_id,platform,handle) do update set
     platform_user_id=excluded.platform_user_id,token_cipher=excluded.token_cipher,refresh_cipher=excluded.refresh_cipher,key_id=excluded.key_id,scopes=excluded.scopes,
     expires_at=excluded.expires_at,refresh_expires_at=excluded.refresh_expires_at,provider_api=excluded.provider_api,
@@ -137,9 +151,16 @@ begin
     refresh_state='idle',refresh_attempt=null,refresh_started_at=null,status='active',poll_fails=0;
   delete from public.lynxr_oauth_states where state=p_state and claim_id=p_claim;
   update public.lynxr_posts set insights_state='pending',insights_fails=0
-   where creator_id=pending.creator_id and platform='tiktok' and handle=pending.handle;
+   where creator_id=pending.creator_id and platform=provider_platform and handle=pending.handle;
   return true;
 end $$;
+-- Preserve the original Display caller contract; both providers share the same
+-- owner/profile/state lock boundary, but never a token family or metadata shape.
+create or replace function public.complete_display_connect(p_state text,p_claim uuid,p_fields jsonb)
+returns boolean language sql volatile security definer set search_path = ''
+as $$ select public.complete_insights_connect(p_state,p_claim,'tiktok_display_v2',p_fields); $$;
+revoke all on function public.complete_insights_connect(text,uuid,text,jsonb) from public,anon,authenticated;
+grant execute on function public.complete_insights_connect(text,uuid,text,jsonb) to service_role;
 revoke all on function public.revoke_insights(uuid,text,text) from public,anon,authenticated;
 grant execute on function public.revoke_insights(uuid,text,text) to service_role;
 revoke all on function public.complete_display_connect(text,uuid,jsonb) from public,anon,authenticated;
@@ -167,6 +188,28 @@ begin
   end if;
   return n;
 end $$;
+
+-- Provider errors/events must not revoke a grant that replaced their snapshot.
+-- A verified provider event timestamp also protects later reconnections and
+-- later authorization attempts. The event has only whole-second precision.
+create or replace function public.revoke_insights_revision(p_creator uuid,p_platform text,p_handle text,p_revision uuid,p_before timestamptz default null)
+returns int language plpgsql volatile security definer set search_path = ''
+as $$
+declare n int;
+begin
+  perform 1 from auth.users where id=p_creator for update;
+  perform 1 from public.lynxr_profiles where creator_id=p_creator and platform=p_platform and handle=p_handle for update;
+  perform 1 from public.lynxr_platform_tokens where creator_id=p_creator and platform=p_platform and handle=p_handle
+    and grant_revision=p_revision and (p_before is null or connected_at<p_before) for update;
+  if not found then return 0; end if;
+  delete from public.lynxr_oauth_states where creator_id=p_creator and platform=p_platform and handle=p_handle
+    and (p_before is null or created_at<p_before);
+  delete from public.lynxr_platform_tokens where creator_id=p_creator and platform=p_platform and handle=p_handle and grant_revision=p_revision;
+  get diagnostics n=row_count;
+  return n;
+end $$;
+revoke all on function public.revoke_insights_revision(uuid,text,text,uuid,timestamptz) from public,anon,authenticated;
+grant execute on function public.revoke_insights_revision(uuid,text,text,uuid,timestamptz) to service_role;
 
 -- Project known fields only, even if a future service accidentally stores more.
 -- No Auth email, open_id, scopes, grant revision, token/cipher or refresh state.

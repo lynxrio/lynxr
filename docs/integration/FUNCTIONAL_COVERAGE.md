@@ -91,6 +91,10 @@ artifacts have not been overwritten.
   approved configuration or real authorization remains unavailable, not connected.
   Legacy Business grants cannot cross into the new Display family. Native SDK and
   real provider acceptance remain separate gates; see TIKTOK_DISPLAY.md.
+  Instagram now shares atomic callback completion, revision-fenced refresh and
+  signed-event revocation in source. Its provider protocol/DB checks are synthetic
+  or local; no live Meta account analytics or publishing is claimed. Exact gates
+  and configuration are in INSTAGRAM_LOGIN.md.
 - Existing Library, script editor, generation, brands, campaigns, Studio, export,
   feedback, deletion and plan screens preserve their functional implementations.
   Their individual state anchors remain in the parity registry. Combined regression

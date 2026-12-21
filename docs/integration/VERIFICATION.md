@@ -130,3 +130,35 @@ TestFlight upload occurred. TikTok's existing app is verified, but sandbox creat
 approval is pending. Meta authentication is pending. Policy and data-deletion copy
 are source proposals requiring owner legal review before publication. Build 22,
 Build 24, installed phone data and production rollback points are unchanged.
+
+## Instagram callback, refresh and deauthorization hardening
+
+- Deno check, 10 new official-protocol fixtures, all 12 Display protocol fixtures,
+  and 126 combined Edge orchestration checks pass without network access.
+- All 13 actual local database/RLS/concurrency cases pass: the seven original
+  Display cases plus six Instagram cases cover provider-family separation,
+  concurrent single-use completion and lane reset, cancelled/unverified profiles,
+  strict metadata, revision/time-conditional revocation and private-figure purge.
+- Existing 171 mobile, TypeScript, 109 shared/parity, 20 backend, 19 billing/deletion,
+  web/feedback/checkout, local Auth/PostgREST/CAS and offline worker compatibility
+  suites pass. This backend increment changes no native source or UI; the prior
+  108.312-second simulator case and native compiler evidence are not a new device run.
+- Initial harness assertions still expected direct token upserts and a second
+  lane-reset HTTP request. They now assert atomic completion; the actual PostgreSQL
+  case verifies the lane change. A delayed-event fixture incorrectly used a
+  50-day-old connection; it was corrected to a later connection. Neither failure
+  was suppressed. Updated tests verify uncertain saves, competing refreshes,
+  disconnects, replacement grants and retryable deletion failures.
+
+New/refreshed Instagram grants use a key-ID namespace rejected by an older
+function; existing untagged grants upgrade only after confirmed refresh. Signed
+events use their whole-second issue time and actual grant revision. No identity,
+credentials or raw provider diagnostics are logged. The current source candidate
+still requires actual Meta payload/ID and app-role acceptance, analytics serving,
+data-deletion callback/status and publishing work before review submission.
+
+A separate audit found that legacy private-insights and derived-brain writers
+check consent before separate database writes. Those writes still need an atomic
+consent/provenance boundary to prevent late resurrection after disconnect. This
+is a confirmed source release gate; the callback fixes alone do not establish
+end-to-end retention correctness. Production remains unchanged while it is resolved.

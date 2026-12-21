@@ -1,6 +1,8 @@
 import {DISPLAY_API, tiktokDisplay, TikTokFailure, type DisplayGrant} from "../_shared/tiktok-display.ts";
-// insights-connect — lets a creator connect their OWN Instagram (and, once approved, TikTok) account so lynxr can read how long
-// people watch their videos, keeps the access token encrypted, and hands the worker a usable token without ever giving it the key.
+import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instagram-login.ts";
+// insights-connect — owner-authorized Instagram insights and TikTok Display
+// connections. Display counts never imply watch time. Tokens stay encrypted and
+// service-only; real provider configuration/approval gates each deployment.
 //
 // Plan: ~/.claude/plans/lynxr-social-insights.md. THE PRIVACY POLICY IS THE SPEC: privacy/index.html ("connecting an instagram or
 // tiktok account") and data-deletion/index.html ("disconnecting an instagram or tiktok account") are live. We never ask for a platform
@@ -110,11 +112,6 @@ const env = (k: string, dflt = "") => (Deno.env.get(k) ?? dflt).trim();
 const HANDLE_RE = /^[a-z0-9._]{1,30}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATE_RE = /^[A-Za-z0-9_-]{32,128}$/;
-const IG_SCOPES = "instagram_business_basic,instagram_business_manage_insights";
-const IG_NEEDS = "instagram_business_manage_insights";
-// Meta's rate-limit codes: the request may simply be retried later, so these are NEVER a reason to delete a token.
-const META_TRANSIENT = new Set([4, 17, 32, 613]);
-
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
@@ -140,6 +137,7 @@ async function sb(path: string, init: { method?: string; body?: unknown; prefer?
   const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
     method: init.method ?? "GET",
     headers,
+    redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000),
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   let data: unknown = null;
@@ -194,6 +192,7 @@ async function decrypt(cipher: string, raw: Uint8Array): Promise<string> {
 // ── the platforms ─────────────────────────────────────────────────────────────────────────────────
 
 const igRedirectUri = () => env("IG_REDIRECT_URI") || `${SB_URL}/functions/v1/insights-connect/ig`;
+const igLogin = () => instagramLogin({appId: env("IG_APP_ID"), appSecret: env("IG_APP_SECRET"), redirectUri: igRedirectUri()});
 const ttRedirectUri = () => env("TT_REDIRECT_URI") || `${SB_URL}/functions/v1/insights-connect/tt`;
 
 // UNVERIFIED defaults (see the header): the owner records the real values from the TikTok developer portal and sets the secrets.
@@ -208,14 +207,6 @@ async function offered(platform: string): Promise<boolean> {
   const { status, data } = await sb(`lynxr_ops?key=eq.insights.platforms&select=value`);
   if (status !== 200 || !Array.isArray(data)) return false;
   return data[0]?.value?.[platform] === true;
-}
-
-/** Classify an Instagram Graph error body. "permanent": the token is dead for good. "transient": try again later, change nothing. */
-function metaFailure(status: number, body: any): "permanent" | "transient" {
-  const code = Number(body?.error?.code);
-  if (status >= 500 || META_TRANSIENT.has(code)) return "transient";
-  if (code === 190 || body?.error?.type === "OAuthException") return "permanent";
-  return "transient";
 }
 
 // ── (a) POST / — start a connect ──────────────────────────────────────────────────────────────────
@@ -245,12 +236,15 @@ async function start(req: Request, origin: string | null) {
   if (prof.status !== 200 || !Array.isArray(prof.data) || prof.data.length === 0) return json({ error: "not_verified" }, 409, origin);
 
   // Refuse BEFORE the state is written and before anything is built, so a half-configured platform can never be started.
-  if (platform === "instagram" && (!env("IG_APP_ID") || !env("IG_APP_SECRET") || !rawKey())) { console.error("start: Instagram configuration incomplete"); return json({ error: "not_configured" }, 409, origin); }
+  if (platform === "instagram") {
+    try { if (!rawKey()) throw new InstagramFailure("configuration"); igLogin(); }
+    catch { console.error("start: Instagram configuration incomplete"); return json({error: "not_configured"}, 409, origin); }
+  }
   if (platform === "tiktok" && !ttConfigured()) { console.error("start: tiktok not configured"); return json({ error: "not_configured" }, 409, origin); }
 
   const state = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const now = Date.now();
-  if (platform === "tiktok") {
+  {
     const cancelled = await sb(`lynxr_oauth_states?${profileWhere(caller.id, platform, handle)}`, {method: "DELETE"});
     if (cancelled.status < 200 || cancelled.status >= 300) return json({error: "not_ready"}, 503, origin);
   }
@@ -266,14 +260,8 @@ async function start(req: Request, origin: string | null) {
   }
 
   let url: string;
-  if (platform === "instagram") {
-    const p = new URLSearchParams({
-      client_id: env("IG_APP_ID"), redirect_uri: igRedirectUri(), response_type: "code", scope: IG_SCOPES, state,
-    });
-    url = `https://www.instagram.com/oauth/authorize?${p}`;
-  } else {
-    url = ttDisplay().authorizationUrl(state);
-  }
+  if (platform === "instagram") url = igLogin().authorizationUrl(state);
+  else url = ttDisplay().authorizationUrl(state);
   console.log("start", platform, caller.id.slice(0, 8));
   return json({ url }, 200, origin);
 }
@@ -290,93 +278,45 @@ async function takeState(state: string, platform: string) {
   return row as { creator_id: string; platform: string; handle: string; provider_api?: string };
 }
 
-async function claimDisplayState(state: string) {
+async function claimConnectState(state: string, platform: "tiktok" | "instagram", providerApi: string) {
   if (!STATE_RE.test(state)) return null;
   const claim = crypto.randomUUID();
-  const result = await sb(`lynxr_oauth_states?state=eq.${q(state)}&platform=eq.tiktok&provider_api=eq.${DISPLAY_API}&claim_id=is.null&expires_at=gt.${q(new Date().toISOString())}`, {
+  const result = await sb(`lynxr_oauth_states?state=eq.${q(state)}&platform=eq.${platform}&provider_api=eq.${providerApi}&claim_id=is.null&expires_at=gt.${q(new Date().toISOString())}`, {
     method: "PATCH", prefer: "return=representation", body: {claim_id: claim},
   });
   const row = result.status === 200 && Array.isArray(result.data) && result.data.length === 1 ? result.data[0] : null;
-  if (!row || row.claim_id !== claim || row.provider_api !== DISPLAY_API || row.platform !== "tiktok" || !UUID_RE.test(row.creator_id) || !HANDLE_RE.test(row.handle)) return null;
+  if (!row || row.claim_id !== claim || row.provider_api !== providerApi || row.platform !== platform || !UUID_RE.test(row.creator_id) || !HANDLE_RE.test(row.handle)) return null;
   return row as {state: string; claim_id: string; creator_id: string; platform: string; handle: string; provider_api: string};
 }
 
-/** Write the token row, then reset that profile's lane so a reconnect re-tries every post. */
-async function storeToken(row: { creator_id: string; platform: string; handle: string }, fields: Record<string, unknown>) {
-  const up = await sb("lynxr_platform_tokens?on_conflict=creator_id,platform,handle", {
-    method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
-    body: {
-      creator_id: row.creator_id, platform: row.platform, handle: row.handle,
-      connected_at: new Date().toISOString(), status: "active", poll_fails: 0, ...fields,
-      provider_api: row.platform === "tiktok" ? DISPLAY_API : "instagram_graph_v25",
-      grant_revision: crypto.randomUUID(), refresh_state: "idle", refresh_attempt: null,
-      refresh_started_at: null, provider_snapshot: null,
-    },
-  });
-  if (up.status < 200 || up.status >= 300) return false;   // a profile removed mid-connect fails the foreign key: nothing is stored
-  await sb(`lynxr_posts?${profileWhere(row.creator_id, row.platform, row.handle)}`, {
-    method: "PATCH", prefer: "return=minimal", body: { insights_state: "pending", insights_fails: 0 },
-  });
-  return true;
-}
-
 async function igCallback(url: URL) {
-  const params = url.searchParams;
-  const state = params.get("state") ?? "";
-  // The documented cancel case: the creator pressed Cancel at Instagram. Consume the state if it came back, then go home quietly.
-  if (params.get("error") === "access_denied") {
-    if (STATE_RE.test(state)) await sb(`lynxr_oauth_states?state=eq.${q(state)}`, { method: "DELETE", prefer: "return=minimal" });
+  const state = url.searchParams.get("state") ?? "";
+  if (url.searchParams.has("error")) {
+    await takeState(state, "instagram");
     return redirect("cancelled");
   }
-  // Meta appends `#_` to the code and says it is not part of the code.
-  const code = (params.get("code") ?? "").replace(/#_$/, "");
+  const code = (url.searchParams.get("code") ?? "").replace(/#_$/, "");
   if (!code || !state) return redirect("failed");
-  const st = await takeState(state, "instagram");
-  if (!st) return redirect("failed");        // unknown, already used, expired, or not an Instagram state: no outbound call was made
-  const secret = env("IG_APP_SECRET");
-  const key = rawKey();
-  if (!env("IG_APP_ID") || !secret || !key) { console.error("ig callback: secrets not set"); return redirect("failed"); }
-
-  // 1. code → short-lived token. redirect_uri must be byte-identical to the one in the authorize URL or Meta rejects it.
-  const short = await fetch("https://api.instagram.com/oauth/access_token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: env("IG_APP_ID"), client_secret: secret, grant_type: "authorization_code",
-      redirect_uri: igRedirectUri(), code,
-    }),
-  });
-  const sj = await short.json().catch(() => null);
-  const first = sj?.data?.[0] ?? sj;           // the documented shape is {"data":[{…}]}: an ARRAY inside data
-  if (!short.ok || !first?.access_token || !first?.user_id) { console.error("ig callback: code exchange failed", short.status); return redirect("failed"); }
-  const perms = Array.isArray(first.permissions) ? first.permissions.join(",") : String(first.permissions ?? "");
-  // A creator who unticked the insights permission would otherwise be polled forever for nothing.
-  if (!perms.split(/[,\s]+/).includes(IG_NEEDS)) { console.warn("ig callback: insights permission not granted"); return redirect("no_scope"); }
-
-  // 2. short → long-lived (about 60 days). Only the long-lived token is ever stored.
-  const longRes = await fetch(`https://graph.instagram.com/access_token?${new URLSearchParams({
-    grant_type: "ig_exchange_token", client_secret: secret, access_token: String(first.access_token),
-  })}`);
-  const lj = await longRes.json().catch(() => null);
-  if (!longRes.ok || !lj?.access_token) { console.error("ig callback: long-lived exchange failed", longRes.status); return redirect("failed"); }
-
-  // 3. Is this the account the creator verified? A token for some OTHER account attached to this handle would poll nothing useful.
-  //    Missing identity is not proof of a match. Fail closed on unavailable or mismatched identity.
+  const st = await claimConnectState(state, "instagram", INSTAGRAM_API);
+  if (!st) return redirect("failed");
   try {
-    const me = await fetch(`https://graph.instagram.com/v25.0/me?${new URLSearchParams({ fields: "username", access_token: lj.access_token })}`);
-    const who = me.ok ? String((await me.json())?.username ?? "").toLowerCase() : "";
-    if (!HANDLE_RE.test(who) || who !== st.handle) { console.warn("ig callback: account identity not confirmed"); return redirect("failed"); }
-  } catch { console.warn("ig callback: account identity unavailable"); return redirect("failed"); }
-
-  const ok = await storeToken(st, {
-    platform_user_id: String(first.user_id).slice(0, 64),
-    token_cipher: await encrypt(String(lj.access_token), key), refresh_cipher: null, key_id: await keyId(key),
-    scopes: perms.slice(0, 500),
-    expires_at: new Date(Date.now() + Number(lj.expires_in || 60 * 86400) * 1000).toISOString(),
-    refreshed_at: null,
-  });
-  if (!ok) { console.error("ig callback: token row not stored"); return redirect("failed"); }
-  console.log("connected instagram", st.creator_id.slice(0, 8));
-  return redirect("connected&platform=instagram");
+    const key = rawKey();
+    if (!key) throw new InstagramFailure("configuration");
+    const grant = await igLogin().exchange(code, st.handle);
+    const saved = await sb("rpc/complete_insights_connect", {method: "POST", body: {
+      p_state: st.state, p_claim: st.claim_id, p_api: INSTAGRAM_API,
+      p_fields: {platform_user_id: grant.appScopedId, token_cipher: await encrypt(grant.accessToken, key),
+        refresh_cipher: null, refresh_expires_at: null, key_id: "instagram-v25:" + await keyId(key),
+        scopes: grant.scopes.join(","), expires_at: grant.expiresAt},
+    }});
+    if (saved.status !== 200 || saved.data !== true) throw new InstagramFailure("unavailable");
+    return redirect("connected&platform=instagram");
+  } catch (e) {
+    // Never revoke a different/newer authorization as callback cleanup.
+    try { await sb(`lynxr_oauth_states?state=eq.${q(st.state)}&claim_id=eq.${q(st.claim_id)}`, {method: "DELETE"}); } catch { /* Already claimed: cannot replay even if cleanup is unavailable. */ }
+    console.warn("ig callback refused", e instanceof InstagramFailure ? e.kind : "unavailable");
+    return redirect(e instanceof InstagramFailure && e.kind === "scope" ? "no_scope" : "failed");
+  }
 }
 
 /** Official Login Kit Web callback. State, scopes and BOTH identity fields must
@@ -389,7 +329,7 @@ async function ttCallback(url: URL) {
   }
   const code = url.searchParams.get("code") ?? "";
   if (!code || !state) return redirect("failed");
-  const st = await claimDisplayState(state);
+  const st = await claimConnectState(state, "tiktok", DISPLAY_API);
   if (!st || st.provider_api !== DISPLAY_API || !ttConfigured()) return redirect("failed");
   const key = rawKey()!;
   const api = ttDisplay(); let grant: DisplayGrant | null = null;
@@ -429,6 +369,12 @@ async function revoke(cid: string, platform: string, handle: string) {
   return await sb("rpc/revoke_insights", { method: "POST", body: { p_creator: cid, p_platform: platform, p_handle: handle } });
 }
 
+async function revokeRevision(cid: string, platform: string, handle: string, revision: string, before: string | null = null) {
+  return await sb("rpc/revoke_insights_revision", {method: "POST", body: {
+    p_creator: cid, p_platform: platform, p_handle: handle, p_revision: revision, p_before: before,
+  }});
+}
+
 async function tokenRoute(req: Request) {
   // Anything that fails the bearer check is a plain 404 with no CORS headers at all: a browser cannot discover this route exists.
   if (req.method !== "POST" || !isService(req)) return plain(404, "not found");
@@ -453,7 +399,8 @@ async function tokenRoute(req: Request) {
   const key = rawKey();
   if (!key) { console.error("token: INSIGHTS_TOKEN_KEY missing or not 32 bytes"); return reply({ error: "no_key" }, 500); }
   // A mis-set secret must be fixable by fixing the secret, not by making every creator reconnect: the row is NOT deleted.
-  if (row.key_id !== await keyId(key)) { console.error("token: key_id mismatch (INSIGHTS_TOKEN_KEY changed?)"); return reply({ error: "key_rotated" }, 409); }
+  const expectedKeyId = (platform === "instagram" && row.provider_api === INSTAGRAM_API ? "instagram-v25:" : "") + await keyId(key);
+  if (row.key_id !== expectedKeyId) { console.error("token: key_id mismatch (INSIGHTS_TOKEN_KEY changed?)"); return reply({ error: "key_rotated" }, 409); }
   let access: string;
   let refreshTok: string | null = null;
   try {
@@ -465,13 +412,12 @@ async function tokenRoute(req: Request) {
   // The worker passes its own INSIGHTS_REFRESH_BEFORE_DAYS in the body (service role only, so it is trusted, but still bounded).
   const asked = Number(body?.refresh_before_days);
   const days = (asked >= 1 && asked <= 50 ? asked : Number(env("INSIGHTS_REFRESH_BEFORE_DAYS", "10"))) || 10;
+  if (platform === "instagram") return await instagramToken(cid, handle, row, key, access, days);
   const soon = expiresAt !== null && Date.parse(expiresAt) - Date.now() < days * 86400_000;
-  // Instagram refuses a refresh for a token under 24 hours old, and that refusal is an OAuthException we would read as "dead".
-  const ageMs = Date.now() - Date.parse(row.refreshed_at ?? row.connected_at ?? 0);
-  if (soon && !(platform === "instagram" && ageMs < 86400_000)) {
+  if (soon) {
     let result: { token: string; refresh?: string | null; expires: string | null } | "permanent" | "transient";
     try {
-      result = platform === "instagram" ? await refreshInstagram(access) : await refreshTikTok(refreshTok);
+      result = await refreshTikTok(refreshTok);
     } catch (e) { console.warn("token: refresh call failed", errName(e)); result = "transient"; }
     if (result === "permanent") {
       // The privacy policy's "lynxr's next request fails and we delete the dead token": kept here, by the one function that deletes.
@@ -593,13 +539,64 @@ async function disconnectDisplay(cid: string, platform: string, handle: string, 
   return json({ok: true, localRemoved: true, remoteRevocation: remote}, 200, origin);
 }
 
-async function refreshInstagram(access: string) {
-  const r = await fetch(`https://graph.instagram.com/refresh_access_token?${new URLSearchParams({ grant_type: "ig_refresh_token", access_token: access })}`);
-  const j = await r.json().catch(() => null);
-  if (r.ok && j?.access_token) {
-    return { token: String(j.access_token), expires: new Date(Date.now() + Number(j.expires_in || 60 * 86400) * 1000).toISOString() };
+/** Revision-fenced Instagram refresh. Never return a token before its encrypted
+ * persistence is confirmed, and never let an old failure delete a newer grant. */
+async function instagramToken(cid: string, handle: string, row: any, key: Uint8Array, access: string, days: number) {
+  const reply = (body: unknown, status: number) => Response.json(body, {status});
+  if (!UUID_RE.test(row.grant_revision) || row.provider_api != null && row.provider_api !== INSTAGRAM_API ||
+      !/^[0-9]{1,32}$/.test(row.platform_user_id) || !Number.isFinite(Date.parse(row.expires_at)) ||
+      !Number.isFinite(Date.parse(row.refreshed_at ?? row.connected_at))) return reply({error: "incompatible_grant"}, 409);
+  const path = `lynxr_platform_tokens?${profileWhere(cid, "instagram", handle)}&grant_revision=eq.${q(row.grant_revision)}`;
+  const uncertain = async (where: string) => {
+    await sb(where, {method: "PATCH", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+  };
+  if (row.refresh_state === "uncertain") return reply({error: "needs_reconnect"}, 409);
+  if (row.refresh_state === "refreshing") {
+    if (Date.parse(row.refresh_started_at) < Date.now() - 120000) {
+      await uncertain(path + "&refresh_state=eq.refreshing&refresh_attempt=eq." + q(row.refresh_attempt));
+      return reply({error: "needs_reconnect"}, 409);
+    }
+    return reply({error: "refresh_in_progress"}, 503);
   }
-  return metaFailure(r.status, j);
+  if (row.refresh_state !== "idle") return reply({error: "incompatible_grant"}, 409);
+  if (Date.parse(row.expires_at) <= Date.now()) {
+    const removed = await revokeRevision(cid, "instagram", handle, row.grant_revision);
+    return removed.status === 200 && removed.data === 1
+      ? reply({error: "needs_reconnect"}, 409) : reply({error: "grant_changed"}, 503);
+  }
+  const soon = Date.parse(row.expires_at) - Date.now() < days * 86400_000;
+  const oldEnough = Date.now() - Date.parse(row.refreshed_at ?? row.connected_at) >= 86400_000;
+  if (soon && oldEnough) {
+    const attempt = crypto.randomUUID();
+    const claim = await sb(path + "&status=eq.active&refresh_state=eq.idle", {method: "PATCH", prefer: "return=representation",
+      body: {refresh_state: "refreshing", refresh_attempt: attempt, refresh_started_at: new Date().toISOString()}});
+    if (claim.status !== 200 || !Array.isArray(claim.data) || claim.data.length !== 1) return reply({error: "refresh_in_progress"}, 503);
+    const claimed = path + "&status=eq.active&refresh_state=eq.refreshing&refresh_attempt=eq." + q(attempt);
+    try {
+      const next = await igLogin().refresh(access), revision = crypto.randomUUID();
+      const saved = await sb(claimed, {method: "PATCH", prefer: "return=representation", body: {
+        token_cipher: await encrypt(next.accessToken, key), expires_at: next.expiresAt, key_id: "instagram-v25:" + await keyId(key), provider_api: INSTAGRAM_API,
+        grant_revision: revision, refreshed_at: new Date().toISOString(), refresh_state: "idle", refresh_attempt: null, refresh_started_at: null,
+      }});
+      if (saved.status !== 200 || !Array.isArray(saved.data) || saved.data.length !== 1 || saved.data[0].grant_revision !== revision) {
+        await uncertain(claimed); return reply({error: "grant_changed_or_save_uncertain"}, 503);
+      }
+      return reply({access_token: next.accessToken, platform_user_id: row.platform_user_id, expires_at: next.expiresAt}, 200);
+    } catch (e) {
+      if (e instanceof InstagramFailure && ["expired", "denied"].includes(e.kind) && !e.uncertain) {
+        const removed = await revokeRevision(cid, "instagram", handle, row.grant_revision);
+        return removed.status === 200 && removed.data === 1
+          ? reply({error: "needs_reconnect"}, 409) : reply({error: "grant_changed"}, 503);
+      }
+      if (e instanceof InstagramFailure && ["unavailable", "configuration"].includes(e.kind) && !e.uncertain) {
+        await sb(claimed, {method: "PATCH", body: {refresh_state: "idle", refresh_attempt: null, refresh_started_at: null}});
+        return reply({error: "transient"}, 503);
+      }
+      await uncertain(claimed);
+      return reply({error: "needs_reconnect"}, 409);
+    }
+  }
+  return reply({access_token: access, platform_user_id: row.platform_user_id, expires_at: row.expires_at}, 200);
 }
 
 /** UNVERIFIED (plan, assumption 3). Only the response codes listed in TT_AUTH_ERROR_CODES are ever read as "dead for good". */
@@ -629,14 +626,27 @@ async function igDeauth(req: Request) {
   if (req.method !== "POST") return plain(405);
   const secret = env("IG_APP_SECRET");
   let signed = "";
-  try { signed = String((await req.formData()).get("signed_request") ?? ""); } catch { /* falls to the bad-signature path */ }
+  try {
+    if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/x-www-form-urlencoded")) throw new Error("format");
+    const reader = req.body?.getReader(); let bytes = 0; const chunks: Uint8Array[] = [];
+    if (!reader) throw new Error("body");
+    const timer = setTimeout(() => { void reader.cancel().catch(() => {}); }, 5000);
+    try { while (true) { const next = await reader.read(); if (next.done) break;
+      bytes += next.value.length; if (bytes > 32768) { await reader.cancel(); throw new Error("size"); } chunks.push(next.value);
+    } } finally { clearTimeout(timer); reader.releaseLock(); }
+    const body = new Uint8Array(bytes); let offset = 0;
+    for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.length; }
+    const values = new URLSearchParams(new TextDecoder().decode(body)).getAll("signed_request");
+    if (values.length !== 1) throw new Error("format");
+    signed = values[0];
+  } catch { /* Fixed refusal below; no raw request or exception logging. */ }
   // Meta sends <signature>.<payload>: the FIRST part is the signature. Anything wrong is a 200 with an empty body, never a 4xx that
   // tells a prober it guessed the format.
-  const [sigPart, payloadPart] = signed.split(".");
+  const parts = signed.split("."), [sigPart, payloadPart] = parts;
   let valid = false;
   let payload: any = null;
   try {
-    if (secret && sigPart && payloadPart) {
+    if (secret && signed.length <= 16384 && parts.length === 2 && /^[A-Za-z0-9_-]{43}$/.test(sigPart) && /^[A-Za-z0-9_-]{1,16000}$/.test(payloadPart)) {
       const k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
       const want = new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(payloadPart)));
       valid = safeEqual(want, unb64url(sigPart));
@@ -645,14 +655,19 @@ async function igDeauth(req: Request) {
   } catch { valid = false; }
   if (!valid || !payload) { console.warn("ig-deauth: signature did not verify"); return new Response("", { status: 200 }); }
 
-  // The payload's user_id is the Instagram-scoped id, which is exactly what platform_user_id holds.
-  const uid = String(payload.user_id ?? "");
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(uid)) return Response.json({}, { status: 200 });
-  const rows = await sb(`lynxr_platform_tokens?platform=eq.instagram&platform_user_id=eq.${q(uid)}&select=creator_id,handle`);
+  // App-scoped ID, not the separate professional-account `user_id` on /me.
+  const uid = payload.user_id, issued = payload.issued_at;
+  if (payload.algorithm !== "HMAC-SHA256" || typeof uid !== "string" || !/^[0-9]{1,32}$/.test(uid) ||
+      !Number.isSafeInteger(issued) || issued <= 0 || issued > Date.now()/1000 + 300) return Response.json({}, {status: 200});
+  const before = new Date((issued + 1) * 1000).toISOString();
+  const rows = await sb(`lynxr_platform_tokens?platform=eq.instagram&platform_user_id=eq.${q(uid)}&select=creator_id,handle,grant_revision,connected_at`);
+  if (rows.status !== 200 || !Array.isArray(rows.data)) return plain(503);
   let n = 0;
-  for (const r of rows.status === 200 && Array.isArray(rows.data) ? rows.data : []) {
-    await revoke(r.creator_id, "instagram", r.handle);
-    n++;
+  for (const row of rows.data) {
+    if (!UUID_RE.test(row.creator_id) || !HANDLE_RE.test(row.handle) || !UUID_RE.test(row.grant_revision)) return plain(503);
+    const removed = await revokeRevision(row.creator_id, "instagram", row.handle, row.grant_revision, before);
+    if (removed.status !== 200 || !Number.isInteger(removed.data)) return plain(503);
+    n += removed.data;
   }
   console.log("ig-deauth: revoked", n);
   return Response.json({}, { status: 200 });

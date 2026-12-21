@@ -36,7 +36,7 @@ def snapshot():
                         "views": 0, "likes": None, "comments": 1, "shares": None}]}
 
 
-class DisplayVaultTests(unittest.TestCase):
+class VaultFixture:
     @classmethod
     def setUpClass(cls):
         source = (ROOT / "supabase/social_display.sql").read_text()
@@ -69,6 +69,8 @@ class DisplayVaultTests(unittest.TestCase):
         output = sql(f"begin; set local role authenticated; set local request.jwt.claim.sub='{owner}'; select public.my_connected_account_evidence(); rollback;")
         return json.loads(output)
 
+
+class DisplayVaultTests(VaultFixture, unittest.TestCase):
     def test_shape_validation_keeps_zero_null_and_rejects_extra_sensitive_payloads(self):
         good = snapshot()
         self.assertEqual(sql(f"select public.valid_display_snapshot({json_sql(good)})"), "t")
@@ -149,6 +151,86 @@ class DisplayVaultTests(unittest.TestCase):
         self.assertEqual(self.own_evidence(self.owner), {"version": 1, "accounts": []})
         self.assertEqual(sql(f"select count(*) from public.lynxr_post_insights where creator_id='{self.owner}'"), "0")
         self.assertEqual(sql(f"select views,insights_state from public.lynxr_posts where id={post}"), "7|no_token")
+
+
+class InstagramVaultTests(VaultFixture, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        sql(f"update public.lynxr_profiles set platform='instagram' where creator_id='{self.owner}';"
+            f"update public.lynxr_oauth_states set platform='instagram',provider_api='instagram_graph_v25' where state='{self.state}';")
+        self.fields.update(platform_user_id="17841400000000001", refresh_cipher=None,
+                           refresh_expires_at=None, key_id="instagram-v25:1234abcd",
+                           scopes="instagram_business_basic,instagram_business_manage_insights")
+
+    def complete(self):
+        return sql(f"set role service_role; select public.complete_insights_connect('{self.state}','{self.claim}','instagram_graph_v25',{json_sql(self.fields)});")
+
+    def revision(self):
+        return sql(f"select grant_revision from public.lynxr_platform_tokens where creator_id='{self.owner}';")
+
+    def revoke(self, revision, before=None):
+        cutoff = literal(before) + "::timestamptz" if before else "null"
+        return sql(f"set role service_role; select public.revoke_insights_revision('{self.owner}','instagram','{self.handle}','{revision}',{cutoff});")
+
+    def test_completion_is_family_bound_single_use_and_private(self):
+        self.assertEqual(sql(f"set role service_role; select public.complete_display_connect('{self.state}','{self.claim}',{json_sql(self.fields)});"), "f")
+        self.assertEqual(self.complete(), "t")
+        self.assertEqual(self.complete(), "f")
+        self.assertEqual(sql(f"select provider_api,refresh_cipher is null,refresh_expires_at is null from public.lynxr_platform_tokens where creator_id='{self.owner}';"), "instagram_graph_v25|t|t")
+        self.assertEqual(self.own_evidence(self.owner), {"version": 1, "accounts": []})
+        self.assertEqual(sql("select has_function_privilege('authenticated','public.complete_insights_connect(text,uuid,text,jsonb)','execute'),has_function_privilege('authenticated','public.revoke_insights_revision(uuid,text,text,uuid,timestamptz)','execute');"), "f|f")
+
+    def test_two_real_callbacks_complete_once_and_reset_the_existing_lane_atomically(self):
+        sql(f"insert into public.lynxr_posts(creator_id,platform,handle,url,canonical_url,insights_state,insights_fails) values('{self.owner}','instagram','{self.handle}','https://www.instagram.com/reel/SYNTHETIC/','https://www.instagram.com/reel/SYNTHETIC/','failed',3);")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda _: self.complete(), range(2)))
+        self.assertEqual(sorted(outcomes), ["f", "t"])
+        self.assertEqual(sql(f"select insights_state,insights_fails from public.lynxr_posts where creator_id='{self.owner}';"), "pending|0")
+
+    def test_cancelled_or_unverified_profile_cannot_complete(self):
+        sql(f"update public.lynxr_profiles set verified_at=null where creator_id='{self.owner}';")
+        self.assertEqual(self.complete(), "f")
+        sql(f"update public.lynxr_profiles set verified_at=now() where creator_id='{self.owner}';")
+        self.assertEqual(sql(f"set role service_role; select public.revoke_insights('{self.owner}','instagram','{self.handle}');"), "0")
+        self.assertEqual(self.complete(), "f")
+        self.assertEqual(sql(f"select count(*) from public.lynxr_platform_tokens where creator_id='{self.owner}';"), "0")
+
+    def test_unknown_fields_wrong_family_and_missing_permissions_cannot_persist(self):
+        good = dict(self.fields)
+        for patch in [{"key_id":"display-v2:1234abcd"}, {"refresh_cipher":"MUST_NOT_EXIST"},
+                      {"platform_user_id":"unsafe identifier"}, {"raw_token":"MUST_NOT_EXIST"},
+                      {"scopes":"instagram_business_basic"}]:
+            self.fields = {**good, **patch}
+            with self.subTest(patch=patch), self.assertRaises(RuntimeError):
+                self.complete()
+            self.assertEqual(sql(f"select count(*) from public.lynxr_platform_tokens where creator_id='{self.owner}';"), "0")
+        self.fields = good
+        self.assertEqual(self.complete(), "t")
+
+    def test_conditional_revoke_preserves_new_revision_and_later_authorization(self):
+        self.assertEqual(self.complete(), "t")
+        old = self.revision()
+        newer = str(uuid.uuid4())
+        sql(f"update public.lynxr_platform_tokens set grant_revision='{newer}' where creator_id='{self.owner}';")
+        self.assertEqual(self.revoke(old), "0")
+        past = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+        self.assertEqual(self.revoke(newer, past), "0")
+        future = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+        early, late = uuid.uuid4().hex*2, uuid.uuid4().hex*2
+        sql(f"insert into public.lynxr_oauth_states(state,creator_id,platform,handle,expires_at,created_at,provider_api) values "
+            f"('{early}','{self.owner}','instagram','{self.handle}',now()+interval '5 hours',now()-interval '1 hour','instagram_graph_v25'),"
+            f"('{late}','{self.owner}','instagram','{self.handle}',now()+interval '5 hours',now()+interval '3 hours','instagram_graph_v25');")
+        self.assertEqual(self.revoke(newer, future), "1")
+        self.assertEqual(sql(f"select state from public.lynxr_oauth_states where creator_id='{self.owner}';"), late)
+        self.assertEqual(self.revoke(newer, future), "0")
+
+    def test_conditional_deletion_erases_private_figures_and_retains_separate_public_observations(self):
+        self.assertEqual(self.complete(), "t")
+        post = sql(f"insert into public.lynxr_posts(creator_id,platform,handle,url,canonical_url,views) values('{self.owner}','instagram','{self.handle}','https://www.instagram.com/reel/SYNTHETIC/','https://www.instagram.com/reel/SYNTHETIC/',7) returning id;")
+        sql(f"insert into public.lynxr_post_insights(post_id,creator_id,platform,day,avg_watch_ms) values({post},'{self.owner}','instagram',0,120);")
+        self.assertEqual(self.revoke(self.revision()), "1")
+        self.assertEqual(sql(f"select count(*) from public.lynxr_post_insights where creator_id='{self.owner}';"), "0")
+        self.assertEqual(sql(f"select views,insights_state from public.lynxr_posts where creator_id='{self.owner}';"), "7|no_token")
 
 
 if __name__ == "__main__":

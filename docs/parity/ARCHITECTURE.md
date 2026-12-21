@@ -530,3 +530,22 @@ cannot reconnect after a completed disconnect. No external HTTP request is made
 while database locks are held. Existing Instagram callback completion needs the
 same cancellation audit before Meta review; its identity hardening alone does not
 establish that race guarantee.
+
+## Proposed Instagram callback completion hardening
+
+Reuse the private state claim and Auth/profile lock boundary for Instagram too.
+Promote the Display completion implementation into a service-only provider-aware
+completion RPC; retain the existing Display RPC as a compatible wrapper. A strict
+API/platform pairing and provider-specific token-field checks precede persistence.
+Instagram callbacks retain their claimed state through external HTTP, validate a
+lossless provider ID and actual token expiry, and complete atomically only if the
+same verified owner/profile and unexpired claim still exist. New starts cancel
+older profile attempts. Disconnect or profile removal must beat a late completion.
+Do not revoke an unrelated/newer provider authorization as failed-callback cleanup.
+
+Provider requests need bounded responses, explicit timeouts and refused redirects;
+errors/logs may contain only fixed safe categories. Refresh and deauthorization
+also need grant-revision fencing so an old response cannot change a replacement
+connection. This reuses existing tables and client routes, introduces no public
+metrics or publishing permission, and does not establish live Meta acceptance.
+The local migration remains a proposal requiring separate production approval.

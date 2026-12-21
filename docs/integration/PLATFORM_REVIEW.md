@@ -96,3 +96,11 @@ cancellation and rotating-refresh safeguards are now implemented in source. See
 [TikTok Display evidence and activation gates](TIKTOK_DISPLAY.md). This supersedes
 the earlier source-only Business-default assessment for new connections; it does
 not imply a deployment, native SDK completion or sandbox approval.
+
+Instagram callback/refresh/deauthorization source now shares atomic completion
+and revision-conditional revocation, with bounded official protocol requests and
+rollback-fenced grants. See [Instagram implementation and activation gates](INSTAGRAM_LOGIN.md).
+This resolves the earlier source cancellation audit gap; real app-role testing,
+supported insights serving, the data-deletion callback/status mechanism, publishing
+and authentic review evidence remain incomplete. No Meta developer submission
+has been made and no hosted credentials or code were changed.
