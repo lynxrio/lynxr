@@ -51,6 +51,9 @@ jobs:
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_video_limits.py
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_canary.py
           "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_ai_retry.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_insights.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_brain.py
+          "$RUNNER_TEMP/lynxr-worker-contracts/bin/python" pipeline/test_brain_prompt.py
       - run: node tools/parity/check.cjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -74,6 +77,7 @@ jobs:
           python3 -m unittest discover -s tools/billing -p 'test_*.py' -v
           python3 tools/parity/local_flow.py
           python3 -m unittest discover -s tools/parity -p test_display_vault.py -v
+          python3 -m unittest discover -s tools/parity -p test_private_insight_writes.py -v
           python3 tools/parity/auth_local_flow.py
           python3 tools/feedback/test_feedback_db.py
           python3 -m unittest discover -s tools/feedback -p test_workflow.py -v

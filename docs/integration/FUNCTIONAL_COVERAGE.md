@@ -95,6 +95,10 @@ artifacts have not been overwritten.
   signed-event revocation in source. Its provider protocol/DB checks are synthetic
   or local; no live Meta account analytics or publishing is claimed. Exact gates
   and configuration are in INSTAGRAM_LOGIN.md.
+  Private watching metrics and derived summaries now use atomic service writes
+  and actual snapshot provenance; late background work cannot restore withdrawn
+  data in local concurrency tests. Production activation is separately gated in
+  PRIVATE_INSIGHTS_WRITES.md. This adds no validated meme/trend accuracy claim.
 - Existing Library, script editor, generation, brands, campaigns, Studio, export,
   feedback, deletion and plan screens preserve their functional implementations.
   Their individual state anchors remain in the parity registry. Combined regression

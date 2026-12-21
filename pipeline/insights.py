@@ -284,15 +284,21 @@ def token_for(ctx, creator_id, platform, handle):
         return ctx.tokens[k]
     st, data = http_json(f"{INSIGHTS_FN}/token", method="POST", headers={"Authorization": f"Bearer {ctx.key}"},
                          body={"creator_id": creator_id, "platform": platform, "handle": handle,
-                               "refresh_before_days": INSIGHTS_REFRESH_BEFORE_DAYS})
-    err = (data or {}).get("error")
-    if st == 200 and isinstance(data, dict) and data.get("access_token"):
+                               "refresh_before_days": INSIGHTS_REFRESH_BEFORE_DAYS,
+                               **({"provider_api":"instagram_graph_v25"} if platform == "instagram" else {})})
+    err = data.get("error") if isinstance(data, dict) else None
+    if (st == 200 and isinstance(data, dict) and isinstance(data.get("access_token"), str)
+            and 0<len(data["access_token"])<=8192 and not re.search(r"[\x00-\x1f\x7f]", data["access_token"])
+            and isinstance(data.get("grant_revision"), str)
+            and re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", data["grant_revision"])
+            and (platform == "instagram" and data.get("provider_api") in (None,"instagram_graph_v25")
+                 or platform == "tiktok" and data.get("provider_api") is None)):
         out = ("ok", data)
     elif st == 409 and err == "needs_reconnect":
         out = ("needs_reconnect", None)
     else:
         out = ("retry", None)
-        log.info("insights: token route answered HTTP %s (%s)", st, err or "no error code")
+        log.info("insights: token route answered HTTP %s (%s)", st, err if isinstance(err,str) and err in {"needs_reconnect","no_token","transient","key_rotated","unsupported_provider","refresh_in_progress","incompatible_grant","not_configured","no_key"} else "unrecognized_error")
     ctx.tokens[k] = out
     return out
 
@@ -404,7 +410,8 @@ def poll_one(ctx, post):
     fields, verdict, notes = finalize(platform, raw, duration)
     if verdict != "ok":
         return {"kind": verdict, "raw": raw, "duration_s": duration, "notes": notes, "media_id": raw.get("media_id")}
-    return {"kind": "ok", "fields": fields, "raw": raw, "duration_s": duration, "notes": notes, "media_id": raw.get("media_id")}
+    return {"kind": "ok", "fields": fields, "raw": raw, "duration_s": duration, "notes": notes, "media_id": raw.get("media_id"),
+            "grant_revision": tok["grant_revision"]}
 
 
 def profile_q(T, r):
@@ -458,26 +465,22 @@ def apply(ctx, post, res):
         return
     # kind == "ok"
     fields = res["fields"]
-    state_patch = {"insights_state": "ok", "insights_at": stamp, "insights_fails": 0}
-    if res.get("media_id") and post["platform"] == "instagram":
-        state_patch["platform_media_id"] = str(res["media_id"])[:64]
-    if res.get("duration_s") and not post.get("duration_s"):
-        state_patch["duration_s"] = int(res["duration_s"])
-    if any(v is not None for v in fields.values()):
-        if not token_active(ctx, post):                     # a Disconnect pressed mid-pass wins: write nothing back
-            stats["insights_deferred"] += 1
-            return
-        day = min(T.age_days(post.get("posted_at"), now), 3650)
-        status, _ = T.rest(key, f"{INSIGHT_ROWS}?on_conflict=post_id,day", method="POST",
-                           body={"post_id": int(post["id"]), "creator_id": post["creator_id"], "platform": post["platform"],
-                                 "day": day, "at": stamp, **fields},
-                           prefer="resolution=merge-duplicates,return=minimal")
-        if not 200 <= status < 300:
-            patch({"insights_at": stamp, "insights_fails": fails,
-                   **({"insights_state": "failed"} if fails >= INSIGHTS_MAX_FAILS else {})})
-            stats["insights_failed"] += 1
-            return
-    patch(state_patch)
+    if not token_active(ctx, post):
+        stats["insights_deferred"] += 1
+        return
+    # The early check only saves work. The RPC rechecks this exact revision under
+    # Auth/profile/grant locks and commits figures + process metadata together.
+    day = min(T.age_days(post.get("posted_at"), now), 3650)
+    status, saved = T.rest(key, "/rest/v1/rpc/record_platform_insights", method="POST", body={
+        "p_creator": post["creator_id"], "p_post": int(post["id"]), "p_revision": res.get("grant_revision"),
+        "p_day": day, "p_at": stamp, "p_fields": fields,
+        "p_media_id": str(res["media_id"])[:64] if res.get("media_id") and post["platform"] == "instagram" else None,
+        "p_duration": int(res["duration_s"]) if res.get("duration_s") and not post.get("duration_s") else None,
+    })
+    if status != 200 or saved is not True:
+        # Missing migration or a changed grant cannot fall back to direct writes.
+        stats["insights_deferred"] += 1
+        return
     stats["insights_ok"] += 1
 
 

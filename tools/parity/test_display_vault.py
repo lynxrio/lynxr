@@ -42,6 +42,10 @@ class VaultFixture:
         source = (ROOT / "supabase/social_display.sql").read_text()
         sql(source)
         sql(source)  # Idempotent source installation, never a schema reset.
+        sql((ROOT / "supabase/creator_brain.sql").read_text())
+        writes = (ROOT / "supabase/social_insight_writes.sql").read_text()
+        sql(writes)
+        sql(writes)
 
     def setUp(self):
         self.owner, self.other = str(uuid.uuid4()), str(uuid.uuid4())
@@ -52,12 +56,17 @@ class VaultFixture:
                        "refresh_cipher": "SYNTHETIC_ENCRYPTED_REFRESH_FIXTURE_ONLY", "key_id": "display-v2:1234abcd",
                        "scopes": "user.info.basic,user.info.profile,video.list,user.info.stats",
                        "expires_at": future, "refresh_expires_at": future}
+        platform = getattr(self,"platform","tiktok")
+        api = getattr(self,"api","tiktok_display_v2")
+        if platform == "instagram":
+            self.fields.update(platform_user_id="17841400000000001",refresh_cipher=None,refresh_expires_at=None,
+                               key_id="instagram-v25:1234abcd",scopes="instagram_business_basic,instagram_business_manage_insights")
         sql(f"""insert into auth.users(id,email) values
           ('{self.owner}','display-{self.owner}@example.invalid'),('{self.other}','display-{self.other}@example.invalid');
           insert into public.lynxr_profiles(creator_id,platform,handle,verified_at,status)
-            values('{self.owner}','tiktok','{self.handle}',now(),'verified');
+            values('{self.owner}','{platform}','{self.handle}',now(),'verified');
           insert into public.lynxr_oauth_states(state,creator_id,platform,handle,expires_at,provider_api,claim_id)
-            values('{self.state}','{self.owner}','tiktok','{self.handle}',now()+interval '10 minutes','tiktok_display_v2','{self.claim}');""")
+            values('{self.state}','{self.owner}','{platform}','{self.handle}',now()+interval '10 minutes','{api}','{self.claim}');""")
 
     def tearDown(self):
         sql(f"delete from auth.users where id in ('{self.owner}','{self.other}');")
@@ -146,7 +155,8 @@ class DisplayVaultTests(VaultFixture, unittest.TestCase):
         self.assertEqual(self.complete(), "t")
         sql(f"update public.lynxr_platform_tokens set provider_snapshot={json_sql(snapshot())} where creator_id='{self.owner}';")
         post = sql(f"insert into public.lynxr_posts(creator_id,platform,handle,url,canonical_url,views) values('{self.owner}','tiktok','{self.handle}','https://www.tiktok.com/@{self.handle}/video/1','https://www.tiktok.com/@{self.handle}/video/1',7) returning id")
-        sql(f"insert into public.lynxr_post_insights(post_id,creator_id,platform,day,avg_watch_ms) values({post},'{self.owner}','tiktok',0,123);")
+        with self.assertRaises(RuntimeError):
+            sql(f"insert into public.lynxr_post_insights(post_id,creator_id,platform,day,avg_watch_ms) values({post},'{self.owner}','tiktok',0,123);")
         sql(f"delete from public.lynxr_platform_tokens where creator_id='{self.owner}';")
         self.assertEqual(self.own_evidence(self.owner), {"version": 1, "accounts": []})
         self.assertEqual(sql(f"select count(*) from public.lynxr_post_insights where creator_id='{self.owner}'"), "0")
@@ -154,13 +164,8 @@ class DisplayVaultTests(VaultFixture, unittest.TestCase):
 
 
 class InstagramVaultTests(VaultFixture, unittest.TestCase):
-    def setUp(self):
-        super().setUp()
-        sql(f"update public.lynxr_profiles set platform='instagram' where creator_id='{self.owner}';"
-            f"update public.lynxr_oauth_states set platform='instagram',provider_api='instagram_graph_v25' where state='{self.state}';")
-        self.fields.update(platform_user_id="17841400000000001", refresh_cipher=None,
-                           refresh_expires_at=None, key_id="instagram-v25:1234abcd",
-                           scopes="instagram_business_basic,instagram_business_manage_insights")
+    platform="instagram"
+    api="instagram_graph_v25"
 
     def complete(self):
         return sql(f"set role service_role; select public.complete_insights_connect('{self.state}','{self.claim}','instagram_graph_v25',{json_sql(self.fields)});")
@@ -227,7 +232,8 @@ class InstagramVaultTests(VaultFixture, unittest.TestCase):
     def test_conditional_deletion_erases_private_figures_and_retains_separate_public_observations(self):
         self.assertEqual(self.complete(), "t")
         post = sql(f"insert into public.lynxr_posts(creator_id,platform,handle,url,canonical_url,views) values('{self.owner}','instagram','{self.handle}','https://www.instagram.com/reel/SYNTHETIC/','https://www.instagram.com/reel/SYNTHETIC/',7) returning id;")
-        sql(f"insert into public.lynxr_post_insights(post_id,creator_id,platform,day,avg_watch_ms) values({post},'{self.owner}','instagram',0,120);")
+        fields={"avg_watch_ms":120,"total_watch_ms":None,"finished_rate":None,"skipped_3s_rate":None,"reach":None,"sources":None}
+        self.assertEqual(sql(f"set role service_role; select public.record_platform_insights('{self.owner}',{post},'{self.revision()}',0,now(),{json_sql(fields)});"),"t")
         self.assertEqual(self.revoke(self.revision()), "1")
         self.assertEqual(sql(f"select count(*) from public.lynxr_post_insights where creator_id='{self.owner}';"), "0")
         self.assertEqual(sql(f"select views,insights_state from public.lynxr_posts where creator_id='{self.owner}';"), "7|no_token")

@@ -59,7 +59,7 @@ class World:
         self.writes = []                  # (method, path, body)
         self.http = []                    # every platform / function call: (url, method)
         self.disconnected = False         # a Disconnect pressed after the due read
-        self.token_answer = (200, {"access_token": "ACCESS_TOKEN_INVENTED", "platform_user_id": "17841400000001"})
+        self.token_answer = (200, {"access_token": "ACCESS_TOKEN_INVENTED", "platform_user_id": "17841400000001", "grant_revision": "00000000-0000-4000-8000-000000000009", "provider_api": None})
         self.media = lambda: (200, {"data": [{"id": "9001", "permalink": f"https://www.instagram.com/reel/CODE{p['id']}/"}
                                              for p in posts if p["platform"] == "instagram"]})
         self.insights = lambda metric: (200, {"data": [
@@ -74,6 +74,8 @@ class World:
     def rest(self, key, path, method="GET", body=None, prefer=None):
         if method != "GET":
             self.writes.append((method, path, body, prefer))
+            if path == "/rest/v1/rpc/record_platform_insights":
+                return 200, not self.disconnected
             return 204, None
         if "/lynxr_platform_tokens" in path:
             if self.tokens_status != 200:
@@ -140,11 +142,21 @@ def run(world, dry=False, **conf):
 
 
 def insight_rows(w):
-    return [x for x in w.writes if "/lynxr_post_insights" in x[1]]
+    # Project requested RPC arguments for the existing numerical assertions.
+    # Real atomic persistence is exercised separately against PostgreSQL.
+    out = []
+    for method, path, body, prefer in w.writes:
+        if path == "/rest/v1/rpc/record_platform_insights" and any(v is not None for v in body["p_fields"].values()):
+            out.append((method,path,{**body["p_fields"],"post_id":body["p_post"],"creator_id":body["p_creator"],"day":body["p_day"],"at":body["p_at"]},prefer))
+    return out
 
 
 def post_patches(w):
-    return [x for x in w.writes if "/lynxr_posts?id=eq." in x[1]]
+    out = [x for x in w.writes if "/lynxr_posts?id=eq." in x[1]]
+    for method, path, body, prefer in w.writes:
+        if path == "/rest/v1/rpc/record_platform_insights":
+            out.append((method,path,{"insights_state":"ok","insights_fails":0,"platform_media_id":body["p_media_id"],"duration_s":body["p_duration"]},prefer))
+    return out
 
 
 UNITS = dict(INSIGHTS_IG_WATCH_UNIT="s", INSIGHTS_IG_SKIP_SCALE="100", INSIGHTS_TT_WATCH_UNIT="s", INSIGHTS_TT_RATE_SCALE="1")
@@ -279,10 +291,11 @@ check("9. a rotated key changes nothing either, and writes no figure", (insight_
 w = World([post(61, days_old=3)])
 run(w, **UNITS)
 (method, path, body, prefer), = insight_rows(w)
-check("10. the snapshot is upserted on (post_id, day) with merge-duplicates",
-      (method, "?on_conflict=post_id,day" in path, prefer), ("POST", True, "resolution=merge-duplicates,return=minimal"))
-check("10. ... the row carries the post, the creator, the platform and day = whole days after posting",
-      (body["post_id"], body["creator_id"], body["platform"], body["day"]), (61, C1, "instagram", 3))
+check("10. the atomic RPC receives the exact service-token revision",
+      (method, path, next(b["p_revision"] for m,p,b,pr in w.writes if p==path)),
+      ("POST", "/rest/v1/rpc/record_platform_insights", "00000000-0000-4000-8000-000000000009"))
+check("10. ... the request carries post, creator and whole day; PostgreSQL derives the platform",
+      (body["post_id"], body["creator_id"], body["day"]), (61, C1, 3))
 check("10. ... and the post then records ok, the media id matched by shortcode, and the length from the free metadata read",
       [(p[2].get("insights_state"), p[2].get("platform_media_id"), p[2].get("duration_s"), p[2].get("insights_fails")) for p in post_patches(w)],
       [("ok", "9001", 14, 0)])
@@ -384,6 +397,19 @@ check("12. insights.py has log calls to check", len(log_nodes) > 5, True)
 check("12. no log call names a token, a cipher, the key, a handle, a caption, a URL or an id", bad, [])
 check("12. insights.py never reads the encryption key or the app secrets", [s for s in ("INSIGHTS_TOKEN_KEY", "IG_APP_SECRET", "TT_CLIENT_SECRET") if
       any(isinstance(n, ast.Constant) and n.value == s for n in ast.walk(tree))], [])
+
+# The service contract is a prerequisite, not permission to fall back to a raw write.
+for patch in [{"grant_revision":None},{"grant_revision":"invalid"},{"provider_api":"tiktok_display_v2"},{"access_token":42}]:
+    w=World([post(99)]);w.token_answer=(200,{**w.token_answer[1],**patch});out=run(w,**UNITS)
+    check("missing revision/wrong API/malformed token is refused before provider access",(len(w.http),insight_rows(w),out["insights_ok"]),(1,[],0))
+class LostAtCommit(World):
+    def rest(self,key,path,method="GET",body=None,prefer=None):
+        if path=="/rest/v1/rpc/record_platform_insights":
+            self.writes.append((method,path,body,prefer));return 200,False
+        return super().rest(key,path,method,body,prefer)
+w=LostAtCommit([post(100)]);out=run(w,**UNITS)
+check("a grant changed at commit defers and cannot fall back to separate figure/post writes",
+      (out["insights_ok"],out["insights_deferred"],len([x for x in w.writes if "/lynxr_post_insights" in x[1] or "/lynxr_posts?id=" in x[1]])),(0,1,0))
 
 if FAILS:
     print(f"\n{len(FAILS)} FAILED: " + ", ".join(FAILS))

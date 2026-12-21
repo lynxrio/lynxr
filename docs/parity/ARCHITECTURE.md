@@ -549,3 +549,28 @@ also need grant-revision fencing so an old response cannot change a replacement
 connection. This reuses existing tables and client routes, introduces no public
 metrics or publishing permission, and does not establish live Meta acceptance.
 The local migration remains a proposal requiring separate production approval.
+
+## Proposed atomic private-insights writes and derived-source proof
+
+The legacy insights worker checks a token before separate figure/post writes;
+the brain worker can persist an earlier private summary after disconnect. Add a
+service-only record_platform_insights RPC that locks Auth/profile/grant, verifies
+the exact service-token grant revision, and writes figures/process metadata in
+one transaction. New per-observation evidence_revision UUIDs identify actual
+stored snapshots independently of rotating tokens. Direct legacy private writes
+must fail closed, and stale process metadata cannot imply a retained insight.
+Newly tagged Instagram token requests require an explicit API family and return
+their grant revision only to the authenticated service caller.
+
+Keep the existing numerical derivation. The brain worker carries the actual
+counted observation revisions in how_people_watch.source_revisions. A service-only
+store_creator_brain RPC locks Auth before its row, validates every supplied source
+against current owner observations, and removes the private subsection when
+consent/source data changed. A table guard strips unproven private summaries from
+old direct writers. Other public/derived sections and unknown fields are retained.
+Auth-before-row locking avoids inversion with disconnect's deletion trigger.
+
+The migration must preserve existing rows, owner RLS and Build22 reads. Coordinated
+worker/function/migration activation and rollback are separately authorized
+production work. Until then only the named disposable local stack is changed.
+These evidence IDs prove database provenance, not meme quality or causal effects.

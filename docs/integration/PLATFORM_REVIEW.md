@@ -104,3 +104,8 @@ This resolves the earlier source cancellation audit gap; real app-role testing,
 supported insights serving, the data-deletion callback/status mechanism, publishing
 and authentic review evidence remain incomplete. No Meta developer submission
 has been made and no hosted credentials or code were changed.
+
+The subsequent private-writer audit is resolved in source by revision-fenced
+atomic metrics persistence and exact derived-source proof. Local real concurrency
+tests pass; see PRIVATE_INSIGHTS_WRITES.md. Its coordinated migration/function/
+worker activation, production-size review and provider acceptance remain gates.

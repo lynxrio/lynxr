@@ -396,6 +396,8 @@ async function tokenRoute(req: Request) {
     return await displayToken(cid, handle, row);
   }
 
+  if (platform === "instagram" && row.provider_api === INSTAGRAM_API && body.provider_api !== INSTAGRAM_API)
+    return reply({error: "unsupported_provider"}, 409);
   const key = rawKey();
   if (!key) { console.error("token: INSIGHTS_TOKEN_KEY missing or not 32 bytes"); return reply({ error: "no_key" }, 500); }
   // A mis-set secret must be fixable by fixing the secret, not by making every creator reconnect: the row is NOT deleted.
@@ -413,30 +415,51 @@ async function tokenRoute(req: Request) {
   const asked = Number(body?.refresh_before_days);
   const days = (asked >= 1 && asked <= 50 ? asked : Number(env("INSIGHTS_REFRESH_BEFORE_DAYS", "10"))) || 10;
   if (platform === "instagram") return await instagramToken(cid, handle, row, key, access, days);
+  if (!UUID_RE.test(row.grant_revision)) return reply({error: "incompatible_grant"}, 409);
+  const legacyPath = `lynxr_platform_tokens?${profileWhere(cid, platform, handle)}&grant_revision=eq.${q(row.grant_revision)}`;
+  if (row.refresh_state === "refreshing" && Date.parse(row.refresh_started_at)<Date.now()-120000) {
+    await sb(legacyPath + "&refresh_state=eq.refreshing&refresh_attempt=eq." + q(row.refresh_attempt), {method: "PATCH", body: {refresh_state: "uncertain",status: "needs_reconnect"}});
+    return reply({error: "needs_reconnect"}, 409);
+  }
+  if (row.refresh_state !== "idle") return reply({error: row.refresh_state === "uncertain" ? "needs_reconnect" : "refresh_in_progress"}, 409);
   const soon = expiresAt !== null && Date.parse(expiresAt) - Date.now() < days * 86400_000;
   if (soon) {
+    const attempt = crypto.randomUUID();
+    const claim = await sb(legacyPath + "&refresh_state=eq.idle&status=eq.active", {method: "PATCH", prefer: "return=representation",
+      body: {refresh_state: "refreshing", refresh_attempt: attempt, refresh_started_at: new Date().toISOString()}});
+    if (claim.status !== 200 || !Array.isArray(claim.data) || claim.data.length !== 1) return reply({error: "refresh_in_progress"}, 503);
+    const claimed = legacyPath + "&refresh_attempt=eq." + q(attempt);
+
     let result: { token: string; refresh?: string | null; expires: string | null } | "permanent" | "transient";
     try {
       result = await refreshTikTok(refreshTok);
     } catch (e) { console.warn("token: refresh call failed", errName(e)); result = "transient"; }
     if (result === "permanent") {
       // The privacy policy's "lynxr's next request fails and we delete the dead token": kept here, by the one function that deletes.
-      await revoke(cid, platform, handle);
-      console.log("token: dead token removed", platform, cid.slice(0, 8));
-      return reply({ error: "needs_reconnect" }, 409);
+      const removed = await revokeRevision(cid, platform, handle, row.grant_revision);
+      return removed.status === 200 && removed.data === 1 ? reply({error: "needs_reconnect"}, 409) : reply({error: "grant_changed"}, 503);
     }
-    if (result === "transient") return reply({ error: "transient" }, 503);
+    if (result === "transient") {
+      await sb(claimed, {method: "PATCH", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+      return reply({error: "needs_reconnect"}, 409);
+    }
     access = result.token;
     expiresAt = result.expires;
+    const revision = crypto.randomUUID();
     const patch: Record<string, unknown> = {
+      grant_revision: revision, refresh_state: "idle", refresh_attempt: null, refresh_started_at: null,
       token_cipher: await encrypt(result.token, key), key_id: await keyId(key), expires_at: result.expires,
       refreshed_at: new Date().toISOString(),
     };
     if (result.refresh) patch.refresh_cipher = await encrypt(result.refresh, key);
-    await sb(`lynxr_platform_tokens?${profileWhere(cid, platform, handle)}`, { method: "PATCH", prefer: "return=minimal", body: patch });
-    console.log("token: refreshed", platform, cid.slice(0, 8));
+    const saved = await sb(claimed, {method: "PATCH", prefer: "return=representation", body: patch});
+    if (saved.status !== 200 || !Array.isArray(saved.data) || saved.data.length !== 1 || saved.data[0].grant_revision !== revision) {
+      await sb(claimed, {method: "PATCH", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+      return reply({error: "grant_changed_or_save_uncertain"}, 503);
+    }
+    row.grant_revision = revision;
   }
-  return reply({ access_token: access, platform_user_id: row.platform_user_id, expires_at: expiresAt }, 200);
+  return reply({ access_token: access, platform_user_id: row.platform_user_id, expires_at: expiresAt, provider_api: row.provider_api ?? null, grant_revision: row.grant_revision }, 200);
 }
 
 const grantPath = (cid: string, handle: string, revision: string) => `lynxr_platform_tokens?${profileWhere(cid, "tiktok", handle)}&grant_revision=eq.${q(revision)}`;
@@ -581,7 +604,7 @@ async function instagramToken(cid: string, handle: string, row: any, key: Uint8A
       if (saved.status !== 200 || !Array.isArray(saved.data) || saved.data.length !== 1 || saved.data[0].grant_revision !== revision) {
         await uncertain(claimed); return reply({error: "grant_changed_or_save_uncertain"}, 503);
       }
-      return reply({access_token: next.accessToken, platform_user_id: row.platform_user_id, expires_at: next.expiresAt}, 200);
+      return reply({access_token: next.accessToken, platform_user_id: row.platform_user_id, expires_at: next.expiresAt, provider_api: INSTAGRAM_API, grant_revision: revision}, 200);
     } catch (e) {
       if (e instanceof InstagramFailure && ["expired", "denied"].includes(e.kind) && !e.uncertain) {
         const removed = await revokeRevision(cid, "instagram", handle, row.grant_revision);
@@ -596,7 +619,7 @@ async function instagramToken(cid: string, handle: string, row: any, key: Uint8A
       return reply({error: "needs_reconnect"}, 409);
     }
   }
-  return reply({access_token: access, platform_user_id: row.platform_user_id, expires_at: row.expires_at}, 200);
+  return reply({access_token: access, platform_user_id: row.platform_user_id, expires_at: row.expires_at, provider_api: row.provider_api ?? null, grant_revision: row.grant_revision}, 200);
 }
 
 /** UNVERIFIED (plan, assumption 3). Only the response codes listed in TT_AUTH_ERROR_CODES are ever read as "dead for good". */
@@ -604,6 +627,7 @@ async function refreshTikTok(refresh: string | null) {
   if (!refresh) return "transient" as const;
   const r = await fetch(ttRefreshUrl(), {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store",
     body: new URLSearchParams({
       client_key: env("TT_CLIENT_KEY"), client_secret: env("TT_CLIENT_SECRET"), grant_type: "refresh_token", refresh_token: refresh,
     }),

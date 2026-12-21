@@ -48,7 +48,9 @@ let ttRefresh = () => ({status:200,body:{...TT_GRANT,access_token:"act.DISPLAY_R
 let ttMe = () => ({status:200,body:{data:{user:{open_id:TT_GRANT.open_id,username:HANDLE,follower_count:0}},error:{code:"ok"}}});
 let ttList = () => ({status:200,body:{data:{videos:[],has_more:false,cursor:0},error:{code:"ok"}}});
 let ttRevoke = () => ({status:200,body:{}});
-let tokenPatchHook = null, completeHook = null, revokeHook = null, authValid = true;
+// Legacy Business protocol fixture only; it establishes no official API support.
+let ttLegacyRefresh=()=>({status:200,body:{code:0,data:{access_token:"SYNTHETIC_LEGACY_REFRESHED",refresh_token:"SYNTHETIC_LEGACY_REFRESH",expires_in:7200}}});
+let tokenPatchHook = null, completeHook = null, revokeHook = null, authValid = true, ownerExists = true;
 
 const param = (u, name) => decodeURIComponent((u.match(new RegExp(`[?&]${name}=eq\\.([^&]*)`)) || [])[1] ?? "");
 const res = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status });
@@ -124,7 +126,7 @@ globalThis.fetch = async (url, init = {}) => {
   if(u.includes("/rest/v1/rpc/complete_display_connect")||u.includes("/rest/v1/rpc/complete_insights_connect")){
     if(completeHook){const override=await completeHook();if(override)return override;}
     const b=JSON.parse(init.body),api=b.p_api??"tiktok_display_v2",state=states.find(s=>s.state===b.p_state&&s.claim_id===b.p_claim&&s.provider_api===api&&Date.parse(s.expires_at)>Date.now());
-    if(!state||!authValid||!profiles.some(p=>p.creator_id===state.creator_id&&p.platform===state.platform&&p.handle===state.handle&&p.verified))return res(200,false);
+    if(!state||!ownerExists||!profiles.some(p=>p.creator_id===state.creator_id&&p.platform===state.platform&&p.handle===state.handle&&p.verified))return res(200,false);
     const row={creator_id:state.creator_id,platform:state.platform,handle:state.handle,...b.p_fields,provider_api:api,grant_revision:crypto.randomUUID(),status:"active",connected_at:new Date().toISOString(),refresh_state:"idle",refresh_attempt:null,refresh_started_at:null,provider_snapshot:null};
     tokens=tokens.filter(t=>!(t.creator_id===row.creator_id&&t.platform===row.platform&&t.handle===row.handle));tokens.push(row);states=states.filter(s=>s!==state);return res(200,true);
   }
@@ -136,6 +138,7 @@ globalThis.fetch = async (url, init = {}) => {
   if(u.startsWith("https://open.tiktokapis.com/v2/user/info/")){const r=await ttMe();return res(r.status,r.body);}
   if(u.startsWith("https://open.tiktokapis.com/v2/video/list/")){const r=await ttList();return res(r.status,r.body);}
   if(u.startsWith("https://open.tiktokapis.com/v2/oauth/revoke/")){const r=await ttRevoke();return res(r.status,r.body);}
+  if(ENV.TT_REFRESH_URL&&u===ENV.TT_REFRESH_URL){const r=await ttLegacyRefresh();return res(r.status,r.body);}
   throw new Error("unexpected fetch " + u.split("?")[0]);
 };
 
@@ -157,7 +160,7 @@ const post = (path, body, token = "good-token") =>
     body: JSON.stringify(body),
   }));
 const get = (path) => fn(new Request(BASE + path, { method: "GET" }));
-const reset = () => { calls = []; states = []; tokens = []; rpc = []; logged.length = 0; tokenPatchHook=null;completeHook=null;revokeHook=null;authValid=true; };
+const reset = () => { calls = []; states = []; tokens = []; rpc = []; logged.length = 0; tokenPatchHook=null;completeHook=null;revokeHook=null;authValid=true;ownerExists=true; };
 const startIg = async () => {
   const r = await post("", { action: "start", platform: "instagram", handle: HANDLE });
   const j = await r.json();
@@ -345,7 +348,7 @@ const tokenPost = (body, bearer = "service-role-key") =>
   fn(new Request(BASE + "/token", {
     method: "POST", headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" }, body: JSON.stringify(body),
   }));
-const ids = { creator_id: UID, platform: "instagram", handle: HANDLE };
+const ids = { creator_id: UID, platform: "instagram", handle: HANDLE, provider_api:"instagram_graph_v25" };
 
 r = await tokenPost(ids);
 {
@@ -571,9 +574,9 @@ const seedIg=()=>{reset();tokens=[soon()];igMe=goodIgMe;igRefresh=goodIgRefresh;
  check("Instagram disconnect during external exchange prevents late atomic completion",loc(r)==="https://lynxr.io/?insights=failed"&&tokens.length===0);
 }
 {
- reset();igMe=goodIgMe;const {state}=await startIg();completeHook=()=>{authValid=false;return null;};
+ reset();igMe=goodIgMe;const {state}=await startIg();completeHook=()=>{ownerExists=false;states=[];return null;};
  r=await get(`/ig?code=fixture&state=${state}`);
- check("revoked Auth cannot finish an Instagram connection",loc(r)==="https://lynxr.io/?insights=failed"&&tokens.length===0);
+ check("a deleted Auth account cannot finish an Instagram connection",loc(r)==="https://lynxr.io/?insights=failed"&&tokens.length===0);
 }
 {
  reset();igMe=goodIgMe;const {state}=await startIg(),newer=crypto.randomUUID();
@@ -636,6 +639,26 @@ check("Instagram hardened paths never log tokens, secrets, ciphers or full owner
  seedIg();tokens[0].provider_api=null;tokens[0].key_id=seeded.key_id.split(":").at(-1);
  r=await tokenPost(ids);
  check("existing untagged Instagram grants refresh safely into the rollback-fenced namespace",r.status===200&&tokens[0].provider_api==="instagram_graph_v25"&&tokens[0].key_id.startsWith("instagram-v25:")&&tokens[0].grant_revision!==seeded.grant_revision);
+}
+
+{
+ seedIg();tokens=[{...seeded}];r=await tokenPost({...ids,provider_api:undefined});
+ check("an old service caller cannot silently consume a newly tagged Instagram grant",r.status===409&&(await r.json()).error==="unsupported_provider");
+ r=await tokenPost(ids);const value=await r.json();
+ check("the service receives the exact Instagram API family and revision required for an atomic metrics write",r.status===200&&value.provider_api==="instagram_graph_v25"&&value.grant_revision===seeded.grant_revision);
+}
+{
+ const seedLegacy=()=>{seedTt();tokens[0].provider_api=null;tokens[0].key_id=ttSeed.key_id.split(":").at(-1);};
+ ENV.TT_REFRESH_URL="https://business-fixture.invalid/refresh";
+ seedLegacy();r=await tokenPost({...ttIds,provider_api:undefined});let value=await r.json();
+ check("legacy Business fixture refresh only releases a token after revision-fenced encrypted persistence",r.status===200&&value.grant_revision!==ttSeed.grant_revision&&value.grant_revision===tokens[0].grant_revision&&value.access_token==="SYNTHETIC_LEGACY_REFRESHED"&&!JSON.stringify(tokens[0]).includes("SYNTHETIC_LEGACY_REFRESHED"));
+ seedLegacy();const newer=crypto.randomUUID();tokenPatchHook=(_url,patch)=>{if(patch.token_cipher){tokens=[{...ttSeed,grant_revision:newer}];tokenPatchHook=null;}return null;};
+ r=await tokenPost({...ttIds,provider_api:undefined});
+ check("a legacy refresh cannot overwrite a replacement Display grant",r.status===503&&tokens[0].grant_revision===newer&&tokens[0].provider_api==="tiktok_display_v2");
+ seedLegacy();ttLegacyRefresh=()=>{throw Error(ENV.TT_CLIENT_SECRET);};r=await tokenPost({...ttIds,provider_api:undefined});const before=calls.filter(c=>c.u===ENV.TT_REFRESH_URL).length;
+ const retry=await tokenPost({...ttIds,provider_api:undefined});
+ check("an ambiguous legacy refresh cannot automatically rotate again",r.status===409&&retry.status===409&&tokens[0].refresh_state==="uncertain"&&calls.filter(c=>c.u===ENV.TT_REFRESH_URL).length===before);
+ delete ENV.TT_REFRESH_URL;
 }
 
 // ── 14. nothing else routes ──────────────────────────────────────────────────────────────────────

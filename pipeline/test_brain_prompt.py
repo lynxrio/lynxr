@@ -448,6 +448,9 @@ check("process_adaptations.py builds the creator block in exactly one place (bra
 check("agency isolation: process_campaigns.py names neither brain nor coach nor the parts flag",
       [w for w in ("brain", "coach", "BRAIN_PROMPT_PARTS", "_coach") if w in (HERE / "process_campaigns.py").read_text()], [])
 
+check("database provenance IDs never enter the model prompt",
+      block(body(how_people_watch=hpw(source_revisions=["00000000-0000-4000-8000-000000000099"])))==block(body(how_people_watch=hpw())), True)
+
 if FAILS:
     print(f"\n{len(FAILS)} FAILED: " + ", ".join(FAILS))
     sys.exit(1)

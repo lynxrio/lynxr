@@ -94,7 +94,7 @@ begin
   delete from public.lynxr_post_insights i using public.lynxr_posts p
    where i.post_id=p.id and i.creator_id=old.creator_id and i.platform=old.platform and p.handle=old.handle;
   update public.lynxr_posts set insights_state='no_token', insights_at=null,
-    insights_fails=0, platform_media_id=null
+    insights_fails=0, platform_media_id=null, duration_s=null
    where creator_id=old.creator_id and platform=old.platform and handle=old.handle;
   if to_regclass('public.lynxr_creator_brain') is not null then
     execute 'update public.lynxr_creator_brain set body=body-''how_people_watch'' where creator_id=$1' using old.creator_id;
@@ -142,6 +142,9 @@ begin
        not (string_to_array(p_fields->>'scopes',',') @> array['instagram_business_basic','instagram_business_manage_insights'])
        then raise exception 'invalid Instagram grant metadata'; end if;
   end if;
+  -- A new authorization replaces a consent boundary; refresh does not. Purge
+  -- the previous connection's private observations through the existing trigger.
+  delete from public.lynxr_platform_tokens where creator_id=pending.creator_id and platform=provider_platform and handle=pending.handle;
   insert into public.lynxr_platform_tokens(creator_id,platform,handle,platform_user_id,token_cipher,refresh_cipher,key_id,scopes,expires_at,refresh_expires_at,provider_api)
    values(pending.creator_id,provider_platform,pending.handle,p_fields->>'platform_user_id',p_fields->>'token_cipher',p_fields->>'refresh_cipher',p_fields->>'key_id',p_fields->>'scopes',(p_fields->>'expires_at')::timestamptz,(p_fields->>'refresh_expires_at')::timestamptz,p_api)
    on conflict(creator_id,platform,handle) do update set
@@ -181,7 +184,7 @@ begin
   -- Trigger also handles conditional service-side grant deletion.
   delete from public.lynxr_post_insights i using public.lynxr_posts p
     where i.post_id=p.id and i.creator_id=p_creator and i.platform=p_platform and p.handle=p_handle;
-  update public.lynxr_posts set insights_state='no_token',insights_at=null,insights_fails=0,platform_media_id=null
+  update public.lynxr_posts set insights_state='no_token',insights_at=null,insights_fails=0,platform_media_id=null,duration_s=null
     where creator_id=p_creator and platform=p_platform and handle=p_handle;
   if to_regclass('public.lynxr_creator_brain') is not null then
     execute 'update public.lynxr_creator_brain set body=body-''how_people_watch'' where creator_id=$1' using p_creator;

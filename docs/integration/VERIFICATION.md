@@ -162,3 +162,29 @@ check consent before separate database writes. Those writes still need an atomic
 consent/provenance boundary to prevent late resurrection after disconnect. This
 is a confirmed source release gate; the callback fixes alone do not establish
 end-to-end retention correctness. Production remains unchanged while it is resolved.
+
+## Atomic private worker persistence follow-up
+
+The preceding source race is now addressed in the candidate. Eight additional
+actual PostgreSQL cases pass, including real concurrent record/disconnect and
+brain/disconnect transactions, plus reauthorization, stale observation proofs,
+direct legacy-writer refusal and service/owner permissions. All 13 original vault
+cases continue to pass. Both candidate SQL files are installed repeatedly only
+on the named disposable local stack. Orphan repair and old-summary revalidation
+are proposed production data changes requiring separate approval.
+
+Existing numerical insight/brain and prompt regressions pass. Adding exact
+observation IDs changes neither numerical conclusions nor the model prompt.
+Missing service revisions/RPCs cannot fall back to unsafe direct writes.
+The API-family/token-lifecycle harness now passes 131 checks; the added legacy
+Business cases validate fencing using an explicitly synthetic endpoint, not an
+official Business protocol. The 22 official Instagram/Display protocol fixtures,
+171 mobile tests, TypeScript, 109 shared/parity tests, web/feedback, 20 backend,
+19 billing/deletion and local Auth/PostgREST suites pass.
+
+Native code and screens did not change in these two backend increments. Prior
+simulator/native evidence remains identified separately; no fresh physical QA,
+new archive, TestFlight upload, production rollout or platform review submission
+is claimed. See PRIVATE_INSIGHTS_WRITES.md for the coordinated activation/rollback
+gate. Privacy policy publication, real provider acceptance and the remaining
+functional coverage gaps still block a release-ready claim.

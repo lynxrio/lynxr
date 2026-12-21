@@ -1,7 +1,7 @@
 {
   "base": "b476b0bc999c67bfc9e13c40186412b015ca3e2b",
   "summary": "Consolidate expansion/redesign sources, functional native creator flows and owner-scoped official provider integration candidates.",
-  "mobileImpact": "Existing native Studio, Auth, feedback and Build22 remain preserved. Web/native share strict Display evidence and owner-fenced connections; Instagram completion/refresh/revocation is hardened server-side. Real provider, private writer, StoreKit and physical acceptance remain release gates.",
+  "mobileImpact": "Native Studio, Auth, feedback and Build22 remain preserved. Web/native share strict provider evidence and owner-fenced connections. Provider callback/token lifecycle and private worker writes are fenced by grant/source revisions; existing numerical derivation and prompt text are unchanged. Real provider, production activation, StoreKit and physical acceptance remain gated.",
   "owner": "Kevin technical implementation; Junsa product/UX; Gawin feedback intake",
   "releaseGate": "Kevin owns native/shared implementation, Junsa homepage UX review, Gawin feedback. Require current parity/cache/mobile/shared/local-backend and compiler checks per increment. No production deployment/main merge. No functional release claim or TestFlight upload until missing primary capabilities and actual-device/provider acceptance are resolved or accurately scoped with owner.",
   "features": [
@@ -17,7 +17,7 @@
   ],
   "files": {
     ".github/workflows/product-parity.yml": {
-      "sha256": "4801dfa8f8e55073e6532d4e545eac6c66773b8f90b77d3268bbc45c15491316"
+      "sha256": "b4b3d643b7d8d547f55be48ed0280b9dada612631df53b83d2f555c48e8f37f3"
     },
     "404.html": {
       "sha256": "10a4471dc05e9665024f6919a8e8a75badc43feae1fd3f802ee585bea1f5003a"
@@ -530,25 +530,28 @@
       "sha256": "9697becdeecde12a2d326708150c0e85c78f1be162d59bb07c135f4b6dfb85cf"
     },
     "docs/integration/FUNCTIONAL_COVERAGE.md": {
-      "sha256": "47d6234b7b6e0adf65b70a9c7cca6e46ca041a882745de9303727e32e1daa1dd"
+      "sha256": "b46de46c257e6c47a17e2ae64803e8d19a9cc5d236ddc7ec980a13c32c9ae2ed"
     },
     "docs/integration/INSTAGRAM_LOGIN.md": {
       "sha256": "60acaa963653902a150c0b03797696e2a9a86f7bed77372bc7e654233851d436"
     },
     "docs/integration/PLATFORM_REVIEW.md": {
-      "sha256": "5f669c656da4e38757da7cf697bf564f148f6fefe74c7f51c291de96d7e9ada2"
+      "sha256": "a97e5ae498960c1c86e812fb8f448bfa1bde212bccecc3bf706fc61ba9af5c1b"
+    },
+    "docs/integration/PRIVATE_INSIGHTS_WRITES.md": {
+      "sha256": "2426369e05c0d22995b3a2a3b3a5085bcc2fb93a33160d29ac0b20894e3fd176"
     },
     "docs/integration/TIKTOK_DISPLAY.md": {
       "sha256": "9b7e048051ca5709de6d6d6f5a4072f77e91fe893f2fe1ee9cf1f2ecad7c42d5"
     },
     "docs/integration/VERIFICATION.md": {
-      "sha256": "f4080085ad1eadc00e32a0c01ac3542907afced09202ace991bf0b454cec205b"
+      "sha256": "789958a96ea85d15b9e20de1abbc83ad500be603c0458d3e4c90e3cec8a09c4d"
     },
     "docs/mvp/FEEDBACK_REVIEW.md": {
       "sha256": "0386c02d1917fbb9300373948414e8a666fc6f917a4d34e6cca64ac4d3a49adf"
     },
     "docs/parity/ARCHITECTURE.md": {
-      "sha256": "9d513559d0cfb5bf3745073422bac9a2f182a070e27e6d9dbf6a20ebf0bc399f"
+      "sha256": "1d59a2c082938eed758b07bcfef82c90da34444305d4edba6c6dcfadc5f1a35a"
     },
     "docs/parity/MATRIX.md": {
       "sha256": "3e0eb98cfc5537204bff812a83d0aa9ed046f929e4d1772f2a66f5d8a6870392"
@@ -674,7 +677,7 @@
       "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
     },
     "mobile/backend/tests/bootstrap_local.py": {
-      "sha256": "b0b691e9685c8a089933b565de60705db2ddbe5e231f69d6e39d920963f347aa"
+      "sha256": "1a7cc3d6c1dd74af20d65509b5f5ea69c5a214bf5d2fe8fc388d1be95d5549d4"
     },
     "mobile/eas.json": {
       "sha256": "a8ac40e3106a2b1475ae3a0f3fb50e0479a6a107c5c9f848525881abda3bca02"
@@ -814,6 +817,21 @@
     "mobile/tools/archive-design-preview.sh": {
       "sha256": "2c9f18290f3fe54b18b9807b66375a80eeaea781d0c45878a10c0a4e1b7b6ba6"
     },
+    "pipeline/brain.py": {
+      "sha256": "13e4d3ce46c394849d69b8184f02af0e74fd2606fb771b0a3bd623bf2db91e22"
+    },
+    "pipeline/insights.py": {
+      "sha256": "c07072d5732616c14f5d790f740ab7d1baf2700f15c338413d06f72ea7c98968"
+    },
+    "pipeline/test_brain.py": {
+      "sha256": "7a2483221f94d373ee79989cc63e595f03a468004bea8712088ed570a9d46c54"
+    },
+    "pipeline/test_brain_prompt.py": {
+      "sha256": "298e6e2e7e458c2b3f8dae248fe74b745203c826552395dc78dc5c29c9e376c3"
+    },
+    "pipeline/test_insights.py": {
+      "sha256": "44a2859dfc1e43ce53894655d762d24a8fd5f001d90277d4104d498c5a8e9da5"
+    },
     "pricing/index.html": {
       "sha256": "b74e915d54dcf0ce953a0910452e49ea3106b39d05e0c02e66a303cadd5126f8"
     },
@@ -881,7 +899,7 @@
       "sha256": "4a3f14499551dcbde0c35fcbf164672d6259523a84c1178e48d39305925635dd"
     },
     "supabase/functions/insights-connect/index.ts": {
-      "sha256": "d21c67f81cadf1dcab923644e8c0d279f791740d5de2bea6d188646f0916b845"
+      "sha256": "971bfe9a639e1ff2d1887ed523e30aa0b3d64e4a06072a2658c007148dda4d6d"
     },
     "supabase/functions/test_checkout_concurrency.mjs": {
       "sha256": "096546b7d10f3c206b6eb994ce056b4f64841e07b6018f3c01ae92c972798ce4"
@@ -890,7 +908,7 @@
       "sha256": "fd22ae8d0dd86b43337a1bf862ae49c0c138395d0fefa7f4bf2d13608d98f5ec"
     },
     "supabase/functions/test_edge_insights.mjs": {
-      "sha256": "72003afcd0e4199a686cd9e848a404b1aed1c3570a430a30244a640a601c775b"
+      "sha256": "66ca32e678da2e00810bbf81f242136457a80bfd23156e6296f0a6a7b6bfaf35"
     },
     "supabase/functions/test_instagram_login.mjs": {
       "sha256": "992f5462500ef27e6987c54e80bcb29ee6a688b4a568efcc7216f2b29d46b710"
@@ -914,7 +932,10 @@
       "sha256": "de6b7d0aa4657dcd49f0185da474d32043b96cd6d9be29699433ebae65b2dd7d"
     },
     "supabase/social_display.sql": {
-      "sha256": "f0cee7668d81f5bd431c0710a33b9f259786cc81ed63d71fc8703ae4dc883b42"
+      "sha256": "240dca0180cd95c87390f3f8740b9c0855dc1b4ba4bd7e4864927617228cd13e"
+    },
+    "supabase/social_insight_writes.sql": {
+      "sha256": "688bc20c3cb2d5a3135e633470f758ca041b6f37e67076348541f7c03620bbb8"
     },
     "terms/index.html": {
       "sha256": "cf4919f50bc68835c2a4841bed738d0a5650ebcb3386f2fc024c70c14d845d20"
@@ -956,7 +977,7 @@
       "sha256": "4bb472b8841f366dfad68d70b68aea429808508bfc5eb7fabde65e128dada371"
     },
     "tools/parity/local_flow.py": {
-      "sha256": "6210cabc3ae498ee22ed4f48a8b74a839b0889407b5e3e59de20efe9c342da56"
+      "sha256": "6b0551223b55c164e0932808019d1e60a33df3df3ed10d928677b9e8872dfea5"
     },
     "tools/parity/local_flow.ts": {
       "sha256": "03737ba60c1678af4658f45db5737efce0c16c1b905980ea0fdc3cbc551abf58"
@@ -971,7 +992,10 @@
       "sha256": "c0a3438f97c1bae16ae5eee37e85fb73e3ef77b64a163176e81adf0c04544e50"
     },
     "tools/parity/test_display_vault.py": {
-      "sha256": "69ce5255a29ba5e96951b0fd1e690a897695107b4276d872354e72f0280fe8ca"
+      "sha256": "e0f8bfc7a8f80b5214e9418043a8f6570d67bd0db3131d577854aa42daa3dbdc"
+    },
+    "tools/parity/test_private_insight_writes.py": {
+      "sha256": "9ef6ff6761cd37ee930542b3ac68c9fd3a4b801c0dbf120173b51f19cac52861"
     },
     "turn-a-video-into-a-script/index.html": {
       "sha256": "9448b5d80ca16f96a46cedc35ae826c06565be902bafb6b7fb176a3909319531"
