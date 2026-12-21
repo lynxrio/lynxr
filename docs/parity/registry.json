@@ -298,23 +298,23 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "94faa17859632f92ae01667fb2f63db1b5a0c4791d31339ff67f2bb478fcd0dc",
+      "sha256": "d7a3c4852c564f318cca84a20d46843e3beab865d74bc2c9933c940cdda4416a",
       "states": {
         "loading": {
           "anchor": "Loading your workspace\u2026",
-          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics."
+          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "error": {
           "anchor": "<FlowError",
-          "reason": "Workspace/profile, observation and source mutation errors are visible separately; saved forms and media remain untouched."
+          "reason": "Workspace/profile, observation and source mutation errors are visible separately; saved forms and media remain untouched. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "empty": {
           "anchor": "No tracked videos yet.",
-          "reason": "No observed posts and no saved source references have explicit empty states and real account/paste navigation."
+          "reason": "No observed posts and no saved source references have explicit empty states and real account/paste navigation. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "unavailable": {
           "anchor": "Posting progress is unavailable.",
-          "reason": "Missing metrics remain unavailable; capped publication history suppresses streak claims. Failed services do not become zero measurements."
+          "reason": "Missing metrics remain unavailable; capped publication history suppresses streak claims. Failed services do not become zero measurements. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         }
       }
     },
@@ -550,23 +550,23 @@
       }
     },
     "mobile/app/(creator)/connections.tsx": {
-      "sha256": "af7396605f96fe83b4eb7bfae45ead82044392a090874f783793d12c55de873a",
+      "sha256": "b69d06505943595925d64a7c7666d4b9cc776dbabe4976456785f00a4d276e4c",
       "states": {
         "loading": {
           "anchor": "Checking connection status\u2026",
-          "reason": "Read current owner account status before exposing actions; app foreground refreshes after browser authorization."
+          "reason": "Read current owner account status before exposing actions; app foreground refreshes after browser authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "error": {
           "anchor": "<FlowError",
-          "reason": "Provider/network and validation failures are sanitized; previous state does not authorize actions while an error is present."
+          "reason": "Provider/network and validation failures are sanitized; previous state does not authorize actions while an error is present. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "empty": {
           "anchor": "No accounts added yet.",
-          "reason": "Empty owner profile list offers the real server bio verification form with explicit account-tracking authorization."
+          "reason": "Empty owner profile list offers the real server bio verification form with explicit account-tracking authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "unavailable": {
           "anchor": "OAuth connection is not currently offered",
-          "reason": "Only server-offered, verified profiles may start OAuth. Browser closure never means connected; unavailable provider approvals remain explicit."
+          "reason": "Only server-offered, verified profiles may start OAuth. Browser closure never means connected; unavailable provider approvals remain explicit. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         }
       }
     },

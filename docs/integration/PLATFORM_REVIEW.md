@@ -88,3 +88,11 @@ create another app, reveal a secret, configure access, save or submit a review.
 Meta /apps redirects to its developer sign-in flow. The existing Chrome tab is
 prepared at Meta for Developers sign-in; authenticated inventory remains blocked.
 No Meta app, business verification or Advanced Access is claimed.
+
+## Current source candidate
+
+Official Login Kit Web/Display orchestration, bounded private snapshots, callback
+cancellation and rotating-refresh safeguards are now implemented in source. See
+[TikTok Display evidence and activation gates](TIKTOK_DISPLAY.md). This supersedes
+the earlier source-only Business-default assessment for new connections; it does
+not imply a deployment, native SDK completion or sandbox approval.

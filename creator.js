@@ -7344,6 +7344,7 @@ let COACH_PREVIEW = false;  // set only inside the localhost ?obtest=1 block, so
 let HOOK_CHECK_PREVIEW = false;  // set only inside the localhost ?obtest=1 block (&hookcheck=pass|below), so the dev preview can paint the hook-rules line while HOOK_CHECK_APP_LIVE is off
 let SHOWCASE_ME = null;     // { featured, changed_at, approved: [post ids] } from my_showcase(), or { missing: true } when the SQL is not applied
 let INSIGHTS_ME = null;     // { platforms: {instagram, tiktok}, connected: [{platform, handle, since, status}] } from my_insights(), or { missing: true } when the SQL is not applied
+let INSIGHTS_OWNER = null, CONNECTED_EVIDENCE = null, CONNECTED_EVIDENCE_ERROR = null;
 let INSIGHTS_NOTE = null;   // { text, tone } shown inside the Connected accounts card until the creator acts: where they landed, and what happened
 // The sidebar walkthrough: TOUR is the live run (null = none), SETUP_DECIDED turns true once the setup stepper has either
 // opened or been ruled out for this visit (the tour never starts before that), TOUR_TIMER holds the pending start.
@@ -7611,9 +7612,11 @@ function setRate(raw) {
 const rateNow = () => (ME.rate && Number(ME.rate.usd) > 0 ? Number(ME.rate.usd) : null);
 
 /** One RPC on the profiles table. A failure is an answer, never a throw. */
-async function profileRpc(fn, args) {
+async function profileRpc(fn, args, ownerId = SB_UID) {
   try {
-    return await sbFetch(`/rest/v1/rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+    const result=await sbFetch(`/rest/v1/rpc/${fn}`, { ownerId, method: "POST", body: JSON.stringify(args) });
+    if(ownerId)assertCreatorOwner(ownerId);
+    return result;
   } catch { return { ok: false, why: "network" }; }
 }
 
@@ -9539,14 +9542,17 @@ const hasVerifiedProfile = () => (PROFILES || []).some((x) => x.verified_at);
 /** Read the videos and the follower counts. Silent on failure: with the SQL not applied the lists stay as they were (null). */
 async function refreshPosts() {
   if (!TRACKING_LIVE) return;
+  const ownerId = SB_UID;
+  if (!OBTEST) { try { assertCreatorOwner(ownerId); } catch { return; } }
   if (POSTS_STATE !== "ok") POSTS_STATE = "loading";
   const [p, f, sh, ins, coach] = await Promise.allSettled([
-    sbFetch("/rest/v1/lynxr_posts?select=id,platform,handle,url,caption,posted_at,views,likes,comments,metrics_at,adaptation_id,lynxr_post_views(day,views,likes,comments,at)&order=posted_at.desc.nullslast&limit=200"),
-    sbFetch("/rest/v1/lynxr_profile_followers?select=platform,handle,day,followers&order=day.desc&limit=1000"),
+    sbFetch("/rest/v1/lynxr_posts?select=id,platform,handle,url,caption,posted_at,views,likes,comments,metrics_at,adaptation_id,lynxr_post_views(day,views,likes,comments,at)&order=posted_at.desc.nullslast&limit=200",{ownerId}),
+    sbFetch("/rest/v1/lynxr_profile_followers?select=platform,handle,day,followers&order=day.desc&limit=1000",{ownerId}),
     SHOWCASE_APP_LIVE ? profileRpc("my_showcase", {}) : Promise.resolve(null),
     INSIGHTS_APP_LIVE ? profileRpc("my_insights", {}) : Promise.resolve(null),
     coachLive() ? profileRpc("my_coach", {}) : Promise.resolve(null),
   ]);
+  if (!OBTEST && (SB_UID !== ownerId || loadSession()?.user?.id !== ownerId)) return;
   if (p.status === "fulfilled" && Array.isArray(p.value)) { POSTS = p.value; POSTS_STATE = "ok"; }
   else POSTS_STATE = POSTS ? "ok" : "error";
   if (f.status === "fulfilled" && Array.isArray(f.value)) FOLLOWERS = f.value;
@@ -9554,7 +9560,7 @@ async function refreshPosts() {
     SHOWCASE_ME = sh.value.featured !== undefined ? { featured: !!sh.value.featured, changed_at: sh.value.changed_at || null,
       approved: Array.isArray(sh.value.approved) ? sh.value.approved : [] } : { missing: true };
   }
-  if (INSIGHTS_APP_LIVE && ins.status === "fulfilled" && ins.value) setInsightsMe(ins.value);
+  if (INSIGHTS_APP_LIVE && ins.status === "fulfilled" && ins.value) setInsightsMe(ins.value, ownerId);
   if (coachLive() && coach.status === "fulfilled" && coach.value) setCoach(coach.value);
   renderSide();
   if (VIEW.kind === "posts") paintPosts(); else paintHome();
@@ -9630,7 +9636,10 @@ const INSIGHTS_WHY = {
 };
 
 /** my_insights() answer -> INSIGHTS_ME. A failed read keeps what was there (a blip must not hide the card); no read at all is "missing". */
-function setInsightsMe(r) {
+function setInsightsMe(r, ownerId = SB_UID) {
+  if (ownerId !== SB_UID || !OBTEST && loadSession()?.user?.id !== ownerId) return;
+  if (INSIGHTS_OWNER !== ownerId) { CONNECTED_EVIDENCE = null; CONNECTED_EVIDENCE_ERROR = null; }
+  INSIGHTS_OWNER = ownerId;
   if (r && r.platforms && typeof r.platforms === "object") {
     INSIGHTS_ME = { platforms: { instagram: r.platforms.instagram === true, tiktok: r.platforms.tiktok === true },
       connected: Array.isArray(r.connected) ? r.connected : [] };
@@ -9639,8 +9648,50 @@ function setInsightsMe(r) {
 
 async function refreshInsights() {
   if (!INSIGHTS_APP_LIVE) return;
-  setInsightsMe(await profileRpc("my_insights", {}));
-  paintInsightsCard();
+  const ownerId = SB_UID;
+  try {
+    if (!OBTEST) assertCreatorOwner(ownerId);
+    const response = await sbFetch("/rest/v1/rpc/my_insights", {ownerId, method:"POST", body:"{}"});
+    if (!OBTEST) assertCreatorOwner(ownerId);
+    setInsightsMe(response, ownerId);
+    if (INSIGHTS_ME?.connected?.some(c=>c.provider_api==="tiktok_display_v2" && c.status==="active")) {
+      try {
+        const raw = await sbFetch("/rest/v1/rpc/my_connected_account_evidence", {ownerId, method:"POST", body:"{}"});
+        if (!OBTEST) assertCreatorOwner(ownerId);
+        CONNECTED_EVIDENCE = LynxrSocialEvidence.parseEvidence(raw); CONNECTED_EVIDENCE_ERROR = null;
+      } catch {
+        if (SB_UID !== ownerId || !OBTEST && loadSession()?.user?.id !== ownerId) return false;
+        CONNECTED_EVIDENCE_ERROR = "Connected account observations are unavailable. Retry when services are ready.";
+      }
+    } else { CONNECTED_EVIDENCE=[]; CONNECTED_EVIDENCE_ERROR=null; }
+    paintInsightsCard(); return true;
+  } catch { return false; }
+}
+
+async function displayInsightsAction(action, platform, handle) {
+  const ownerId=SB_UID;
+  if (!["sync","disconnect"].includes(action) || platform!=="tiktok" || !/^[a-z0-9._]{1,30}$/.test(handle)) return {ok:false};
+  try {
+    assertCreatorOwner(ownerId);
+    const token=SB_TOKEN;
+    const response=await fetch(`${SB_URL}/functions/v1/insights-connect`,{method:"POST",redirect:"error",headers:{"content-type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({action,platform,handle})});
+    assertCreatorOwner(ownerId);
+    const result=await response.json().catch(()=>null); assertCreatorOwner(ownerId);
+    if(!response.ok || result?.ok!==true)return {ok:false};
+    if(action==="sync")return typeof result.cached==="boolean"?{ok:true,cached:result.cached}:{ok:false};
+    return result.localRemoved===true && ["confirmed","unconfirmed"].includes(result.remoteRevocation)?{ok:true,remoteRevocation:result.remoteRevocation}:{ok:false};
+  } catch { return {ok:false}; }
+}
+
+function connectedEvidenceHtml(platform, handle) {
+  const record=CONNECTED_EVIDENCE?.find(a=>a.platform===platform&&a.handle===handle);
+  if(!record)return "";
+  const snapshot=record.snapshot,n=v=>v===null?"unavailable":v.toLocaleString();
+  let html=`<p class="ce-hint">Official TikTok Display API · observed ${escapeHtml(new Date(snapshot.observedAt).toLocaleString())}. ${snapshot.videos.length} public videos returned, capped at ${snapshot.coverage.limit}.${snapshot.coverage.hasMore?" More videos exist beyond this sample.":""} Account observations, not platform-wide trends. Watch time and retention are unavailable.</p>`;
+  html+=`<p class="ins-status">Followers: ${escapeHtml(n(snapshot.account.followers))} · public videos: ${escapeHtml(n(snapshot.account.publicVideos))}</p>`;
+  for(const video of snapshot.videos.slice(0,5))html+=`<p class="ins-status">${escapeHtml(video.caption||"TikTok video")} — views: ${escapeHtml(n(video.views))}, likes: ${escapeHtml(n(video.likes))}${video.url?` · <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">View source video</a>`:" · Source link unavailable"}</p>`;
+  if(snapshot.videos.length>5)html+=`<p class="ce-hint">Showing 5 of ${snapshot.videos.length} returned observations.</p>`;
+  return html;
 }
 
 /** Start a connect: POST to the insights-connect function and go where it says (the platform's own sign-in).
@@ -9648,13 +9699,16 @@ async function refreshInsights() {
     Upgrade bug, 2026-09-21: the function's preflight allows only what its cors() lists, and an extra header kills the POST before it
     leaves the page). One 401 refresh-and-retry through SB_REFRESHING. -> { ok: false, why } on any failure, never a throw. */
 async function connectInsights(platform, handle) {
-  const attempt = () => fetch(`${SB_URL}/functions/v1/insights-connect`, {
+  const ownerId=SB_UID;
+  const attempt = () => {assertCreatorOwner(ownerId);return fetch(`${SB_URL}/functions/v1/insights-connect`, {
     method: "POST",
+    redirect: "error",
     headers: { "content-type": "application/json", Authorization: `Bearer ${SB_TOKEN || SB_KEY}` },
     body: JSON.stringify({ action: "start", platform, handle }),
-  });
+  });};
   try {
     let res = await attempt();
+    assertCreatorOwner(ownerId);
     if (res.status === 401 && loadSession()?.refresh_token) {
       try {
         SB_REFRESHING = SB_REFRESHING
@@ -9664,8 +9718,11 @@ async function connectInsights(platform, handle) {
       } catch { /* fall through to the normal error */ }
     }
     const j = await res.json().catch(() => ({}));
+    assertCreatorOwner(ownerId);
     if (!res.ok || !j.url) return { ok: false, why: INSIGHTS_WHY[j.error] ? j.error : "network" };
-    location.href = j.url;
+    const url=new URL(j.url),host=platform==="instagram"?"www.instagram.com":platform==="tiktok"?"www.tiktok.com":null,path=platform==="instagram"?"/oauth/authorize":"/v2/auth/authorize/";
+    if(!host||url.protocol!=="https:"||url.hostname!==host||url.pathname!==path||url.username||url.password||url.port||url.hash||!url.searchParams.get("state")||url.searchParams.get("response_type")!=="code")return {ok:false,why:"network"};
+    location.href = url.href;
     return { ok: true };
   } catch { return { ok: false, why: "network" }; }
 }
@@ -9678,24 +9735,23 @@ function insightsRowHtml(p, conn) {
   if (live) {
     const d = new Date(conn.since || 0);
     const when = Number.isNaN(d.getTime()) ? "" : ` ${d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
-    line = `Connected${when}. lynxr reads how long people watch your videos.`;
+    line = p.platform === "tiktok" ? `Connected${when}. Read authorized public video counts; watch time and retention are unavailable.` : `Connected${when}. Available professional-account insights depend on granted permissions and supported media.`;
   } else if (lost) line = "lynxr lost access to this account. Connect it again.";
-  else line = "Not connected. Connect it and lynxr can read how long people watch your videos.";
+  else line = "Not connected. Authorize your own account to read the metrics its approved API provides.";
   // The TikTok warning goes where the decision is made, before the button, in plain words: not in a tooltip, not after the fact.
   // (Whether a Creator account is enough is settled by plan step 2; until then this is the safe direction.)
-  const warn = p.platform === "tiktok" && !live
-    ? `<p class="ins-warn">TikTok only shares watch time with a business account. Switching is free in TikTok's settings, but it takes away the trending sounds library.</p>` : "";
+  const warn = p.platform === "tiktok" ? `<p class="ins-warn">This connection does not grant publishing, model training or access to your private feed.</p>` : "";
   return `<div class="ins-row" data-plat="${escapeHtml(p.platform)}" data-handle="${escapeHtml(p.handle)}">`
     + `<span class="prof-name">@${escapeHtml(p.handle)}</span> <span class="prof-plat">${escapeHtml(name)}</span>`
     + `<p class="ins-status">${escapeHtml(line)}</p>${warn}`
-    + `<div class="ins-actions">${live ? `<button type="button" class="ghost ins-disconnect">Disconnect</button>` : `<button type="button" class="btn ins-connect">Connect</button>`}</div></div>`;
+    + `<div class="ins-actions">${live ? `<button type="button" class="ghost ins-disconnect">Disconnect</button>${conn.provider_api==="tiktok_display_v2"?`<button type="button" class="ghost ins-sync">Sync my public videos and counts</button>`:""}` : `<button type="button" class="btn ins-connect">Connect</button>`}</div>${connectedEvidenceHtml(p.platform,p.handle)}</div>`;
 }
 
 /** The Settings "Connected accounts" card. Hidden unless the SQL is applied AND at least one platform is switched on. */
 function paintInsightsCard() {
   const card = document.getElementById("insights-card");
   if (!card) return;
-  const me = INSIGHTS_ME && !INSIGHTS_ME.missing ? INSIGHTS_ME : null;
+  const me = INSIGHTS_OWNER===SB_UID && (OBTEST || loadSession()?.user?.id===SB_UID) && INSIGHTS_ME && !INSIGHTS_ME.missing ? INSIGHTS_ME : null;
   const offered = me ? me.platforms : {};
   const ok = INSIGHTS_APP_LIVE && !!me && (offered.instagram || offered.tiktok);
   card.hidden = !ok;
@@ -9710,12 +9766,20 @@ function paintInsightsCard() {
     h += `<p class="ins-status">Add and verify your ${escapeHtml(names)} account above, then connect it here.</p>`;
   }
   const note = INSIGHTS_NOTE;
+  if(CONNECTED_EVIDENCE_ERROR)h+=`<p class="bp-msg show bad" role="status">${escapeHtml(CONNECTED_EVIDENCE_ERROR)}</p>`;
   h += `<p class="bp-msg ins-note${note ? ` show ${note.tone || ""}` : ""}" id="ins-msg" role="status" aria-live="polite">${note ? escapeHtml(note.text) : ""}</p>`;
   // The privacy policy's own sentences, deliberately. Only a verified account is offered, and the hint says why.
   h += `<p class="ce-hint">Only accounts you have verified above can be connected. lynxr never asks for your platform password — the platform asks, and hands lynxr a token. Disconnecting deletes the token and the figures read with it.</p>`;
   card.innerHTML = h;
   card.querySelectorAll(".ins-row").forEach((row) => {
     const plat = row.dataset.plat, handle = row.dataset.handle;
+    row.querySelector(".ins-sync")?.addEventListener("click",async(e)=>{
+      const ownerId=SB_UID,button=e.currentTarget;button.disabled=true;
+      const result=await displayInsightsAction("sync",plat,handle);
+      if(SB_UID!==ownerId || loadSession()?.user?.id!==ownerId)return;
+      INSIGHTS_NOTE=result.ok?{text:result.cached?"Recent observations retained with their original timestamp.":"Account observations synchronized.",tone:"good"}:{text:"Couldn't synchronize this account. Reconnect or retry later.",tone:"bad"};
+      button.disabled=false;await refreshInsights();
+    });
     row.querySelector(".ins-connect")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
@@ -9731,8 +9795,10 @@ function paintInsightsCard() {
     if (dis) armDelete(dis, "Disconnect", async () => {
       dis.disabled = true;
       dis.classList.remove("armed");                   // confirmed: the repaint guard above must not hold this card back any more
-      const r = await profileRpc("disconnect_my_insights", { p_platform: plat, p_handle: handle });
-      INSIGHTS_NOTE = r && r.ok ? { text: "Disconnected. lynxr deleted the token and the figures it read.", tone: "good" }
+      const ownerId=SB_UID;
+      const r = plat==="tiktok" ? await displayInsightsAction("disconnect",plat,handle) : await profileRpc("disconnect_my_insights", { p_platform: plat, p_handle: handle });
+      if(SB_UID!==ownerId || !OBTEST && loadSession()?.user?.id!==ownerId)return;
+      INSIGHTS_NOTE = r && r.ok ? { text: plat==="tiktok" && r.remoteRevocation!=="confirmed" ? "Lynxr removed the grant and private observations. Remote revocation was not confirmed; remove Lynxr from TikTok's connected apps if it still appears." : "Disconnected. Lynxr deleted the stored grant and the figures it read.", tone: "good" }
         : { text: "Couldn't disconnect. Try again.", tone: "bad" };
       await refreshInsights();                         // repaints; and a failed disconnect shows the account still connected
     });
@@ -14896,24 +14962,29 @@ function takeBillingReturn() {
    address bar (the same device as the billing return above: a reload or a pasted link must never replay "connected"); only the two
    parameters this uses are dropped and the #fragment is kept. Then Settings opens on the card, which says what happened. */
 const INSIGHTS_RETURN_TEXT = {
-  cancelled: ["Nothing was connected.", ""],
-  failed: ["That didn't connect. Try again.", "bad"],
-  no_scope: ["lynxr needs the insights permission to read watch time. Connect again and leave it ticked.", "bad"],
+  cancelled: ["Authorization was cancelled. Check your saved connections below.", ""],
+  failed: ["This connection could not be confirmed. Check your saved connections below. If you granted access and no longer want it, remove Lynxr in the platform's connected-app settings.", "bad"],
+  no_scope: ["The required account permissions were not granted. Review them and connect again if you agree.", "bad"],
 };
-function takeInsightsReturn() {
+async function takeInsightsReturn() {
   const q = new URLSearchParams(location.search);
   const v = q.get("insights");
   if (!INSIGHTS_APP_LIVE || !["connected", "cancelled", "failed", "no_scope"].includes(v)) return;
   const plat = PLAT_NAME[q.get("platform")] || "Your account";
+  const ownerId=SB_UID,platform=q.get("platform");
   INSIGHTS_NOTE = v === "connected"
-    ? { text: `${plat} connected. lynxr will start reading how long people watch your videos.`, tone: "good" }
+    ? { text: "Authorization returned. Checking the saved connection…", tone: "" }
     : { text: INSIGHTS_RETURN_TEXT[v][0], tone: INSIGHTS_RETURN_TEXT[v][1] };
   const u = new URL(location.href);
   u.searchParams.delete("insights");
   u.searchParams.delete("platform");
   history.replaceState(null, "", u.pathname + u.search + u.hash);
   go({ kind: "you" });
-  refreshInsights();
+  const checked=await refreshInsights();
+  if(v==="connected" && checked && ownerId===SB_UID && loadSession()?.user?.id===ownerId){
+    const confirmed=INSIGHTS_ME?.connected?.some(c=>c.platform===platform&&c.status==="active");
+    INSIGHTS_NOTE={text:confirmed?`${plat} has an active saved connection. Available observations are shown below.`:"No active connection was confirmed. Try connecting again.",tone:confirmed?"good":"bad"};paintInsightsCard();
+  }
 }
 
 /* STAFF-ONLY LINK TO THE AGENCY APP (2026-09-14).

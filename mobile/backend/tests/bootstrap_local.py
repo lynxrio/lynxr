@@ -51,6 +51,7 @@ def bootstrap():
         "profiles.sql",
         "post_tracking.sql",
         "platform_insights.sql",
+        "social_display.sql",
         "delete_account.sql",
     ]:
         source = (ROOT / "supabase" / name).read_text()

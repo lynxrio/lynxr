@@ -481,3 +481,52 @@ Stop/cancel on background, interruption, sign-out and owner switch; isolate the
 camera/audio sessions and preserve existing Studio captures. Provide separate
 recording deletion and calibration-data removal. Incomplete recording/recognition
 must remain retryable and must not claim three-hook calibration success.
+
+## Official TikTok Display integration — proposal before implementation
+
+Reuse `insights-connect`, its authenticated single-use state, encrypted grant
+storage, owner/profile binding and disconnect/delete lifecycle. The unverified
+Business API connector is not Login Kit/Display API and must not receive Display
+tokens. New connections will require explicit `TT_API_MODE=display_v2` and an
+allowlisted, dashboard-approved scope configuration: user.info.basic,
+user.info.profile and video.list, with user.info.stats optional. Publishing and
+commercial-music permissions are separate; this connection cannot grant them.
+
+The server protocol client will use fixed official HTTPS endpoints, bounded
+responses, rejected redirects, timeouts and sanitized errors. Code exchange and
+refresh use the documented top-level token envelope, actual expiry fields and
+rotating refresh tokens. A successful exchange alone is insufficient: read the
+authorized open_id and username and match both to the grant and state-bound
+verified handle before saving. Unknown identity fails closed. Browser Login Kit
+is a web integration; native SDK/PKCE and Universal Links remain a separate gate,
+never claimed from opening an authorization URL in the system browser.
+
+Proposed additive private grant metadata will distinguish API family and grant
+revision, plus scoped refresh claims/uncertain outcomes and a bounded latest
+provider-evidence snapshot. In-flight state also records the API family. Old
+Business grants are not converted. A Display-specific key-ID namespace makes an
+old function fail closed during rollback rather than return a Display token to a
+Business caller. Workers must explicitly accept the API family. Missing migration
+or configuration is unavailable, never a legacy fallback. No migration is deployed.
+
+Display API exposes video/profile counts, not watch time, completion or retention.
+Never populate existing watch-time fields with counts or infer absent metrics.
+Reuse private grant lifecycle for a bounded latest snapshot before adding a
+historical store: provenance, observed time, authorized scopes/fields, page limit
+and truncation accompany actual nullable values. No customer token or raw provider
+payload enters creator JSON or a client receipt. Owner-only read contracts expose
+only normalized evidence. Disconnect/profile/account deletion must remove this
+snapshot; public tracking observations remain a separate consent/lifecycle.
+Atomic grant-revision checks must prevent late sync or refresh from recreating
+revoked data. Refresh ambiguity must not trigger automatic duplicate rotation.
+Rights and account authorization do not imply model-training permission.
+
+Display callback state will be claimed once but retained until a service-only
+atomic completion RPC verifies the same claim, expiry, active Auth owner and
+verified profile. Start cancels older in-flight Display states for that profile.
+Disconnect locks the Auth/profile boundary, removes pending states and deletes
+the grant. Completion uses the same lock order, so an already-started callback
+cannot reconnect after a completed disconnect. No external HTTP request is made
+while database locks are held. Existing Instagram callback completion needs the
+same cancellation audit before Meta review; its identity hardening alone does not
+establish that race guarantee.

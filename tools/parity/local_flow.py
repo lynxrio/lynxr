@@ -25,7 +25,7 @@ def run():
         raise RuntimeError("Refusing a nonlocal backend")
     # Existing social contracts, installed only in this explicitly named disposable DB.
     # Reuse the production source files; no provider secrets, requests or rollout.
-    for schema in ("profiles.sql", "post_tracking.sql", "platform_insights.sql"):
+    for schema in ("profiles.sql", "post_tracking.sql", "platform_insights.sql", "social_display.sql"):
         subprocess.run(["docker", "exec", "-i", "supabase_db_lynxr-ios-local", "psql", "-U", "postgres", "-d", "postgres",
                         "-v", "ON_ERROR_STOP=1", "-q", "-At"], input=(ROOT / "supabase" / schema).read_text(),
                        text=True, capture_output=True, check=True)

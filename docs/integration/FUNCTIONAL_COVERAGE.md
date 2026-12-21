@@ -83,8 +83,14 @@ artifacts have not been overwritten.
   starts from link capture/cloud save. Signed-out or changed-epoch capture refuses.
 - Social: real profile verification/tracking authorization, server-offered OAuth,
   status refresh, disconnect and confirmed profile removal reuse existing contracts.
-  Missing service/approval remains unavailable, not connected. Existing TikTok
-  Business connector is unverified; it is not approved Login Kit/Display evidence.
+  New TikTok connections use the official Display source candidate with explicit
+  user-initiated synchronization and a bounded private snapshot. Home/connections
+  show timestamped counts, actual source links, sample limits and missing metrics;
+  no platform-wide trend, watch-time or provider approval is inferred. The shared
+  strict projection and owner fences apply on web and native. Missing deployment,
+  approved configuration or real authorization remains unavailable, not connected.
+  Legacy Business grants cannot cross into the new Display family. Native SDK and
+  real provider acceptance remain separate gates; see TIKTOK_DISPLAY.md.
 - Existing Library, script editor, generation, brands, campaigns, Studio, export,
   feedback, deletion and plan screens preserve their functional implementations.
   Their individual state anchors remain in the parity registry. Combined regression
@@ -98,7 +104,7 @@ triage; Junsa owns product prioritization and final homepage UX.
 Native avatar/calibration implementation now includes local retention/deletion and teleprompter wiring; photo picker, real microphone/Speech and calibrated scrolling still need physical acceptance.
 
 Not complete:
-approved provider Login Kit/Display/publishing transports and official receipts;
+live approved provider authorization, native Login Kit SDK and publishing transports/receipts;
 source performance/format evidence service; authorized expert annotation workflow;
 StoreKit and sandbox lifecycle; Discord opt-in/roles/unlink; integrated media
 polish and device QA. Existing research/taxonomy/provider/feedback/billing sources

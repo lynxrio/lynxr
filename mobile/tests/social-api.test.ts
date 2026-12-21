@@ -13,6 +13,8 @@ function fixture(){
   let response:Response;
   if(url.pathname==='/rest/v1/lynxr_profiles'){assert.equal(url.searchParams.get('creator_id'),'eq.'+a);response=Response.json([]);}
   else if(url.pathname==='/rest/v1/rpc/my_insights')response=Response.json({platforms:{instagram:false,tiktok:false},connected:[]});
+  else if(url.pathname==='/rest/v1/rpc/my_connected_account_evidence')response=Response.json({version:1,accounts:[]});
+  else if(url.pathname==='/functions/v1/insights-connect'){const body=calls.at(-1)!.body as {action:string};response=Response.json(body.action==='disconnect'?{ok:true,localRemoved:true,remoteRevocation:'unconfirmed'}:{ok:true,cached:false});}
   else if(url.pathname==='/rest/v1/lynxr_posts'){assert.equal(url.searchParams.get('creator_id'),'eq.'+a);response=Response.json([]);}
   else response=Response.json({ok:true});
   if(after)await after();return response;
@@ -39,4 +41,12 @@ test('only exact official OAuth destinations can open; client never builds provi
 test('publication metrics retain nulls and reject unsupported links or invented counts',()=>{
  const p={id:1,platform:'instagram',handle:'creator',url:'https://www.instagram.com/reel/FixtureABC1/',caption:null,posted_at:null,views:null,likes:0,comments:null,metrics_at:null,origin:'tracked',adaptation_id:null};assert.equal(parsePosts([p])[0].views,null);
  for(const patch of [{views:-1},{likes:1.5},{metrics_at:'invalid'},{url:'https://evil.invalid/reel/x'}])assert.throws(()=>parsePosts([{...p,...patch}]));
+});
+test('Display evidence and explicit sync/disconnect use owner-fenced real service contracts',async()=>{
+ const f=fixture();await f.signin();assert.deepEqual(await f.api.evidence(),[]);
+ assert.deepEqual(await f.api.sync('tiktok','creator'),{cached:false});
+ assert.deepEqual(await f.api.disconnect('tiktok','creator'),{remoteRevocation:'unconfirmed'});
+ assert.deepEqual(f.calls[1].body,{action:'sync',platform:'tiktok',handle:'creator'});
+ await assert.rejects(()=>f.api.sync('instagram','creator'));
+ const g=fixture();await g.signin();g.after=async()=>{await g.signin(b);};await assert.rejects(()=>g.api.evidence(),/account changed/);
 });

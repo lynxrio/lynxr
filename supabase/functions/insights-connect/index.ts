@@ -1,3 +1,4 @@
+import {DISPLAY_API, tiktokDisplay, TikTokFailure, type DisplayGrant} from "../_shared/tiktok-display.ts";
 // insights-connect — lets a creator connect their OWN Instagram (and, once approved, TikTok) account so lynxr can read how long
 // people watch their videos, keeps the access token encrypted, and hands the worker a usable token without ever giving it the key.
 //
@@ -22,14 +23,12 @@
 //   IG_REDIRECT_URI                 optional. Default <SUPABASE_URL>/functions/v1/insights-connect/ig. It must be BYTE-IDENTICAL to the
 //                                   string saved in the Meta dashboard (which may add a trailing slash): set it if they differ.
 //   INSIGHTS_REFRESH_BEFORE_DAYS    optional, default 10. The worker sends its own value of the same name with every /token call, and that wins.
-//   ── TikTok: EVERY STRING BELOW IS UNVERIFIED. The Business API's docs could not be read from any public source (plan, assumption 3).
-//      Each is a secret so the owner records the real value from the developer portal; the defaults are guesses and say so.
+//   ── TikTok: new connections require official Login Kit Web + Display mode.
+//   TT_API_MODE=display_v2            explicit activation; no guessed Business fallback.
 //   TT_CLIENT_KEY, TT_CLIENT_SECRET   the TikTok app's key and secret.
 //   TT_SCOPES                         comma list EXACTLY as the dashboard lists them. NO DEFAULT: while it is empty this function
 //                                     refuses to build a TikTok authorize URL and refuses a TikTok callback. A guessed scope never goes live.
-//   TT_AUTH_URL      default https://www.tiktok.com/v2/auth/authorize/                                       (UNVERIFIED)
-//   TT_TOKEN_URL     default https://business-api.tiktok.com/open_api/v1.3/tt_user/oauth2/token/              (UNVERIFIED)
-//   TT_REFRESH_URL   default https://business-api.tiktok.com/open_api/v1.3/tt_user/oauth2/refresh_token/     (UNVERIFIED)
+//   TT_REFRESH_URL   legacy Business grants only, not used for new Display grants.
 //   TT_REDIRECT_URI  optional, default <SUPABASE_URL>/functions/v1/insights-connect/tt
 //   TT_AUTH_ERROR_CODES  comma list of the TikTok response codes that mean "this token is dead for good". NO DEFAULT (unverified): until it
 //                        is set a failed TikTok refresh is treated as transient and nothing is deleted.
@@ -38,7 +37,7 @@
 // ROUTES (path after the function name):
 //   POST /            creator's access token as Authorization: Bearer … → { "action":"start", "platform", "handle" } → { "url" }
 //   GET  /ig, /ig/    Instagram's redirect URI. Anonymous. Trusts nothing but the single-use state row.
-//   GET  /tt, /tt/    TikTok's redirect URI. Same shape. Everything about it is unverified.
+//   GET  /tt, /tt/    TikTok Login Kit Web callback. Native SDK/PKCE is not implied.
 //   POST /token       SERVICE ROLE ONLY. The worker's only door to a token. No CORS, and a 404 to anything that fails the bearer check.
 //   POST /ig-deauth   Meta's deauthorize callback. Anonymous, HMAC-verified. No CORS.
 //
@@ -173,9 +172,9 @@ function rawKey(): Uint8Array | null {
     return k.length === 32 ? k : null;
   } catch { return null; }
 }
-const keyId = async (raw: Uint8Array) => hex(await crypto.subtle.digest("SHA-256", raw)).slice(0, 8);
+const keyId = async (raw: Uint8Array) => hex(await crypto.subtle.digest("SHA-256", new Uint8Array(raw))).slice(0, 8);
 const aesKey = (raw: Uint8Array, use: "encrypt" | "decrypt") =>
-  crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, [use]);
+  crypto.subtle.importKey("raw", new Uint8Array(raw), { name: "AES-GCM" }, false, [use]);
 
 async function encrypt(plain: string, raw: Uint8Array): Promise<string> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
@@ -198,11 +197,10 @@ const igRedirectUri = () => env("IG_REDIRECT_URI") || `${SB_URL}/functions/v1/in
 const ttRedirectUri = () => env("TT_REDIRECT_URI") || `${SB_URL}/functions/v1/insights-connect/tt`;
 
 // UNVERIFIED defaults (see the header): the owner records the real values from the TikTok developer portal and sets the secrets.
-const ttAuthUrl = () => env("TT_AUTH_URL", "https://www.tiktok.com/v2/auth/authorize/");
-const ttTokenUrl = () => env("TT_TOKEN_URL", "https://business-api.tiktok.com/open_api/v1.3/tt_user/oauth2/token/");
 const ttRefreshUrl = () => env("TT_REFRESH_URL", "https://business-api.tiktok.com/open_api/v1.3/tt_user/oauth2/refresh_token/");
 const ttScopes = () => env("TT_SCOPES");   // NO DEFAULT, on purpose
-const ttConfigured = () => !!(ttScopes() && env("TT_CLIENT_KEY") && env("TT_CLIENT_SECRET"));
+const ttDisplay = () => tiktokDisplay({clientKey: env("TT_CLIENT_KEY"), clientSecret: env("TT_CLIENT_SECRET"), scopes: ttScopes(), redirectUri: ttRedirectUri()});
+const ttConfigured = () => { try { if (env("TT_API_MODE") !== "display_v2" || !rawKey()) return false; ttDisplay(); return true; } catch { return false; } };
 const ttAuthErrors = () => new Set(env("TT_AUTH_ERROR_CODES").split(",").map((s) => s.trim()).filter(Boolean));
 
 /** Which platforms are offered right now: lynxr_ops key 'insights.platforms'. Anything unreadable is "not offered". */
@@ -229,12 +227,15 @@ async function start(req: Request, origin: string | null) {
   if (!caller) return json({ error: "unauthenticated" }, 401, origin);
 
   const body = await req.json().catch(() => ({}));
-  if (String(body?.action ?? "") !== "start") return json({ error: "unknown_action" }, 400, origin);
+  const action = String(body?.action ?? "");
+  if (!["start", "sync", "disconnect"].includes(action)) return json({ error: "unknown_action" }, 400, origin);
   const platform = String(body.platform ?? "");
   const handle = String(body.handle ?? "");
   // Allow-lists, before any query: nothing a caller sends reaches the database unvalidated.
   if (platform !== "instagram" && platform !== "tiktok") return json({ error: "unknown_platform" }, 400, origin);
   if (!HANDLE_RE.test(handle)) return json({ error: "bad_handle" }, 400, origin);
+  if (action === "disconnect") return await disconnectDisplay(caller.id, platform, handle, origin);
+  if (action === "sync") return await syncDisplay(caller.id, token, platform, handle, origin);
 
   // The browser also hides the button when this is false; this is the gate, not the path.
   if (!(await offered(platform))) return json({ error: "not_offered" }, 409, origin);
@@ -244,16 +245,20 @@ async function start(req: Request, origin: string | null) {
   if (prof.status !== 200 || !Array.isArray(prof.data) || prof.data.length === 0) return json({ error: "not_verified" }, 409, origin);
 
   // Refuse BEFORE the state is written and before anything is built, so a half-configured platform can never be started.
-  if (platform === "instagram" && !env("IG_APP_ID")) { console.error("start: IG_APP_ID unset"); return json({ error: "not_configured" }, 409, origin); }
+  if (platform === "instagram" && (!env("IG_APP_ID") || !env("IG_APP_SECRET") || !rawKey())) { console.error("start: Instagram configuration incomplete"); return json({ error: "not_configured" }, 409, origin); }
   if (platform === "tiktok" && !ttConfigured()) { console.error("start: tiktok not configured"); return json({ error: "not_configured" }, 409, origin); }
 
   const state = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const now = Date.now();
+  if (platform === "tiktok") {
+    const cancelled = await sb(`lynxr_oauth_states?${profileWhere(caller.id, platform, handle)}`, {method: "DELETE"});
+    if (cancelled.status < 200 || cancelled.status >= 300) return json({error: "not_ready"}, 503, origin);
+  }
   // The table cleans itself: this creator's expired rows go before the new one is written.
   await sb(`lynxr_oauth_states?creator_id=eq.${q(caller.id)}&expires_at=lt.${q(new Date(now).toISOString())}`, { method: "DELETE" });
   const ins = await sb("lynxr_oauth_states", {
     method: "POST", prefer: "return=minimal",
-    body: { state, creator_id: caller.id, platform, handle, expires_at: new Date(now + 10 * 60_000).toISOString() },
+    body: { state, creator_id: caller.id, platform, handle, provider_api: platform === "tiktok" ? DISPLAY_API : "instagram_graph_v25", expires_at: new Date(now + 10 * 60_000).toISOString() },
   });
   if (ins.status < 200 || ins.status >= 300) {
     console.error("start: state insert failed", ins.status);   // 404 here means supabase/platform_insights.sql was never run
@@ -267,11 +272,7 @@ async function start(req: Request, origin: string | null) {
     });
     url = `https://www.instagram.com/oauth/authorize?${p}`;
   } else {
-    // UNVERIFIED parameter names (plan, assumption 3). Built only when TT_SCOPES, the key and the secret are all set.
-    const p = new URLSearchParams({
-      client_key: env("TT_CLIENT_KEY"), scope: ttScopes(), response_type: "code", redirect_uri: ttRedirectUri(), state,
-    });
-    url = `${ttAuthUrl()}?${p}`;
+    url = ttDisplay().authorizationUrl(state);
   }
   console.log("start", platform, caller.id.slice(0, 8));
   return json({ url }, 200, origin);
@@ -286,7 +287,18 @@ async function takeState(state: string, platform: string) {
   const row = r.status === 200 && Array.isArray(r.data) ? r.data[0] : null;
   if (!row || row.platform !== platform) return null;
   if (!(Date.parse(row.expires_at) > Date.now())) return null;
-  return row as { creator_id: string; platform: string; handle: string };
+  return row as { creator_id: string; platform: string; handle: string; provider_api?: string };
+}
+
+async function claimDisplayState(state: string) {
+  if (!STATE_RE.test(state)) return null;
+  const claim = crypto.randomUUID();
+  const result = await sb(`lynxr_oauth_states?state=eq.${q(state)}&platform=eq.tiktok&provider_api=eq.${DISPLAY_API}&claim_id=is.null&expires_at=gt.${q(new Date().toISOString())}`, {
+    method: "PATCH", prefer: "return=representation", body: {claim_id: claim},
+  });
+  const row = result.status === 200 && Array.isArray(result.data) && result.data.length === 1 ? result.data[0] : null;
+  if (!row || row.claim_id !== claim || row.provider_api !== DISPLAY_API || row.platform !== "tiktok" || !UUID_RE.test(row.creator_id) || !HANDLE_RE.test(row.handle)) return null;
+  return row as {state: string; claim_id: string; creator_id: string; platform: string; handle: string; provider_api: string};
 }
 
 /** Write the token row, then reset that profile's lane so a reconnect re-tries every post. */
@@ -296,6 +308,9 @@ async function storeToken(row: { creator_id: string; platform: string; handle: s
     body: {
       creator_id: row.creator_id, platform: row.platform, handle: row.handle,
       connected_at: new Date().toISOString(), status: "active", poll_fails: 0, ...fields,
+      provider_api: row.platform === "tiktok" ? DISPLAY_API : "instagram_graph_v25",
+      grant_revision: crypto.randomUUID(), refresh_state: "idle", refresh_attempt: null,
+      refresh_started_at: null, provider_snapshot: null,
     },
   });
   if (up.status < 200 || up.status >= 300) return false;   // a profile removed mid-connect fails the foreign key: nothing is stored
@@ -364,46 +379,41 @@ async function igCallback(url: URL) {
   return redirect("connected&platform=instagram");
 }
 
-/** TikTok's redirect. EVERYTHING here is unverified (plan, assumption 3): it is written so that one wrong guess shows up as a logged
-    refusal and a redirect to ?insights=failed, never as a silently wrong row. TikTok's envelope is {"data":{…},"code":0,"message":"ok"}:
-    `code === 0` is checked, not just the HTTP status. */
+/** Official Login Kit Web callback. State, scopes and BOTH identity fields must
+ * be confirmed before encrypted persistence. This is not native SDK acceptance. */
 async function ttCallback(url: URL) {
-  const params = url.searchParams;
-  const state = params.get("state") ?? "";
-  if (params.get("error")) {
-    if (STATE_RE.test(state)) await sb(`lynxr_oauth_states?state=eq.${q(state)}`, { method: "DELETE", prefer: "return=minimal" });
+  const state = url.searchParams.get("state") ?? "";
+  if (url.searchParams.get("error")) {
+    await takeState(state, "tiktok");
     return redirect("cancelled");
   }
-  const code = params.get("code") ?? "";
+  const code = url.searchParams.get("code") ?? "";
   if (!code || !state) return redirect("failed");
-  const st = await takeState(state, "tiktok");
-  if (!st) return redirect("failed");
-  const key = rawKey();
-  if (!ttConfigured() || !key) { console.error("tt callback: not configured"); return redirect("failed"); }   // no scopes, no exchange
-
-  const res = await fetch(ttTokenUrl(), {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_key: env("TT_CLIENT_KEY"), client_secret: env("TT_CLIENT_SECRET"), code, grant_type: "authorization_code",
-      redirect_uri: ttRedirectUri(),
-    }),
-  });
-  const j = await res.json().catch(() => null);
-  const d = j?.data;
-  if (!res.ok || j?.code !== 0 || !d?.access_token) { console.error("tt callback: token exchange refused", res.status, j?.code ?? ""); return redirect("failed"); }
-  // The Business API uses the open id as the business_id on every query.
-  const openId = String(d.open_id ?? d.business_id ?? "").slice(0, 64);
-  if (!openId) { console.error("tt callback: no open id in the response"); return redirect("failed"); }
-  const ok = await storeToken(st, {
-    platform_user_id: openId,
-    token_cipher: await encrypt(String(d.access_token), key),
-    refresh_cipher: d.refresh_token ? await encrypt(String(d.refresh_token), key) : null,
-    key_id: await keyId(key), scopes: String(d.scope ?? ttScopes()).slice(0, 500),
-    expires_at: d.expires_in ? new Date(Date.now() + Number(d.expires_in) * 1000).toISOString() : null, refreshed_at: null,
-  });
-  if (!ok) { console.error("tt callback: token row not stored"); return redirect("failed"); }
-  console.log("connected tiktok", st.creator_id.slice(0, 8));
-  return redirect("connected&platform=tiktok");
+  const st = await claimDisplayState(state);
+  if (!st || st.provider_api !== DISPLAY_API || !ttConfigured()) return redirect("failed");
+  const key = rawKey()!;
+  const api = ttDisplay(); let grant: DisplayGrant | null = null;
+  try {
+    grant = await api.exchange(code);
+    await api.identity(grant, st.handle);
+    const fields = {
+      platform_user_id: grant.openId,
+      token_cipher: await encrypt(grant.accessToken, key), refresh_cipher: await encrypt(grant.refreshToken, key),
+      key_id: "display-v2:" + await keyId(key), scopes: grant.scopes.join(","),
+      expires_at: grant.expiresAt, refresh_expires_at: grant.refreshExpiresAt,
+    };
+    const stored = await sb("rpc/complete_display_connect", {method: "POST", body: {p_state: st.state, p_claim: st.claim_id, p_fields: fields}});
+    if (stored.status !== 200 || stored.data !== true) throw new TikTokFailure("unavailable");
+    return redirect("connected&platform=tiktok");
+  } catch (e) {
+    // Revocation disconnects the app from the provider account, not just this
+    // local attempt. A newer connect (or a committed RPC whose response was
+    // lost) may already own that authorization. Never revoke it as callback
+    // cleanup. Unpersisted credentials are discarded; explicit Disconnect owns
+    // remote revocation, and a failed callback does not claim it happened.
+    console.warn("tt callback refused", e instanceof TikTokFailure ? e.kind : "unavailable");
+    return redirect(e instanceof TikTokFailure && e.kind === "scope" ? "no_scope" : "failed");
+  }
 }
 
 // ── (d) POST /token — the worker's only door ──────────────────────────────────────────────────────
@@ -434,6 +444,11 @@ async function tokenRoute(req: Request) {
   const row = got.data[0];
   if (!row) return reply({ error: "no_token" }, 404);
   if (row.status === "needs_reconnect") return reply({ error: "needs_reconnect" }, 409);
+  if (row.provider_api === DISPLAY_API) {
+    // Old watch-time workers must never send a Display token to Business API.
+    if (platform !== "tiktok" || body.provider_api !== DISPLAY_API) return reply({error: "unsupported_provider"}, 409);
+    return await displayToken(cid, handle, row);
+  }
 
   const key = rawKey();
   if (!key) { console.error("token: INSIGHTS_TOKEN_KEY missing or not 32 bytes"); return reply({ error: "no_key" }, 500); }
@@ -476,6 +491,106 @@ async function tokenRoute(req: Request) {
     console.log("token: refreshed", platform, cid.slice(0, 8));
   }
   return reply({ access_token: access, platform_user_id: row.platform_user_id, expires_at: expiresAt }, 200);
+}
+
+const grantPath = (cid: string, handle: string, revision: string) => `lynxr_platform_tokens?${profileWhere(cid, "tiktok", handle)}&grant_revision=eq.${q(revision)}`;
+async function displayGrant(row: any, key: Uint8Array): Promise<DisplayGrant> {
+  if (row.provider_api !== DISPLAY_API || !UUID_RE.test(row.grant_revision) || row.key_id !== "display-v2:" + await keyId(key) || typeof row.scopes !== "string" || row.scopes.length > 500 || typeof row.platform_user_id !== "string" || !row.platform_user_id || row.platform_user_id.length > 64 || !Number.isFinite(Date.parse(row.expires_at)) || !Number.isFinite(Date.parse(row.refresh_expires_at))) throw new TikTokFailure("incompatible");
+  return {accessToken: await decrypt(row.token_cipher, key), refreshToken: await decrypt(row.refresh_cipher, key), openId: row.platform_user_id,
+    scopes: row.scopes.split(",").map((s: string) => s.trim()), expiresAt: row.expires_at, refreshExpiresAt: row.refresh_expires_at};
+}
+async function displayToken(cid: string, handle: string, row: any): Promise<Response> {
+  const reply = (body: unknown, status: number) => Response.json(body, {status});
+  const key = rawKey();
+  if (!key || !ttConfigured()) return reply({error: "not_configured"}, 503);
+  let grant: DisplayGrant;
+  try { grant = await displayGrant(row, key); } catch { return reply({error: "key_or_grant_incompatible"}, 409); }
+  const path = grantPath(cid, handle, row.grant_revision);
+  const markUncertain = async () => {
+    await sb(path + "&status=eq.active", {method: "PATCH", prefer: "return=minimal", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+  };
+  if (row.refresh_state !== "idle") {
+    const elapsed = Date.now() - Date.parse(row.refresh_started_at);
+    if (row.refresh_state === "uncertain" || !Number.isFinite(elapsed) || elapsed > 120000) {
+      await markUncertain(); return reply({error: "needs_reconnect"}, 409);
+    }
+    return reply({error: "refresh_in_progress"}, 503);
+  }
+  if (Date.parse(grant.expiresAt) - Date.now() < 120000) {
+    if (Date.parse(grant.refreshExpiresAt) <= Date.now()) { await markUncertain(); return reply({error: "needs_reconnect"}, 409); }
+    const attempt = crypto.randomUUID();
+    const claim = await sb(path + "&status=eq.active&refresh_state=eq.idle", {method: "PATCH", prefer: "return=representation", body: {refresh_state: "refreshing", refresh_attempt: attempt, refresh_started_at: new Date().toISOString()}});
+    if (claim.status !== 200 || !Array.isArray(claim.data) || claim.data.length !== 1) return reply({error: "refresh_in_progress"}, 503);
+    const claimed = path + "&status=eq.active&refresh_state=eq.refreshing&refresh_attempt=eq." + q(attempt);
+    try {
+      const next = await ttDisplay().refresh(grant);
+      const revision = crypto.randomUUID();
+      const saved = await sb(claimed, {method: "PATCH", prefer: "return=representation", body: {
+        token_cipher: await encrypt(next.accessToken, key), refresh_cipher: await encrypt(next.refreshToken, key),
+        expires_at: next.expiresAt, refresh_expires_at: next.refreshExpiresAt, scopes: next.scopes.join(","),
+        grant_revision: revision, refreshed_at: new Date().toISOString(), refresh_state: "idle", refresh_attempt: null, refresh_started_at: null,
+      }});
+      if (saved.status !== 200 || !Array.isArray(saved.data) || saved.data.length !== 1 || saved.data[0].grant_revision !== revision) {
+        await sb(claimed, {method: "PATCH", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+        return reply({error: "grant_changed_or_save_uncertain"}, 503);
+      }
+      row = saved.data[0]; grant = next;
+    } catch (e) {
+      // A rotating refresh is sent ONCE. A lost response is not a retry license.
+      if (e instanceof TikTokFailure && ["expired", "denied"].includes(e.kind) && !e.uncertain) {
+        await sb(claimed, {method: "DELETE", prefer: "return=minimal"});
+      } else {
+        await sb(claimed, {method: "PATCH", prefer: "return=minimal", body: {refresh_state: "uncertain", status: "needs_reconnect"}});
+      }
+      return reply({error: "needs_reconnect"}, 409);
+    }
+  }
+  return reply({access_token: grant.accessToken, platform_user_id: grant.openId, expires_at: grant.expiresAt, scopes: grant.scopes, provider_api: DISPLAY_API, grant_revision: row.grant_revision}, 200);
+}
+
+async function syncDisplay(cid: string, bearer: string, platform: string, handle: string, origin: string | null) {
+  if (platform !== "tiktok" || !ttConfigured()) return json({error: "not_configured"}, 409, origin);
+  const got = await sb(`lynxr_platform_tokens?${profileWhere(cid, platform, handle)}&select=*`);
+  const row = got.status === 200 && Array.isArray(got.data) ? got.data[0] : null;
+  if (!row || row.provider_api !== DISPLAY_API || row.status !== "active") return json({error: "needs_reconnect"}, 409, origin);
+  const usable = await displayToken(cid, handle, row);
+  if (usable.status !== 200) return json({error: "needs_reconnect_or_retry"}, usable.status, origin);
+  const current = await usable.json();
+  // Never re-label a cached timestamp as a fresh observation.
+  const age = Date.now() - Date.parse(row.provider_snapshot?.observedAt);
+  if (row.provider_snapshot && row.grant_revision === current.grant_revision && age >= 0 && age < 60000) return json({ok: true, cached: true}, 200, origin);
+  const grant: DisplayGrant = {accessToken: current.access_token, openId: current.platform_user_id, scopes: current.scopes, expiresAt: current.expires_at, refreshToken: "", refreshExpiresAt: ""};
+  try {
+    const snapshot = await ttDisplay().snapshot(grant, handle);
+    const caller = await callerFromToken(bearer);
+    if (caller?.id !== cid) return json({error: "unauthenticated"}, 401, origin);
+    const profile = await sb(`lynxr_profiles?${profileWhere(cid, platform, handle)}&verified_at=not.is.null&select=handle`);
+    if (profile.status !== 200 || !Array.isArray(profile.data) || profile.data.length !== 1) return json({error: "not_verified"}, 409, origin);
+    const saved = await sb(grantPath(cid, handle, current.grant_revision) + "&status=eq.active&refresh_state=eq.idle", {method: "PATCH", prefer: "return=representation", body: {provider_snapshot: snapshot, last_poll_at: snapshot.observedAt}});
+    if (saved.status !== 200 || !Array.isArray(saved.data) || saved.data.length !== 1) return json({error: "grant_changed_or_save_uncertain"}, 409, origin);
+    return json({ok: true, cached: false}, 200, origin);
+  } catch (e) {
+    if (e instanceof TikTokFailure && ["identity", "expired", "denied"].includes(e.kind)) {
+      await sb(grantPath(cid, handle, current.grant_revision), {method: "PATCH", body: {status: "needs_reconnect", provider_snapshot: null}});
+    }
+    return json({error: "sync_unavailable"}, 503, origin);
+  }
+}
+
+async function disconnectDisplay(cid: string, platform: string, handle: string, origin: string | null) {
+  if (platform !== "tiktok") return json({error: "unsupported_provider"}, 409, origin);
+  const got = await sb(`lynxr_platform_tokens?${profileWhere(cid, platform, handle)}&select=*`);
+  if (got.status !== 200 || !Array.isArray(got.data)) return json({error: "unavailable"}, 503, origin);
+  const row = got.data[0];
+  // Cancel pending callbacks and erase local evidence first. Remote revocation
+  // is a separate honest outcome; no secret is kept merely to retry it later.
+  const removed = await revoke(cid, platform, handle);
+  if (removed.status !== 200) return json({error: "deletion_unconfirmed"}, 503, origin);
+  let remote = "unconfirmed";
+  if (row?.provider_api === DISPLAY_API && rawKey() && ttConfigured()) {
+    try { await ttDisplay().revoke(await displayGrant(row, rawKey()!)); remote = "confirmed"; } catch { /* Retain no token or raw error. */ }
+  }
+  return json({ok: true, localRemoved: true, remoteRevocation: remote}, 200, origin);
 }
 
 async function refreshInstagram(access: string) {

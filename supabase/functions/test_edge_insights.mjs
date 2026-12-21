@@ -41,9 +41,27 @@ let igShort = () => ({ status: 200, body: { data: [{ access_token: SHORT_TOKEN, 
 let igLong = () => ({ status: 200, body: { access_token: LONG_TOKEN, token_type: "bearer", expires_in: 5184000 } });
 let igMe = () => ({ status: 200, body: { username: HANDLE, id: "17841400000000001" } });
 let igRefresh = () => ({ status: 200, body: { access_token: "REFRESHED_TOKEN_PLAINTEXT_0002", token_type: "bearer", expires_in: 5184000 } });
+const TT_SCOPES = "user.info.basic,user.info.profile,video.list,user.info.stats";
+const TT_GRANT = {access_token:"act.DISPLAY_FIXTURE",refresh_token:"rft.DISPLAY_FIXTURE",open_id:"display-fixture-open-id",scope:TT_SCOPES,expires_in:7200,refresh_expires_in:15552000,token_type:"Bearer"};
+let ttExchange = () => ({status:200,body:TT_GRANT});
+let ttRefresh = () => ({status:200,body:{...TT_GRANT,access_token:"act.DISPLAY_REFRESHED",refresh_token:"rft.DISPLAY_REFRESHED"}});
+let ttMe = () => ({status:200,body:{data:{user:{open_id:TT_GRANT.open_id,username:HANDLE,follower_count:0}},error:{code:"ok"}}});
+let ttList = () => ({status:200,body:{data:{videos:[],has_more:false,cursor:0},error:{code:"ok"}}});
+let ttRevoke = () => ({status:200,body:{}});
+let tokenPatchHook = null, completeHook = null, authValid = true;
 
 const param = (u, name) => decodeURIComponent((u.match(new RegExp(`[?&]${name}=eq\\.([^&]*)`)) || [])[1] ?? "");
 const res = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status });
+const selected = (rows,u) => rows.filter(row=>{
+  const params=new URL(u).searchParams;
+  for(const [field,condition] of params){
+    if(!["creator_id","platform","handle","state","claim_id","grant_revision","refresh_state","refresh_attempt","expires_at","status"].includes(field))continue;
+    if(condition.startsWith("eq.")&&String(row[field])!==condition.slice(3))return false;
+    if(condition==="is.null"&&row[field]!=null)return false;
+    if(condition.startsWith("gt.")&&!(Date.parse(row[field])>Date.parse(condition.slice(3))))return false;
+  }
+  return true;
+});
 
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
@@ -51,7 +69,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push({ u, method, body: init.body ? String(init.body) : null });
   if (u.includes("/auth/v1/user")) {
     const tok = (init.headers?.Authorization || "").replace("Bearer ", "");
-    return tok === "good-token" ? res(200, { id: UID, email: "c@example.com" }) : res(401, {});
+    return tok === "good-token" && authValid ? res(200, { id: UID, email: "c@example.com" }) : res(401, {});
   }
   if (u.includes("/rest/v1/lynxr_ops")) return res(200, ops);
   if (u.includes("/rest/v1/lynxr_profiles")) {
@@ -61,12 +79,14 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (u.includes("/rest/v1/lynxr_oauth_states")) {
     if (method === "POST") { states.push(JSON.parse(init.body)); return res(201); }
+    if (method === "PATCH") { const rows=selected(states,u);for(const row of rows)Object.assign(row,JSON.parse(init.body));return res(200,rows.map(row=>({...row}))); }
     if (method === "DELETE" && u.includes("state=eq.")) {
       const s = param(u, "state");
       const gone = states.filter((x) => x.state === s);
       states = states.filter((x) => x.state !== s);
       return res(200, gone);
     }
+    if (method === "DELETE" && u.includes("platform=eq.tiktok")) {const rows=selected(states,u);states=states.filter(x=>!rows.includes(x));return res(200,rows);}
     if (method === "DELETE") return res(200, []);                              // the creator's expired-rows sweep
   }
   if (u.includes("/rest/v1/lynxr_platform_tokens")) {
@@ -77,27 +97,41 @@ globalThis.fetch = async (url, init = {}) => {
       return res(201);
     }
     if (method === "PATCH") {
+      if(tokenPatchHook){const override=await tokenPatchHook(u,JSON.parse(init.body));if(override)return override;}
       const patch = JSON.parse(init.body);
-      for (const t of tokens.filter((x) => x.creator_id === param(u, "creator_id") && x.handle === param(u, "handle"))) Object.assign(t, patch);
-      return res(204);
+      const rows=selected(tokens,u);for(const t of rows)Object.assign(t,patch);
+      return init.prefer==="return=representation"||init.headers?.Prefer==="return=representation"?res(200,rows.map(t=>({...t}))):res(204);
     }
+    if(method==="DELETE"){const rows=selected(tokens,u);tokens=tokens.filter(x=>!rows.includes(x));return res(204);}
     if (u.includes("platform_user_id=eq.")) {
       const id = param(u, "platform_user_id");
       return res(200, tokens.filter((t) => t.platform === "instagram" && t.platform_user_id === id).map((t) => ({ creator_id: t.creator_id, handle: t.handle })));
     }
-    return res(200, tokens.filter((t) => t.creator_id === param(u, "creator_id") && t.platform === param(u, "platform") && t.handle === param(u, "handle")));
+    return res(200, selected(tokens,u).map(t=>({...t})));
   }
   if (u.includes("/rest/v1/lynxr_posts")) return res(204);
   if (u.includes("/rest/v1/rpc/revoke_insights")) {
     const b = JSON.parse(init.body);
     rpc.push(b);
     tokens = tokens.filter((t) => !(t.creator_id === b.p_creator && t.platform === b.p_platform && t.handle === b.p_handle));
+    states=states.filter(t=>!(t.creator_id===b.p_creator&&t.platform===b.p_platform&&t.handle===b.p_handle));
     return res(200, 1);
+  }
+  if(u.includes("/rest/v1/rpc/complete_display_connect")){
+    if(completeHook){const override=await completeHook();if(override)return override;}
+    const b=JSON.parse(init.body),state=states.find(s=>s.state===b.p_state&&s.claim_id===b.p_claim&&s.provider_api==="tiktok_display_v2"&&Date.parse(s.expires_at)>Date.now());
+    if(!state)return res(200,false);
+    const row={creator_id:state.creator_id,platform:"tiktok",handle:state.handle,...b.p_fields,provider_api:"tiktok_display_v2",grant_revision:crypto.randomUUID(),status:"active",connected_at:new Date().toISOString(),refresh_state:"idle",refresh_attempt:null,refresh_started_at:null,provider_snapshot:null};
+    tokens=tokens.filter(t=>!(t.creator_id===row.creator_id&&t.platform===row.platform&&t.handle===row.handle));tokens.push(row);states=states.filter(s=>s!==state);return res(200,true);
   }
   if (u.startsWith("https://api.instagram.com/oauth/access_token")) { const r = igShort(); return res(r.status, r.body); }
   if (u.startsWith("https://graph.instagram.com/access_token")) { const r = igLong(); return res(r.status, r.body); }
   if (u.startsWith("https://graph.instagram.com/v25.0/me")) { const r = igMe(); return res(r.status, r.body); }
   if (u.startsWith("https://graph.instagram.com/refresh_access_token")) { const r = igRefresh(); return res(r.status, r.body); }
+  if(u.startsWith("https://open.tiktokapis.com/v2/oauth/token/")){const b=new URLSearchParams(init.body);const r=await (b.get("grant_type")==="refresh_token"?ttRefresh():ttExchange());return res(r.status,r.body);}
+  if(u.startsWith("https://open.tiktokapis.com/v2/user/info/")){const r=await ttMe();return res(r.status,r.body);}
+  if(u.startsWith("https://open.tiktokapis.com/v2/video/list/")){const r=await ttList();return res(r.status,r.body);}
+  if(u.startsWith("https://open.tiktokapis.com/v2/oauth/revoke/")){const r=await ttRevoke();return res(r.status,r.body);}
   throw new Error("unexpected fetch " + u.split("?")[0]);
 };
 
@@ -119,7 +153,7 @@ const post = (path, body, token = "good-token") =>
     body: JSON.stringify(body),
   }));
 const get = (path) => fn(new Request(BASE + path, { method: "GET" }));
-const reset = () => { calls = []; states = []; tokens = []; rpc = []; logged.length = 0; };
+const reset = () => { calls = []; states = []; tokens = []; rpc = []; logged.length = 0; tokenPatchHook=null;completeHook=null;authValid=true; };
 const startIg = async () => {
   const r = await post("", { action: "start", platform: "instagram", handle: HANDLE });
   const j = await r.json();
@@ -410,6 +444,113 @@ check("12. ... the deauth route carries no CORS header", !r.headers.get("access-
 tokens = [{ ...seeded }]; rpc = [];
 r = await deauth(signed({ user_id: "99999999999" }));
 check("12. a valid signature for an account lynxr has no token for revokes nothing", r.status === 200 && rpc.length === 0);
+
+// ── Official Display HTTP orchestration. All responses and metrics are fixtures. ────────────────
+ENV.TT_CLIENT_KEY="display-client-fixture";ENV.TT_CLIENT_SECRET="display-secret-fixture";
+ENV.TT_SCOPES=TT_SCOPES;ops[0].value.tiktok=true;
+reset();
+r=await post("",{action:"start",platform:"tiktok",handle:HANDLE});
+check("Display requires explicit API mode, not merely populated credentials",r.status===409&&states.length===0);
+ENV.TT_API_MODE="display_v2";
+const startTt=async()=>{const r=await post("",{action:"start",platform:"tiktok",handle:HANDLE,creator_id:"foreign-owner-ignored"});const j=await r.json();return {r,url:j.url,state:j.url?new URL(j.url).searchParams.get("state"):null};};
+const ttIds={creator_id:UID,platform:"tiktok",handle:HANDLE,provider_api:"tiktok_display_v2"};
+const goodTtMe=ttMe,goodTtList=ttList,goodTtRefresh=ttRefresh,goodTtRevoke=ttRevoke;
+{
+ reset();const first=await startTt();const second=await startTt();
+ check("Display start cancels older in-flight states and binds actual Auth owner/API family",first.r.status===200&&second.r.status===200&&states.length===1&&states[0].creator_id===UID&&states[0].provider_api==="tiktok_display_v2");
+ r=await get(`/tt?code=fixture&state=${first.state}`);
+ check("cancelled older Display callback performs no exchange",loc(r)==="https://lynxr.io/?insights=failed"&&!calls.some(c=>c.u.includes("/v2/oauth/token/")));
+}
+let ttSeed;
+{
+ reset();const {state,url}=await startTt();const parsed=new URL(url);
+ check("Display authorize URL uses official host/scopes and never client secret",parsed.hostname==="www.tiktok.com"&&parsed.searchParams.get("scope")===TT_SCOPES&&!url.includes(ENV.TT_CLIENT_SECRET));
+ r=await get(`/tt?code=fixture&state=${state}`);
+ check("Display callback exchanges, verifies identity and atomically completes the state-bound grant",loc(r)==="https://lynxr.io/?insights=connected&platform=tiktok"&&tokens.length===1&&states.length===0);
+ ttSeed={...tokens[0]};
+ check("Display grant stores encrypted access/refresh, actual expiries and rollback-safe API namespace",ttSeed?.provider_api==="tiktok_display_v2"&&ttSeed.key_id.startsWith("display-v2:")&&!JSON.stringify(ttSeed).includes(TT_GRANT.access_token)&&!JSON.stringify(ttSeed).includes(TT_GRANT.refresh_token)&&!!ttSeed.grant_revision&&!!ttSeed.refresh_expires_at);
+ const before=calls.filter(c=>c.u.includes("/v2/oauth/token/")).length;r=await get(`/tt?code=fixture&state=${state}`);
+ check("Display callback replay cannot exchange again",loc(r)==="https://lynxr.io/?insights=failed"&&calls.filter(c=>c.u.includes("/v2/oauth/token/")).length===before);
+ r=await tokenPost({...ttIds,provider_api:undefined});
+ check("legacy watch-time worker never receives a Display token",r.status===409&&(await r.json()).error==="unsupported_provider");
+ r=await tokenPost(ttIds);const value=await r.json();
+ check("explicit Display service caller receives correct family/revision without a refresh far from expiry",r.status===200&&value.provider_api==="tiktok_display_v2"&&value.access_token===TT_GRANT.access_token&&value.grant_revision===ttSeed.grant_revision);
+}
+for(const body of [{data:{user:{open_id:TT_GRANT.open_id,username:"another.creator"}},error:{code:"ok"}},{data:{user:{open_id:"another-open-id",username:HANDLE}},error:{code:"ok"}},{data:{},error:{code:"ok"}}]){
+ reset();const {state}=await startTt();ttMe=()=>({status:200,body});
+ r=await get(`/tt?code=fixture&state=${state}`);
+ check("Display unknown/mismatched identity persists nothing and cannot revoke a different authorization",loc(r)==="https://lynxr.io/?insights=failed"&&tokens.length===0&&!calls.some(c=>c.u.includes("/v2/oauth/revoke/")));
+}
+ttMe=goodTtMe;
+{
+ reset();const {state}=await startTt();completeHook=()=>{states=[];return null;};
+ r=await get(`/tt?code=fixture&state=${state}`);
+ check("disconnect/cancellation during external OAuth work wins at atomic completion",loc(r)==="https://lynxr.io/?insights=failed"&&tokens.length===0);
+}
+{
+ reset();const {state}=await startTt();const newer=crypto.randomUUID();
+ completeHook=()=>{states=[];tokens=[{...ttSeed,grant_revision:newer}];return res(200,false);};
+ r=await get(`/tt?code=fixture&state=${state}`);
+ check("an older refused callback cannot remotely revoke or overwrite a replacement grant",loc(r)==="https://lynxr.io/?insights=failed"&&tokens[0].grant_revision===newer&&!calls.some(c=>c.u.includes("/v2/oauth/revoke/")));
+}
+{
+ reset();const {state}=await startTt();
+ completeHook=()=>{states=[];tokens=[{...ttSeed}];return res(503,{});};
+ r=await get(`/tt?code=fixture&state=${state}`);
+ check("an unconfirmed commit response cannot revoke a possibly committed authorization or claim success",loc(r)==="https://lynxr.io/?insights=failed"&&tokens[0].grant_revision===ttSeed.grant_revision&&!calls.some(c=>c.u.includes("/v2/oauth/revoke/")));
+}
+const seedTt=()=>{reset();tokens=[{...ttSeed}];ttMe=goodTtMe;ttList=goodTtList;ttRefresh=goodTtRefresh;ttRevoke=goodTtRevoke;};
+{
+ seedTt();tokens[0].expires_at=new Date(Date.now()+60000).toISOString();
+ let release,entered;const barrier=new Promise(r=>release=r),started=new Promise(r=>entered=r);
+ ttRefresh=async()=>{entered();await barrier;return goodTtRefresh();};
+ const first=tokenPost(ttIds);await started;const second=await tokenPost(ttIds);release();const one=await first;
+ check("concurrent Display refresh sends only one rotating provider request",one.status===200&&second.status===503&&calls.filter(c=>c.u.includes("/v2/oauth/token/")&&c.body.includes("grant_type=refresh_token")).length===1);
+ const value=await one.json();check("rotated access/refresh persist under a new grant revision",value.access_token==="act.DISPLAY_REFRESHED"&&tokens[0].grant_revision!==ttSeed.grant_revision&&tokens[0].refresh_state==="idle"&&!JSON.stringify(tokens[0]).includes("rft.DISPLAY_REFRESHED"));
+}
+{
+ seedTt();tokens[0].expires_at=new Date(Date.now()+60000).toISOString();ttRefresh=()=>{throw Error("private provider request text "+ENV.TT_CLIENT_SECRET);};
+ r=await tokenPost(ttIds);const count=calls.filter(c=>c.u.includes("/v2/oauth/token/")).length;
+ const retry=await tokenPost(ttIds);
+ check("lost rotating refresh remains uncertain and cannot automatically rotate a second time",r.status===409&&retry.status===409&&tokens[0].refresh_state==="uncertain"&&tokens[0].status==="needs_reconnect"&&calls.filter(c=>c.u.includes("/v2/oauth/token/")).length===count);
+}
+{
+ seedTt();tokens[0].expires_at=new Date(Date.now()+60000).toISOString();
+ tokenPatchHook=(_url,patch)=>patch.token_cipher?res(503,{}):null;
+ r=await tokenPost(ttIds);
+ check("unconfirmed rotated-token persistence never returns the new token or retries old rotation",r.status===503&&tokens[0].status==="needs_reconnect"&&tokens[0].refresh_state==="uncertain"&&!(await r.text()).includes("DISPLAY_REFRESHED"));
+}
+{
+ seedTt();tokens[0].expires_at=new Date(Date.now()+60000).toISOString();const newer=crypto.randomUUID();
+ tokenPatchHook=(_url,patch)=>{if(patch.token_cipher){tokens=[{...ttSeed,grant_revision:newer}];tokenPatchHook=null;}return null;};
+ r=await tokenPost(ttIds);
+ check("a reconnect during refresh cannot be overwritten or revoked by the older result",r.status===503&&tokens[0].grant_revision===newer&&tokens[0].status==="active");
+}
+{
+ seedTt();r=await post("",{action:"sync",platform:"tiktok",handle:HANDLE});
+ check("owner-initiated Display sync stores real normalized fixture counts with explicit coverage",r.status===200&&tokens[0].provider_snapshot?.account.followers===0&&tokens[0].provider_snapshot?.account.likes===null&&tokens[0].provider_snapshot?.coverage.scope==="authorized_account_public_videos");
+ const before=calls.filter(c=>c.u.includes("/v2/video/list/")).length;r=await post("",{action:"sync",platform:"tiktok",handle:HANDLE});
+ check("cached Display refresh keeps its observation time and avoids another provider call",r.status===200&&(await r.json()).cached===true&&calls.filter(c=>c.u.includes("/v2/video/list/")).length===before);
+}
+{
+ seedTt();ttList=()=>{tokens=[];return goodTtList();};r=await post("",{action:"sync",platform:"tiktok",handle:HANDLE});
+ check("disconnect during Display synchronization cannot recreate private evidence",r.status===409&&tokens.length===0);
+}
+{
+ seedTt();const newer=crypto.randomUUID();ttList=()=>{tokens=[{...ttSeed,grant_revision:newer}];return goodTtList();};r=await post("",{action:"sync",platform:"tiktok",handle:HANDLE});
+ check("old Display sync cannot attach a snapshot to a replacement grant",r.status===409&&tokens[0].grant_revision===newer&&tokens[0].provider_snapshot===null);
+}
+{
+ seedTt();ttList=()=>{authValid=false;return goodTtList();};r=await post("",{action:"sync",platform:"tiktok",handle:HANDLE});
+ check("Auth revocation during Display sync refuses persistence",r.status===401&&tokens[0].provider_snapshot===null);
+}
+{
+ seedTt();ttRevoke=()=>({status:503,body:{error:"server_error"}});r=await post("",{action:"disconnect",platform:"tiktok",handle:HANDLE});const value=await r.json();
+ check("remote revoke failure still deletes local grant and explicitly reports remote uncertainty",r.status===200&&tokens.length===0&&value.localRemoved===true&&value.remoteRevocation==="unconfirmed");
+ seedTt();r=await post("",{action:"disconnect",platform:"tiktok",handle:HANDLE});
+ check("confirmed remote revoke is distinct from merely deleting local data",r.status===200&&(await r.json()).remoteRevocation==="confirmed"&&tokens.length===0);
+}
+check("Display logs contain no token, refresh token, secret, cipher or full owner identifier",![TT_GRANT.access_token,TT_GRANT.refresh_token,ENV.TT_CLIENT_SECRET,UID,ttSeed.token_cipher].some(s=>logged.join("\n").includes(s)));
 
 // ── 14. nothing else routes ──────────────────────────────────────────────────────────────────────
 r = await get("/nonsense");

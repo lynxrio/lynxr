@@ -90,3 +90,43 @@ Receipts: functional-ui-voice.xcresult, voice-retention-mobile.log, voice-retent
 voice-retention-app.log in the private task artifact directory. No raw customer
 media, device installation or production changes occurred. Permission prompts,
 real recording/recognition, picker cancellation and physical pacing remain pending.
+
+## Official TikTok Display source integration
+
+- 171 mobile tests and TypeScript pass; 109 shared/parity tests pass. A non-preview
+  iOS JavaScript bundle exports successfully with the local test configuration.
+- Deno 2.6.4 check, 12 no-network official Display protocol tests and 106 Edge
+  orchestration checks pass. Transport fixtures are synthetic and establish no
+  live provider authorization. Legacy Instagram and Business tests remain covered.
+- Seven actual local PostgreSQL/RLS/concurrency cases pass after installing the
+  proposed migration twice. They cover single-use concurrent completion, private
+  owner projection, additive connection-family metadata, cancelled callbacks,
+  refresh claims, stale revisions and private-evidence deletion. Foreign and
+  anonymous access to private grant fields remains denied.
+- Actual local SDK/Auth/PostgREST owner/CAS, campaign, profile and cross-device
+  writer compatibility flows pass. All 20 backend cases, 19 billing/deletion
+  cases, seven feedback workflow cases and the feedback database/API acceptance
+  checks pass. Schema-mutating suites were serialized on the existing disposable
+  local stack; its bootstrap correctly refused reinitialization.
+- Web links/showcase, agency provenance, feedback exports, 74 Edge billing checks,
+  checkout concurrency, worker revision/redaction and offline insights regressions
+  pass. The legacy watch-time service route rejects Display-family callers.
+- Updated app/Share Extension simulator compile and the end-to-end local Auth,
+  onboarding save/relaunch/resume, optional native calibration-data removal,
+  home/Library/inbox case pass in 108.312 seconds. Receipt:
+  `functional-ui-display.xcresult`. No provider account, microphone or camera was
+  exercised. Common HTML asset stamp is `20261221d` across 195 pages.
+
+The browser callback checks server state instead of trusting a connected query
+parameter. Failed callback cleanup cannot revoke a replacement provider grant or
+a possibly committed connection after a lost response. Explicit disconnect keeps
+local removal and confirmed/unconfirmed provider revocation distinct. Shared
+evidence rejects raw credentials, unknown metadata and malformed metrics. Missing
+values remain null; source timestamps, coverage and sample limits stay visible.
+
+No production migration/deployment, sandbox creation, live OAuth, real analytics,
+publishing, native Login Kit SDK acceptance, platform-review submission or new
+TestFlight upload occurred. TikTok's existing app is verified, but sandbox creation
+approval is pending. Meta authentication is pending. Policy and data-deletion copy
+are source proposals requiring owner legal review before publication. Build 22,
+Build 24, installed phone data and production rollback points are unchanged.

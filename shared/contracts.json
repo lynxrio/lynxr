@@ -33,6 +33,12 @@
       "args": [],
       "returns": "jsonb",
       "availability": "optional-unmerged-mobile"
+    },
+    "my_connected_account_evidence": {
+      "source": "supabase/social_display.sql",
+      "args": [],
+      "returns": "jsonb",
+      "availability": "optional-unmerged-social"
     }
   },
   "authorization": "auth.uid() owns row; no client grants; identity checked before and after async operations",

@@ -34,10 +34,10 @@
 <link rel="shortcut icon" href="/favicon.ico?v=20261216b">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261216b">
 <link rel="manifest" href="/site.webmanifest?v=20261216b">
-<script src="/lynxr-guy.js?v=20261221c" defer></script>
-<link rel="stylesheet" href="/app.css?v=20261221c">
-<script src="/theme.js?v=20261221c"></script>
-<script src="/backdrop.js?v=20261221c" defer></script>
+<script src="/lynxr-guy.js?v=20261221d" defer></script>
+<link rel="stylesheet" href="/app.css?v=20261221d">
+<script src="/theme.js?v=20261221d"></script>
+<script src="/backdrop.js?v=20261221d" defer></script>
 <!-- BEGIN SHARED ENTITY JSON-LD -->
 <script type="application/ld+json">
 {
@@ -511,36 +511,42 @@
 
   <section id="connected">
   <h2>connecting an instagram or tiktok account</h2>
-  <p>reading a video&rsquo;s public view count tells us it did badly. it does
-    not tell us <em>where</em> people stopped watching. so lynxr offers to
-    connect to your <span class="entity">Instagram</span> or
-    <span class="entity">TikTok</span> account directly, through that
-    platform&rsquo;s own sign-in, and read the figures only the account holder
-    can see. <strong>this is optional on every plan, nothing else changes if
+  <p>where an approved integration is available, you can connect your own
+    <span class="entity">Instagram</span> or <span class="entity">TikTok</span>
+    account through the platform&rsquo;s own sign-in to read permitted account
+    observations. <strong>this is optional on every plan, nothing else changes if
     you skip it, and we never ask for your platform password</strong> &mdash;
     the platform asks, not us, and hands us a token instead.</p>
-  <p><strong>what we read, per video you posted:</strong> how long the average
-    viewer watched, what share of viewers watched to the end, how many accounts
-    it reached, where the views came from, and the same public counts we
-    already collect. we also read the video&rsquo;s own details &mdash; its
-    link, caption and when it was posted &mdash; so we can match each figure to
-    the right video.</p>
-  <p><strong>what we do with it:</strong> work out roughly where the average
-    viewer left, compare it with what happens at that moment in the video, and
-    tell you. it is used to coach you on your own videos and nothing else. it
-    is shown to you and to our staff. it is never shown to other creators,
+  <p><strong>what we read:</strong> only fields covered by your granted permissions.
+    TikTok Display API provides your public video details and available view,
+    like, comment and share counts; optional statistics permission covers follower,
+    following, like and public-video totals. This connection provides no watch time,
+    completion rate, retention graph, private feed or watch history. The current
+    snapshot is capped at 100 public videos and shows its observation time and
+    whether more videos exist. Missing values remain unavailable. Instagram
+    professional-account insights depend on granted permissions and supported media;
+    an available average watch time does not reveal where an individual viewer left.</p>
+  <p><strong>what we do with it:</strong> show your account observations and support
+    recommendations only where sufficient evidence and a working service exist.
+    Counts alone do not establish why a video performed a particular way. This data
+    is shown in your account. it is never shown to other creators,
     never added to our shared library of video formats, never sold, and never
     used for advertising.</p>
   <p><strong>what we never do:</strong> post, delete or change anything on your
     account; read your direct messages; read anything about accounts that are
     not yours; or keep reading after you disconnect.</p>
-  <p><strong>how long:</strong> we keep each video&rsquo;s figures while your
-    account exists, because the point is to compare a video against your own
-    earlier ones. the access token itself is deleted the moment you disconnect,
-    and automatically if the platform rejects it.</p>
+  <p><strong>how long:</strong> connected-account observations remain private while
+    the connection exists. The current Display integration keeps a bounded latest
+    snapshot, not a complete performance history. Disconnecting removes its stored
+    grant and private observations. If remote revocation cannot be confirmed, Lynxr
+    tells you; remove Lynxr in the platform&rsquo;s connected-app settings if it
+    still appears. Transient failures do not prove revocation. An uncertain rotating
+    refresh requires reconnection rather than automatic repeated attempts.</p>
   <p><strong>disconnecting:</strong> settings &rarr; connected accounts &rarr;
-    disconnect, or revoke lynxr in the platform&rsquo;s own settings. either way
-    we delete the token and the figures read with it. full instructions are on
+    disconnect removes the local grant and its private observations. Revoking in
+    the platform&rsquo;s own settings prevents further platform access; Lynxr can
+    detect this when a later request reports revocation. Disconnect in Lynxr too
+    for immediate local removal. Full instructions are on
     <a href="/data-deletion/">deleting your data</a>.</p>
   <p><strong>lawful basis:</strong> your consent, which you give at the
     platform&rsquo;s sign-in screen and withdraw by disconnecting.</p>
@@ -861,8 +867,8 @@
 
 <!-- The top bar's hide-on-scroll and the burger menu. Public pages only —
      see the file's own header for why it must never reach either app. -->
-<script src="/site.js?v=20261221c" defer></script>
-<script src="/footer.js?v=20261221c" defer></script>
+<script src="/site.js?v=20261221d" defer></script>
+<script src="/footer.js?v=20261221d" defer></script>
 
 </body>
 </html>
