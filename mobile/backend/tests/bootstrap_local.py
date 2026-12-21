@@ -48,6 +48,9 @@ def bootstrap():
         "billing.sql",
         "billing_checkout_attempts.sql",
         "feedback_table.sql",
+        "profiles.sql",
+        "post_tracking.sql",
+        "platform_insights.sql",
         "delete_account.sql",
     ]:
         source = (ROOT / "supabase" / name).read_text()

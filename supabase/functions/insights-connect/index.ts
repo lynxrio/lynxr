@@ -345,13 +345,12 @@ async function igCallback(url: URL) {
   if (!longRes.ok || !lj?.access_token) { console.error("ig callback: long-lived exchange failed", longRes.status); return redirect("failed"); }
 
   // 3. Is this the account the creator verified? A token for some OTHER account attached to this handle would poll nothing useful.
-  //    Fail closed only on a PROVEN mismatch; if the platform does not say, proceed (the shortcode match cannot join a stranger's media).
+  //    Missing identity is not proof of a match. Fail closed on unavailable or mismatched identity.
   try {
     const me = await fetch(`https://graph.instagram.com/v25.0/me?${new URLSearchParams({ fields: "username", access_token: lj.access_token })}`);
     const who = me.ok ? String((await me.json())?.username ?? "").toLowerCase() : "";
-    if (who && who !== st.handle) { console.warn("ig callback: account does not match the verified profile"); return redirect("failed"); }
-    if (!who) console.warn("ig callback: username not returned; proceeding");
-  } catch (e) { console.warn("ig callback: username check skipped", errName(e)); }
+    if (!HANDLE_RE.test(who) || who !== st.handle) { console.warn("ig callback: account identity not confirmed"); return redirect("failed"); }
+  } catch { console.warn("ig callback: account identity unavailable"); return redirect("failed"); }
 
   const ok = await storeToken(st, {
     platform_user_id: String(first.user_id).slice(0, 64),

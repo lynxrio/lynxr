@@ -372,3 +372,86 @@ and does not loop or stretch it. Original audio and soundtrack volume are mixed
 natively. Original/no-soundtrack exports keep the existing render path. Waveforms
 are measured amplitude, not speech recognition. Existing immutable snapshots,
 source media and completed exports remain unchanged. Build22 is not updated.
+
+
+## Functional redesign contracts — proposal before implementation (Operation Integration)
+
+Reuse the authenticated `lynxr_creators.data` document and timestamp CAS. Add an
+optional `creatorProfile` version-1 object for a display username (not a globally
+unique identity), at most three allowlisted niches, weekly posting target (1–21),
+consistency goal, adult eligibility attestation timestamp, resumable onboarding
+step/completion timestamp and explicit account-analysis consent with policy version.
+No birth date, precise age, appearance traits, credentials or provider tokens belong
+in this document. Existing name/brands/scripts/campaigns and all unknown fields
+must survive mutations. Unknown profile versions must not be overwritten.
+
+A narrow shared profile mutation validates every supplied field, permits moving
+back through onboarding, requires a name and adult attestation before completion,
+and never grants entitlements, account connections or background-analysis success.
+Analysis authorization records permission only; no analysis is claimed until a
+verified server job returns provenance-bearing results. Revocation clears consent.
+Legacy users retain access to their existing library/Studio and can complete setup
+voluntarily; new users receive resumable setup after confirmed authentication.
+Optional brand/campaign setup reuses current CAS forms; completion routes home.
+Profile read/save failures preserve the visible form and require conflict review.
+
+Saved/dismissed source interactions will be keyed to existing owner library IDs,
+not arbitrary remote content or guessed publication IDs. Homepage analytics will
+read existing authenticated post/insights RPCs and display unknown values as
+unavailable. Local export is never a verified publication. Homepage composition
+remains provisional pending CTO visual input.
+
+Share Extension correction: retain per-owner queue files across account switches;
+never adopt anonymous legacy files into the next account. Capture a non-secret
+owner/epoch before asynchronous attachment loading, then reject a changed epoch
+at atomic batch insertion. Per-owner capacity and deduplication precede writes.
+Only the active matching owner can list/acknowledge an item; inspect its stored
+owner before removal. Sign-out disables new captures; retained items remain private
+to the original owner. No Auth token goes in the App Group. Link capture remains
+offline-only and requires a separate in-app AI/rights confirmation for processing.
+Extension versions follow the host version/build on every prebuild. App Group
+provisioning and physical host-share acceptance remain explicit release gates.
+
+Native social reads/writes reuse `lynxr_profiles`, `my_insights`,
+`set_my_profile`, `request_profile_check`, `remove_my_profile` and
+`disconnect_my_insights`; no new provider grants are inferred. Requests pin the
+original account bearer token in memory, scope table reads to that owner, reject
+redirects and check session identity after each response. Profile verification is
+not OAuth. Adding a public profile requires explicit tracking authorization;
+OAuth starts only when the server offers that platform and the profile is verified.
+Only exact official authorization URLs returned by the authenticated existing
+service may open. Native return refreshes status, never assumes authorization.
+Provider configuration remains fail closed. TikTok's existing unverified Business
+connector must not be represented as approved Login Kit/Display API support.
+
+Homepage publication observations reuse read-only `lynxr_posts` owner rows with
+explicit observation timestamps and source labels. These are Lynxr tracking
+snapshots, not evidence of API publication or platform-wide trends. A capped feed
+must disclose coverage; missing counts stay null. No client writes metric values.
+
+Source persistence proposal: `sourceStates` is an optional version-1 dictionary of
+existing library IDs to saved/dismissed state and update timestamp. Add-source
+accepts only the existing shared Instagram/TikTok canonical URL parser and a
+bounded unique ID. Deduplicate against the owner's library before inserting;
+never queue inference or create fabricated transcript/title/metrics. Unknown state
+versions fail closed. Owner revision/CAS surrounds source additions and actions.
+Share links are acknowledged locally only after a confirmed cloud save; ambiguous
+network failures retain the item, so retry can deduplicate safely. Discard removes
+only the selected active owner's local capture after an explicit action.
+
+The Auth observer is the only non-destructive writer of the Share Inbox owner.
+It changes the native owner synchronously before rendering a new account. Screens
+only list/acknowledge the expected owner; they must never rebind storage from a
+late async load. Successful sign-out clears the owner through Auth; a failed sign-
+out retains the actual account. Account deletion separately purges only that
+owner's captured links. Tests must cover late account-switch work and no silent
+anonymous adoption.
+
+Provider review hardening proposal: Instagram callback must obtain the authorized
+account username before persisting its grant and require a verified match to the
+state-bound profile. An absent/malformed identity, provider outage or network
+failure is unknown identity, not permission to attach a grant. Reuse the consumed
+single-use state and existing failure redirect; no schema or client contract
+change and no production deployment. Exercise mismatch, missing, invalid and
+failing identity responses, replay refusal and successful matching identity in
+the existing no-network Edge Function harness before review submission.

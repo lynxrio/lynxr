@@ -254,6 +254,22 @@ reset();
   igMe = () => ({ status: 200, body: { username: HANDLE } });
 }
 
+// Unknown identity is never permission to store a grant. All provider calls remain stubbed.
+for (const response of [
+  () => ({ status: 200, body: {} }),
+  () => ({ status: 200, body: { username: 123 } }),
+  () => ({ status: 200, body: { username: "bad handle" } }),
+  () => ({ status: 503, body: { error: { message: "synthetic unavailable" } } }),
+  () => { throw Error("synthetic network failure"); },
+]) {
+  reset(); const { state } = await startIg(); igMe = response;
+  r = await get(`/ig?code=c&state=${state}`);
+  check("unknown Instagram identity fails closed without persisting a grant", loc(r) === "https://lynxr.io/?insights=failed" && tokens.length === 0 && states.length === 0);
+  calls.length = 0; r = await get(`/ig?code=c&state=${state}`);
+  check("unknown-identity callback cannot replay its consumed OAuth state", loc(r) === "https://lynxr.io/?insights=failed" && !calls.some(c=>c.u.includes("api.instagram.com")));
+}
+igMe = () => ({ status: 200, body: { username: HANDLE } });
+
 // ── 7 + 8. the happy path, and the round trip through /token ─────────────────────────────────────
 reset();
 let seeded;

@@ -2,11 +2,10 @@ import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice } from '../src/registration';
 import { mobileTransport } from '../src/client';
-import { Text, Field as TextInput } from '../src/ui';
+import {FlowScreen,FlowButton,FlowText,FlowField,FlowError,flowStyles} from '../src/redesign/ui';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Linking, Switch, View, TextInput as NativeInput } from 'react-native';
 import { client, storage,backendUrl,publishableKey } from '../src/native-client';
-import { Button, color, ErrorText, Screen, styles, Wordmark } from '../src/ui';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -77,39 +76,28 @@ export default function SignIn() {
     catch{setError('Couldn’t open this page. Visit lynxr.io/'+path+'/ in Safari.');}
   }
 
-  return <Screen>
-    <Wordmark />
-    <View style={{ paddingTop: 38, paddingBottom: 8, gap: 10 }}>
-      <Text accessibilityRole="header" style={styles.h1}>{mode==='up'?'Create account':mode==='confirm'?'Check your email':'Sign in'}</Text>
-      <Text style={styles.dim}>Your brands, scripts and creator workspace.</Text>
-    </View>
-    <View style={[styles.card, { padding: 0, borderWidth: 0, backgroundColor: 'transparent', gap: 12 }]}>
-      <Text style={styles.kicker}>Email</Text>
-      <TextInput accessibilityLabel="Email" style={styles.input} value={email} onChangeText={setEmail}
-        placeholder="you@example.com" placeholderTextColor={color.dim} autoCapitalize="none"
-        autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'}
-        returnKeyType="next" onSubmitEditing={() => passwordInput.current?.focus()} />
-      {mode!=='confirm'&&<><Text style={styles.kicker}>Password</Text>
-      <TextInput ref={passwordInput} accessibilityLabel="Password" style={styles.input} value={password} onChangeText={setPassword}
-        secureTextEntry autoCapitalize="none" autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy}
-        returnKeyType="go" onSubmitEditing={submit} />
-      {mode==='up'&&<>
-        <Text style={styles.dim}>Use at least 8 characters.</Text>
-        <View style={styles.bar}><Text style={[styles.dim,{flex:1}]}>I agree to the Terms and Privacy Policy.</Text><Switch accessibilityLabel="Agree to Terms and Privacy Policy" value={agreed} onValueChange={setAgreed} disabled={busy}/></View>
-        <View style={styles.bar}><Button secondary compact label="Terms" onPress={()=>void openPolicy('terms')}/><Button secondary compact label="Privacy Policy" onPress={()=>void openPolicy('privacy')}/></View>
+  return <FlowScreen title={mode==='up'?'Make something yours.':mode==='confirm'?'Check your email.':'Welcome back.'} detail="Your brands, scripts and creator workspace.">
+    <View style={flowStyles.card}>
+      <FlowField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'} returnKeyType="next" onSubmitEditing={()=>passwordInput.current?.focus()}/>
+      {mode!=='confirm'&&<>
+        <FlowField ref={passwordInput} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onSubmitEditing={submit}/>
+        {mode==='up'&&<>
+          <FlowText quiet>Use at least 8 characters.</FlowText>
+          <View style={flowStyles.row}><View style={{flex:1}}><FlowText quiet>I am 18 or older and agree to the Terms and Privacy Policy.</FlowText></View><Switch accessibilityLabel="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onValueChange={setAgreed} disabled={busy}/></View>
+          <View style={flowStyles.row}><FlowButton secondary label="Terms" onPress={()=>void openPolicy('terms')}/><FlowButton secondary label="Privacy Policy" onPress={()=>void openPolicy('privacy')}/></View>
+        </>}
       </>}
-      </>}
-      <ErrorText message={error} />
-      {notice&&<Text accessibilityLiveRegion="polite" style={styles.dim}>{notice}</Text>}
-      {mode!=='confirm'&&<View style={{ paddingTop: 12 }}><Button busy={busy&&action==='password'} label={mode==='up'?(busy&&action==='password'?'Creating account…':'Create account'):(busy&&action==='password'?'Signing in…':'Sign in')} disabled={busy || !email.trim() || !password || mode==='up'&&(!agreed||password.length<passwordMinLength)} onPress={submit} /></View>}
+      <FlowError message={error}/>
+      {notice&&<FlowText quiet>{notice}</FlowText>}
+      {mode!=='confirm'&&<FlowButton busy={busy&&action==='password'} label={mode==='up'?(busy&&action==='password'?'Creating account…':'Create account'):(busy&&action==='password'?'Signing in…':'Sign in')} disabled={busy||!email.trim()||!password||mode==='up'&&(!agreed||password.length<passwordMinLength)} onPress={submit}/>}
     </View>
-    {mode==='confirm'&&<Button secondary busy={busy&&action==='resend'} label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>}
+    {mode==='confirm'&&<FlowButton secondary busy={busy&&action==='resend'} label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>}
     {mode==='in'&&<>
-      {process.env.EXPO_PUBLIC_APP_STORE_RELEASE !== '1' && <Button busy={busy&&action==='google'} secondary label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
-      <Button busy={busy&&action==='reset'} secondary compact label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
-      <Button secondary compact label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>
+      {process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1'&&<FlowButton secondary busy={busy&&action==='google'} label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
+      <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
+      <FlowButton secondary label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>
     </>}
-    <Button secondary label={mode==='in'?'New to Lynxr? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>
-    {mode==='confirm'&&<Button secondary compact label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>}
-  </Screen>;
+    <FlowButton secondary label={mode==='in'?'New to Lynxr? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>
+    {mode==='confirm'&&<FlowButton secondary label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>}
+  </FlowScreen>;
 }

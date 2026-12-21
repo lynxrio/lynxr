@@ -23,6 +23,12 @@ def run():
     status = module.local_status()
     if status["API_URL"] != LOCAL:
         raise RuntimeError("Refusing a nonlocal backend")
+    # Existing social contracts, installed only in this explicitly named disposable DB.
+    # Reuse the production source files; no provider secrets, requests or rollout.
+    for schema in ("profiles.sql", "post_tracking.sql", "platform_insights.sql"):
+        subprocess.run(["docker", "exec", "-i", "supabase_db_lynxr-ios-local", "psql", "-U", "postgres", "-d", "postgres",
+                        "-v", "ON_ERROR_STOP=1", "-q", "-At"], input=(ROOT / "supabase" / schema).read_text(),
+                       text=True, capture_output=True, check=True)
     password = secrets.token_urlsafe(30)
     suffix = uuid.uuid4().hex[:12]
     emails = ["parity-" + suffix + "-" + role + "@example.invalid" for role in ("a", "b")]

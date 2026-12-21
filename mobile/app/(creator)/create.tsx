@@ -60,7 +60,6 @@ function CreatorRequest({owner}:{owner:string}) {
     async function restore() {
       if(current)setRestoring(true);
       try {
-        await shareInbox.setOwner(owner);
         const [links, saved] = await Promise.all([shareInbox.list(owner), outbox.load()]);
         if (!current || lock.current) return;
         setShared(links);

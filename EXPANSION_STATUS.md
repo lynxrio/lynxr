@@ -15,7 +15,7 @@ production deployment remain separate evidence stages.
 | PR46 publishing | Integrated fixture-only adapters and durable owner journal | Provider credentials/approvals, authenticated live transport and real publication remain incomplete |
 | PR47 + PR48 billing/deletion | Integrated unresolved-subscription retention and serialized checkout proposal | Stripe sandbox lifecycle and rollout remain separate |
 | Social / analytics | Existing encrypted insights token lifecycle and official CML reader reused | Approved provider configuration and measured ingestion; no fixtures presented as live metrics |
-| Redesign | Desktop051edb0 patch preserved on separate PR50, with internal TestFlight1.0.1(24) | Its 44-frame tour is simulated and must be integrated with functional routes before a customer release |
+| Redesign | PR50 desktop/Mac source preserved; functional Auth/onboarding/home/source inbox increment on integration branch | Simulator setup/resume journey passes; avatar/calibration, provider completion, billing and remaining phases require implementation; Build24 remains simulated |
 
 Build22 source b9fb062d44eb32b3747ea90d5e8d930652bd5848 and existing installed
 apps/Studio files remain untouched. No signing, phone update, production change,

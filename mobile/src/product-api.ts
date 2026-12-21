@@ -5,6 +5,8 @@ import type { CreatorRow, Database } from './contracts';
 import type { Submission } from './jobs';
 import {saveCampaign,createCampaignScript} from '../../shared/campaign';
 import type {Campaign} from '../../shared/campaign';
+import {saveProfile,type ProfilePatch} from '../../shared/creator-profile';
+import {addSource,setSourceState,type SourceAction} from '../../shared/creator-sources';
 
 export class ProductConflict extends Error {}
 export function productApi(client: SupabaseClient<Database>, userId: string,options:{campaignWrites?:boolean}={}) {
@@ -69,6 +71,24 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     const result=createCampaignScript(row?.data??{},campaignId,ideaId,userId,new Date().toISOString());
     return {row:result.created?await persist(row,result.data):row!,id:result.id};
   }
+  async function sourceSave(input:{id:string;url:string}) {
+    for(let attempt=0;attempt<4;attempt++){
+      const row=await read(),next=addSource(row?.data??{},input,new Date().toISOString());
+      if(!next.created)return next.id;
+      try{await persist(row,next.data);return next.id;}catch(e){if(!(e instanceof ProductConflict))throw e;}
+    }
+    throw new ProductConflict('Your workspace is busy. The shared link is retained; retry to confirm its status.');
+  }
+  async function sourceAction(id:string,state:SourceAction,expected:string|null){
+    const row=await read();
+    if((row?.updated_at??null)!==expected)throw new ProductConflict('Your library changed. Refresh and review this source before saving.');
+    return persist(row,setSourceState(row?.data??{},id,state,new Date().toISOString()));
+  }
+  async function profileSave(patch:ProfilePatch,expected:string|null) {
+    const row=await read();
+    if((row?.updated_at??null)!==expected)throw new ProductConflict('Your profile changed on another device. Your draft is retained; reload and review before saving.');
+    return persist(row,saveProfile(row?.data??{},patch,new Date().toISOString()));
+  }
   async function entitlements() {
     await owner();
     const [a,p] = await Promise.all([client.rpc('my_allowance'),client.rpc('my_plan')]);
@@ -76,5 +96,5 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     if (a.error || p.error) throw new Error('Plan information is unavailable. Your saved scripts and local recordings remain available.');
     return { allowance:parseAllowance(a.data), plan:parsePlan(p.data) };
   }
-  return {read,update,submit,entitlements,campaignSave,campaignScript};
+  return {read,update,submit,entitlements,campaignSave,campaignScript,profileSave,sourceSave,sourceAction};
 }

@@ -33,6 +33,7 @@ export type LibraryItem = {
 
 export type CreatorData = {
   name?: string;
+  creatorProfile?:import('./creator-profile').CreatorProfile;
   adaptations?: Adaptation[];
   library?: LibraryItem[];
   [key: string]: unknown;

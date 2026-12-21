@@ -20,7 +20,7 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
     if (!client) return;
     const auth = client.auth;
     storage.clearIssue();
-    const stop = observeSession(auth, next => { void analytics.setOwner(next.session?.user.id ?? null); void setStudioOwner(next.session?.user.id ?? null).catch(() => {}); setState(next); }, storage.hasIssue);
+    const stop = observeSession(auth, next => { void shareInbox.setOwner(next.session?.user.id ?? null).catch(() => {}); void analytics.setOwner(next.session?.user.id ?? null); void setStudioOwner(next.session?.user.id ?? null).catch(() => {}); setState(next); }, storage.hasIssue);
     const activate = (state: string | null | undefined) => {
       // Supabase handles refresh failures internally. Never log raw auth errors.
       if (state == null || state === 'active') void auth.startAutoRefresh().catch(() => {});
@@ -36,9 +36,6 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
     };
   }, [attempt]);
 
-  useEffect(() => {
-    if (state.ready) void shareInbox.setOwner(state.session?.user.id ?? null).catch(() => {});
-  }, [state.ready, state.session?.user.id]);
   if (!state.ready) return loading;
   if (state.error) return <Screen>
     <Text accessibilityRole="header" style={styles.h1}>Open lynxr</Text>

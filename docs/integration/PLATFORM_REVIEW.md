@@ -1,0 +1,73 @@
+# TikTok and Meta developer review — operation record
+
+Kevin owns technical preparation, testing and rejection remediation. The owner
+explicitly authorized submitting functional TikTok/Meta integrations for developer
+review (Operation Integration Phase 15). This does not authorize a public Apple
+release, production migration, customer charge or silent social publication.
+Legal attestations, business/identity documentation, authentication and physical
+interaction still require the owner's participation when encountered.
+
+## Observed portal state
+
+- TikTok developer portal was initially signed out at `/portal/login`. During
+  inspection the user interacted with Chrome and reached `/portal/apps` with a
+  Create app modal containing the name Lynxr and type Other. The agent did not
+  create an app, submit the modal, accept terms, view credentials or verify the
+  existing-app inventory. Do not infer that an app exists or create a duplicate.
+- Meta developer page displayed a Login link and a not-found apps search page.
+  No authenticated app inventory was available. Chrome was actively changed by the
+  user, so no account, terms or new app was submitted. Do not claim an App ID,
+  approved products or Advanced Access. The browser connector is unavailable;
+  native Chrome accessibility remains a fallback.
+
+## Submission evidence gates
+
+Inspect existing applications first. Record public app IDs, owner organization,
+mode, registered domains/callbacks, products/scopes and review state without
+recording secrets. Configure only the existing intended integration. Keep exact
+approved callback URLs aligned with server and native SDK behavior.
+
+Existing `insights-connect` is the audited starting point for encrypted grants,
+OAuth state, refresh and revocation. Its TikTok Business defaults are explicitly
+unverified and must not be submitted as working Login Kit/Display API. Existing
+social publishing adapters/journal are fixture-only, not proof of live posts.
+The native connection screen now uses real owner profile/insights state and
+explicit tracking consent; it does not independently establish provider support.
+
+Before any permission review: finish the corresponding official adapter, exercise
+sandbox/tester authorization and denial/revocation, verify synchronization and
+owner isolation, capture authentic provider outcomes, and produce a demonstration
+showing the actual functional interface. Never use the 44-frame preview recording
+or synthetic contract metrics as approval evidence. Direct Post requires its
+specific audit and final per-publication creator approval.
+
+Permissions must have narrow, accurate justifications linked to actual UI/actions,
+data retention/deletion and the minimum required fields. Evaluation consent is
+not training consent. Review materials must disclose missing/limited metrics and
+must not claim watch-time statistics unavailable through the requested API.
+
+External activation, live grants and tester invitations require the appropriate
+existing account access and any security-sensitive approval at the actual action.
+Do not silently publish media, grant staff access or broaden scopes while waiting.
+
+## Official review references checked
+
+- [TikTok Content Posting overview](https://developers.tiktok.com/docs/en/content-posting-api-overview):
+  use separate draft and direct-post scopes; creator information/settings and
+  publication status must be real, not inferred from upload completion.
+- [TikTok Direct Post setup](https://developers.tiktok.com/docs/en/content-posting-api-get-started):
+  public visibility requires the posting audit; unaudited direct posts are restricted.
+- [TikTok App Review FAQ](https://developers.tiktok.com/docs/en/getting-started-faq):
+  working integration evidence precedes application/audit approval.
+- [Meta insights access](https://developers.facebook.com/docs/insights/overview):
+  Standard and Advanced Access have different availability; successful app-role
+  testing alone does not establish access for external creators.
+
+## Confirmed source hardening
+
+Instagram callback previously continued when the authorized username could not be
+read. The candidate now rejects absent/malformed/unavailable identity as well as
+mismatch, consumes the OAuth state once and never stores an unconfirmed grant.
+Existing no-network Edge Function harness passes 78 checks including five unknown
+identity cases and state replay. This is source/fixture evidence, not a deployed
+fix or provider authorization demonstration.

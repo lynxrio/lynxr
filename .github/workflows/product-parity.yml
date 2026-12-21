@@ -24,6 +24,7 @@ jobs:
           node tools/test_link_shape.mjs
           node tools/test_showcase.mjs
           node --experimental-strip-types supabase/functions/test_edge_billing.mjs
+          node --experimental-strip-types supabase/functions/test_edge_insights.mjs
           node --experimental-strip-types --test supabase/functions/test_checkout_concurrency.mjs
       - name: Feedback export privacy regressions
         run: node --test tools/feedback/test_web_feedback.mjs tools/feedback/test_workflow_web.mjs
