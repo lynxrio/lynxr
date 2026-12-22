@@ -1,3 +1,4 @@
+import {AppleSignInButton} from '../apple-auth';
 import {useEffect,useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -5,7 +6,7 @@ import {useReducedMotion} from '../ui';
 import {FlowButton,FlowError} from '../redesign/ui';
 import {Scene,LynxrGuy,scene} from './Scene';
 const words=['creating','content','REPLACED','by','SCROLLING','blank pages','remember why\nwe started','✦'];
-export function Welcome({email,google,busy,error,notice,policy}:{email:()=>void;google:()=>void;busy:boolean;error:string|null;notice:string|null;policy:(p:'terms'|'privacy')=>void}){
+export function Welcome({email,google,apple,busy,error,notice,policy}:{email:()=>void;google:()=>void;apple:()=>void;busy:boolean;error:string|null;notice:string|null;policy:(p:'terms'|'privacy')=>void}){
  const [page,setPage]=useState(1),reduce=useReducedMotion();
  useEffect(()=>{let active=true;void AsyncStorage.getItem('lynxr.onboarding.intro.v1').then(v=>{if(active&&v==='seen')setPage(10);}).catch(()=>{});return()=>{active=false;};},[]);
  function remember(){void AsyncStorage.setItem('lynxr.onboarding.intro.v1','seen').catch(()=>{});}
@@ -13,7 +14,8 @@ export function Welcome({email,google,busy,error,notice,policy}:{email:()=>void;
  useEffect(()=>{if(reduce||page<2||page>9||busy)return;const timer=setTimeout(advance,1100);return()=>clearTimeout(timer);},[page,reduce,busy]);
  return <Scene pinkPage={page===10} label="lynxr" footer={<>
   <FlowError message={error}/>{notice&&<Text accessibilityLiveRegion="polite" style={scene.quiet}>{notice}</Text>}
-  <FlowButton label={busy?'Opening Google…':'Continue with Google'} busy={busy} onPress={()=>{remember();google();}}/>
+  <FlowButton label={busy?'Signing in…':'Continue with Google'} busy={busy} onPress={()=>{remember();google();}}/>
+  <AppleSignInButton busy={busy} onPress={()=>{remember();apple();}}/>
   <FlowButton secondary label="Use email" disabled={busy} onPress={()=>{remember();email();}}/>
   <View style={[scene.row,{justifyContent:'center'}]}><Pressable accessibilityRole="link" onPress={()=>policy('terms')} style={{padding:8}}><Text style={scene.quiet}>Terms</Text></Pressable><Pressable accessibilityRole="link" onPress={()=>policy('privacy')} style={{padding:8}}><Text style={scene.quiet}>Privacy Policy</Text></Pressable></View>
  </>}>

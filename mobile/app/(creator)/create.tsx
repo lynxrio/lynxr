@@ -1,3 +1,5 @@
+import {creationDraft} from '../../src/creation-draft';
+import {DirectCaptureButton} from '../../src/studio/DirectCaptureButton';
 import { generationConsentText } from '../../../shared/product';
 import { analytics } from '../../src/analytics';
 import { Text, Field as TextInput } from '../../src/ui';
@@ -28,6 +30,8 @@ function CreatorRequest({owner}:{owner:string}) {
   const input = useLocalSearchParams<{ url?: string; brand?: string; addBrand?: string }>();
   const { data, refresh, loading, error:libraryError } = useLibrary();
   const api = useMemo(() => productApi(client!, owner), [owner]);
+  const draftStore=useMemo(()=>creationDraft(storage,owner),[owner]);
+  const restoredDraft=useRef(false);
   const outbox = useMemo(() => submissionOutbox(storage, owner), [owner]);
   const snapshot = data?.mobile as Snapshot | undefined;
   const generationUnavailable = !creatorQueueAvailable(backendUrl,process.env.EXPO_PUBLIC_LOCAL_TEST === '1',process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE === 'reviewed-v1');
@@ -41,6 +45,8 @@ function CreatorRequest({owner}:{owner:string}) {
   const [pending, setPending] = useState<Submission | null>(null);
   const [shared, setShared] = useState<SharedLink[]>([]);
   const [selectedShare, setSelectedShare] = useState<string | null>(null);
+  const [draftSaved,setDraftSaved]=useState(false);
+  useEffect(()=>setDraftSaved(false),[url,brand]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [restoring,setRestoring] = useState(true);
@@ -60,9 +66,11 @@ function CreatorRequest({owner}:{owner:string}) {
     async function restore() {
       if(current)setRestoring(true);
       try {
-        const [links, saved] = await Promise.all([shareInbox.list(owner), outbox.load()]);
+        const [links, saved, draft] = await Promise.all([shareInbox.list(owner), outbox.load(), draftStore.load()]);
         if (!current || lock.current) return;
         setShared(links);
+        if(!saved&&!restoredDraft.current&&draft&&typeof input.url!=='string'){setUrl(draft.url);setBrand(draft.brand);}
+        restoredDraft.current=true;
         if (saved) { setPending(saved); setUrl(saved.url); setBrand(saved.brand); setConsent(true); setConfirmed(saved.url); }
       } catch { if (current) setError('Couldn’t restore saved links. Try again after unlocking your phone.'); }
       finally {if(current)setRestoring(false);}
@@ -70,7 +78,7 @@ function CreatorRequest({owner}:{owner:string}) {
     void restore();
     const listener = AppState.addEventListener('change', s => { if (s === 'active') void restore(); });
     return () => { current = false; listener.remove(); };
-  }, [owner, outbox]);
+  }, [owner, outbox,draftStore]);
   async function perform(action: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(null);
@@ -78,7 +86,7 @@ function CreatorRequest({owner}:{owner:string}) {
     finally { lock.current = false; if(isCurrent())setBusy(false); }
   }
   function confirm() {
-    try { setConfirmed(videoUrl(url)); setError(null); } catch(e) { setError((e as Error).message); }
+    void perform(async()=>{const canonical=videoUrl(url);await draftStore.save(canonical,brand);if(isCurrent())setConfirmed(canonical);});
   }
   async function send() {
     if (!confirmed || !consent) return;
@@ -92,6 +100,7 @@ function CreatorRequest({owner}:{owner:string}) {
     if(!isCurrent())return;
     analytics.capture(owner, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
     await outbox.clear();
+    await draftStore.clear();
     if(!isCurrent())return;
     setPending(null);
     await refresh();
@@ -101,6 +110,8 @@ function CreatorRequest({owner}:{owner:string}) {
   return <Screen scrollKey={confirmed?'review':'source'}>
     <Back onPress={() => router.replace('/')} />
     <Text accessibilityRole="header" style={styles.h1}>New script</Text>
+    <DirectCaptureButton key={owner}/>
+    <Button secondary label={draftSaved?"Inspiration draft saved":"Save inspiration draft"} disabled={busy||restoring||!url.trim()||!!pending} onPress={()=>void perform(async()=>{await draftStore.save(url,brand);if(isCurrent()){setDraftSaved(true);setError(null);}})}/>
     <JourneySteps steps={['Reference','Review','Script']} current={confirmed?1:0}/>
     <ErrorText message={error || libraryError} />
     {(loading || restoring) && <LoadingCard label="Loading your cloud workspace and saved request…"/>}

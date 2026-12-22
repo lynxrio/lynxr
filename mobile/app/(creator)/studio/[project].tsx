@@ -1,3 +1,8 @@
+import {PerformanceReview} from '../../../src/studio/PerformanceReview';
+import {reportPublication} from '../../../src/studio/intelligence';
+import * as WebBrowser from 'expo-web-browser';
+import {AIReview} from '../../../src/studio/AIReview';
+import {buildEditPlan,decideEdit} from '../../../src/studio/recommendations';
 import {SpeechEditor} from '../../../src/studio/SpeechEditor';
 import {templateContext} from '../../../../shared/campaign';
 import { analytics } from '../../../src/analytics';
@@ -10,7 +15,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import {File,Paths} from 'expo-file-system';
 import {importPickedVideo} from '../../../src/studio/import';
 import { useSession } from '../../../src/auth';
-import { editShot, move, selected } from '../../../src/studio/model';
+import { addRecordingSlot, editShot, move, selected } from '../../../src/studio/model';
 import { applyShotDraft, clipTimeline, editorJournal, nudgeTrim, shotDraft } from '../../../src/studio/editing';
 import type { EditorDraft, ShotDraft } from '../../../src/studio/editing';
 import { randomUUID } from 'expo-crypto';
@@ -31,13 +36,17 @@ export default function Studio() {
   const router = useRouter();
   const [p, setProject] = useState<Project | null>(null);
   const [index, setIndex] = useState(0);
+  const restoredStage=useRef<string|null>(null);
   const [mode, setMode] = useState<'shots' | 'edit' | 'export'>('shots');
+  useEffect(()=>{if(p&&p.ownerId===owner&&p.id===id&&restoredStage.current!==owner+id){restoredStage.current=owner+id;if(p.workflow)setMode(p.workflow.stage==='film'?'shots':p.workflow.stage);}},[p,owner,id]);
   const hasProject = p !== null;
   useEffect(() => {
     if (hasProject) analytics.capture(owner, { event: 'mobile_studio_stage_viewed', stage: mode });
   }, [owner, mode, hasProject]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const cancelledAnalysis=useRef(false);
+  const [analyzing,setAnalyzing]=useState(false);
   const [exporting,setExporting]=useState(false);
   const [includeExportText,setIncludeExportText]=useState(false);
   useEffect(()=>setIncludeExportText(false),[owner,id]);
@@ -179,6 +188,35 @@ export default function Studio() {
     }
     return saved;
   }
+  async function analyzeFootage(){
+    cancelledAnalysis.current=false;setAnalyzing(true);
+    try{
+    const started=performance.now();let next=await saveDraft();const notices:string[]=[];
+    for(const t of next.takes.filter(t=>t.state==='ready')){
+      if(!current())throw Error('Your account changed.');
+      if(cancelledAnalysis.current)throw Error('Analysis cancelled. Completed measurements are retained.');
+      if(!t.analysis){try{next=await api.analyzeTake(id,t.id);if(current())setProject(next);}catch(e){notices.push(e instanceof Error?e.message:'A take could not be measured.');}}
+      if(!cancelledAnalysis.current&&next.shots.some(s=>s.selectedTakeId===t.id)&&!t.speech&&t.hasAudio&&(t.duration??Infinity)<=60.1){
+        try{next=await api.transcribe(id,t.shotId,t.id);if(current())setProject(next);}catch(e){notices.push(e instanceof Error?e.message:'A take could not be transcribed.');}
+      }
+    }
+    if(cancelledAnalysis.current)throw Error('Analysis cancelled. Completed measurements are retained.');
+    const plan=buildEditPlan(next,randomUUID,new Date().toISOString(),(performance.now()-started)/1000);
+    plan.limitations.push(...[...new Set(notices)]);
+    await save({...next,editPlan:plan,editPlanHistory:[...(next.editPlanHistory??[]),...(next.editPlan?[next.editPlan]:[])]});
+    }finally{if(current())setAnalyzing(false);}
+  }
+  async function reviewDecision(suggestion:string,decision:'accepted'|'rejected'|'undone'){
+    const saved=await saveDraft();const next=await save(decideEdit(saved,suggestion,decision,new Date().toISOString()));
+    const currentShot=next.shots.find(s=>s.id===shot?.id);if(current()&&currentShot)setDraft(shotDraft(next,currentShot));
+    setPreview(null);
+  }
+  async function renderEditPreview(){
+    await saveDraft();setExporting(true);setMode('export');setPreview(null);
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+    try{const result=await api.export(id,true);if(current()){setProject(result);setIncludeExportText(true);const last=result.exports.at(-1)!;setPreview(await api.uri(id,last.file));setMode('export');}}
+    finally{if(current())setExporting(false);}
+  }
   async function retainDraft() {
     const pending=draftRef.current;
     if(!p||!shot||!pending)return;
@@ -235,13 +273,13 @@ export default function Studio() {
   return (
     <Screen scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6, backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.edge }}>
       <Text accessibilityLiveRegion="polite" style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>{p.shots.filter(s => selected(p, s)).length} of {p.shots.length} shots ready · originals retained</Text>
-      {mode === 'shots' && p.shots.every(s => selected(p, s)) && <Button label="Continue to edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })} />}
+      {mode === 'shots' && p.shots.every(s => selected(p, s)) && <Button label="Continue to edit" disabled={busy} onPress={() => void perform(async () => { const saved=await saveDraft(); await save({...saved,workflow:{version:1,stage:'edit',updatedAt:new Date().toISOString()}}); setMode('edit'); setPreview(null); })} />}
       {mode==='export'&&latestExport&&<Button label="Save or share video" disabled={busy} onPress={()=>{setPreview(null);setPublishing(latestExport.id);}}/>}
-      {mode === 'edit' && <Button label="Review export" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })} />}
+      {mode === 'edit' && <Button label="Review export" disabled={busy} onPress={() => void perform(async () => { const saved=await saveDraft(); await save({...saved,workflow:{version:1,stage:'export',updatedAt:new Date().toISOString()}}); setMode('export'); setPreview(null); })} />}
       {mode==='shots' && <Button label="Record with prompter" testID="record-shot" secondary={mode !== 'shots' || p.shots.every(s => selected(p, s))}
         disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)} />}
     </View> : undefined}>
-      {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => setPublishing(null)} />}
+      {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
       <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'default' }} />
       <Back
         label="Back to projects"
@@ -284,7 +322,8 @@ export default function Studio() {
                 style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: mode === m ? color.fill : 'transparent' }}
                 onPress={() =>
                   void perform(async () => {
-                    await saveDraft();
+                    const saved=await saveDraft();
+                    await save({...saved,workflow:{version:1,stage:m==='shots'?'film':m,updatedAt:new Date().toISOString()}});
                     setMode(m);
                     setPreview(null);
                   })
@@ -292,8 +331,10 @@ export default function Studio() {
               ><Text style={{ fontSize: 14, fontWeight: '600', color: mode === m ? color.onFill : color.dim }}>{m === 'shots' ? 'Record' : m === 'edit' ? 'Edit' : 'Export'}</Text></Pressable>
             ))}
           </View>
-          {mode==='edit'&&take&&!preview&&<LocalPreview key={owner+id+take.id} owner={owner} project={id} file={take.file} start={shot?.trimStart} end={shot?.trimEnd??take.duration??undefined} height={Math.min(280,screenHeight*0.33)}/>}
-          {mode==='export'&&latestExport&&!publishing&&<LocalPreview key={owner+id+(previewExport?.id??latestExport.id)} owner={owner} project={id} file={previewExport?.file??latestExport.file} height={Math.min(300,screenHeight*0.35)}/>}
+          {mode!=='export'&&<Button secondary label="Add clip · record or import" disabled={busy||!!draftIssue} onPress={()=>void perform(async()=>{const saved=await saveDraft();const next=await save(addRecordingSlot(saved,randomUUID));if(current()){setIndex(next.shots.length-1);setMode('shots');setPreview(null);}})}/>}
+          {mode==='edit'&&<AIReview project={p} analyzing={analyzing} cancel={()=>{cancelledAnalysis.current=true;void api.cancel();}} busy={busy||!!draftIssue} analyze={()=>void perform(analyzeFootage)} decide={(suggestion,decision)=>void perform(()=>reviewDecision(suggestion,decision))} preview={()=>void perform(renderEditPreview)}/>}
+          {mode==='edit'&&take&&!preview&&!exporting&&<LocalPreview key={owner+id+take.id} owner={owner} project={id} file={take.file} start={shot?.trimStart} end={shot?.trimEnd??take.duration??undefined} height={Math.min(280,screenHeight*0.33)}/>}
+          {mode==='export'&&latestExport&&!publishing&&!exporting&&<LocalPreview key={owner+id+(previewExport?.id??latestExport.id)} owner={owner} project={id} file={previewExport?.file??latestExport.file} height={Math.min(300,screenHeight*0.35)}/>}
           {mode !== 'export' && shot && (
             <>
               <View style={styles.bar}>
@@ -635,6 +676,7 @@ export default function Studio() {
             </>
           )}
           {mode==='edit'&&<AudioEditor key={`${owner}:${id}`} owner={owner} project={p} disabled={busy||camera||!!publishing||exporting} apply={mix=>perform(async()=>{const saved=await saveDraft();await save({...saved,audioMix:mix});},true)} importTrack={(uri,agreed)=>perform(async()=>{const saved=await saveDraft();const next=await api.importAudio(id,uri,saved.revision,agreed);if(current())setProject(next);},true)}/>}
+          {mode==='export'&&<PerformanceReview project={p} busy={busy} save={url=>void perform(async()=>{const saved=await saveDraft();const e=saved.exports.filter(e=>e.status==='done').at(-1);if(!e)throw Error('Export your video first.');await save(reportPublication(saved,e.id,url,randomUUID(),new Date().toISOString()));})} view={url=>void perform(async()=>{await WebBrowser.openBrowserAsync(url);})}/>}
           {mode === 'export' && (
             <>
               <Text style={styles.h2}>Your finished video</Text>

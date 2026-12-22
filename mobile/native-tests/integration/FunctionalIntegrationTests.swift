@@ -57,4 +57,27 @@ final class FunctionalIntegrationUITests: XCTestCase {
   XCTAssertTrue(app.staticTexts["Hey, Preview Creator."].waitForExistence(timeout:25));capture("14 Functional home")
   tap("Brands");XCTAssertTrue(app.buttons["Edit brand Preview Brand"].waitForExistence(timeout:20));capture("15 Brand persisted to actual local backend")
  }
+ func testCreatorEngineDirectCaptureAnalyzeReviewUndoAndRenderedExport(){
+  app.launch()
+  XCTAssertTrue(app.staticTexts["Hey, Preview Creator."].waitForExistence(timeout:35));capture("Build27 functional personalized home")
+  tap("Film or import · skip script")
+  XCTAssertTrue(app.staticTexts["Unscripted video"].waitForExistence(timeout:20));capture("Build27 unscripted native Studio")
+  XCTAssertTrue(app.buttons["Record with prompter"].exists)
+  tap("Back to projects")
+  tap("project-build27-synthetic-review-r6")
+  tap("Edit clips")
+  tap("Analyze footage and suggest edits")
+  XCTAssertTrue(app.buttons["Refresh editing suggestions"].waitForExistence(timeout:40));capture("Build27 measured local edit suggestions")
+  tap("Accept: Enable synchronized captions")
+  tap("Accept: Try a subtle punch-in")
+  tap("Undo: Try a subtle punch-in")
+  tap("Accept: Try a subtle punch-in")
+  capture("Build27 per-instruction acceptance and undo")
+  tap("Render editable MP4 preview")
+  XCTAssertTrue(app.buttons["Save or share video"].waitForExistence(timeout:60));capture("Build27 rendered native MP4 preview")
+  app.terminate();app.launch()
+  XCTAssertTrue(app.staticTexts["Hey, Preview Creator."].waitForExistence(timeout:30));tap("Studio projects");tap("project-build27-synthetic-review-r6")
+  XCTAssertTrue(app.buttons["Save or share video"].waitForExistence(timeout:30));capture("Build27 resumed export after relaunch")
+ }
+
 }

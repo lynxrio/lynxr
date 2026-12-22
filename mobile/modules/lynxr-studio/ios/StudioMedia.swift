@@ -11,6 +11,7 @@ enum StudioMedia {
   private static var cancellationEpoch = 0
   static func cancelAll() {
     StudioSpeech.cancelAll()
+    StudioAnalysis.cancelAll()
     let active = lock.withLock { cancellationEpoch += 1; return Array(sessions.values) }
     for session in active { session.cancelExport() }
   }
@@ -26,10 +27,10 @@ enum StudioMedia {
     return ["duration": duration, "width": Int(abs(rect.width).rounded()), "height": Int(abs(rect.height).rounded()), "hasAudio": !(try await asset.loadTracks(withMediaType: .audio)).isEmpty]
   }
 
-  private static func captionImage(_ text: String, upper: Bool = false) throws -> CIImage {
+  private static func captionImage(_ text: String, upper: Bool = false, position: String = "bottom") throws -> CIImage {
     guard let ctx = CGContext(data: nil, width: 940, height: 380, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw StudioError("Cannot prepare captions.") }
-    let y: CGFloat = upper ? 1390 : 150
+    let y: CGFloat = upper || position == "top" ? 1390 : position == "middle" ? 770 : 150
     ctx.clear(CGRect(x: 0, y: 0, width: 940, height: 380))
     let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica-Bold" as CFString, 44, nil), NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.99, green: 0.97, blue: 1, alpha: 1), NSAttributedString.Key(kCTStrokeColorAttributeName as String): UIColor.black.cgColor, NSAttributedString.Key(kCTStrokeWidthAttributeName as String): -3.0]
     let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
@@ -78,9 +79,13 @@ enum StudioMedia {
       if timed && speech?["takeId"] as? String != selected { throw StudioError("Speech edits belong to another take. Review the selected recording first.") }
       let cues = timed ? try StudioSpeech.cues(speech?["cues"], duration: info["duration"] as! Double) : []
       if timed && cues.isEmpty { throw StudioError("Recognize speech before enabling timed captions or pause removal.") }
-      for (a, b) in try StudioSpeech.ranges(start, end, cues, remove: speech?["removePauses"] as? Bool == true) {
-        clips.append(["overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": captionsEnabled ? "" : caption, "speechCues": captionsEnabled ? cues : [], "kind": take["kind"] ?? "camera"])
+      let effects = try StudioAnalysis.renderSettings((shot["renderEdits"] as? StudioJSON)?[selected])
+      let kept = try StudioAnalysis.keep(start, end, effects["removedRanges"] as! [[Double]])
+      for interval in kept {
+      for (a, b) in try StudioSpeech.ranges(interval.0, interval.1, cues, remove: speech?["removePauses"] as? Bool == true) {
+        clips.append(["effects": effects, "overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": captionsEnabled ? "" : caption, "speechCues": captionsEnabled ? cues : [], "kind": take["kind"] ?? "camera"])
       }
+    }
     }
     let total = clips.reduce(0) { $0 + ($1["end"] as! Double) - ($1["start"] as! Double) }
     guard total > 0, total <= 600 else { throw StudioError("Export must be between 0 and 600 seconds.") }
@@ -88,41 +93,63 @@ enum StudioMedia {
     let exportID = UUID().uuidString
     let relative = "exports/\(exportID).mp4"; let destination = try store.mediaURL(owner, projectID, relative)
     try store.prepare(destination.deletingLastPathComponent())
-    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "audioMix": audioSettings, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
+    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "audioMix": audioSettings, "clips": clips, "editingDecisions": p["editHistory"] ?? [], "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
     try JSONSerialization.data(withJSONObject: recipe, options: [.sortedKeys]).write(to: try store.mediaURL(owner, projectID, "exports/\(exportID).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     var exports = p["exports"] as? [StudioJSON] ?? []
     exports.append(["id": exportID, "file": relative, "status": "running", "recipeRevision": p["revision"]!]); p["exports"] = exports
+    p["workflow"] = ["version": 1, "stage": "export", "updatedAt": ISO8601DateFormatter().string(from: Date())]
     p = try store.save(owner, p, expected: p["revision"] as! Int)
     store.setExportLive(exportID, true)
     defer { store.setExportLive(exportID, false); _ = lock.withLock { sessions.removeValue(forKey: exportID) } }
     do {
       let composition = AVMutableComposition()
       guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid), let audio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw StudioError("Cannot initialize video composition.") }
+      var hasSourceAudio = false
       var cursor = CMTime.zero; var instructions: [AVMutableVideoCompositionInstruction] = []
       var captions: [(Double, Double, CIImage)] = []
+      var processedAudio: [String: URL] = [:]
       for clip in clips {
         try store.check(owner)
         let asset = AVURLAsset(url: try store.mediaURL(owner, projectID, clip["file"] as! String))
-        guard let sourceVideo = try await asset.loadTracks(withMediaType: .video).first, let sourceAudio = try await asset.loadTracks(withMediaType: .audio).first else { throw StudioError("A selected clip has no audio/video track. Choose another take.") }
+        guard let sourceVideo = try await asset.loadTracks(withMediaType: .video).first else { throw StudioError("A selected clip has no video track. Choose another take.") }
+        let effects = clip["effects"] as! StudioJSON
+        var audioAsset = asset
+        let gain = effects["gain"] as! Double, gate = effects["noiseGateDB"] as? Double
+        if gain != 1 || gate != nil, !(try await asset.loadTracks(withMediaType: .audio)).isEmpty {
+          let key = clip["takeId"] as! String
+          if processedAudio[key] == nil {
+            let url = try store.mediaURL(owner, projectID, "exports/\(UUID().uuidString).wav")
+            processedAudio[key] = try await StudioAudioRender.process(try store.mediaURL(owner, projectID, clip["file"] as! String), destination: url, gain: gain, gateDB: gate, store: store, owner: owner)
+          }
+          audioAsset = AVURLAsset(url: processedAudio[key]!)
+        }
         let start = CMTime(seconds: clip["start"] as! Double, preferredTimescale: 600)
         let duration = CMTime(seconds: (clip["end"] as! Double) - (clip["start"] as! Double), preferredTimescale: 600)
         let range = CMTimeRange(start: start, duration: duration)
         try video.insertTimeRange(range, of: sourceVideo, at: cursor)
-        let audioRange = CMTimeRangeGetIntersection(range, otherRange: try await sourceAudio.load(.timeRange))
-        if audioRange.duration > .zero { try audio.insertTimeRange(audioRange, of: sourceAudio, at: cursor + audioRange.start - start) }
+        if let sourceAudio = try await audioAsset.loadTracks(withMediaType: .audio).first {
+          hasSourceAudio = true
+          let audioRange = CMTimeRangeGetIntersection(range, otherRange: try await sourceAudio.load(.timeRange))
+          if audioRange.duration > .zero { try audio.insertTimeRange(audioRange, of: sourceAudio, at: cursor + audioRange.start - start) }
+        }
         let size = try await sourceVideo.load(.naturalSize); let preferred = try await sourceVideo.load(.preferredTransform)
         let bounds = CGRect(origin: .zero, size: size).applying(preferred)
-        let scale = max(1080 / abs(bounds.width), 1920 / abs(bounds.height))
+        let scale = (effects["framing"] as? String == "fit" ? min(1080 / abs(bounds.width), 1920 / abs(bounds.height)) : max(1080 / abs(bounds.width), 1920 / abs(bounds.height))) * (effects["zoom"] as! Double)
         let transform = preferred.concatenating(CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY)).concatenating(CGAffineTransform(scaleX: scale, y: scale)).concatenating(CGAffineTransform(translationX: (1080 - abs(bounds.width) * scale) / 2, y: (1920 - abs(bounds.height) * scale) / 2))
         let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video); layer.setTransform(transform, at: cursor)
-        let instruction = AVMutableVideoCompositionInstruction(); instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
+        let fade = min(effects["fadeSeconds"] as! Double, duration.seconds / 4)
+        if fade > 0 {
+          layer.setOpacityRamp(fromStartOpacity: 0, toEndOpacity: 1, timeRange: CMTimeRange(start: cursor, duration: CMTime(seconds: fade, preferredTimescale: 600)))
+          layer.setOpacityRamp(fromStartOpacity: 1, toEndOpacity: 0, timeRange: CMTimeRange(start: cursor + duration - CMTime(seconds: fade, preferredTimescale: 600), duration: CMTime(seconds: fade, preferredTimescale: 600)))
+        }
+        let instruction = AVMutableVideoCompositionInstruction(); instruction.backgroundColor = UIColor.black.cgColor; instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
         let caption = clip["caption"] as! String
         if !caption.isEmpty {
-          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption)))
+          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption, position: effects["captionPosition"] as! String)))
         }
         for cue in clip["speechCues"] as? [StudioJSON] ?? [] {
           let a = max(clip["start"] as! Double, cue["start"] as! Double), b = min(clip["end"] as! Double, cue["end"] as! Double)
-          if b > a { captions.append((cursor.seconds + a - (clip["start"] as! Double), cursor.seconds + b - (clip["start"] as! Double), try captionImage(cue["text"] as! String))) }
+          if b > a { captions.append((cursor.seconds + a - (clip["start"] as! Double), cursor.seconds + b - (clip["start"] as! Double), try captionImage(cue["text"] as! String, position: effects["captionPosition"] as! String))) }
         }
         let overlay = clip["overlayText"] as! String
         if !overlay.isEmpty {
@@ -167,7 +194,7 @@ enum StudioMedia {
         try await render(asset, overlay, destination, .mp4, exportID, epoch)
       }
       let info = try await inspect(destination)
-      guard abs((info["duration"] as! Double) - total) <= 0.2, info["width"] as? Int == 1080, info["height"] as? Int == 1920, info["hasAudio"] as? Bool == true else { throw StudioError("Export verification failed. Source clips are retained.") }
+      guard abs((info["duration"] as! Double) - total) <= 0.2, info["width"] as? Int == 1080, info["height"] as? Int == 1920, (info["hasAudio"] as? Bool == true || !hasSourceAudio && (audioSettings["track"] == nil || audioSettings["track"] is NSNull)) else { throw StudioError("Export verification failed. Source clips are retained.") }
       var current = try store.load(owner, projectID); var results = current["exports"] as! [StudioJSON]
       let index = results.firstIndex { $0["id"] as? String == exportID }!
       results[index].merge(info) { _, new in new }; results[index]["status"] = "done"; results[index]["processingSeconds"] = ProcessInfo.processInfo.systemUptime - processingStarted; current["exports"] = results

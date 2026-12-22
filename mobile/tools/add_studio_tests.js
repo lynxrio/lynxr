@@ -15,7 +15,7 @@ fs.copyFileSync(
   path.join(base, 'native-tests/studio/StudioNativeTests.swift'),
   path.join(dir, 'StudioNativeTests.swift'),
 );
-for (const color of ['red', 'green', 'blue'])
+for (const color of ['red', 'green', 'blue', 'pause'])
   fs.copyFileSync(
     path.join(base, `.build/studio-fixtures/${color}.mp4`),
     path.join(dir, `${color}.mp4`),
@@ -37,6 +37,8 @@ if (!testTarget) {
       `${name}/StudioNativeTests.swift`,
       '../modules/lynxr-studio/ios/StudioStore.swift',
       '../modules/lynxr-studio/ios/StudioMedia.swift',
+      '../modules/lynxr-studio/ios/StudioAnalysis.swift',
+      '../modules/lynxr-studio/ios/StudioAudioRender.swift',
       '../modules/lynxr-studio/ios/StudioHandoff.swift',
       '../modules/lynxr-studio/ios/VoiceCalibration.swift',
       '../modules/lynxr-studio/ios/CreatorAvatar.swift',
@@ -46,14 +48,14 @@ if (!testTarget) {
     testTarget.uuid,
   );
   p.addBuildPhase(
-    ['red', 'green', 'blue'].map((c) => `${name}/${c}.mp4`),
+    ['red', 'green', 'blue', 'pause'].map((c) => `${name}/${c}.mp4`),
     'PBXResourcesBuildPhase',
     'Resources',
     testTarget.uuid,
   );
   p.addBuildPhase([], 'PBXFrameworksBuildPhase', 'Frameworks', testTarget.uuid);
   const configs = p.pbxXCBuildConfigurationSection(),
-    list = p.pbxXCConfigurationList()[testTarget.pbxNativeTarget.buildConfigurationList];
+    list = p.pbxXCConfigurationList()[(testTarget.pbxNativeTarget??testTarget).buildConfigurationList];
   for (const ref of list.buildConfigurations) {
     const b = configs[ref.value].buildSettings;
     Object.assign(b, {
@@ -78,9 +80,24 @@ if (!testTarget) {
   );
 }
 // Existing generated targets must receive newly added native test dependencies too.
-for (const source of ['VoiceCalibration.swift','CreatorAvatar.swift']) {
+for (const source of ['VoiceCalibration.swift','CreatorAvatar.swift','StudioAnalysis.swift','StudioAudioRender.swift']) {
   const relative=`../modules/lynxr-studio/ios/${source}`;
   if(!p.hasFile(relative))p.addSourceFile(relative,{target:testTarget.uuid});
+}
+if(!p.hasFile(`${name}/pause.mp4`))p.addResourceFile(`${name}/pause.mp4`,{target:testTarget.uuid});
+if(process.env.LYNXR_STUDIO_TEST_HOST==='1'){
+  const app=Object.entries(p.pbxNativeTargetSection()).find(([,t])=>t&&typeof t==='object'&&String(t.name).replaceAll('"','')===projectName);
+  if(!app)throw Error('Host app target missing.');
+  p.hash.project.objects.PBXTargetDependency??={};
+  p.hash.project.objects.PBXContainerItemProxy??={};
+  p.addTargetDependency(testTarget.uuid,[app[0]]);
+  const schemePath=path.join(base,`ios/${projectName}.xcodeproj/xcshareddata/xcschemes/StudioNativeTests.xcscheme`);
+  const reference=`<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="${app[0]}" BuildableName="${projectName}.app" BlueprintName="${projectName}" ReferencedContainer="container:${projectName}.xcodeproj"/>`;
+  let scheme=fs.readFileSync(schemePath,'utf8');
+  if(!scheme.includes(`BlueprintIdentifier="${app[0]}"`))scheme=scheme.replace('<BuildActionEntries>',`<BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">${reference}</BuildActionEntry>`);
+  fs.writeFileSync(schemePath,scheme);
+  const configs=p.pbxXCBuildConfigurationSection(),list=p.pbxXCConfigurationList()[(testTarget.pbxNativeTarget??testTarget).buildConfigurationList];
+  for(const ref of list.buildConfigurations)Object.assign(configs[ref.value].buildSettings,{TEST_HOST:`"$(BUILT_PRODUCTS_DIR)/${projectName}.app/${projectName}"`,BUNDLE_LOADER:'"$(TEST_HOST)"',TEST_TARGET_NAME:projectName,CODE_SIGN_STYLE:'Automatic',DEVELOPMENT_TEAM:'G2JZAB7Q74'});
 }
 const realMedia = process.env.LYNXR_REAL_MEDIA_FIXTURE;
 if (realMedia) {

@@ -1,3 +1,6 @@
+import {DirectCaptureButton} from '../../src/studio/DirectCaptureButton';
+import {ResumeWork} from '../../src/redesign/ResumeWork';
+import {CreatorShowcase} from '../../src/redesign/CreatorShowcase';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import {Redirect,useRouter} from 'expo-router';
@@ -8,7 +11,6 @@ import {backendUrl,client,publishableKey} from '../../src/native-client';
 import {productApi} from '../../src/product-api';
 import {socialApi,type ObservedPost} from '../../src/social-api';
 import {useConnectedEvidence} from '../../src/connected-evidence';
-import {ConnectedEvidence} from '../../src/redesign/ConnectedEvidence';
 import {homeModel} from '../../src/home-model';
 import {CreationButton,FlowButton,FlowError,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
 const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
@@ -31,14 +33,14 @@ export default function CreatorHome(){
  return <FlowScreen avatar={model?.profile.avatar} onProfile={()=>router.push('/settings')} title={model?.name?`Hey, ${model.name}.`:'Your next idea starts here.'} detail="Your creator workspace." footer={<View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Library" onPress={()=>router.push('/library')}/></View><View style={{flex:1}}><FlowButton secondary label="Brands" onPress={()=>router.push('/brands')}/></View><View style={{flex:1}}><FlowButton secondary label="Profile" onPress={()=>router.push('/settings')}/></View></View>}>
   <FlowError message={error||profileError}/>{loading&&!data&&<FlowText>Loading your workspace…</FlowText>}
   <CreationButton onPress={()=>router.push('/create')}/>
+  <DirectCaptureButton key={owner}/>
+  <ResumeWork key={owner+':resume'} owner={owner}/>
   {model&&!model.profile.completedAt&&<View style={flowStyles.card}><FlowText>{data?.creatorProfile?'Pick up where you left off.':'Make Lynxr yours.'}</FlowText><FlowButton label={data?.creatorProfile?'Resume creator setup':'Set up your creator profile'} onPress={()=>router.push('/onboarding')}/></View>}
   <View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Share inbox" onPress={()=>router.push('/inbox')}/></View><View style={{flex:1}}><FlowButton secondary label="Studio projects" onPress={()=>router.push('/projects')}/></View></View>
   {model&&<View style={flowStyles.card}><FlowText>{model.target?`Weekly posting goal · ${model.target}`:'Choose your weekly posting goal in creator setup.'}</FlowText><FlowText>{model.observedThisWeek===null?'Posting progress is unavailable.':`${model.observedThisWeek} tracked publications this week (UTC).`}</FlowText>{model.streakWeeks!==null&&<FlowText quiet>{model.streakWeeks} consecutive weeks meeting your goal in tracked history.</FlowText>}<FlowText quiet>Based on available account observations, not all activity on the platform.{model.capped?' Latest 200 publications only; streak is unavailable.':''}</FlowText>{model.pending>0&&<FlowButton secondary label={`${model.pending} reference analyses pending`} onPress={()=>router.push('/library')}/>}</View>}
-  {socialAvailable&&<View style={flowStyles.card}><FlowText>Recent published videos</FlowText><FlowError message={metricsError}/>{metricsLoading&&<FlowText quiet>Loading account observations…</FlowText>}{posts?.length===0&&!metricsError&&<FlowText quiet>No tracked videos yet. Connect and authorize your own accounts to start collecting observations.</FlowText>}{model?.recent?.map(p=><View key={p.id} style={{gap:8,borderTopWidth:1,borderColor:'#DEDAD5',paddingTop:12}}><FlowText>{p.caption||`${p.platform} video`}</FlowText><FlowText quiet>{p.views===null?'Views unavailable':`${p.views.toLocaleString()} views`} · {p.likes===null?'Likes unavailable':`${p.likes.toLocaleString()} likes`}</FlowText><FlowText quiet>Lynxr {p.origin==='tracked'?'account tracking':'submitted-link'} snapshot · {p.metrics_at?new Date(p.metrics_at).toLocaleString():'observation time unavailable'}</FlowText><FlowButton secondary label="View original video" onPress={()=>void view(p.url)}/></View>)}<FlowButton secondary label="Manage account connections" onPress={()=>router.push('/connections')}/><FlowButton secondary label="Refresh observations" disabled={metricsLoading} onPress={()=>void loadMetrics()}/></View>}
+  {socialAvailable&&<View style={flowStyles.card}><FlowError message={metricsError||evidence.error}/>{metricsLoading&&<FlowText quiet>Loading account observations…</FlowText>}<FlowButton secondary label="Manage account connections" onPress={()=>router.push('/connections')}/><FlowButton secondary label="Refresh observations" disabled={metricsLoading||evidence.loading} onPress={()=>{void loadMetrics();void evidence.refresh();}}/></View>}
   <FlowError message={actionError}/>
-  <ConnectedEvidence {...evidence} busy={busy} refresh={()=>void evidence.refresh()} view={url=>void view(url)} create={url=>router.push({pathname:'/create',params:{url}})}/>
-  <FlowText>Reference ideas from your library</FlowText>{model?.sources.length===0&&<FlowText quiet>Save a video from the share sheet or paste a reference link to begin. Recommendations need real source evidence.</FlowText>}
-  {model?.sources.slice(0,5).map(s=><View style={flowStyles.card} key={s.id}><FlowText>{s.title}</FlowText>{s.hook&&<><FlowText quiet>{s.hookKind}</FlowText><FlowText>{s.hook}</FlowText></>}<FlowButton secondary label="Watch reference" onPress={()=>void view(s.url)}/><FlowButton label="Create from reference" onPress={()=>router.push({pathname:'/create',params:{url:s.url}})}/><View style={flowStyles.row}><FlowButton secondary label={s.state==='saved'?'Unsave':'Save'} disabled={busy} onPress={()=>void action(s.id,s.state==='saved'?null:'saved')}/><FlowButton secondary label="Dismiss" disabled={busy} onPress={()=>void action(s.id,'dismissed')}/></View></View>)}
+  {data&&<CreatorShowcase key={owner} owner={owner} data={data} records={evidence.records} view={url=>void view(url)} busy={busy} action={(id,state)=>void action(id,state)}/>}
   <FlowButton secondary label="Refresh workspace" disabled={loading} onPress={()=>void refresh()}/>
  </FlowScreen>;
 }
