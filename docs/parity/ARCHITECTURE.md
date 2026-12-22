@@ -627,3 +627,19 @@ Actual capture/export stays in native Studio; setup completion makes no filming
 or posting claim. Restore the existing system-browser Google PKCE action in store
 builds; provider credentials and consent remain with Google. Public submission is
 separate from internal QA and requires its existing login-policy review.
+
+## Build 27 Creator Engine contract proposal
+
+Add a shared, pure showcase ranker accepting explicitly verified account-owned observations, independently verified Lynxr publication links, and niche-labelled references. Return at most eight deduplicated canonical videos. Missing counts remain null; sorting uses observed views, then observed engagement, then observation recency, within provenance priority. Submitted URLs and profile bio verification never establish account ownership. Native consumes only supported provider evidence; unavailable integrations cannot populate personal rankings. Web can reuse the ranker without changing its deployed UI.
+
+Keep Studio version-1 files and owner/revision CAS. Extend local projects with optional versioned editing recommendations and workflow checkpoints. Recommendations bind immutable take IDs, source timings and prior field values; accepting changes only reviewed fields, rejecting retains the proposal, undo refuses intervening edits. Source media and old exports are never rewritten. Speech-gap cuts remain identified as recognition evidence, not acoustic silence. Native analysis may add measured audio windows and timing; no footage leaves the device. Actual rendered MP4 is the effects preview. Source inspiration, script snapshot, editing decisions and export IDs remain linked locally; sharing is not proof of publication. Cloud learning requires an independently authorized publication/observation link and must describe sample size without causal claims.
+
+Provide direct, unscripted Studio creation with an explicitly authored empty shot, not a generated script. Existing queued analysis/scripts and local Studio projects are the resume records. Apple authentication uses the established native Apple credential and Supabase ID-token exchange with nonce verification; production provider availability and entitlement must both be configured before exposing it. Google PKCE and all session storage namespaces remain intact. No production migrations are part of this increment.
+
+Build27 implements Apple as a native-only platform capability. The production Auth
+provider accepts the existing native bundle audience with nonce checks enabled;
+web `providers.apple` remains false until its independent Services-ID/OAuth setup.
+Creator-reported publication links bind an existing finished export and its
+recipe revision; they never enter verified rankings or posting counts. Explicit
+inspiration and publication drafts retain work without retaining generation
+consent. Added recording slots contain authored empty directions and no media.

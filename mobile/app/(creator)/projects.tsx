@@ -5,6 +5,8 @@ import { Pressable, View } from 'react-native';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useSession } from '../../src/auth';
 import { studioService } from '../../src/studio/service';
+import {randomUUID} from 'expo-crypto';
+import {newUnscriptedProject} from '../../src/studio/model';
 import { selected } from '../../src/studio/model';
 import { TakeCover } from '../../src/studio/TakeCover';
 import type { Project } from '../../src/studio/model';
@@ -18,6 +20,7 @@ export default function Projects() {
   const [projects, setProjects] = useState<(Project & { damaged?: boolean })[]>(
     [],
   );
+  const [creating,setCreating]=useState(false);
   const [loading,setLoading]=useState(true);
   const [attempt,setAttempt]=useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +31,7 @@ export default function Projects() {
       void api
         .list()
         .then((p) => {
-          if (current) setProjects(p);
+          if (current) setProjects(p.sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')));
         })
         .catch((e) => {
           if (current) setError(e.message);
@@ -45,12 +48,13 @@ export default function Projects() {
       <Text style={styles.dim}>
         Pick up where you left off. Recordings stay on this iPhone.
       </Text>
+      <Button label={creating?'Creating workspace…':'Film or import without a script'} disabled={creating} onPress={()=>{if(creating)return;setCreating(true);setError(null);void api.save(newUnscriptedProject(owner,randomUUID,new Date().toISOString()),true).then(p=>router.push({pathname:'/studio/[project]',params:{project:p.id}})).catch(e=>setError(e.message)).finally(()=>setCreating(false));}}/>
       <RecoverWorkspace onRecovered={()=>setAttempt(n=>n+1)}/>
       <ErrorText message={error} />
       {loading && <LoadingCard label="Loading local recording projects…"/>}
       {!!error && <Button secondary label="Retry projects" onPress={()=>setAttempt(n=>n+1)}/>}
       {!loading && !error && !projects.length && (
-        <View style={styles.card}><Text style={styles.h2}>Room for your next idea.</Text><Text style={styles.dim}>Open a script to start recording.</Text></View>
+        <View style={styles.card}><Text style={styles.h2}>Room for your next idea.</Text><Text style={styles.dim}>Start filming, import footage, or open a saved script.</Text></View>
       )}
       {projects.map((p, projectIndex) => {
         const display = scriptDisplay(p.script?.snapshot, p.script.title);

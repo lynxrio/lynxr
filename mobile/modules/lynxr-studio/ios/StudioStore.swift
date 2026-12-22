@@ -56,7 +56,7 @@ final class StudioStore {
   func mediaURL(_ owner: String, _ project: String, _ relative: String) throws -> URL {
     let parts = relative.split(separator: "/").map(String.init)
     guard parts.count == 2, ["media", "exports"].contains(parts[0]),
-          (["mov", "mp4", "json"].contains((parts[1] as NSString).pathExtension) || parts[0] == "media" && ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains((parts[1] as NSString).pathExtension)),
+          (["mov", "mp4", "json", "wav"].contains((parts[1] as NSString).pathExtension) || parts[0] == "media" && ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains((parts[1] as NSString).pathExtension)),
           UUID(uuidString: (parts[1] as NSString).deletingPathExtension) != nil else { throw StudioError("Media path is outside this project.") }
     let url = try folder(owner, project).appendingPathComponent(relative)
     // No symlink traversal, including the final file.

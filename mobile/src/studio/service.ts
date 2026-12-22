@@ -67,6 +67,7 @@ export function studioService(owner: string) {
     importMedia: (id: string, shotId: string, uri: string) =>
       call(async () => decode(await studioNative!.importMedia(owner, id, shotId, uri))),
     importAudio: (id:string,uri:string,revision:number,agreed:boolean)=>call(async()=>decode(await studioNative!.importAudio(owner,id,uri,revision,agreed))),
+    analyzeTake:(id:string,take:string)=>call(async()=>decode(await studioNative!.analyzeTake(owner,id,take))),
     transcribe: (id:string,shot:string,take:string)=>call(async()=>decode(await studioNative!.transcribe(owner,id,shot,take))),
     uri: (id: string, file: string) =>
       call<string>(() => studioNative!.uri(owner, id, file)),

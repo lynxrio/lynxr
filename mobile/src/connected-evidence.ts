@@ -15,7 +15,7 @@ export function useConnectedEvidence(api:Api){
   try{
    const connections=await api.connections();
    const enabled=connections.connected.some(c=>c.status==='active'&&c.provider_api==='tiktok_display_v2');
-   const records=enabled?await api.evidence():[];
+   const records=enabled?(await api.evidence()).filter(r=>connections.connected.some(c=>c.status==='active'&&c.provider_api==='tiktok_display_v2'&&c.platform===r.platform&&c.handle===r.handle)):[];
    if(alive.current&&active.current===api&&n===version.current)setState({api,records,loading:false,error:null});
   }catch{
    if(alive.current&&active.current===api&&n===version.current)setState(s=>({...s,api,loading:false,error:'Connected account observations are unavailable. Check your connection and retry.'}));

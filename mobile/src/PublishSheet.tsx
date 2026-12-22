@@ -14,10 +14,11 @@ export function PublishSheet({ project, exportID, owner, close }: {
 }) {
   const api = useMemo(() => studioService(owner), [owner]);
   const reduced = useReducedMotion();
-  const [destination, setDestination] = useState<Destination>('instagram');
+  const [destination, setDestination] = useState<Destination>(project.publicationDrafts?.[exportID]?.destination??'instagram');
   const destinationInfo = destinations.find(d => d.id === destination)!;
   const shareLabel = destination === 'other' ? 'Share video' : `Share to ${destinationInfo.label}`;
-  const [caption, setCaption] = useState('');
+  const [caption, setCaption] = useState(project.publicationDrafts?.[exportID]?.caption??'');
+  const [draftSaved,setDraftSaved]=useState(false);
   const [uri, setURI] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -53,6 +54,13 @@ export function PublishSheet({ project, exportID, owner, close }: {
       throw error;
     }
   }
+  async function savePublishingDraft(){
+    const latest=await api.load(project.id);
+    if(!latest.exports.some(e=>e.id===exportID&&e.status==='done'))throw Error('The finished export is unavailable.');
+    await api.save({...latest,publicationDrafts:{...latest.publicationDrafts,[exportID]:{destination,caption}}});
+    if(live.current)setDraftSaved(true);
+  }
+  function finish(){void perform(async()=>{await savePublishingDraft();close();});}
   function share() {
     Alert.alert(`${shareLabel}?`,
       'iOS will open its share sheet. Choose the destination there. Only the finished video is sent; copy your caption separately. Finish and confirm posting in the receiving app.', [
@@ -63,10 +71,10 @@ export function PublishSheet({ project, exportID, owner, close }: {
         }) },
       ]);
   }
-  return <Modal presentationStyle="pageSheet" animationType={reduced ? 'none' : 'slide'} onRequestClose={() => { if (!busy) close(); }}>
+  return <Modal presentationStyle="pageSheet" animationType={reduced ? 'none' : 'slide'} onRequestClose={() => { if (!busy) finish(); }}>
     <Screen header={<View style={[styles.bar, { paddingHorizontal: 20, paddingVertical: 8 }]}>
       <Text accessibilityRole="header" style={styles.h2}>Save or share video</Text>
-      <Button secondary compact label="Done" disabled={busy} onPress={close} />
+      <Button secondary compact label="Done" disabled={busy} onPress={finish} />
     </View>} footer={<View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}>
       <Button label={shareLabel} disabled={busy || !uri} onPress={share} />
       <Text style={[styles.dim, { fontSize: 12, textAlign: 'center' }]}>Choose the app in the iOS share sheet · original retained</Text>
@@ -79,14 +87,15 @@ export function PublishSheet({ project, exportID, owner, close }: {
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {destinations.map(d => <Pressable key={d.id} accessibilityRole="button" accessibilityLabel={d.label}
           accessibilityState={{ selected: destination === d.id, disabled: busy }} disabled={busy}
-          onPress={() => { setDestination(d.id); setOutcome(null); }}
+          onPress={() => { setDestination(d.id); setOutcome(null);setDraftSaved(false); }}
           style={{ minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: destination === d.id ? color.fill : color.panel }}>
           <Text style={{ color: destination === d.id ? color.onFill : color.ink }}>{d.label}</Text>
         </Pressable>)}
       </View>
       <Text style={styles.kicker}>Caption</Text>
       <Field testID="post-caption" accessibilityLabel="Post caption" placeholder="Write a caption…" multiline maxLength={2200} value={caption}
-        editable={!busy} onChangeText={value => { setCaption(value); setCopied(false); }} />
+        editable={!busy} onChangeText={value => { setCaption(value); setCopied(false);setDraftSaved(false); }} />
+      <Button secondary label={draftSaved?"Publishing draft saved on this iPhone":"Save publishing draft"} disabled={busy} onPress={()=>void perform(savePublishingDraft)}/>
       <Button secondary compact label={copied ? 'Caption copied' : 'Copy caption'} disabled={busy || !caption.trim()} onPress={() => void perform(async () => {
         if (!(await Clipboard.setStringAsync(caption))) throw new Error('Couldn’t copy your caption.');
         if (live.current) setCopied(true);

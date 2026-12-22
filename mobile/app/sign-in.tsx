@@ -1,3 +1,4 @@
+import {appleSignIn,AppleSignInButton} from '../src/apple-auth';
 import {Welcome} from '../src/onboarding/Welcome';
 import {Scene,Heading,SceneField} from '../src/onboarding/Scene';
 import { googleSignIn,sendPasswordReset } from '../src/native-auth';
@@ -16,7 +17,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice,setNotice]=useState<string|null>(null);
-  const [action,setAction]=useState<'password'|'google'|'reset'|'resend'|null>(null);
+  const [action,setAction]=useState<'password'|'google'|'apple'|'reset'|'resend'|null>(null);
   const [mode,setMode]=useState<'in'|'up'|'confirm'>('in');
   const [agreed,setAgreed]=useState(false);
   const [resendAfter,setResendAfter]=useState(0);
@@ -57,13 +58,14 @@ export default function SignIn() {
     }
   }
 
-  async function alternate(kind:'google'|'reset'|'resend') {
+  async function alternate(kind:'google'|'apple'|'reset'|'resend') {
     if(lock.current)return;
-    if(kind!=='google'&&!emailValid(email.trim())){setError('Enter a valid email address first.');return;}
+    if(kind!=='google'&&kind!=='apple'&&!emailValid(email.trim())){setError('Enter a valid email address first.');return;}
     if(kind==='resend'&&Date.now()<resendAfter){setError('Wait a minute before requesting another confirmation email.');return;}
     lock.current=true;Keyboard.dismiss();setBusy(true);setAction(kind);setError(null);setNotice(null);
     try {
-      if(kind==='google'){const signedIn=await googleSignIn();if(!signedIn)setNotice('Google sign-in cancelled.');}
+      if(kind==='apple'){const signedIn=await appleSignIn();if(!signedIn)setNotice('Apple sign-in cancelled.');}
+      else if(kind==='google'){const signedIn=await googleSignIn();if(!signedIn)setNotice('Google sign-in cancelled.');}
       else if(kind==='resend'){setResendAfter(Date.now()+60000);setNotice(await resendConfirmation({origin:backendUrl,key:publishableKey,email,request:mobileTransport(backendUrl,fetch)}));}
       else {setNotice(await sendPasswordReset(email.trim()));setPassword('');}
     }catch(e){setError(e instanceof Error?e.message:'Couldn’t complete this request. Try again.');}
@@ -79,7 +81,7 @@ export default function SignIn() {
     catch{setError('Couldn’t open this page. Visit lynxr.io/'+path+'/ in Safari.');}
   }
 
-  if(!emailForm)return <Welcome email={()=>setEmailForm(true)} google={()=>void alternate('google')} busy={busy} error={error} notice={notice} policy={path=>void openPolicy(path)}/>;
+  if(!emailForm)return <Welcome email={()=>setEmailForm(true)} google={()=>void alternate('google')} apple={()=>void alternate('apple')} busy={busy} error={error} notice={notice} policy={path=>void openPolicy(path)}/>;
   return <Scene back onBack={()=>{if(!busy)setEmailForm(false);}}><Heading>{mode==='up'?'Make something yours.':mode==='confirm'?'Check your email.':'what’s your email?'}</Heading>
     <View style={{gap:16}}>
       <SceneField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'} returnKeyType="next" onSubmitEditing={()=>passwordInput.current?.focus()}/>
@@ -97,6 +99,7 @@ export default function SignIn() {
     </View>
     {mode==='confirm'&&<FlowButton secondary busy={busy&&action==='resend'} label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>}
     {mode==='in'&&<>
+      <AppleSignInButton busy={busy} onPress={()=>void alternate('apple')}/>
       {<FlowButton secondary busy={busy&&action==='google'} label={action==='google'?'Opening Google…':'Continue with Google'} disabled={busy} onPress={()=>void alternate('google')}/>}
       <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending reset link…':'Forgot your password?'} disabled={busy} onPress={()=>void alternate('reset')}/>
       <FlowButton secondary label="Resend confirmation email" disabled={busy} onPress={()=>void alternate('resend')}/>

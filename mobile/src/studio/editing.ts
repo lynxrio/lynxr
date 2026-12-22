@@ -1,3 +1,4 @@
+import {keptRanges} from './recommendations';
 import {validateCues,speechRanges} from './speech';
 import { editShot, selected, trim } from './model';
 import type { Project, Shot } from './model';
@@ -51,8 +52,8 @@ export function clipTimeline(project:Project) {
     const take=selected(project,shot),end=shot.trimEnd??take?.duration;
     let duration=take&&end!==undefined&&end!==null&&Number.isFinite(end)&&end-shot.trimStart>=0.1 ? end-shot.trimStart : null;
     const edit=take?shot.speechEdits?.[take.id]:undefined;
-    if(duration!==null&&edit?.takeId===take?.id&&edit?.removePauses) {
-      try{duration=speechRanges(shot.trimStart,end!,edit.cues,true).reduce((n,[a,b])=>n+b-a,0);}catch{duration=null;}
+    if(duration!==null&&take) {
+      try{duration=keptRanges(shot.trimStart,end!,shot.renderEdits?.[take.id]?.removedRanges??[]).flatMap(([a,b])=>speechRanges(a,b,edit?.cues??[],edit?.takeId===take.id&&!!edit.removePauses)).reduce((n,[a,b])=>n+b-a,0);}catch{duration=null;}
     }
     const start=offset;offset=offset!==null&&duration!==null?offset+duration:null;
     return {id:shot.id,label:shot.label,start,duration};

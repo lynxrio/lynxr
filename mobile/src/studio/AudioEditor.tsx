@@ -52,6 +52,7 @@ export function AudioEditor({owner,project,disabled,apply,importTrack}:{owner:st
   <Text style={styles.kicker}>Original sound volume (%)</Text>
   <Field accessibilityLabel="Original sound volume percent" keyboardType="decimal-pad" value={voice} onChangeText={setVoice} editable={!disabled&&!picking}/>
   {mix.track&&<>
+   {project.takes.some(t=>t.speech?.cues.length)&&<><Text style={styles.dim}>Soundtrack suggestion: keep your imported track quiet under recognized speech. Start at 15%, then listen to the rendered mix; musical fit is your choice.</Text><Button secondary label="Use suggested speech-first soundtrack mix" disabled={disabled||picking} onPress={()=>void apply({...mix,originalVolume:1,track:{...mix.track!,volume:.15}}).catch(e=>setError(e.message))}/></>}
    <Text style={styles.kicker}>Imported audio · {mix.track.duration.toFixed(1)} seconds</Text>
    <View accessible accessibilityLabel="Measured amplitude waveform of imported audio" style={{height:56,flexDirection:'row',alignItems:'center',gap:2}}>
     {mix.track.waveform.map((peak,i)=><View key={i} style={{flex:1,height:Math.max(2,peak*52),backgroundColor:color.accent}}/>)}

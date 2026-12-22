@@ -50,7 +50,9 @@ module.exports = ({ config }) => {
     ...(isRelease ? {version: '1.0.1'} : {}),
     ...(preview ? {userInterfaceStyle: 'light'} : {}),
     name: process.env.LYNXR_DISPLAY_NAME || config.name,
+    plugins: [...(config.plugins || []), "expo-apple-authentication"],
     ios: {
+      usesAppleSignIn: true,
       ...config.ios,
       ...(isRelease ? {buildNumber: preview ? build : process.env.LYNXR_BUILD_NUMBER} : {}),
       ...(isRelease ? {appleTeamId:"G2JZAB7Q74"} : {}),

@@ -1,3 +1,5 @@
+import {useLibrary} from '../library';
+import {creatorContext} from './intelligence';
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -23,6 +25,7 @@ export function RecordScriptButton({
 }) {
   const owner = useSession()!.user.id;
   const router = useRouter();
+  const {data}=useLibrary();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
   const lock = useRef(false),
@@ -59,6 +62,7 @@ export function RecordScriptButton({
           const api = studioService(owner);
           void openRecordingProject({
             owner,
+            context:data?creatorContext(data,job.brandId,new Date().toISOString()):undefined,
             job,
             title,
             api,

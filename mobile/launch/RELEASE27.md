@@ -1,0 +1,47 @@
+# Creator Engine — 1.0.1 (27)
+
+Candidate source starts at Build26 final source `2194a66e6ecb16566e9347960b0aa64313118664`.
+Its runtime matched the signed Build26 runtime `32d122337f8454789c7f86bc2a3ba7d64cdd133a` byte for byte before editing. Build26 IPA SHA-256 remains `2f2c3aa8675e63bc9b5a66bfc9d40658c5fc4df828f5c0736e5bd6acd4782672`. PR51/Antigravity lineage and Builds22/24/25/26 remain rollback points. No branch was merged, public review submitted, or production migration deployed.
+
+## Functional scope and evidence boundaries
+
+| Surface | Connected implementation | Limits |
+|---|---|---|
+| Home | Shared eight-slot canonical video ranker; official-owner observations before niche-labelled references; observed views then engagement, nulls retained; greeting, goal, authored hook starters, source structure and existing generation route | At most eight real candidates, not eight invented cards. Saved references fill remaining slots and are labelled recommendations. Production has no `my_connected_account_evidence` RPC, so new official-provider reads remain disabled in this store build. An export/share/report is not verified publication. |
+| Resume | Local recent projects on Home, direct unscripted capture/import, add native recording/import slots, saved inspiration draft, existing durable cloud generation/script contracts, editor journals, workflow stage, retained exports, publishing caption/destination draft and reported post URL | Inspiration and publishing drafts have explicit Save actions. No cloud synchronization of Studio files. |
+| Edit review | Native on-device speech plus audio/Vision measurements; independent accept/reject/undo with take IDs and field-conflict checks; archived plans retain earlier undo; rendered MP4 preview | Recognition requires available on-device English resources and takes ≤60s. Measurement supports ≤600s; current native video import remains ≤180s/512MB with audio. No semantic claim that a take is good or unusable. |
+| Render | Reviewed quiet/filler range subtraction, segmentation/jump cuts, optional 8% punch, fit/fill 9:16 canvas, sampled face-informed caption position, peak-limited gain, conservative downward noise gate, optional edge fade, original/soundtrack mix | Quiet is measured below −42dBFS and protects recognized speech; review quiet consonants. Filler cuts require isolated timed filler cues. Noise processing is mono and cannot remove all noise. Face sampling is sparse, not subject tracking. Fade is through black, not overlapping crossfade. |
+| Music/B-roll | Owned local soundtrack import, waveform/trim/playback and speech-first mix suggestion; B-roll opportunity saved into production notes; add/record/import real supporting clips | No licensed music catalogue or automatic stock B-roll insertion. B-roll notes are explicitly instructions, not a claim that footage has been rendered. |
+| Creator evidence | Immutable script/campaign snapshot, optional bounded creator/brand context, take measurements, editing history, immutable per-export recipe and reported publication link | Reports bind the actual export recipe revision. No fabricated metrics, verified ownership from pasted URLs, or causal learning from one successful post. Automatic individual learning awaits repeated authorized provider observations. |
+| Authentication | Existing Google PKCE preserved; native Apple credential/state/nonce exchange and official Apple button | Apple provider enabled only for `io.lynxr.mobile`, nonce checking retained. Web Apple OAuth remains disabled because it needs separate Services-ID configuration. Real native Apple/Google acceptance remains a device gate. |
+
+Home design is isolated in `CreatorShowcase` and `ResumeWork`; ranking and provenance do not depend on layout. Existing library save/dismiss actions remain available. Production provider gates cannot be removed merely to populate the showcase.
+
+## Verification record
+
+Offline TypeScript and mobile regression checks, shared/web contracts, Edge provider/privacy tests and real local Auth/RLS/CAS flows are recorded under the private `release27` artifact directory. No hosted schema was modified. The native rendered-media suite checks actual caption pixels, duration, audio processing, preserved bytes and earlier export retention. The known-signal fixture passed in 11.404s after the test prepared its output directory, matching the exporter’s setup. Across the two simulator media runs, 22 distinct tests passed and one optional real-media fixture was skipped. The fixture checks measured quiet windows, attenuation, normalized signal and retained original bytes; it is not speech or a creator-quality benchmark.
+
+Initial synthetic simulator benchmark: 0.195s local analysis; 0.694s export processing for a 2.5s edited MP4; 0.298s undo export. External inference USD0 because no inference service is called. Device energy/hardware cost and real-creator quality are unmeasured in that result. No 90% editing-quality claim is established.
+
+UI QA uses a disposable local account and labelled synthetic video/transcript timings. It must not be cited as live Google, actual speech-recognition accuracy, camera capture or production generation acceptance. Failed diagnostics are retained separately. An initial QA copy excluded native module directories; the corrected QA module files were verified equal to source. UI testing identified a preview/export stall; rendering now unmounts playback before starting and exposes progress/cancel. The corrected UI flow passed in 57.654s: direct capture, native analysis, caption/punch acceptance, undo/reacceptance, playable MP4 preview and cold-relaunch export resume (`CreatorEngineUITests-r6.xcresult`).
+
+The connected iPhone14 Studio folder was copied and hashed before any app update. Auth/session containers were excluded. Physical app install is permitted only after bundle/team/Keychain/AppGroup comparison succeeds; never uninstall.
+
+## Physical acceptance checklist
+
+- [ ] Verify current build, same `io.lynxr.mobile` / team `G2JZAB7Q74`, existing session and creator profile. Rehash every backed-up original after update. Never uninstall.
+- [ ] Google: correct linked account, system-browser return, cancel/retry, sign-out/relaunch and another account's isolation. Do not change the user's password. Apple: actual device sheet, Hide My Email, cancellation/retry and correct owner workspace. Private relay may identify a separate account; never silently merge owners.
+- [ ] Onboarding: original native preview design, stored name/niches/goal/brand, resume after interruption, existing completed profile not overwritten.
+- [ ] Camera: front/rear, microphone denied/retry, interruption, orientation, countdown, teleprompter scrolling/speed, two takes and relaunch. Record a controlled non-private clip; retain both takes.
+- [ ] Recognition: known spoken reference with fillers and a deliberate pause, compare word/caption timing to the actual recording. Count transcription errors, missed/incorrect cuts and filler recall. Review accents, low voice, background music, hands/face and moving captions; do not approve based solely on signal fixtures.
+- [ ] Editing: accept and reject individual cuts, switch takes, undo before and after reanalysis, add/import supporting clip, change manual trim/captions, stale-draft conflict, cancel analysis/export, confirm all source files retained.
+- [ ] Export: full MP4 playback/audio sync, 1080×1920, duration consistent with accepted cuts, readable safe-area captions, no clipped speech after gate, suitable gain, soundtrack rights/mix, transition and punch framing. Render twice, undo and render again; all exports retained.
+- [ ] Publish: saved caption/destination survives reopen; Photos and system share both cancellation/success paths; manually complete posting only when authorized. Save real URL as a creator report, not a performance/ownership claim.
+- [ ] Privacy: account A originals/drafts/previews invisible to B; account change cancels processing; no recording/transcript/media path in analytics, logs or network; no footage upload or unapproved local-media sync.
+- [ ] Benchmark actual device: source duration/resolution, cold/warm transcription and analysis seconds, export seconds and repeated success ratio, error/cancellation outcomes and thermal state. Compare edits to a human-reviewed reference. External inference remains USD0 for these local paths; do not invent hardware/inference bills.
+
+## Release gates
+
+Internal TestFlight upload is authorized; standard App Store Connect signing must set `testFlightInternalTestingOnly=false` and retain public submission eligibility. Verify Build27 is still unused immediately before upload. Store processing and internal-group Testing status require separate observed receipts. No public submission/release is authorized.
+
+Provider activation requires an explicit production migration/deployment authorization, approved provider apps/scopes and an actual account-owned evidence read. The authorized Lynxr/Other TikTok app registration was created on December22,2026: app `7721980741806065672`, production status Draft, with no products or scopes yet. Its client secret remains masked and was not copied. Provider review still requires sandbox demonstration and approved scopes. Meta's documented App Dashboard currently leads to a login/404 page in this browser session. No review or approval is claimed.

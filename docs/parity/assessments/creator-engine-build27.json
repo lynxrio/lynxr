@@ -1,0 +1,157 @@
+{
+  "base": "2194a66e6ecb16566e9347960b0aa64313118664",
+  "summary": "Creator Engine: provenance-ranked real-video showcase, direct unscripted capture, resumable local workflow, measured on-device editing review and reversible rendered edits; native Apple identity exchange.",
+  "mobileImpact": "Native capture/edit/export remain local and owner-scoped. Shared ranker is reusable by web; web UI is unchanged. Social provider evidence requires separately authorized migrations and app approvals. No fabricated counts, live-publishing claim or causal learning.",
+  "owner": "Kevin; Operation Creator Engine",
+  "releaseGate": "Internal TestFlight Build27 authorized. Physical camera/prompter/transcription and production provider acceptance remain public gates. No public submission or production migration authorized.",
+  "features": [
+    "auth",
+    "profile",
+    "native-studio",
+    "scripts",
+    "social"
+  ],
+  "files": {
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "1575fbe3db3c5452ed7d19fc0c857c92dfc49839a0dbda69add6d88fc41e8a7a"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "4c61da585a380ef972ee9bcd466195b5ff5aef60f941b36ff6ba35d21312ac46"
+    },
+    "mobile/app.config.js": {
+      "sha256": "693a1ea90ae554f926d6f955cd02186fab595412ff57965080e0969413895280"
+    },
+    "mobile/app.json": {
+      "sha256": "42601c40b1db43d4e5e3864e5c52bc995d81f26ddf3630ed5771db70cf7986bd"
+    },
+    "mobile/app/(creator)/create.tsx": {
+      "sha256": "ec1cc44387d35d414cc5558f71ae1e7687f0cc0e06595df0a25783b72a6d6831"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "6a3bfc916c04bc87bc15462c3f69c721f27e3d89b047ecaac09747e7f0f14905"
+    },
+    "mobile/app/(creator)/projects.tsx": {
+      "sha256": "49533ae018d0032708c336dce0f047bbadcef38c5247196806cbce4bc6147a8c"
+    },
+    "mobile/app/(creator)/studio/[project].tsx": {
+      "sha256": "cd91e3c73736d0490fd0958a8d596b7238be583bbbcd95e7f662c92b803347d5"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "5beacd240d0d3ba677ea8e7817a8b91f3a5a8c36067bf94ff33cfd93cea4ef60"
+    },
+    "mobile/launch/RELEASE27.md": {
+      "sha256": "74143f7df6ed4b2d60aba6ca453273fd332898022486e9bff4b38a19ecd8ce43"
+    },
+    "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+      "sha256": "b1179ebfe123a18a0a45da155749707df39493c88d51b83b8a59d238b379b996"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioAnalysis.swift": {
+      "sha256": "f72fd863fd7f3091a631491b36040cd266d9f17f135129cfc4b467694ab214bf"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioAudioRender.swift": {
+      "sha256": "922b397c8cdf3c9955ce5f1d0584a4652dccc5cea974128a67d85c11775d9ae3"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "4559e6cfac22c984851ce796355475e87f0b514a8648fc5c2c4f402b7bbfff6d"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+      "sha256": "36e731f7a16013d650ff24e6772e60a9b9706eccebb8934d8ac04515074d89f3"
+    },
+    "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
+      "sha256": "afaeed63f85ee4aeede4ea78e5432e412d83d97e703cf49571f17a5ff0133319"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "dee4362e4d113a0f6654108f4f2ea095de0ff2e1fd4d33af544cf45b8cfb33d4"
+    },
+    "mobile/package-lock.json": {
+      "sha256": "9022a26348d9716bdd2e996aaabb59cc483c98bd26b480dbda08d59d33952f33"
+    },
+    "mobile/package.json": {
+      "sha256": "0ac9dfdb3c7789757da5b1ff54a31a01ed7d47b2d349ca925cbd17f34c990497"
+    },
+    "mobile/src/PublishSheet.tsx": {
+      "sha256": "e9a14d435ea8335139b72c27d584602fc61cf6905155d6e4885d09131503ed8f"
+    },
+    "mobile/src/apple-auth-flow.ts": {
+      "sha256": "9ed0279446e1588e7d29b7987cd86ab4cb61749abb717d83ecd9d82ffb81023e"
+    },
+    "mobile/src/apple-auth.tsx": {
+      "sha256": "b12a49443473be5978a63e61a14dc19dd4f86ee1dda34e71d0681882dc2eb788"
+    },
+    "mobile/src/connected-evidence.ts": {
+      "sha256": "636a995945ef5c5071d96a186367e374113ee4bf835decd702d371dc3742c369"
+    },
+    "mobile/src/creation-draft.ts": {
+      "sha256": "3d0b86d59de60c3118fa8bd886832aa5851deb504ee71a89e7505469f8d5d2b0"
+    },
+    "mobile/src/onboarding/Welcome.tsx": {
+      "sha256": "d1e2d571164bf8a2dc945673be2090a1106470162930e06aa7d2f15da351139b"
+    },
+    "mobile/src/redesign/CreatorShowcase.tsx": {
+      "sha256": "25ab9698a27bbf3df10c07693bccf90891106c8c65eb2b0fc7febd978df93d0d"
+    },
+    "mobile/src/redesign/ResumeWork.tsx": {
+      "sha256": "2e2d8af7561ad2069b548b333af38e7a6c6960172495046fea4032e89749039c"
+    },
+    "mobile/src/studio/AIReview.tsx": {
+      "sha256": "daef40dea2530d02e06c91bf28f8b4eff8a47e0a8933e827f3bf0e1b3884f6e2"
+    },
+    "mobile/src/studio/AudioEditor.tsx": {
+      "sha256": "2a9c667699388f2f3ea25702bca8eee7fd0d313b722045dffb4ec5b824ce1276"
+    },
+    "mobile/src/studio/DirectCaptureButton.tsx": {
+      "sha256": "ee7d5e5844a1ab77c95070546239aa4ee85f71494cbc4f28f85c741febe0ab29"
+    },
+    "mobile/src/studio/PerformanceReview.tsx": {
+      "sha256": "0541d388183c7f3839a5bb4045d27af1423c4ac9627a676d04457e2cea452b34"
+    },
+    "mobile/src/studio/RecordScriptButton.tsx": {
+      "sha256": "2f2c6ee9a4417b499aec1bda0ea7352c86b892fcbb262b8fac60c63e7a51de3c"
+    },
+    "mobile/src/studio/editing.ts": {
+      "sha256": "5662288ef147bdd932ab4188e8c5a96a029aa699b5715cc6eea516b6b5c6f730"
+    },
+    "mobile/src/studio/intelligence.ts": {
+      "sha256": "e177156a1725a01074c8594109c53e2f4cdb25ccafc9afaa7440d5a412a81050"
+    },
+    "mobile/src/studio/model.ts": {
+      "sha256": "dec3e7763e011a9a375513ef9d241eead3f61df21422dda14a2c0e510576878c"
+    },
+    "mobile/src/studio/open-project.ts": {
+      "sha256": "cb97b6769178e7e6a055b2db049c41a79d534c63f4072df27374bb558c2093b7"
+    },
+    "mobile/src/studio/recommendations.ts": {
+      "sha256": "0ab868c420a82665a51a4aff01d52537ef0b595c6f96026774a5e31152252837"
+    },
+    "mobile/src/studio/service.ts": {
+      "sha256": "51a1afac5dd21a6e61153b6dffc020181ba87f873c1c821a177856879345d2e1"
+    },
+    "mobile/tests/apple-auth.test.ts": {
+      "sha256": "9358e0c43d17ea18226517a5edeb3f0865fca9f9ac726c06112e8b4fbe3f9164"
+    },
+    "mobile/tests/creation-draft.test.ts": {
+      "sha256": "0c29e40ad76ee5dccfd69a026fb67741cc57019e0b238b33d8cca20a33044d25"
+    },
+    "mobile/tests/creator-intelligence.test.ts": {
+      "sha256": "b88a57ef956a02050955cbc5d76f316b77466f591f0d994e22497ae37bf009aa"
+    },
+    "mobile/tests/creator-showcase.test.ts": {
+      "sha256": "22972b7200c81b23b86d3aaa25df53b19a5226c7b48abf61e1051c90ce2d2b27"
+    },
+    "mobile/tests/edit-recommendations.test.ts": {
+      "sha256": "ac347c873c168ea1c3d2bc109f2f44ec9faa500eeebbec44b302908e88810e09"
+    },
+    "mobile/tools/add_studio_tests.js": {
+      "sha256": "ec5c7cd8bcf3480e4f38745db95ed40ab5defd461d8c4aef17d5456c9861c5c5"
+    },
+    "mobile/tools/studio_fixtures.py": {
+      "sha256": "42305beb027b71989f6624a630694e964866f8cf2f2f58d9e639ad4d39b5c2d4"
+    },
+    "shared/creator-showcase.d.ts": {
+      "sha256": "098c0f5f08109daa83f7cc33a77f753a3a7dd1f97d2f4eeacfe0c47ced4349de"
+    },
+    "shared/creator-showcase.js": {
+      "sha256": "464cdcf32c29473219ef33bac99577751db4b689fac44f713272c1a6d92b184f"
+    }
+  }
+}
