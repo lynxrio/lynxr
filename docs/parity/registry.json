@@ -238,7 +238,7 @@
       "sha256": "5beacd240d0d3ba677ea8e7817a8b91f3a5a8c36067bf94ff33cfd93cea4ef60",
       "states": {
         "loading": {
-          "anchor": "Creating account\u2026",
+          "anchor": "Creating account…",
           "reason": "One action lock and busy controls cover password sign-in, account creation, resend confirmation, system browser OAuth and reset requests. Build 22 review: native email/password registration uses web signup/resend contract with explicit policy agreement and disabled inputs during request. Functional redesign reuses those handlers with native white/gradient inputs and actual confirmation; no preview OTP or simulated session. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate."
         },
         "error": {
@@ -281,7 +281,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate.",
-          "anchor": "Loading local recording projects\u2026"
+          "anchor": "Loading local recording projects…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate.",
@@ -298,10 +298,10 @@
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "6a3bfc916c04bc87bc15462c3f69c721f27e3d89b047ecaac09747e7f0f14905",
+      "sha256": "51d9182e9c2a86276458aa15faab3560842b706bf5dee4c782ac5e2728d18489",
       "states": {
         "loading": {
-          "anchor": "Loading your workspace\u2026",
+          "anchor": "Loading your workspace…",
           "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles render a declarative onboarding redirect after owner data loads; no sample account is shown. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate."
         },
         "error": {
@@ -356,7 +356,7 @@
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
-          "anchor": "isn\u2019t connected yet"
+          "anchor": "isn’t connected yet"
         }
       }
     },
@@ -386,7 +386,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
-          "anchor": "Loading script\u2026"
+          "anchor": "Loading script…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
@@ -394,7 +394,7 @@
         },
         "empty": {
           "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
-          "anchor": "This script isn\u2019t"
+          "anchor": "This script isn’t"
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
@@ -407,7 +407,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
-          "anchor": "Loading your brands\u2026"
+          "anchor": "Loading your brands…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
@@ -428,7 +428,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
-          "anchor": "Loading your server-reported plan\u2026"
+          "anchor": "Loading your server-reported plan…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
@@ -448,7 +448,7 @@
       "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
       "states": {
         "loading": {
-          "anchor": "Completing secure sign-in\u2026",
+          "anchor": "Completing secure sign-in…",
           "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
         },
         "error": {
@@ -512,7 +512,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Opening your library\u2026"
+          "anchor": "Opening your library…"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
@@ -532,7 +532,7 @@
       "sha256": "db60fb79d6b70a525537585230f312c895da444094e40b36dd0714aec71800bf",
       "states": {
         "loading": {
-          "anchor": "Loading your saved setup\u2026",
+          "anchor": "Loading your saved setup…",
           "reason": "Read existing owner profile before rendering editable fields; retry retains owner boundary."
         },
         "error": {
@@ -553,7 +553,7 @@
       "sha256": "655c0dea7f13296189e6de9884eaca99f63a24ecb8590542885095eabc9ceacb",
       "states": {
         "loading": {
-          "anchor": "Checking connection status\u2026",
+          "anchor": "Checking connection status…",
           "reason": "Read current owner account status before exposing actions; app foreground refreshes after browser authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim."
         },
         "error": {
@@ -571,19 +571,19 @@
       }
     },
     "mobile/app/(creator)/inbox.tsx": {
-      "sha256": "531c5fc4a71882a61e22959596e1b593df4c0715d3b979d0f63219775a6af25e",
+      "sha256": "7d3c6f2b07d2e1a4b0922bf95932c23ee4ed231f1d88106f19ba283903be2ee7",
       "states": {
         "loading": {
-          "anchor": "Loading this account\u2019s saved links\u2026",
-          "reason": "Initial and foreground reads bind App Group storage to active owner; loading and mutation locks prevent duplicate actions."
+          "anchor": "Loading links shared from TikTok/Instagram…",
+          "reason": "Initial and foreground reads bind App Group storage to active owner; loading and mutation locks prevent duplicate batch actions."
         },
         "error": {
           "anchor": "<FlowError",
           "reason": "Cloud failures retain unacknowledged local captures; retry deduplicates the owner library without starting AI processing."
         },
         "empty": {
-          "anchor": "No shared links waiting.",
-          "reason": "An empty local queue offers manual paste and explains the actual host share workflow."
+          "anchor": "No links waiting.",
+          "reason": "An empty queue offers direct multiline batch paste and explains the TikTok/Instagram Share -> Lynxr -> Analyze in Lynxr workflow."
         },
         "unavailable": {
           "anchor": "Share Extension storage is unavailable",

@@ -2,19 +2,44 @@ import UIKit
 import UniformTypeIdentifiers
 final class ShareViewController: UIViewController {
   private let label = UILabel()
+  private let openButton = UIButton(type: .system)
   private var finished = false
+  private var savedCount = 0
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .systemBackground
-    preferredContentSize = CGSize(width: 380, height: 300)
+    preferredContentSize = CGSize(width: 380, height: 320)
     label.numberOfLines = 0; label.textAlignment = .center; label.text = "Checking video link…"
     label.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(label)
-    let close = UIButton(type: .system); close.setTitle("Done", for: .normal)
+    openButton.setTitle("Analyze in Lynxr", for: .normal)
+    openButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+    openButton.isHidden = true
+    openButton.translatesAutoresizingMaskIntoConstraints = false
+    openButton.addTarget(self, action: #selector(openInLynxr), for: .touchUpInside)
+    view.addSubview(openButton)
+    let close = UIButton(type: .system); close.setTitle("Done (Keep browsing)", for: .normal)
     close.translatesAutoresizingMaskIntoConstraints = false; close.addTarget(self, action: #selector(finish), for: .touchUpInside); view.addSubview(close)
     NSLayoutConstraint.activate([
       label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28), label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28), label.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
-      close.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 24), close.centerXAnchor.constraint(equalTo: view.centerXAnchor), close.heightAnchor.constraint(greaterThanOrEqualToConstant: 48), close.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)])
+      openButton.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 20), openButton.centerXAnchor.constraint(equalTo: view.centerXAnchor), openButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 48),
+      close.topAnchor.constraint(equalTo: openButton.bottomAnchor, constant: 8), close.centerXAnchor.constraint(equalTo: view.centerXAnchor), close.heightAnchor.constraint(greaterThanOrEqualToConstant: 48), close.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)])
     Task { await receive() }
+  }
+  @objc private func openInLynxr() {
+    finished = true
+    guard let url = URL(string: "lynxr-mobile://inbox") else {
+      extensionContext?.completeRequest(returningItems: nil); return
+    }
+    var responder: UIResponder? = self
+    while let current = responder {
+      let selector = NSSelectorFromString("openURL:")
+      if current.responds(to: selector) {
+        current.perform(selector, with: url)
+        break
+      }
+      responder = current.next
+    }
+    extensionContext?.completeRequest(returningItems: nil)
   }
   @objc private func finish() { finished = true; extensionContext?.completeRequest(returningItems: nil) }
   @MainActor private func receive() async {
@@ -37,12 +62,14 @@ final class ShareViewController: UIViewController {
     }
     let urls = Set(candidates.flatMap { LinkParser.supported(in: $0) })
     guard !finished else { return }
-    guard !urls.isEmpty, urls.count <= 8 else { label.text = "Share up to eight Instagram or TikTok video links. You can also paste a link in Lynxr."; return }
+    guard !urls.isEmpty, urls.count <= 25 else { label.text = "Share up to 25 Instagram or TikTok video links. You can also paste multiple links directly in Lynxr."; return }
     do {
       let count = try SharedInbox.save(Array(urls), expected: snapshot)
-      label.text = count == 0 ? "Already saved in your Lynxr inbox. No processing has started." : "Saved \(count) link\(count == 1 ? "" : "s"). Keep browsing; open Lynxr later to review and authorize processing."
+      savedCount = count
+      openButton.isHidden = false
+      label.text = count == 0 ? "Already in your Lynxr queue. Tap Analyze in Lynxr to run batch analysis." : "Sent \(count) link\(count == 1 ? "" : "s") to Lynxr. Tap Analyze in Lynxr now, or keep browsing."
     } catch let error as NSError {
-      label.text = error.domain == "LynxrAccountChanged" ? "Your Lynxr account changed. Open Lynxr to check the account, then share again. Nothing was saved." : error.domain == "LynxrInboxFull" ? "Your inbox is full. Review saved links in Lynxr, then share again." : "Couldn’t save these links. Open Lynxr and paste them there."
+      label.text = error.domain == "LynxrAccountChanged" ? "Your Lynxr account changed. Open Lynxr to check the account, then share again. Nothing was saved." : error.domain == "LynxrInboxFull" ? "Your queue is full. Analyze or clear links in Lynxr, then share again." : "Couldn’t send these links. Open Lynxr and paste them there."
     }
   }
 }

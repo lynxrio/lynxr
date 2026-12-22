@@ -1,4 +1,4 @@
-import {DirectCaptureButton} from '../../src/studio/DirectCaptureButton';
+import {BottomCreatorBar} from '../../src/redesign/BottomCreatorBar';
 import {ResumeWork} from '../../src/redesign/ResumeWork';
 import {CreatorShowcase} from '../../src/redesign/CreatorShowcase';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -30,17 +30,15 @@ export default function CreatorHome(){
  }
  async function view(url:string){try{await WebBrowser.openBrowserAsync(url,{presentationStyle:WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN});}catch{if(alive.current)setActionError('Couldn’t open the original source. Try again.');}}
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
- return <FlowScreen avatar={model?.profile.avatar} onProfile={()=>router.push('/settings')} title={model?.name?`Hey, ${model.name}.`:'Your next idea starts here.'} detail="Your creator workspace." footer={<View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Library" onPress={()=>router.push('/library')}/></View><View style={{flex:1}}><FlowButton secondary label="Brands" onPress={()=>router.push('/brands')}/></View><View style={{flex:1}}><FlowButton secondary label="Profile" onPress={()=>router.push('/settings')}/></View></View>}>
-  <FlowError message={error||profileError}/>{loading&&!data&&<FlowText>Loading your workspace…</FlowText>}
+ return <FlowScreen avatar={model?.profile.avatar} onProfile={()=>router.push('/settings')} title={model?.name?`Hey, ${model.name}.`:'Your next idea starts here.'} detail="Your top TikTok & Instagram videos first." footer={<BottomCreatorBar owner={owner} data={data??null}/>}>
+  <FlowError message={error||profileError||actionError}/>{loading&&!data&&<FlowText>Loading your workspace…</FlowText>}
+  {data&&<CreatorShowcase key={owner} owner={owner} data={data} records={evidence.records} posts={posts} view={url=>void view(url)} busy={busy} action={(id,state)=>void action(id,state)}/>}
   <CreationButton onPress={()=>router.push('/create')}/>
-  <DirectCaptureButton key={owner}/>
+  <View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Direct share & mass analysis" onPress={()=>router.push('/inbox')}/></View><View style={{flex:1}}><FlowButton secondary label="Studio projects" onPress={()=>router.push('/projects')}/></View></View>
   <ResumeWork key={owner+':resume'} owner={owner}/>
   {model&&!model.profile.completedAt&&<View style={flowStyles.card}><FlowText>{data?.creatorProfile?'Pick up where you left off.':'Make Lynxr yours.'}</FlowText><FlowButton label={data?.creatorProfile?'Resume creator setup':'Set up your creator profile'} onPress={()=>router.push('/onboarding')}/></View>}
-  <View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Share inbox" onPress={()=>router.push('/inbox')}/></View><View style={{flex:1}}><FlowButton secondary label="Studio projects" onPress={()=>router.push('/projects')}/></View></View>
   {model&&<View style={flowStyles.card}><FlowText>{model.target?`Weekly posting goal · ${model.target}`:'Choose your weekly posting goal in creator setup.'}</FlowText><FlowText>{model.observedThisWeek===null?'Posting progress is unavailable.':`${model.observedThisWeek} tracked publications this week (UTC).`}</FlowText>{model.streakWeeks!==null&&<FlowText quiet>{model.streakWeeks} consecutive weeks meeting your goal in tracked history.</FlowText>}<FlowText quiet>Based on available account observations, not all activity on the platform.{model.capped?' Latest 200 publications only; streak is unavailable.':''}</FlowText>{model.pending>0&&<FlowButton secondary label={`${model.pending} reference analyses pending`} onPress={()=>router.push('/library')}/>}</View>}
   {socialAvailable&&<View style={flowStyles.card}><FlowError message={metricsError||evidence.error}/>{metricsLoading&&<FlowText quiet>Loading account observations…</FlowText>}<FlowButton secondary label="Manage account connections" onPress={()=>router.push('/connections')}/><FlowButton secondary label="Refresh observations" disabled={metricsLoading||evidence.loading} onPress={()=>{void loadMetrics();void evidence.refresh();}}/></View>}
-  <FlowError message={actionError}/>
-  {data&&<CreatorShowcase key={owner} owner={owner} data={data} records={evidence.records} view={url=>void view(url)} busy={busy} action={(id,state)=>void action(id,state)}/>}
   <FlowButton secondary label="Refresh workspace" disabled={loading} onPress={()=>void refresh()}/>
  </FlowScreen>;
 }
