@@ -1,0 +1,241 @@
+{
+  "question_id": "a108",
+  "slug": "hook-or-idea-problem",
+  "theme": "creator-coaching",
+  "title": "How do you tell if your hook or your idea was the problem?",
+  "description": "Was it the hook or the idea? How to tell which part of a short video failed, using where viewers left, what comments said, and one clean test for next time.",
+  "short_answer": "Look at where viewers left: if they left during the opening, suspect the hook; if they stayed and still did nothing, suspect the idea. Then confirm it with one test, by changing only that part in your next video and keeping everything else the same.",
+  "sections": [
+    {
+      "heading": "Why does it matter which one failed?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "It matters because the fixes point in opposite directions: a weak hook means keep the idea and rewrite the opening, while a weak idea means drop it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you blame the idea when the [hook](/glossary/#hook) was the problem, you throw away something people might have loved. If you blame the hook when the [topic](/glossary/#topic) was the problem, you can rewrite openings forever and never find out why. Comparing every part of a flop is a bigger job, covered in [working out why a TikTok did not land](/blog/why-a-tiktok-did-not-land/). This answer is the narrower call: of the two biggest suspects, which one was it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What signs point to the hook as the problem?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The hook is the likely problem when people leave during the opening, before your idea has had a chance to start.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Open the analytics for the video and find where viewers dropped off, if the view shows it. A steep fall in the opening moments means the first line or first picture did not give them a reason to stay. Then watch the opening with the sound off. If nothing in the first frame tells a stranger what the video is about, the hook was carrying no weight. The test in [hook and payoff](/blog/hook-payoff/) is useful here: if the hook makes no promise at all, viewers have nothing to wait for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "The opening line describes the video instead of starting it, such as today I want to talk about.",
+            "The first picture is your face with nothing happening, so the eye has nothing to follow.",
+            "The hook would fit almost any other video, so it says nothing about this one.",
+            "Comments on the same idea from an earlier video were warm, so the idea has worked for you before."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What signs point to the idea as the problem?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The idea is the likely problem when people stayed past the opening but then left steadily, or watched to the end and did nothing.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A hook that worked buys you attention, and then the idea has to earn it. If the drop-off is gentle and constant through the middle, the content was not giving people a reason to keep going. If they watched but did not comment, save or share, the idea may have been clear but not useful or interesting to them. Read the comments you did get. Comments about the opening line, but nothing about the subject, suggest the hook landed and the idea did not.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "You can say the point of the video in one line, and when you do, it sounds obvious.",
+            "The idea was something you found interesting, but nobody had ever asked you about it.",
+            "The middle repeats the hook in different words instead of adding anything.",
+            "The same opening shape has worked for you on other ideas."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you read the signs side by side?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Put what you saw into this table and follow the row that matches; when two rows fit, test the hook first, because it is the cheaper part to change.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "What you saw",
+            "Likely problem",
+            "What to test next"
+          ],
+          "table_rows": [
+            [
+              "People left in the opening moments",
+              "Hook",
+              "Same idea, new opening line and a new first picture"
+            ],
+            [
+              "People stayed, then left steadily through the middle",
+              "Idea or beats",
+              "Same hook shape on a different idea you have been asked about"
+            ],
+            [
+              "People watched to the end, but no comments or saves",
+              "Idea",
+              "A more specific version of the idea, aimed at one kind of viewer"
+            ],
+            [
+              "Comments mention the opening, not the subject",
+              "Idea",
+              "Keep the opening style, change the subject"
+            ],
+            [
+              "Comments ask questions about the subject",
+              "Hook",
+              "Remake it, opening on the question people asked"
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The last row is the most useful one to spot. Questions in the comments mean the idea interested the few people who stayed, so the opening was hiding a good video.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you test your guess on the next video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Change only the part you suspect and keep everything else the same, so the result can only point one way.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you suspect the hook, remake the same idea with the same beats, the same length and the same setting, and write a new opening line and a new first shot. If you suspect the idea, keep the hook shape you have used before, such as opening on a mistake, and put a different idea behind it. Write your guess down before you post, for example the opening was the problem because nothing happened in the first frame. When the result comes in, check it against what you wrote. One video is a small sample, so treat the answer as a lead to follow, not a verdict.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you want a quick way to rewrite the opening without starting from scratch, [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/) lists shapes that work for your own videos too.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What do you do once you know the answer?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Once you know, write it in a running note next to the video, so your next decision draws on what you learned instead of a feeling.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep the note short: the video, your guess, the test, and what happened. After a few of these, patterns show up, such as ideas you find interesting that your viewers do not, or a hook shape that keeps working. Bring that note with you when you [decide what video to make next](/blog/decide-what-video-to-make-next/), and when you look at the [format](/glossary/#format) of the videos that did land, since the shape of a video can matter as much as its subject.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-22",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

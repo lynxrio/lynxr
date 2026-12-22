@@ -1,0 +1,245 @@
+{
+  "question_id": "a097",
+  "slug": "post-caption-from-video-transcript",
+  "theme": "creator-transcripts",
+  "title": "How do you turn a transcript into a caption for your post?",
+  "description": "How to write a post caption from your video transcript: pick one line worth quoting, add what the video skips, and never repeat the spoken hook.",
+  "short_answer": "Turn a transcript into a post caption by picking the one line that carries the video's point, then adding what the video cannot say out loud. That could be context, a detail you cut, or a question. Keep it short, write it in your own voice, and never paste the spoken hook back in word for word.",
+  "sections": [
+    {
+      "heading": "What is the post caption for, if the video already talks?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "The post caption gives the viewer something the video does not: a reason to keep watching, a detail you left out, or a prompt to reply.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "This is the text under the video, not the words burned onto the screen. On-screen captions follow your speech line by line, and [how to write captions from a transcript](/blog/write-captions-from-transcript/) covers those. The post caption works differently. A viewer reads it while the video is already playing, or after it ends, so a caption that repeats what they just heard gives them nothing new to read.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your [transcript](/glossary/#transcript) is still the best place to start, because it holds every phrase you actually used. The job is choosing from it, not copying it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you pick the right line from the transcript?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pick the line that states the point of the video most plainly, which is usually somewhere in the middle, not the first thing you said.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read the transcript once and mark three kinds of line. The [hook](/glossary/#hook) is the opener, and you will leave it out. The point is the sentence a friend would repeat if they told someone about your video. The detail is a specific you said quickly that deserved more room. If you are not sure where the point sits, the beats in [the parts of a UGC video script](/short-form-script-structure/#beats) help you find the moment the video turns from setup to answer.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Underline every sentence that would still make sense if someone read it with no video at all.",
+            "Cross out lines that only work with a picture, such as look at this or see how it folds.",
+            "From what is left, choose the one that sounds most like you talking to a friend.",
+            "If two lines tie, choose the shorter one, because it reads faster under a playing video."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Why should the caption not repeat the hook?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Repeating the hook spends your caption on words the viewer heard a moment ago, so it adds nothing and reads like an echo.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "The hook did its job in the first moment of the video. The caption gets a second chance at the same viewer, so use it for a different angle on the same idea. If the hook was a problem, the caption can name the fix you landed on. If the hook was a question, the caption can say who the answer is for. The idea behind this is the same one in [hook and payoff](/blog/hook-payoff/): each part should move the viewer forward, not restate what came before.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Spoken hook",
+            "Caption that echoes it",
+            "Caption that adds something"
+          ],
+          "table_rows": [
+            [
+              "I stopped making my bed and my mornings got calmer.",
+              "I stopped making my bed and my mornings got calmer.",
+              "The rule I swapped it for is in the second half. Would you try it?"
+            ],
+            [
+              "Why does my sourdough come out flat every single time?",
+              "Why is my sourdough always flat?",
+              "For anyone else baking in a cold kitchen. The fix was the last thing I tried."
+            ],
+            [
+              "Three things I pack for every night shift.",
+              "What I pack for night shifts.",
+              "The third one is the one I forgot for months. What is in your bag?"
+            ],
+            [
+              "This is the cheapest dinner I make all week.",
+              "My cheapest dinner of the week.",
+              "Swap the beans for lentils if that is what you have. Full method is in the video."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What context should you add that the video leaves out?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Add the one thing a viewer would ask in the comments if you did not say it: who it is for, a swap, or what came before.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Short videos cut fast, and things fall out of them. [What a transcript leaves out of a short video](/blog/what-a-transcript-leaves-out/) covers the actions and pauses that never reach the words, and some of those belong in the caption. Go back through the transcript and ask where a viewer could get lost. A step you skipped, an ingredient you did not name, or the reason you tried this at all can each become a single caption line.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Who it is for: for anyone who works late, or for small kitchens.",
+            "What you would change: next time I would start this the night before.",
+            "What came before: I tried two other ways first, and both are in my earlier videos.",
+            "A question with an easy answer: what would you add?"
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pick one of these, not all four. A caption that answers every possible question becomes a paragraph nobody opens.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How long should the caption be, and in what order?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Keep the caption to two or three short sentences, with the line that matters first, because only the opening shows before someone taps to expand it.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A simple order works for almost any video. Start with your chosen line or a fresh angle on it. Follow with the context line. End with a question or a pointer, such as which part of the video to rewatch. Read it aloud before you post. If it sounds like an announcement rather than something you would say, rewrite it with the words from your transcript, because those are already in your voice.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does the whole process look like on one video?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "On one video, it takes four moves: mark the point, drop the hook, add one missing detail, and end on a question.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Say your video shows how you fold a fitted sheet. The transcript opens with nobody taught me this and it shows. Halfway through, you say the trick is finding the corners first, then tucking one into the other. Near the end you mention you used to just roll it up. That gives you a caption like this: Corners first, then tuck one inside the other. I rolled mine into a ball for years. What is the household job you never learned properly? The hook stays in the video, the point leads the caption, and the question gives people an easy reason to reply. If the same transcript later becomes a new script, [turn a video transcript into your own script](/blog/turn-video-transcript-into-script/) picks up from there.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-22",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 4
+    }
+  }
+}

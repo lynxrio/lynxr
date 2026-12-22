@@ -1,0 +1,256 @@
+{
+  "question_id": "a102",
+  "slug": "script-when-you-have-nothing-to-say",
+  "theme": "creator-scripts",
+  "title": "How do you script a video when you have no idea what to say?",
+  "description": "What to say in a TikTok when your mind is blank: start from one moment, question or opinion, then build the hook, beats and close around it.",
+  "short_answer": "When you have no idea what to say, stop hunting for a topic and pick one small thing: a moment from today, a question someone asked, or an opinion. Write that as one sentence, then build a hook, three beats and a close around it.",
+  "sections": [
+    {
+      "heading": "Why does a blank page feel worse than a bad idea?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "A blank page asks you to choose from everything at once, while a single small idea gives you one thing to say and a reason to stop.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Having nothing to say rarely means you have nothing worth saying. It means you are trying to pick a [topic](/glossary/#topic), which is wide, when what a short video needs is one moment, which is narrow. Cooking is a topic. The night you burned rice because you were texting is a moment, and it already has a beginning, a middle and an end. Once you have the moment, the shape can come from a [format](/glossary/#format) you already know, the way [how to write a script for a TikTok](/blog/how-to-write-a-tiktok-script/) lays out.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "Where do you find the one thing to say?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Look for it in three places: something that happened to you this week, a question someone asked you, and an opinion you would argue for.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "Give yourself ten minutes and write one line for each prompt below, without judging any of them. You are not choosing yet, only filling the page with small, specific starting points. If a line makes you want to explain or defend it, circle it, because that pull is what carries you through the [parts of a script](/short-form-script-structure/) later.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "table",
+          "text": "",
+          "items": [],
+          "table_head": [
+            "Prompt",
+            "Example line",
+            "Why it works as a start"
+          ],
+          "table_rows": [
+            [
+              "What annoyed me this week?",
+              "My neighbour's parcel keeps ending up at my door.",
+              "It has a problem built in, so the video has somewhere to go."
+            ],
+            [
+              "What did someone ask me recently?",
+              "A friend asked how I keep plants alive in a dark flat.",
+              "Someone already wanted the answer, so the hook is the question."
+            ],
+            [
+              "What do I do differently from most people I know?",
+              "I plan my meals on Sunday night, not in the shop.",
+              "A difference gives the viewer a reason to compare."
+            ],
+            [
+              "What would I argue about?",
+              "Making the bed is a waste of the morning.",
+              "An opinion invites replies and gives you a clear point."
+            ],
+            [
+              "What did I get wrong and fix?",
+              "I kept buying shoes a size too small.",
+              "A mistake and a fix is a story with an ending."
+            ]
+          ],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you turn that one line into a script?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Turn the line into a script by answering four questions in order: what stops the viewer, what they need to know, what happens, and how it ends.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Hook: say the most surprising part of your line first, so the viewer knows why to stay. Borrow a shape from [how to write a UGC hook that stops the scroll](/how-to-write-a-hook/) if you are stuck.",
+            "Setup: give the one fact the viewer needs to follow you, in a single sentence.",
+            "Beats: list what happened or what you do, one step per [beat](/glossary/#beat), each with something new on screen.",
+            "Close: end on the result you noticed, an opinion, or a question, never on a summary of what you just said."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you are not sure whether to write every word or just bullet points, [should you script your TikToks or talk off the cuff](/blog/script-tiktoks-or-talk-off-the-cuff/) helps you choose. For a first try when your head is empty, write every line out, because a full draft gives you something to fix instead of something to invent on camera.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "What does a script built this way look like?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Here is a full script built from one line on the prompt list: a friend asked how I keep plants alive in a dark flat.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "script",
+          "text": "",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "Example script — written for this answer, for a video about keeping houseplants alive in a flat with very little daylight",
+          "script_beats": [
+            {
+              "part": "hook",
+              "say": "My flat gets about as much sun as a cupboard, and somehow these are all still alive.",
+              "do": "Slow pan across a row of green plants on a shelf in a dim room, lamp off."
+            },
+            {
+              "part": "setup",
+              "say": "A friend asked how, so here is everything I changed after killing the first few.",
+              "do": "Hold up an empty pot with dry soil still in it."
+            },
+            {
+              "part": "beat 1",
+              "say": "I stopped buying plants because they looked nice and started reading the label for low light.",
+              "do": "Close-up of your finger pointing at the care tag on a new plant."
+            },
+            {
+              "part": "beat 2",
+              "say": "I water when the top of the soil is dry, not on a schedule.",
+              "do": "Push a finger into the soil, pull it out, show it is dry, then pour a little water."
+            },
+            {
+              "part": "beat 3",
+              "say": "And they all live on the one shelf nearest the window, even if it looks crowded.",
+              "do": "Wide shot showing the shelf next to a small window."
+            },
+            {
+              "part": "close",
+              "say": "That is the whole system. Tell me which plant you keep losing and I will tell you if I have killed it too.",
+              "do": "Lean into frame next to the shelf, holding the empty pot from earlier."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What if you still freeze when you start writing?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "If you still freeze, say the idea out loud to your phone as if telling a friend, then write down what you said.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "list",
+          "text": "",
+          "items": [
+            "Record a voice note explaining the moment in your own words, then type it out and cut it into beats. Spoken words already sound like you.",
+            "Write the close first. Knowing where the video ends makes the middle easier to fill.",
+            "Shrink the idea. If the line is about your whole morning, make it about the first thing you do when the alarm goes.",
+            "Save the other lines from the prompt list. One idea can feed more than one video, as [how to turn one idea into several short videos](/blog/turn-one-idea-into-several-videos/) shows."
+          ],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    },
+    {
+      "heading": "How do you check the script before you film it?",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Read it aloud once and cut any line you would not say to a friend, then check that the close delivers what the hook promised.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        },
+        {
+          "kind": "paragraph",
+          "text": "A hook that promises a secret and a close that shrugs will lose the viewer you worked to keep, so compare the first line and the last line side by side. If the hook says somehow these are all still alive, the beats must show how. Then check each beat has a different picture. If two beats would look the same on screen, merge them. You do not need the perfect idea to start; you need one small one, written down, that you can film today.",
+          "items": [],
+          "table_head": [],
+          "table_rows": [],
+          "script_caption": "",
+          "script_beats": []
+        }
+      ]
+    }
+  ],
+  "status": "live",
+  "published": "2026-12-22",
+  "withdrawn": null,
+  "origin": "agent",
+  "hooks": [
+    "My flat gets about as much sun as a cupboard, and somehow these are all still alive."
+  ],
+  "model": "claude-code-routine",
+  "cost_usd": 0.0,
+  "judge": {
+    "verdict": "pass",
+    "scores": {
+      "answers_first": 5,
+      "useful_specific": 5,
+      "ugc_focus": 5,
+      "originality": 4,
+      "voice": 5
+    }
+  }
+}
