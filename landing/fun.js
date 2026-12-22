@@ -1,5 +1,5 @@
 // lynxr fun layer (first screen only)
-// - phone: no mouse, so 3-4 things pop up every second on their own, and a tap on the background bursts 4-5
+// - phone: no mouse, so lynxr morphs into a gif on his own (2s on, a varied rest with blinks), and a tap on the background bursts 4-5
 // - eyes follow the mouse
 // - the cursor throws out emojis, gifs and app shots that drift, spin and hang in the air (frenzy-style)
 // - scroll down and everything gets sucked into lynxr; scroll back up and it comes back out
@@ -16,7 +16,7 @@
     // ---- build: wrap > svg ball + gif body + eye overlay + round hit area ----
     // desktop gets the full rig (gif body, eye overlay, hit area); phone keeps the plain svg
     let wrap = guy, imgs = [];
-    if (fine) {
+    if (fine || !calm) { // phones get the rig too: there he morphs into a gif on his own
     wrap = document.createElement('div');
     wrap.className = 'guywrap';
     guy.parentNode.insertBefore(wrap, guy);
@@ -105,6 +105,9 @@
       if (type === 'gif' && !ready.length) type = 'reel';
       if (type === 'reel' && !shots.length) type = 'emo';
       el.className = 'fly ' + type;
+      // the device's own emoji (Apple's on iPhone and Mac: owner, 2026-12-22 "i still want the emojis to be the apple ones, but
+      // higher quality"). They were blurry because a 96px glyph got scaled up to 1.8x; now the glyph is drawn big
+      // (160px desktop, 120px phone: Apple's largest emoji bitmaps) and only ever scaled down.
       if (type === 'emo') el.textContent = EMO[(Math.random() * EMO.length) | 0];
       else if (type === 'reel') {
         const r = shots[ri++ % shots.length];
@@ -124,7 +127,7 @@
       if (z < .86 && fine) el.style.filter = `blur(${((.86 - z) * 16).toFixed(1)}px)`; // far away = soft
       layer.appendChild(el);
       items.push({ el, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60, r: rnd(-25, 25), vr: rnd(-90, 90),
-        z, k: Math.random() < .25 ? rnd(1.35, 1.8) : rnd(.8, 1.15), // size mix: mostly medium, a few big ones
+        z, k: (Math.random() < .25 ? rnd(1.35, 1.8) : rnd(.8, 1.15)) * (type === 'emo' ? (fine ? .6 : .5) : 1), // size mix: mostly medium, a few big ones (emoji glyphs are drawn big, then scaled down)
         dr: burst ? .3 : .12, // bursts glide much further before slowing
         born: performance.now(), life: rnd(2400, 3800), ph: rnd(0, 6.28), w: el.offsetWidth, h: el.offsetHeight });
       // too many on screen (spam clicks): the oldest ones fade out quickly instead of piling up
@@ -209,7 +212,7 @@
     });
 
     // phone: no cursor, so every second 3-4 things pop up somewhere above the button
-    if (!calm && !fine) { // starts right away on load, at a calmer pace (owner: "a bit overstimulating")
+    if (false) { // retired 2026-12-22: phones now get lynxr morphing into gifs instead of floating items (below)
       const pop = () => {
         if (!atTop() || document.hidden) return;
         const top = innerHeight * .1, bot = ctaEl ? ctaEl.getBoundingClientRect().top - 20 : innerHeight * .8;
@@ -258,6 +261,37 @@
         i++; show(i);
         wrap.classList.remove('pop'); void wrap.offsetWidth; wrap.classList.add('pop');
       });
+    }
+
+    // ---- phone: no hover, so he morphs on his own (owner, 2026-12-22: "have the lynxr morph into a gif for about 2 seconds
+    // and then go back for 2 seconds and then vary the time in between. and incorporate blinks and on load have it wait .75
+    // seconds and then morph"). 0.75s after load he becomes a gif for 2s, goes back to himself for a varied 1.6-3.8s
+    // (blinking while he's himself), then the next gif. Only on the first screen and while the tab is visible.
+    if (GIFS.length && !fine && !calm) {
+      let k = 0;
+      const pick = () => ready.length ? ready[k++ % ready.length] : small(GIFS[k++ % GIFS.length]); // loaded ones first
+      const blink = () => { b.classList.remove('blinknow'); void b.offsetWidth; b.classList.add('blinknow'); setTimeout(() => b.classList.remove('blinknow'), 300); }; // remove it again, or his normal blinking stays off
+      const load = () => new Promise(ok => {
+        const im = imgs[1 - front];
+        im.onload = () => { fit(im); im.classList.add('on'); imgs[front].classList.remove('on'); front = 1 - front; ok(true); };
+        im.onerror = () => ok(false);
+        im.src = pick();
+      });
+      const later = (f, ms) => setTimeout(f, ms);
+      const cycle = async () => {
+        if (!atTop() || document.hidden) return later(cycle, 700);
+        if (!(await load()) || !atTop() || document.hidden) return later(cycle, 700);
+        fit(imgs[front]); clearTimeout(leaveT); b.classList.remove('gifleave'); b.classList.add('gifmode');
+        later(() => {
+          close();
+          const rest = rnd(1600, 3800);
+          later(blink, 650);                           // a blink once he's back
+          if (rest > 2700) later(blink, rest - 700);   // and a second one on the longer rests
+          later(cycle, rest);
+        }, 2000);
+      };
+      later(cycle, 750);
+      addEventListener('scroll', () => { if (!atTop()) close(); }, { passive: true });
     }
   }
 }

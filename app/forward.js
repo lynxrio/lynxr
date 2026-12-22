@@ -1,2 +1,2 @@
-/* /app/ moved to /lmg/ on 2026-12-21. Forwards WITH the query and #fragment (invites, confirmations, resets). */
-location.replace("/creator/" + location.search + location.hash);
+/* /app/ is retired (2026-12-22): the creator web app is gone, so old links go to the home page. */
+location.replace("/");

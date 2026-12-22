@@ -310,3 +310,22 @@ body.lite .ln>.so{position:absolute;left:0;right:0;top:7vh;opacity:calc(var(--d)
  text-shadow:-7px 0 rgba(238,80,160,.35),7px 0 rgba(80,170,255,.35)}
 @media (hover:none) and (pointer:coarse){.grain{display:none}.fly.emo{filter:none}.fly{backface-visibility:hidden}}
 @media(prefers-reduced-motion:reduce){body.lite .ln>.so{display:none}body.lite .ln>.sh{opacity:1}}
+/* phones: a blink on cue between gif morphs (fun.js adds body.blinknow) */
+body.blinknow .gguy .blink{animation:blinkonce .26s ease-in-out}
+@keyframes blinkonce{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){body.blinknow .gguy .blink{animation:none}}
+/* no pole under the stop sign (owner, 2026-12-22: "remove the gray poll") */
+.ln .stopsign::after{display:none}
+/* emojis: the device's own (Apple Color Emoji on iPhone/Mac), drawn big and scaled down by fun.js so they stay sharp */
+.fly.emo{font-size:160px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media(max-width:760px){.fly.emo{font-size:120px}}
+/* "c📸mera" (owner, 2026-12-22): the camera emoji stands in for the a. Native emoji, so it is Apple's on iPhone/Mac and crisp at
+   any size; sized to the capitals and nudged onto the baseline. */
+.ln .emo-in{display:inline-block;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.82em;line-height:1;vertical-align:.02em;margin:0 .02em;text-transform:none}
+.ln .nw{white-space:nowrap}
+/* phones: bigger scrolling lines (owner, 2026-12-22: "lets have the main text as you scroll down be bigger") */
+@media(max-width:760px){.ln{font-size:16.5vw;max-width:none}}
+/* desktop: a little more air between the phrases (owner, 2026-12-22) */
+@media(min-width:761px){.ln{padding:10vh 0}}
+/* tablets use the crossfaded blur copy (.so): keep it lined up with the padding above */
+@media(min-width:761px){body.lite .ln>.so{top:10vh}}

@@ -1,25 +1,21 @@
 # lynxr
 
-> lynxr turns a short-form video into a script. You paste a public link to a
-> TikTok or Instagram video; it watches the video, transcribes what is said,
-> works out the format underneath — the hook, the beats, the order they come
-> in — and rewrites that format as a script for the company you are making
-> content for.
+> lynxr is the teleprompter that edits for you: an iPhone app for UGC creators.
+> Your script scrolls right under the camera, so you read it while looking at the
+> lens. lynxr then cuts the ums, pauses and retakes, keeps your best take of each
+> line and adds captions, so the video is ready to post. It can also turn a TikTok
+> or Instagram video that already worked into your script.
 
-lynxr is the UGC creator tool, built for UGC creators: people who make short-form videos for brands. It is made by lynxr LLC, a partner company of
-Lynx Media Group LLC, the UGC agency in Allston, Massachusetts. The agency's site is https://lynxmediagroup.org/. Sign-up is open to everyone and free: every account gets
-3 scripts a week, with no card required. The app lives at lynxr.io itself — paste a
-link on the homepage and create an account when you send it. There is no file
-upload: a public video link is the only input. It reads TikTok and Instagram
-links. It never asks for a platform password and it never posts anything on
-your behalf. You must be 18 or older to use it.
+lynxr is built for UGC creators: people who make short-form videos for brands. It is made by lynxr LLC, a partner company of
+Lynx Media Group LLC, the UGC agency in Allston, Massachusetts. The agency's site is https://lynxmediagroup.org/. lynxr is on the
+App Store: https://apps.apple.com/us/app/lynxr/id6848457723 . You must be 18 or older to use it.
 
 Not to be confused with: the Honeywell or Ademco LYNXR security control panels,
 the Lynx R-1 or R2 mixed reality headsets, or lynxr.com. lynxr is at lynxr.io.
 
 ## Pages
 
-- [lynxr](https://lynxr.io/): The front door: the lynxr guy, "Turn a viral video into your script" and the waitlist email field, then the footer's links to how it works, pricing, the FAQ and the guides.
+- [lynxr](https://lynxr.io/): The front door: the teleprompter that edits for you, the lynxr guy, and a link to get the iPhone app.
 - [Questions and answers](https://lynxr.io/faq/): Straight answers about what lynxr does with a link, which platforms it reads, what it costs, who owns the scripts, and how access works.
 - [Pricing](https://lynxr.io/pricing/): What lynxr costs. Free to start: 3 scripts in any rolling 7 days; no card required. lynxr pro is $24.99 a month for up to 150 scripts in any rolling 30 days and up to 30 in any 24 hours; tax is added where it applies. Post tracking of the TikTok and Instagram accounts you link is live on every plan. Coaching tips are coming soon: basic tips on free, advanced tips on pro, and the full coaching and advice on lynxr max ($74.99 a month), which is not on sale yet.
 - [About lynxr](https://lynxr.io/about/): Who makes lynxr — lynxr LLC, a partner company of Lynx Media Group, the UGC agency.

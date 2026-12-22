@@ -55,8 +55,11 @@ function audit(r=root) {
     check(new RegExp('const '+name+'\\s*=\\s*LynxrProduct.flags.'+name+'\\s*;').test(web),'Divergent web feature switch: '+name);
   }
   check(web.includes('LynxrProduct.keepPristine(a)')&&web.includes('const norm = LynxrProduct.normalizeEditText'),'Web must execute shared script edit rules.');
-  const htmlRoot=read(r,'creator/index.html'); // the creator web app moved from / to /creator/ on 2026-12-21 (/lmg/ is the agency login)
-  check(htmlRoot.indexOf('/shared/product.js?')>=0&&htmlRoot.indexOf('/shared/product.js?')<htmlRoot.indexOf('/creator.js?'),'Shared product must load before creator.js.');
+  // the creator web page (which loaded creator.js after shared/product.js) was retired on 2026-12-22: creators use the iOS app.
+  // Any page that still loads creator.js must load shared/product.js first.
+  for(const file of walk(r).map(p=>path.relative(r,p)).filter(p=>p.endsWith('.html')&&!p.startsWith('mobile/')&&!p.includes('node_modules'))){
+    const h=read(r,file); if(h.includes('/creator.js?'))check(h.indexOf('/shared/product.js?')>=0&&h.indexOf('/shared/product.js?')<h.indexOf('/creator.js?'),'Shared product must load before creator.js: '+file);
+  }
   const tokens=json(r,'shared/design-tokens.json');
   check(tokens.webCSSSHA256===sha(read(r,'app.css')),'Web design tokens changed: refresh rendered-token review/provenance.');
   const theme=read(r,'mobile/src/theme.ts');

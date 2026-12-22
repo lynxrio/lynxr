@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- SET A NEW PASSWORD (2026-12-22). The iPhone app's "forgot password" email links to https://lynxr.io/ (built into the app),
+     and /landing/auth-link.js sends any link that carries a session or an error in the #fragment here. This page only sets
+     the new password; there is no app here any more. reset.js strips the tokens from the address bar first. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://esakjfogplfszievvabi.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lynxr — set a new password</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261222c">
+<link rel="stylesheet" href="/reset/reset.css?v=20261222c">
+<script src="/reset/reset.js?v=20261222c" defer></script>
+</head>
+<body>
+<main class="card">
+  <p class="mark">lynxr</p>
+  <h1 id="title">set a new password</h1>
+  <p id="msg" class="msg" aria-live="polite">one moment…</p>
+  <form id="form" hidden novalidate>
+    <input id="pw" type="password" autocomplete="new-password" placeholder="new password" aria-label="new password" minlength="8" required>
+    <input id="pw2" type="password" autocomplete="new-password" placeholder="type it again" aria-label="type the new password again" minlength="8" required>
+    <button id="go" type="submit">save password</button>
+  </form>
+  <a id="app" class="app" href="https://apps.apple.com/us/app/lynxr/id6848457723" hidden>open the lynxr app</a>
+</main>
+</body>
+</html>

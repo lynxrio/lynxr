@@ -68,9 +68,9 @@
       "reason": "Public marketing home page since 2026-12-21; it sends visitors to the App Store and has no product behavior."
     },
     "creator/index.html": {
-      "feature": "creator",
-      "mobile": "native workspace",
-      "reason": "The creator web app, moved here from / on 2026-12-21 (unlinked; creators use the iOS app); native product impact assessed on behavior changes."
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Stub: the creator web app was retired on 2026-12-22 (creators use the iOS app); forwards to the home page."
     },
     "waitlist/index.html": {
       "feature": "public-web",
@@ -140,7 +140,7 @@
     "app/index.html": {
       "feature": "public-web",
       "mobile": "web-only",
-      "reason": "Stub that forwards /app/ links to /creator/ (the creator web app since 2026-12-21)."
+      "reason": "Stub that forwards old /app/ links to the home page (the creator web app was retired on 2026-12-22)."
     },
     "creatorsonly/index.html": {
       "feature": "public-web",
@@ -176,6 +176,11 @@
       "feature": "public-web",
       "mobile": "web-only",
       "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "reset/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "Sets a new password from an emailed link (the iPhone app's reset emails come back to lynxr.io/); no app here."
     },
     "lmg/index.html": {
       "feature": "public-web",
