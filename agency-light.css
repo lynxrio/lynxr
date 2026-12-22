@@ -1,0 +1,43 @@
+/* THE AGENCY SIDE IN THE HOME PAGE'S LOOK (owner, 2026-12-22: "for the whole agency side, have it match what we just did
+   for the main landing page ... the light background with some slight gradient"). Loaded only by agencyonly/ and lmg/,
+   after app.css (selectors repeat .agency to outrank the night blocks, whose :is() counts as 0,3,0), so app.css (and its token review hash) is untouched.
+   app.css puts the agency app on the night (#141414 + stars, "THE NIGHT IN BOTH APPS TOO"). This file hands every token that
+   block overrides back to the light theme on <html> (inherit), then paints the home page's ground: #FFFDFB with a soft cream
+   glow top-left and a soft pink glow bottom-right (the same two gradients as landing.css .mesh). No emojis or gifs here. */
+html:not([data-look="v1"]) body.agency.agency.agency.agency {
+  color-scheme: light; background: #FFFDFB; color: var(--text);
+  --bg: inherit; --surface: inherit; --surface-flat: inherit; --surface-2: inherit; --glass: inherit; --glass-solid: inherit;
+  --hover: inherit; --line: inherit; --line-2: inherit; --field-edge: inherit; --text: inherit; --text-2: inherit;
+  --text-3: inherit; --accent: inherit; --focus-ring: inherit; --info: inherit; --info-t: inherit; --good: inherit;
+  --good-t: inherit; --even: inherit; --bad: inherit; --sh-1: inherit; --sh-2: inherit; --sh-3: inherit;
+  --shadow-card: inherit; --shadow-pop: inherit; --g-shadow: inherit; --g-shadow-lift: inherit; --glass-edge: inherit; --glass-hi: inherit;
+  --glass-shadow: inherit; --gl-fill: inherit; --gl-edge: inherit; --gl-shadow: inherit; --gl-well-fill: inherit; --gl-well-edge: inherit;
+  --tile-chip: inherit; --tile-chip-edge: inherit; --tile-chip-shadow: inherit; --beat-bg: inherit; --callout-bg: inherit; --callout-edge: inherit;
+  --ico-grad: inherit; --ico-on-grad: inherit; --lbl-say-bg: inherit; --lbl-do-bg: inherit; --lpc-white: inherit; --off-bg: inherit;
+  --off-t: inherit; --lx-body: inherit; --lx-eye: inherit; --fill: inherit; --on-fill: inherit; --field-input: inherit;
+  --field-input-edge: inherit; --field-input-inset: inherit; --app-soft: inherit; --app-lift: inherit; --good-line: inherit; --bad-line: inherit;
+  --even-line: inherit; --beat-wash: inherit; --armed-fg: inherit; --armed-line: inherit; --armed-bg: inherit; --th-bg: inherit;
+  --row-alt: inherit; --filter-on: inherit; --selection: inherit; --bar-fill: inherit; --bar-fill-hov: inherit; --warm-t: inherit;
+  --warm-bar: inherit; --toggle-bg: inherit; --toggle-line: inherit; --toggle-icon: inherit; --toggle-knob: inherit; --ink: inherit;
+  --ink-2: inherit; --ink-line: inherit; --ink-line-2: inherit; --ink-focus: inherit; --st-good: inherit; --st-bad: inherit;
+  --gl-fill-frost: inherit; --gl-fill-scrim: inherit; --gl-well-shadow: inherit;
+  --lx-body: #FFFDFB; --lx-eye: #141412;
+}
+html:not([data-look="v1"]) body.agency.agency.agency.agency::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: none;
+  background-color: #FFFDFB; background-size: auto;
+  background-image:
+    radial-gradient(70vmax 70vmax at 10% -5%, #FCF4E6, rgba(252,244,230,.54) 34%, rgba(252,244,230,.24) 59%, rgba(252,244,230,0) 100%),
+    radial-gradient(70vmax 70vmax at 95% 105%, #FBEAF4, rgba(251,234,244,.54) 34%, rgba(251,234,244,.24) 59%, rgba(251,234,244,0) 100%);
+}
+/* cards are near-white on a near-white page: give them the home page's soft lift so they still read as islands */
+html:not([data-look="v1"]) body.agency.agency.agency.agency .gate-card { background: #FFFDFB; border: 1px solid rgba(20,20,18,.08); box-shadow: 0 22px 50px -24px rgba(60,20,50,.28); }
+/* BUTTONS (owner, 2026-12-22: "make the buttons in the /lmg the pick that we decided on in the main landing page"):
+   the home page's "get the app" pill. Soft-black #141412, warm off-white words, bold, fully round. Was the orange. */
+html:not([data-look="v1"]) body.agency.agency.agency.agency .btn {
+  background: #141412; color: #FFFDFB; border-color: #141412; border-radius: 999px; font-weight: 700;
+  box-shadow: 0 10px 24px -12px rgba(20,20,18,.45);
+}
+html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:hover:not(:disabled) { background: #2b2a27; }
+html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:active:not(:disabled) { box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:focus-visible { outline: 2px solid #141412; outline-offset: 3px; }

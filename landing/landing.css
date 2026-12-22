@@ -208,7 +208,7 @@ body.fz.light .cta:hover .qr,body.fz.light .cta:focus-within .qr{opacity:1;trans
 body.fz.light .qr svg{background:#FFFDFB;border-radius:14px;padding:9px;box-sizing:border-box}
 body.fz.light .qr p{color:rgba(255,255,255,.82);font-size:13px;margin-top:9px}
 /* "um" stays ember orange; "done." in glassy pink */
-@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
 /* "done." as retro arcade text: pixel font, banded pink fill, stepped hard shadow, soft neon glow */
 .ln .glass{position:relative;display:inline-block;font-family:"Press Start 2P",monospace;font-size:.74em;letter-spacing:.02em;margin-right:-.38em;line-height:1;vertical-align:.04em;
  color:#F7A8D8;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
@@ -292,5 +292,21 @@ body.gifmode .gifball img.on{opacity:1;scale:1;transition:opacity .25s ease .32s
 /* phones (2026-12-21): the area under the status bar uses the same tone as the top of the page, and the fake
    dynamic island is hidden on touch phones, where the real one sits right above it */
 html{background:#EFECE5}
-body.fz.light,body.fz.light.scrolled{background:transparent} /* once html has a background, the body's own would paint over .mesh (z-index -1) and hide the glows */
+body.fz.light,body.fz.light.scrolled{background:transparent}
 @media (hover:none) and (pointer:coarse){.topisland{display:none}}
+/* phones: the end of the page is just the get-the-app button, no qr (owner, 2026-12-22) */
+@media(max-width:760px){.endqr{display:none}}
+/* footer links: always on top and easy to tap on phones (owner, 2026-12-22: "make sure these buttons work on mobile").
+   the end section sat over the fixed footer and swallowed taps, so it only catches taps on its own buttons. */
+.foot{z-index:11}.foot a{padding:14px 8px;margin:-14px -8px;-webkit-tap-highlight-color:transparent}
+.endcta{pointer-events:none}.endcta a{pointer-events:auto}
+/* phones: smooth scrolling (owner, 2026-12-22: "make it hella smooth"). fz.js splits each line into a sharp copy (.sh) and a
+   blurred copy (.so) that is rendered once; scrolling only crossfades them. no full-screen blend layer, no per-emoji shadows. */
+body.lite .ln{filter:none;text-shadow:none;opacity:1;will-change:auto;position:relative}
+body.lite.fz.light .ln{text-shadow:none}
+body.lite .ln>.sh,body.lite .ln>.so{display:block;will-change:opacity;transform:translateZ(0)}
+body.lite .ln>.sh{opacity:clamp(0,calc(1 - var(--d) * 1.5),1)}
+body.lite .ln>.so{position:absolute;left:0;right:0;top:7vh;opacity:calc(var(--d) * .7);filter:blur(14px);pointer-events:none;
+ text-shadow:-7px 0 rgba(238,80,160,.35),7px 0 rgba(80,170,255,.35)}
+@media (hover:none) and (pointer:coarse){.grain{display:none}.fly.emo{filter:none}.fly{backface-visibility:hidden}}
+@media(prefers-reduced-motion:reduce){body.lite .ln>.so{display:none}body.lite .ln>.sh{opacity:1}}

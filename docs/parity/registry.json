@@ -67,10 +67,10 @@
       "mobile": "web-only",
       "reason": "Public marketing home page since 2026-12-21; it sends visitors to the App Store and has no product behavior."
     },
-    "lmg/index.html": {
+    "creator/index.html": {
       "feature": "creator",
       "mobile": "native workspace",
-      "reason": "The creator web app, moved here from / on 2026-12-21, at /lmg/ (agency use); native product impact assessed on behavior changes."
+      "reason": "The creator web app, moved here from / on 2026-12-21 (unlinked; creators use the iOS app); native product impact assessed on behavior changes."
     },
     "waitlist/index.html": {
       "feature": "public-web",
@@ -140,7 +140,7 @@
     "app/index.html": {
       "feature": "public-web",
       "mobile": "web-only",
-      "reason": "Stub that forwards /app/ links to /lmg/ (the web app's address since 2026-12-21)."
+      "reason": "Stub that forwards /app/ links to /creator/ (the creator web app since 2026-12-21)."
     },
     "creatorsonly/index.html": {
       "feature": "public-web",
@@ -176,6 +176,11 @@
       "feature": "public-web",
       "mobile": "web-only",
       "reason": "Public information/marketing or separate role portal; native product impact assessed on behavior changes."
+    },
+    "lmg/index.html": {
+      "feature": "public-web",
+      "mobile": "web-only",
+      "reason": "The LMG agency login (same page as /agencyonly/), from 2026-12-22."
     },
     "agencyonly/index.html": {
       "feature": "public-web",

@@ -60,6 +60,16 @@
     const mix = a => a.slice().sort(() => Math.random() - .5);
     const favs = mix(all.slice(0, nf));
     const GIFS = [favs[0], ...mix([...favs.slice(1), ...all.slice(nf)])].filter(Boolean);
+    // first visit: the gifs come from giphy and take a moment. only fly ones that have fully loaded, so nothing pops in blank
+    // (emojis fill in until then). phones get giphy's 200px-wide copy, about a tenth of the bytes.
+    const small = u => fine ? u : u.replace(/^https:\/\/i\.giphy\.com\/([^/.]+)\.webp$/, 'https://i.giphy.com/media/$1/200w.webp');
+    const ready = [], keep = []; let wi = 0; // keep: hold the loaded images so the browser doesn't drop them and re-read them mid-flight
+    const load = u => new Promise((ok, no) => { const im = new Image(); keep.push(im); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(u)); im.onerror = no; im.src = u; });
+    const warm = () => {
+      if (wi >= Math.min(GIFS.length, fine ? 24 : 16)) return; // enough for one visit (reshuffled every load), so nobody downloads all of them
+      const u = GIFS[wi++], s = small(u);
+      load(s).catch(() => s === u ? Promise.reject() : load(u)).then(x => ready.push(x), () => {}).finally(() => setTimeout(warm, ready.length < 6 ? 0 : 400));
+    };
 
     // ---- cursor trail: emojis, gifs, app shots ----
     // any emoji: built from the main emoji blocks (faces, people, animals, food, objects, travel, sports...)
@@ -74,6 +84,8 @@
     if ((window.LYNXR_EMOJI_PICKS || []).length) EMO.splice(0, EMO.length, ...window.LYNXR_EMOJI_PICKS); // baked-in picks (gifs.js)
     const REELS = (window.LYNXR_REELS || []).length ? window.LYNXR_REELS
       : ['33_rec-hook','34_hook-pick','35_auto-next','36_rec-product','38_edit','40_posted'].map(n => ({ poster: `/landing/img/${n}.jpg` }));
+    const startWarm = () => { warm(); warm(); REELS.forEach(r => { if (r.poster) { const im = new Image(); keep.push(im); im.onload = () => { r.ok = true; }; im.src = r.poster; } }); }; // two gifs at a time, after the page itself has loaded
+    if (document.readyState === 'complete') setTimeout(startWarm, 0); else addEventListener('load', startWarm, { once: true });
     const layer = document.createElement('div');
     layer.className = 'flylayer';
     layer.setAttribute('aria-hidden', 'true');
@@ -82,15 +94,20 @@
     let lx = -999, ly = -999, gi = 0, ri = (Math.random() * 20) | 0, raf = 0, last = 0;
     const rnd = (a, z) => a + Math.random() * (z - a);
 
+    const bag = [];
     const spawn = (x, y, burst = 0, calmPop = false) => { // calmPop: phone auto-pops drift slowly
-      const roll = Math.random(), el = document.createElement('div');
-      let type = 'emo';
-      if (roll > .58 && GIFS.length) type = 'gif';
-      if (roll > .8) type = 'reel';
+      const el = document.createElement('div');
+      // an even mix (owner, 2026-12-22: "even amount of emojis, gifs, and app screenshots"): a shuffled bag of one each,
+      // refilled when empty. a gif that hasn't loaded yet is swapped for a screenshot, so nothing flies in blank.
+      if (!bag.length) bag.push(...['emo', 'gif', 'reel'].sort(() => Math.random() - .5));
+      let type = bag.pop();
+      const shots = REELS.filter(r => r.ok || r.src); // app shots also wait until they've loaded
+      if (type === 'gif' && !ready.length) type = 'reel';
+      if (type === 'reel' && !shots.length) type = 'emo';
       el.className = 'fly ' + type;
       if (type === 'emo') el.textContent = EMO[(Math.random() * EMO.length) | 0];
       else if (type === 'reel') {
-        const r = REELS[ri++ % REELS.length];
+        const r = shots[ri++ % shots.length];
         if (r.src && layer.querySelectorAll('video').length < (fine ? 6 : 2)) { // cap live videos (phones: 2), the rest show the poster
           const v = document.createElement('video');
           v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
@@ -100,11 +117,11 @@
       } else {
         const im = new Image();
         im.alt = ''; im.decoding = 'async';
-        im.src = GIFS[gi++ % GIFS.length];
+        im.src = ready[gi++ % ready.length];
         el.appendChild(im);
       }
       const z = rnd(.78, 1.15), ang = burst ? burst : rnd(0, Math.PI * 2), sp = burst ? rnd(520, 820) * Math.max(.55, Math.min(1, innerWidth / 1200)) : calmPop ? rnd(50, 150) : rnd(120, 420); // phones: shorter, so bursts stay on screen
-      if (z < .86) el.style.filter = `blur(${((.86 - z) * 16).toFixed(1)}px)`; // far away = soft
+      if (z < .86 && fine) el.style.filter = `blur(${((.86 - z) * 16).toFixed(1)}px)`; // far away = soft
       layer.appendChild(el);
       items.push({ el, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60, r: rnd(-25, 25), vr: rnd(-90, 90),
         z, k: Math.random() < .25 ? rnd(1.35, 1.8) : rnd(.8, 1.15), // size mix: mostly medium, a few big ones

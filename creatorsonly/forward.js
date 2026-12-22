@@ -11,4 +11,4 @@
    replace(), so Back does not return to this stub. An external file because
    the CSP blocks inline scripts; the meta refresh in index.html is the no-JS
    fallback and cannot carry the fragment. */
-location.replace("/lmg/" + location.search + location.hash); // the web app moved to /lmg/ on 2026-12-21
+location.replace("/creator/" + location.search + location.hash); // the web app moved to /lmg/ on 2026-12-21
