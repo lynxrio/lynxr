@@ -643,3 +643,5 @@ Creator-reported publication links bind an existing finished export and its
 recipe revision; they never enter verified rankings or posting counts. Explicit
 inspiration and publication drafts retain work without retaining generation
 consent. Added recording slots contain authored empty directions and no media.
+
+Build27 cache-stamp exception: `shared/creator-showcase.js` is consumed only by native code in this change; no served HTML or web entry point imports it. No served asset changed. The documented `[skip stamp]` exception avoids changing cache URLs across unrelated web pages. Plain cache-stamp consistency checks still run.
