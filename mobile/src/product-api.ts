@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mutateCreator, parseAllowance, parsePlan, queueCreatorGeneration } from '../../shared/product';
-import type { CreatorCommand } from '../../shared/product';
+import type { BrandFields, CreatorCommand } from '../../shared/product';
 import type { CreatorRow, Database } from './contracts';
 import type { Submission } from './jobs';
 import {saveCampaign,createCampaignScript} from '../../shared/campaign';
@@ -84,10 +84,12 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     if((row?.updated_at??null)!==expected)throw new ProductConflict('Your library changed. Refresh and review this source before saving.');
     return persist(row,setSourceState(row?.data??{},id,state,new Date().toISOString()));
   }
-  async function profileSave(patch:ProfilePatch,expected:string|null) {
+  async function profileSave(patch:ProfilePatch,expected:string|null,brand?:{id:string;fields:BrandFields;create:boolean}) {
     const row=await read();
     if((row?.updated_at??null)!==expected)throw new ProductConflict('Your profile changed on another device. Your draft is retained; reload and review before saving.');
-    return persist(row,saveProfile(row?.data??{},patch,new Date().toISOString()));
+    const now=new Date().toISOString();
+    const data=brand?mutateCreator(row?.data??{},{kind:'brand',...brand},now):row?.data??{};
+    return persist(row,saveProfile(data,patch,now));
   }
   async function entitlements() {
     await owner();

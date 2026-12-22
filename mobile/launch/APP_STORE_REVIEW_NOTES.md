@@ -1,15 +1,44 @@
-# Release A review notes — not ready to submit
+# Candidate review preparation — public submission pending
 
-The previous preparation notes are superseded by the [current Release A assessment](../../docs/revamp/RELEASE_A.md). This is preparation only; no TestFlight, App Store Connect creation, upload or submission has occurred.
+Version and build: verify against the selected App Store Connect candidate.
+Current candidate evidence and the physical acceptance checklist are in
+[the remediation release record](RELEASE26.md). Standard distribution preserves
+submission eligibility; it does not establish App Review readiness or authorize
+public release.
 
-Current core source supports email/password, Google and password recovery; owner brands/scripts/entitlements; shared generation review; native camera/teleprompter, retakes, local recovery/editing/export and OS handoff. Production generation and campaign writes remain gated on the coordinated reviewed-writer rollout. Gmail, current discovery feeds and official publishing transports remain unavailable.
+The app supports email/password account creation with actual email confirmation,
+password recovery, and system-browser Google login. Incomplete profiles enter
+resumable creator setup using the authored preview design. Setup saves name,
+age confirmation, niches, a posting goal and optional brand to the existing
+owner-scoped workspace. Tutorial illustrations are labeled; optional practice
+opens an empty real local recording project. No simulated account, camera take,
+generated response or posting success is presented as measured behavior.
 
-The installed Personal Team development identity is `io.lynxr.mobile.dev.mission012`; verify its current metadata directly before updating. Do not replace it with the Simulator/future-distribution identity `io.lynxr.mobile`. No public distribution identity is approved by this note. The phone is currently unavailable; revamp installation and physical capture/export acceptance are pending.
+Core scope includes owner brands/scripts/entitlements, reference-link creation
+with server-enforced allowance, Library, native camera/teleprompter, local
+recording/editing, soundtrack and MP4 export. There is no in-app purchase,
+external digital checkout or direct social publishing. Social connections and
+account observations, background analysis, avatar/calibration setup, Gmail and
+live discovery remain unavailable. Share Extension is excluded; paste a reference
+link inside the app.
 
-Account deletion is an in-app manual request with a disclosed completion window, not immediate deletion and not proof of fulfillment. Web uses a different immediate path; the mismatch and operator/billing/retention rehearsal remain explicit release gates. Google primary-account authentication needs a Guideline 4.8 equivalent-login/exception review. Privacy manifest/SDK/network/store disclosures, approved reviewer access and organization distribution signing are also unresolved.
+Account deletion is initiated inside Profile and uses the existing deployed
+server deletion contract, including its unresolved-subscription guard. Cloud
+failure does not silently remove local media. Optional feedback has separate
+send/context consent and excludes raw media. Analytics remains disabled. The
+signed privacy manifest and published App Store privacy declarations must match
+the selected package. Privacy: https://lynxr.io/privacy/ · support: hello@lynxr.io.
 
-Privacy URL: https://lynxr.io/privacy/ · support: hello@lynxr.io. These references do not certify that deployed text covers all new native/brief flows. Keep reviewer credentials private and out of this repository. Actual screenshots/tests and exact gaps are linked in the current assessment.
+Keep reviewer credentials private. Provide an authorized reviewer account and
+working server allowance through App Store Connect only when public review is
+approved. Verify the installed application's actual bundle/team/Keychain identity
+before an in-place update; preserve Studio originals and never uninstall to
+repair signing.
 
-Version and build: verify against the selected App Store Connect candidate. These notes do not select an upload candidate or provide distribution build metadata.
-
-Native deletion remains a manual request; the public privacy policy describes immediate self-service deletion. A policy/operations owner must approve alignment and deployment before release; neither existing text nor a passing test establishes fulfillment.
+Public-submission gates remain: physical camera/audio/interruption/export and
+owner lifecycle acceptance; a real authorized production generation-to-export
+run; current-build live Google return; and the equivalent privacy-preserving
+login or applicable exception required by Apple's Login Services guideline.
+Apple login is currently disabled. Do not submit or release publicly until these
+are resolved and the owner explicitly authorizes that action. No backend migration
+or provider expansion is approved by this note.

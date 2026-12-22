@@ -613,3 +613,17 @@ delivery. Add private nullable authorization_started_at on grants, populated fro
 the claimed state's created_at. Provider event cutoffs use this value; legacy
 grants lacking it fall back to connected_at with that uncertainty documented.
 Do not equate a later exchange completion or token refresh with fresh consent.
+
+## Build 26 onboarding remediation
+
+Use the supplied preview's intro, landing, name, niche, goal, brand and tutorial
+composition as production native onboarding. Reuse existing creatorProfile steps
+and existing brand mutation validation; save a new brand and its next profile
+step in one owner/revision-checked creator JSON write. No SQL/schema or new shared
+field is introduced. Tutorial examples are authored guidance, never generated or
+published results. Optional practice opens an owner-scoped local native Studio
+project with an authored introduction script, reusing an existing practice project.
+Actual capture/export stays in native Studio; setup completion makes no filming
+or posting claim. Restore the existing system-browser Google PKCE action in store
+builds; provider credentials and consent remain with Google. Public submission is
+separate from internal QA and requires its existing login-policy review.

@@ -1,0 +1,61 @@
+{
+  "base": "b0a5634f5b563ec3b326c61f21ce18fdb8a35897",
+  "summary": "Restore production Google sign-in and implement the authored preview onboarding as the real persisted native first-run flow.",
+  "mobileImpact": "Preview visuals now drive existing owner-scoped profile, niche, goal and atomic brand saves. Google uses the established production OAuth implementation. Tutorial examples are labeled and practice opens real native Studio. No hosted schema or provider configuration changes.",
+  "owner": "Kevin; Operation Release 25 remediation",
+  "releaseGate": "Reserved Build 26 remediation for internal QA authorized by Operation Release 25. Public submission requires physical-device acceptance and explicit authorization.",
+  "features": [
+    "auth",
+    "profile",
+    "brands",
+    "onboarding",
+    "native-studio"
+  ],
+  "files": {
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "3fc82dcee714a83d4cdb9cca17b93e4a4e37524540e4b3aedd2c0cace7a736b1"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "5b616d78c51266311432396f3d26688e5eae177e4c91df3a9868e7716cb988eb"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "bd54de83e01f3ba19c908b8be1a1e2a00496dd4a272401028ffcd31f906ace21"
+    },
+    "mobile/app/(creator)/onboarding.tsx": {
+      "sha256": "db60fb79d6b70a525537585230f312c895da444094e40b36dd0714aec71800bf"
+    },
+    "mobile/app/(creator)/settings.tsx": {
+      "sha256": "f12245bc4a197817d91317172b1b9f6f7f540ec2015381f6522765ff432f5fcc"
+    },
+    "mobile/app/sign-in.tsx": {
+      "sha256": "47e6e3d3038ba88fb8f222682362458c95e02d32dba32cd21f647df456bc4a78"
+    },
+    "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
+      "sha256": "523e8ed657d700840a8ea995074ad561847bf43a6f4a86a96acf7ff3dd1398b6"
+    },
+    "mobile/src/product-api.ts": {
+      "sha256": "e48f469034789e23ed6d8eb739b642f0e5a6f4d5877e72a409a4d0946d35bdf6"
+    },
+    "mobile/tests/product-api.test.ts": {
+      "sha256": "d4b80279fe539cb87a4c5147dba10d01e00c94d2fa48a23a17b2d39293ec6a7e"
+    },
+    "mobile/src/onboarding/practice.ts": {
+      "sha256": "767e172575c14131be106a0c3f9b1a33de5dd173f99cf3570528287e317ba824"
+    },
+    "mobile/src/onboarding/Welcome.tsx": {
+      "sha256": "02dee4df08a4b098553dc938cae4bf2ee4da51162f0932a5fbeec8cb9fb7dfa5"
+    },
+    "mobile/src/onboarding/Scene.tsx": {
+      "sha256": "332596d455366754b3d9cc28ed2384785c37f0e0da09434651836b2e4c4195b3"
+    },
+    "mobile/tests/onboarding-practice.test.ts": {
+      "sha256": "e38d98dc634d29ee33abced8c9a5759d02e20d3cd67d6790541c7462f2330f39"
+    },
+    "mobile/app/_layout.tsx": {
+      "sha256": "5ef2fff806ab2a9348c3332f495827169ef5c4a4a6c1c92339326b2429698d27"
+    },
+    "mobile/app/(creator)/_layout.tsx": {
+      "sha256": "1fe4037aa79eb7eddc1cb4df138be54a506c138222a7d7373e81a7a0483eb608"
+    }
+  }
+}

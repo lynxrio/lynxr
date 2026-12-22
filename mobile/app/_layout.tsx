@@ -22,7 +22,7 @@ function Routes() {
   }, [owner, screen, enabled]);
   const routeParts:readonly string[]=segments;
   const lightRoute = ['sign-in','onboarding','connections','inbox'].some(route=>routeParts.includes(route)) || routeParts[0]==='(creator)' && (routeParts.length===1 || routeParts[1]==='index');
-  return <><StatusBar style={lightRoute?'dark':'light'}/><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+  return <><StatusBar style={lightRoute?'dark':'light'}/><Stack screenOptions={{ headerShown: false, statusBarStyle:lightRoute?'dark':'light', contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />
