@@ -382,6 +382,7 @@ final class StudioNativeTests: XCTestCase {
   func testRecoveryCopiesAllBytesAndPreservesOriginalWorkspace() throws {
     let (store, p) = try setupProject(); let id = p["id"] as! String
     let source = try store.folder(owner, id)
+    XCTAssertEqual(source.standardizedFileURL.path, source.resolvingSymlinksInPath().path, "System path aliases normalize without admitting linked workspace content")
     let media = source.appendingPathComponent("media")
     try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
     let fixture = Data("synthetic immutable recording".utf8)

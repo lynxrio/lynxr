@@ -229,8 +229,8 @@ final class StudioStore {
     try check(current); try validID(previous)
     guard current != previous, liveCaptures.isEmpty, liveExports.isEmpty else { throw StudioError("Finish recording or export before recovering local projects.") }
     let fm = FileManager.default
-    let source = root.appendingPathComponent(previous, isDirectory: true)
-    let target = root.appendingPathComponent(current, isDirectory: true)
+    let source = root.appendingPathComponent(previous, isDirectory: true).standardizedFileURL
+    let target = root.appendingPathComponent(current, isDirectory: true).standardizedFileURL
     let receiptName = ".lynxr-recovery.json"
     if fm.fileExists(atPath: target.path) {
       if let bytes = try? Data(contentsOf: target.appendingPathComponent(receiptName)),
@@ -244,9 +244,9 @@ final class StudioStore {
     var files: [String] = [], bytes: Int64 = 0
     for case let file as URL in enumerator {
       let attrs = try file.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey])
-      guard attrs.isSymbolicLink != true, file.path == file.resolvingSymlinksInPath().path else { throw StudioError("Linked files cannot be recovered. Originals retained.") }
+      guard attrs.isSymbolicLink != true, file.standardizedFileURL.path == file.resolvingSymlinksInPath().path else { throw StudioError("Linked files cannot be recovered. Originals retained.") }
       if attrs.isRegularFile == true {
-        files.append(String(file.path.dropFirst(source.path.count + 1)))
+        files.append(String(file.standardizedFileURL.path.dropFirst(source.path.count + 1)))
         bytes += Int64(attrs.fileSize ?? 0)
       }
     }

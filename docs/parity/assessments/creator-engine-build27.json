@@ -40,7 +40,7 @@
       "sha256": "5beacd240d0d3ba677ea8e7817a8b91f3a5a8c36067bf94ff33cfd93cea4ef60"
     },
     "mobile/launch/RELEASE27.md": {
-      "sha256": "74143f7df6ed4b2d60aba6ca453273fd332898022486e9bff4b38a19ecd8ce43"
+      "sha256": "fca7bda8656ada2e47128d626ac9d970d24b6ef9eb446a5fa05c87bc3ca32d0f"
     },
     "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
       "sha256": "b1179ebfe123a18a0a45da155749707df39493c88d51b83b8a59d238b379b996"
@@ -55,13 +55,13 @@
       "sha256": "4559e6cfac22c984851ce796355475e87f0b514a8648fc5c2c4f402b7bbfff6d"
     },
     "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
-      "sha256": "36e731f7a16013d650ff24e6772e60a9b9706eccebb8934d8ac04515074d89f3"
+      "sha256": "0144965e50904498940b66962e77c7444f8d64fd8621b1d0f1fec396d49d1c4f"
     },
     "mobile/native-tests/integration/FunctionalIntegrationTests.swift": {
       "sha256": "afaeed63f85ee4aeede4ea78e5432e412d83d97e703cf49571f17a5ff0133319"
     },
     "mobile/native-tests/studio/StudioNativeTests.swift": {
-      "sha256": "dee4362e4d113a0f6654108f4f2ea095de0ff2e1fd4d33af544cf45b8cfb33d4"
+      "sha256": "b17915864c725117bd9324425cab798259e177755acd4356b6ac09c505694eb4"
     },
     "mobile/package-lock.json": {
       "sha256": "9022a26348d9716bdd2e996aaabb59cc483c98bd26b480dbda08d59d33952f33"

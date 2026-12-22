@@ -25,7 +25,11 @@ Initial synthetic simulator benchmark: 0.195s local analysis; 0.694s export proc
 
 UI QA uses a disposable local account and labelled synthetic video/transcript timings. It must not be cited as live Google, actual speech-recognition accuracy, camera capture or production generation acceptance. Failed diagnostics are retained separately. An initial QA copy excluded native module directories; the corrected QA module files were verified equal to source. UI testing identified a preview/export stall; rendering now unmounts playback before starting and exposes progress/cancel. The corrected UI flow passed in 57.654s: direct capture, native analysis, caption/punch acceptance, undo/reacceptance, playable MP4 preview and cold-relaunch export resume (`CreatorEngineUITests-r6.xcresult`).
 
-The connected iPhone14 Studio folder was copied and hashed before any app update. Auth/session containers were excluded. Physical app install is permitted only after bundle/team/Keychain/AppGroup comparison succeeds; never uninstall.
+The connected iPhone14 Studio folder was copied and hashed before any app update. Auth/session containers were excluded. The development-signed production-configured test host matched bundle/team/Keychain/AppGroups before its in-place install; the original Studio file still matched its pre-update hash afterward. Never uninstall.
+
+Physical iPhone14/iOS27.3 native suite: 22 passed, one optional real-media fixture skipped, zero failures in16.404s (`PhysicalHostedStudioTests-final.xcresult`). The first device run exposed a recovery-only system path-alias comparison; recovery now standardizes source/target/enumerated paths, retaining explicit symlink rejection. All three recovery regression tests also passed on simulator. Physical fixture measurements:0.270s analysis,1.399s edited2.5s MP4 export,0.583s undo export, external inferenceUSD0; original bytes retained. The fixture attachment's static simulator label is corrected in the private benchmark receipt using the xcresult device metadata. These measurements establish hardware execution, not live-camera or speech quality.
+
+Signing validation rejected an unsigned-archive-derived export that omitted Apple's sign-in entitlement. That package was not uploaded. The final candidate requires a natively signed archive and a verified `com.apple.developer.applesignin=[Default]` signature before upload.
 
 ## Physical acceptance checklist
 
