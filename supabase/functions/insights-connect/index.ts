@@ -1,3 +1,4 @@
+import {tiktokCredentials} from "../_shared/tiktok-config.ts";
 import {readMetaPrivacyEvent, metaSubjectHash, metaCodeHash, MetaPrivacyFailure} from "../_shared/meta-privacy.ts";
 import {DISPLAY_API, tiktokDisplay, TikTokFailure, type DisplayGrant} from "../_shared/tiktok-display.ts";
 import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instagram-login.ts";
@@ -28,7 +29,8 @@ import {instagramLogin, InstagramFailure, INSTAGRAM_API} from "../_shared/instag
 //   INSIGHTS_REFRESH_BEFORE_DAYS    optional, default 10. The worker sends its own value of the same name with every /token call, and that wins.
 //   ── TikTok: new connections require official Login Kit Web + Display mode.
 //   TT_API_MODE=display_v2            explicit activation; no guessed Business fallback.
-//   TT_CLIENT_KEY, TT_CLIENT_SECRET   the TikTok app's key and secret.
+//   TT_CLIENT_KEY, TT_CLIENT_SECRET   preferred canonical pair. Existing TIKTOK_CLIENT_KEY / tiktok_client_secret
+//                                   and explicit lowercase/uppercase aliases are supported together; ambiguous/partial pairs fail closed.
 //   TT_SCOPES                         comma list EXACTLY as the dashboard lists them. NO DEFAULT: while it is empty this function
 //                                     refuses to build a TikTok authorize URL and refuses a TikTok callback. A guessed scope never goes live.
 //   TT_REFRESH_URL   legacy Business grants only, not used for new Display grants.
@@ -200,7 +202,8 @@ const ttRedirectUri = () => env("TT_REDIRECT_URI") || `${SB_URL}/functions/v1/in
 // UNVERIFIED defaults (see the header): the owner records the real values from the TikTok developer portal and sets the secrets.
 const ttRefreshUrl = () => env("TT_REFRESH_URL", "https://business-api.tiktok.com/open_api/v1.3/tt_user/oauth2/refresh_token/");
 const ttScopes = () => env("TT_SCOPES");   // NO DEFAULT, on purpose
-const ttDisplay = () => tiktokDisplay({clientKey: env("TT_CLIENT_KEY"), clientSecret: env("TT_CLIENT_SECRET"), scopes: ttScopes(), redirectUri: ttRedirectUri()});
+const ttCredentials = () => tiktokCredentials(name => Deno.env.get(name));
+const ttDisplay = () => tiktokDisplay({...ttCredentials(), scopes: ttScopes(), redirectUri: ttRedirectUri()});
 const ttConfigured = () => { try { if (env("TT_API_MODE") !== "display_v2" || !rawKey()) return false; ttDisplay(); return true; } catch { return false; } };
 const ttAuthErrors = () => new Set(env("TT_AUTH_ERROR_CODES").split(",").map((s) => s.trim()).filter(Boolean));
 
@@ -627,11 +630,13 @@ async function instagramToken(cid: string, handle: string, row: any, key: Uint8A
 /** UNVERIFIED (plan, assumption 3). Only the response codes listed in TT_AUTH_ERROR_CODES are ever read as "dead for good". */
 async function refreshTikTok(refresh: string | null) {
   if (!refresh) return "transient" as const;
+  let credentials: ReturnType<typeof ttCredentials>;
+  try { credentials=ttCredentials(); } catch { return "transient" as const; }
   const r = await fetch(ttRefreshUrl(), {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store",
     body: new URLSearchParams({
-      client_key: env("TT_CLIENT_KEY"), client_secret: env("TT_CLIENT_SECRET"), grant_type: "refresh_token", refresh_token: refresh,
+      client_key: credentials.clientKey, client_secret: credentials.clientSecret, grant_type: "refresh_token", refresh_token: refresh,
     }),
   });
   const j = await r.json().catch(() => null);
