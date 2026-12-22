@@ -1,0 +1,38 @@
+{
+  "base": "72a1168a9d1c7b733f3ad20fe977f7c41bb907c0",
+  "summary": "Preserve genuine recognized filler word boundaries during native caption grouping, with explicit human review and no reconstruction of omitted speech.",
+  "mobileImpact": "Native-only source follow-up requires a later binary and physical speech/cut acceptance. Existing stored cues, originals, camera, recording, owner fences and export recipes are preserved. No web behavior, cloud schema, telemetry or provider activation changes.",
+  "owner": "Kevin technical implementation",
+  "releaseGate": "Preserve uploaded Build27 and Build26 rollback. Candidate source only; require compiler/native regressions and physical known-speech cut/export acceptance before a later release. No public Apple submission or production change.",
+  "features": [
+    "native-studio",
+    "scripts",
+    "release"
+  ],
+  "files": {
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "feb650ba54836124a0184461e5f034f99d0f21133125b36a1cf13cc8125b5fe1"
+    },
+    "mobile/launch/FILLER_TIMING_FOLLOWUP.md": {
+      "sha256": "0d390b2b96619099c85e88cfdcf838aba507c827efcb0e5f0c6bdc088a8d328f"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioCaptionWords.swift": {
+      "sha256": "ba515351dfc339448c96c186e79df8c4df413440b5bcbeea2b7384f47c28c8ed"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "3545c2c5ab6d167a6d96adb9d942f78dd10fae9d9db4f5659d927a38072dc087"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "50ac5eb9ee8f355ab2fadc0d755db6c91703d2291c4dafcc7f0165069943e184"
+    },
+    "mobile/src/studio/recommendations.ts": {
+      "sha256": "30f477ef109a73df524c29a3ca259df13c06a3b1b41fad03efefce034725dbde"
+    },
+    "mobile/tests/edit-recommendations.test.ts": {
+      "sha256": "5ef5e8d3a6fbe17a02fdb2d42365446f9fa46078257e218d33fcc5c6b84d8437"
+    },
+    "mobile/tools/add_studio_tests.js": {
+      "sha256": "ea4b234948bf42da5ab3f6f915c52b97511c12456fc88c15f25176db26b65cf6"
+    }
+  }
+}

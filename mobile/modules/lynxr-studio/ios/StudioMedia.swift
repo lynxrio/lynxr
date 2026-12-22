@@ -303,15 +303,10 @@ enum StudioSpeech {
       timeout = deadline; DispatchQueue.global().asyncAfter(deadline: .now() + 120, execute: deadline)
       task = recognizer.recognitionTask(with: request) { result, error in
         if let result = result, result.isFinal {
-          var cues: [StudioJSON] = []
-          for word in result.bestTranscription.segments {
-            let a = max(0, word.timestamp), b = min(self.duration, word.timestamp + word.duration)
-            guard a.isFinite, b.isFinite, b > a else { continue }
-            if let last = cues.last, let start = last["start"] as? Double, let end = last["end"] as? Double, let text = last["text"] as? String,
-               a >= end, a - end < 0.5, b - start <= 2.5, text.split(separator: " ").count < 6, (text + " " + word.substring).utf16.count <= 180 {
-              cues[cues.count - 1]["text"] = text + " " + word.substring; cues[cues.count - 1]["end"] = b
-            } else if a >= (cues.last?["end"] as? Double ?? 0) { cues.append(["start": a, "end": b, "text": word.substring]) }
+          let words = result.bestTranscription.segments.map {
+            StudioCaptionWords.Word(start: $0.timestamp, end: $0.timestamp + $0.duration, text: $0.substring)
           }
+          let cues = StudioCaptionWords.group(words, duration: self.duration)
           do { guard !cues.isEmpty else { throw StudioError("No speech was recognized. Existing captions are retained.") }; self.finish(.success(try StudioSpeech.cues(cues, duration: self.duration))) }
           catch { self.finish(.failure(error)) }
         } else if error != nil { self.finish(.failure(StudioError("On-device transcription failed. Your clip and previous captions are retained; try again or use manual captions."))) }
