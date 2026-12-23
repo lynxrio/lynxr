@@ -424,7 +424,7 @@
       }
     },
     "mobile/app/(creator)/plan.tsx": {
-      "sha256": "65c1dd2376f2d806f803d4093cb0752dcf4bf4a51127a6dbe65e4d8fb314dc31",
+      "sha256": "a6749a6c5481fcd76599a42bd259752500f90b8a1400a8f320e42bf5f926a69c",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
