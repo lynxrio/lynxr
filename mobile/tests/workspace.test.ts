@@ -37,19 +37,20 @@ test('automatic library default matches desktop and does not hide original-only 
   assert.equal(workspace(data, null, null).mode, 'brand');
   assert.equal(workspace(data, 'original', null).mode, 'original');
 });
-test('native theme consumes reviewed current web application tokens', () => {
+test('native theme consumes the reviewed shared tokens in the warm light look', () => {
   const tokens = JSON.parse(readFileSync(new URL('../../shared/design-tokens.json', import.meta.url), 'utf8'));
   assert.deepEqual(desktop, tokens.native);
   const css = readFileSync(new URL('../../app.css', import.meta.url));
   assert.equal(createHash('sha256').update(css).digest('hex'), tokens.webCSSSHA256);
-  assert.equal(desktop.bg, '#141414');
+  assert.equal(desktop.bg, '#fffdfb');
+  assert.equal(desktop.scheme, 'light');
   assert.match(tokens.exceptions.onAction, /accessibility/);
 });
 
 function rgb(hex: string) { return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); }
 function luminance(c: number[]) { return c.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((v, n, i) => v + n * [.2126, .7152, .0722][i], 0); }
 function contrast(a: number[], b: number[]) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
-test('native application text and accessible orange action meet 4.5:1', () => {
+test('native application text and ink actions meet 4.5:1', () => {
   for (const base of [desktop.bg, desktop.surface, desktop.flat]) {
     for (const ink of [desktop.text, desktop.text2, desktop.muted, desktop.bad]) {
       assert.ok(contrast(rgb(ink), rgb(base)) >= 4.5, `${ink} on ${base}`);
@@ -57,8 +58,10 @@ test('native application text and accessible orange action meet 4.5:1', () => {
   }
   assert.ok(contrast(rgb(desktop.fill), rgb(desktop.onFill)) >= 4.5, 'composer and selected pills');
   const action = contrast(rgb(desktop.action), rgb(desktop.onAction));
-  assert.ok(action >= 4.5, 'Native action uses existing dark ink on orange; desktop CSS is unchanged');
+  assert.ok(action >= 4.5, 'Off-white on ink');
   assert.equal(desktop.onAction, desktop.onFill);
+  for (const fill of [desktop.gum, desktop.ember, desktop.star, desktop.sky])
+    assert.ok(contrast(rgb(desktop.text), rgb(fill)) >= 4.5, `ink text on ${fill}`);
 });
 
 test('bundled fonts retain documented source/output hashes and OFL notices', () => {
@@ -69,7 +72,7 @@ test('bundled fonts retain documented source/output hashes and OFL notices', () 
     assert.equal(createHash('sha256').update(source).digest('hex'), font.source_sha256);
     assert.equal(createHash('sha256').update(output).digest('hex'), font.sha256);
   }
-  for (const name of ['OFL-albert-sans.txt', 'OFL-ibm-plex-mono.txt']) {
+  for (const name of ['OFL-albert-sans.txt', 'OFL-ibm-plex-mono.txt', 'OFL-ArchivoBlack.txt']) {
     assert.match(readFileSync(new URL('../assets/fonts/' + name, import.meta.url), 'utf8'), /SIL OPEN FONT LICENSE Version 1.1/);
   }
 });

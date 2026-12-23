@@ -3,11 +3,40 @@ import {readProfile} from '../../shared/creator-profile';
 import {sourceState} from '../../shared/creator-sources';
 import {generationVideoUrl} from '../../shared/product';
 import type {ObservedPost} from './social-api';
+import {videoIdentity} from '../../shared/creator-showcase';
+import type {AccountEvidence} from '../../shared/social-evidence';
+import type {Project} from './studio/model';
 const week=7*86400000;
-export function homeModel(data:CreatorData,posts:ObservedPost[]|null,now=new Date()){
+export type HomeVideo={key:string;url:string|null;title:string|null;platform:'tiktok'|'instagram'|null;posted_at:string|null;views:number|null;likes:number|null;comments:number|null;asOf:string|null;project?:string;film?:{project:string;file:string;start:number}};
+const newest=(a:HomeVideo,b:HomeVideo)=>(Date.parse(b.posted_at??'')||0)-(Date.parse(a.posted_at??'')||0);
+/** The person's own posts from every connected source, once each, newest first. A cover appears only when the finished video is on this iPhone. */
+export function postedVideos(records:AccountEvidence[]|null,posts:ObservedPost[]|null,projects:Project[]):HomeVideo[]{
+ const films=new Map<string,HomeVideo['film']>();
+ for(const p of projects)for(const r of p.publications??[]){const key=videoIdentity(r.url),done=p.exports.find(e=>e.id===r.exportId&&e.status==='done');if(key&&done)films.set(key,{project:p.id,file:done.file,start:0.4});}
+ const all:HomeVideo[]=[
+  ...(records??[]).flatMap(a=>a.snapshot.videos.map(v=>({key:(v.url&&videoIdentity(v.url))||`${a.platform}:${v.id}`,url:v.url,title:v.caption,platform:a.platform,posted_at:v.publishedAt,views:v.views,likes:v.likes,comments:v.comments,asOf:a.snapshot.observedAt}))),
+  ...(posts??[]).map(p=>({key:videoIdentity(p.url)??`post:${p.id}`,url:p.url,title:p.caption,platform:p.platform,posted_at:p.posted_at,views:p.views,likes:p.likes,comments:p.comments,asOf:p.metrics_at})),
+ ];
+ const seen=new Set<string>();
+ return all.filter(v=>{if(seen.has(v.key))return false;seen.add(v.key);return true;}).map(v=>({...v,film:films.get(v.key)})).sort(newest);
+}
+/** Without social accounts the only dated fact is when a take was filmed. One entry per project per day; never called a post. */
+export function filmedVideos(projects:Project[]):HomeVideo[]{
+ return projects.flatMap(p=>{
+  const takes=p.takes.filter(t=>t.state==='ready'),days=new Map(takes.map(t=>[new Date(t.createdAt).toDateString(),t]));
+  return [...days].map(([day,t])=>({key:p.id+day,url:null,title:p.script.title,platform:null,posted_at:t.createdAt,views:null,likes:null,comments:null,asOf:null,project:p.id,film:{project:p.id,file:t.file,start:t.attempt?.start??0}}));
+ }).sort(newest);
+}
+/** Monday to sunday, true on every day with a post. `offset` is Date.getTimezoneOffset(), so a late post counts for the day the creator had. */
+export function postingWeek(dates:(string|null)[],now=new Date(),offset=0){
+ const local=(ms:number)=>Math.floor((ms-offset*60000)/86400000),today=local(now.getTime()),index=(today+3)%7,days=Array<boolean>(7).fill(false);
+ for(const d of dates){const ms=d?Date.parse(d):NaN,i=local(ms)-today+index;if(ms<=now.getTime()&&i>=0&&i<7)days[i]=true;}
+ return {days,today:index};
+}
+export function homeModel<P extends {posted_at:string|null}=ObservedPost>(data:CreatorData,posts:P[]|null,now=new Date(),offset=0){
  const profile=readProfile(data),target=data.creatorProfile?profile.weeklyGoal:null;
- const day=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
- const start=day.getTime()-((day.getUTCDay()+6)%7)*86400000;
+ const here=new Date(now.getTime()-offset*60000),day=new Date(Date.UTC(here.getUTCFullYear(),here.getUTCMonth(),here.getUTCDate()));
+ const start=day.getTime()-((day.getUTCDay()+6)%7)*86400000+offset*60000;
  const dated=posts?.filter(p=>p.posted_at&&Date.parse(p.posted_at)<=now.getTime())??null;
  const count=(a:number,b:number)=>dated!.filter(p=>Date.parse(p.posted_at!)>=a&&Date.parse(p.posted_at!)<b).length;
  let streak:number|null=null;
@@ -24,5 +53,5 @@ export function homeModel(data:CreatorData,posts:ObservedPost[]|null,now=new Dat
    return [{id:item.id,url,title:item.title||job?.source?.title||'Saved video reference',state,hook:speech||text||null,hookKind:speech?'Spoken reference':text?'On-screen text':null}];
   }catch{return [];}
  }).reverse();
- return {name:typeof data.name==='string'&&data.name.trim()?data.name.trim():null,profile,target,weekStart:new Date(start).toISOString(),observedThisWeek:dated?count(start,start+week):null,streakWeeks:streak,capped:posts?.length===200,recent:posts?.slice(0,5)??null,sources,pending:adaptations.filter(a=>a?.status==='queued'||a?.status==='running').length};
+ return {name:typeof data.name==='string'&&data.name.trim()?data.name.trim():null,profile,target,weekStart:new Date(start).toISOString(),observedThisWeek:dated?count(start,start+week):null,streakWeeks:streak,capped:(posts?.length??0)>=200,recent:posts?.slice(0,5)??null,sources,pending:adaptations.filter(a=>a?.status==='queued'||a?.status==='running').length};
 }

@@ -17,5 +17,5 @@ export function AppleSignInButton({busy,onPress}:{busy:boolean;onPress:()=>void}
  const [available,setAvailable]=useState(false);
  useEffect(()=>{let alive=true;const check=()=>void appleAvailable().then(v=>{if(alive)setAvailable(v);});check();const listener=AppState.addEventListener('change',s=>{if(s==='active')check();});return()=>{alive=false;listener.remove();};},[]);
  if(!available)return null;
- return <View accessibilityState={{disabled:busy}} pointerEvents={busy?'none':'auto'} style={{opacity:busy?.5:1}}><Apple.AppleAuthenticationButton accessibilityLabel="Continue with Apple" buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={Apple.AppleAuthenticationButtonStyle.BLACK} cornerRadius={14} style={{height:54,width:'100%'}} onPress={onPress}/></View>;
+ return <View accessibilityState={{disabled:busy}} pointerEvents={busy?'none':'auto'} style={{opacity:busy?.5:1}}><Apple.AppleAuthenticationButton accessibilityLabel="Continue with Apple" buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE_OUTLINE} cornerRadius={26} style={{height:52,width:'100%'}} onPress={onPress}/></View>;
 }

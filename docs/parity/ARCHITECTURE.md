@@ -645,3 +645,24 @@ inspiration and publication drafts retain work without retaining generation
 consent. Added recording slots contain authored empty directions and no media.
 
 Build27 cache-stamp exception: `shared/creator-showcase.js` is consumed only by native code in this change; no served HTML or web entry point imports it. No served asset changed. The documented `[skip stamp]` exception avoids changing cache URLs across unrelated web pages. Plain cache-stamp consistency checks still run.
+
+## Warm light native look and continuous takes — proposal, before implementation
+
+Owner request, 2026-12-22. The native palette in `shared/design-tokens.json` moves to
+the landing page's warm light look; `app.css`, its recorded hash and every web surface
+are unchanged. Recording and full-screen video stay warm near-black.
+
+Extend version-1 local Studio manifests with optional fields only: project `roll`
+(id, start time, line order, state), take `rollWords` (engine, locale and actual
+recognized words with file-relative times) and take `attempt` (roll id, source range,
+heard text, score, complete). One continuous recording may be referenced by several
+takes that share its immutable file; each has its own ID and belongs to one shot.
+Existing readers ignore the new fields and existing projects need no migration.
+
+Recognition stays on device. Attempts are aligned to the script's own lines;
+incomplete attempts are retained and swappable but never picked automatically. The
+score only ranks attempts at the same line by words heard, fillers and pauses. It is
+not a quality, performance or virality measurement. A line without a complete attempt
+is reported to the creator and refilmed alone. Source footage is never deleted or
+rewritten. Interrupted rolls stay recoverable. No cloud table, API, web surface or
+publishing behaviour changes; posting still finishes in the destination app.

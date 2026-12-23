@@ -49,11 +49,11 @@ export function canRetryJob(job: Adaptation): boolean {
 
 export function statusLabel(job: Adaptation): string {
   switch (job.status) {
-    case 'queued': return 'Queued';
-    case 'running': return 'Processing';
-    case 'done': return 'Completed';
-    case 'error': return job.retrying ? 'Retry scheduled' : 'Failed';
-    default: return 'Status unavailable';
+    case 'queued': return 'Up next';
+    case 'running': return 'Writing it now';
+    case 'done': return 'Ready';
+    case 'error': return job.retrying ? 'Trying again' : 'Didn’t work';
+    default: return 'Not sure yet';
   }
 }
 

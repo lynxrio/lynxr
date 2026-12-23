@@ -13,6 +13,8 @@ export const StudioCamera: ComponentType<
     facing: string;
     recording: boolean;
     voiceFollow: boolean;
+    /** Longest recording in seconds; 180 unless this is a continuous roll (600). */
+    maxSeconds?: number;
     onState: (e: { nativeEvent: { state: string; message?: string } }) => void;
     onVoice: (e: {
       nativeEvent: { transcript: string; final: boolean; error: string };

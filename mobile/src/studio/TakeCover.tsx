@@ -5,7 +5,7 @@ import { color, Icon } from '../ui';
 import { studioService } from './service';
 
 /** A paused frame from an existing owner-scoped take, never an invented thumbnail. */
-export function TakeCover({ owner, project, file, start = 0 }: { owner: string; project: string; file?: string; start?: number }) {
+export function TakeCover({ owner, project, file, start = 0, fill = false }: { owner: string; project: string; file?: string; start?: number; fill?: boolean }) {
   const api = useMemo(() => studioService(owner), [owner]);
   const [source, setSource] = useState<{ key: string; uri: string } | null>(null);
   const key = `${owner}:${project}:${file ?? ''}`;
@@ -14,7 +14,7 @@ export function TakeCover({ owner, project, file, start = 0 }: { owner: string; 
     if (file) void api.uri(project, file).then(uri => { if (current) setSource({ key, uri }); }).catch(() => { if (current) setSource(null); });
     return () => { current = false; };
   }, [api, project, file, key]);
-  return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 52, height: 76, borderRadius: 10, overflow: 'hidden', backgroundColor: color.softInk, justifyContent: 'center', alignItems: 'center' }}>
+  return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ ...(fill ? { position: 'absolute', inset: 0 } as const : { width: 52, height: 76, borderRadius: 14 }), overflow: 'hidden', backgroundColor: color.softInk, justifyContent: 'center', alignItems: 'center' }}>
     {source?.key === key ? <Frame key={key} uri={source.uri} start={start}/> : <Icon name="video" fallback="▷" tint={color.dim}/>}
   </View>;
 }

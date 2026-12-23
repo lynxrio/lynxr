@@ -6,8 +6,9 @@ import type { BrandFields } from '../../../shared/product';
 import { useSession } from '../../src/auth';
 import { useLibrary } from '../../src/library';
 import { useCloudDocument } from '../../src/use-cloud-document';
-import { Back,Button,ErrorText,Field,LoadingCard,Screen,styles,Text } from '../../src/ui';
+import { Back,Button,ErrorText,Field,LoadingCard,NavigationRow,Screen,styles,Text } from '../../src/ui';
 
+const fields=[['name','Name','their name'],['site','Website','theirsite.com'],['description','What they do','what they make and who buys it'],['objective','What they want','more sales, more signups…'],['niche','Niche','skincare, fitness…']] as const;
 export default function Brands() {
   const owner=useSession()!.user.id;
   return <BrandWorkspace key={owner} owner={owner}/>;
@@ -19,33 +20,32 @@ function BrandWorkspace({owner}:{owner:string}) {
   const [edit,setEdit]=useState<{id:string;create:boolean;expected:string|null;fields:BrandFields}|null>(null);
   const [saved,setSaved]=useState(false);
   const brands=(Array.isArray(cloud.row?.data.brands)?cloud.row.data.brands:[]) as ({id:string}&BrandFields)[];
-  return <Screen>
-    <Back onPress={()=>router.replace('/')}/>
-    <Text accessibilityRole="header" style={styles.h1}>Brands</Text>
-    <Text style={styles.dim}>Your cloud brands are shared with the web application.</Text>
-    <ErrorText message={cloud.error}/>
-    {cloud.loading?<LoadingCard label="Loading your brands…"/>:<>
-      {!brands.length&&<Text style={styles.dim}>No brands yet. Add the company you want to write for.</Text>}
-      {brands.map(b=><Button key={b.id} secondary label={'Edit brand '+(b.name||'Untitled brand')} disabled={cloud.busy}
-        onPress={()=>{setSaved(false);setEdit({id:b.id,create:false,expected:cloud.row?.updated_at??null,fields:Object.fromEntries(['name','site','description','objective','niche'].map(k=>[k,b[k as keyof BrandFields]??'']))});}}/>)}
-      <Button secondary label="Add cloud brand" disabled={cloud.busy||!!cloud.error}
-        onPress={()=>{setSaved(false);setEdit({id:randomUUID(),create:true,expected:cloud.row?.updated_at??null,fields:{name:'',site:'',description:'',objective:'',niche:''}});}}/>
-      {edit&&<View style={styles.card}>
-        <Text style={styles.h2}>{edit.create?'New brand':'Brand details'}</Text>
-        {(['name','site','description','objective','niche'] as const).map(field=><View key={field} style={styles.spread}>
-          <Text style={styles.kicker}>{field}</Text>
-          <Field accessibilityLabel={'Cloud brand '+field} value={edit.fields[field]??''} maxLength={field==='name'?120:4000}
-            multiline={field==='description'||field==='objective'} editable={!cloud.busy}
-            onChangeText={v=>setEdit({...edit,fields:{...edit.fields,[field]:v}})}/>
-        </View>)}
-        <Button busy={cloud.busy} label={cloud.busy?'Saving brand…':'Save cloud brand'} disabled={cloud.busy||!edit.fields.name?.trim()||!!cloud.error}
+  const start=(next:NonNullable<typeof edit>)=>{setSaved(false);setEdit(next);};
+  return <Screen scrollKey={edit?.id??'list'} onRefresh={edit?undefined:()=>{if(!cloud.busy)void cloud.reload();}} refreshing={cloud.loading&&!!cloud.row}
+    header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label={edit?'Cancel brand edit':'Back to home'} disabled={cloud.busy} onPress={()=>edit?setEdit(null):router.replace('/')}/></View>}
+    footer={cloud.loading&&!edit?undefined:<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8,gap:4}}>
+      {edit?<>
+        <Button busy={cloud.busy} label="Save brand" disabled={cloud.busy||!edit.fields.name?.trim()||!!cloud.error}
           onPress={()=>void cloud.save({kind:'brand',id:edit.id,create:edit.create,fields:edit.fields},edit.expected).then(async ok=>{if(ok){setEdit(null);setSaved(true);await library.refresh();}})}/>
-        <Button secondary label="Keep draft and reload latest" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>
-        {cloud.error&&<Text style={styles.dim}>Your draft is retained. After reloading, reopen the brand to review the latest fields before saving.</Text>}
-        <Button secondary compact label="Cancel brand edit" disabled={cloud.busy} onPress={()=>setEdit(null)}/>
-      </View>}
-      {saved&&<Text accessibilityLiveRegion="polite" style={styles.dim}>Brand saved to your web and mobile workspace.</Text>}
-      <Button secondary compact label="Refresh brands" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>
+        {cloud.error&&<Button quiet label="Get the latest, keep my edits" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>}
+      </>:<Button label="Add a brand" disabled={cloud.busy||!!cloud.error}
+        onPress={()=>start({id:randomUUID(),create:true,expected:cloud.row?.updated_at??null,fields:{name:'',site:'',description:'',objective:'',niche:''}})}/>}
+    </View>}>
+    <Text accessibilityRole="header" style={styles.h1}>{edit?edit.create?'New brand':'Edit brand':'Brands'}</Text>
+    <ErrorText message={cloud.error}/>
+    {edit?<>
+      {cloud.error&&<Text style={styles.dim}>What you typed is still here. After you get the latest, open the brand again and check it before you save.</Text>}
+      {fields.map(([field,label,hint])=><View key={field} style={{gap:7}}>
+        <Text style={styles.kicker}>{label}</Text>
+        <Field accessibilityLabel={'Brand '+label} placeholder={hint} value={edit.fields[field]??''} maxLength={field==='name'?120:4000}
+          multiline={field==='description'||field==='objective'} editable={!cloud.busy} autoCapitalize={field==='site'?'none':undefined} keyboardType={field==='site'?'url':undefined}
+          onChangeText={v=>setEdit({...edit,fields:{...edit.fields,[field]:v}})}/>
+      </View>)}
+    </>:cloud.loading&&!cloud.row?<LoadingCard label="Loading your brands…"/>:<>
+      {saved&&<Text accessibilityLiveRegion="polite" style={styles.dim}>Saved. It’s on the website too.</Text>}
+      {!brands.length&&!cloud.error&&<Text style={styles.dim}>No brands yet. Add one and your scripts can sound like them.</Text>}
+      <View>{brands.map(b=><NavigationRow key={b.id} own={!!b.name} icon="tag" label={b.name||'Untitled brand'} disabled={cloud.busy}
+        onPress={()=>start({id:b.id,create:false,expected:cloud.row?.updated_at??null,fields:Object.fromEntries(['name','site','description','objective','niche'].map(k=>[k,b[k as keyof BrandFields]??'']))})}/>)}</View>
     </>}
   </Screen>;
 }

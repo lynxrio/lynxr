@@ -44,12 +44,12 @@ export function RecordScriptButton({
       <Button
         label={
           busy
-            ? "Opening your recording project…"
+            ? "Opening…"
             : compact
-              ? "Record"
-              : "Record with teleprompter"
+              ? "Film"
+              : "Film it"
         }
-        accessibilityLabel={compact ? "Record " + title : undefined}
+        accessibilityLabel={compact ? "Film " + title : undefined}
         secondary={compact}
         compact={compact}
         busy={busy}
@@ -82,7 +82,7 @@ export function RecordScriptButton({
                 setError(
                   e instanceof Error
                     ? e.message
-                    : "Couldn’t open the recording project. Your recordings were retained.",
+                    : "That didn’t open. Your recordings are safe, so try again.",
                 );
             })
             .finally(() => {

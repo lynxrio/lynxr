@@ -1,41 +1,40 @@
-import {useRef,type ReactNode,type ComponentRef,type Ref} from 'react';
-import {ActivityIndicator,Animated,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {StatusBar} from 'expo-status-bar';
-import {light,mesh} from '../preview/theme';
+import {useState,type ReactNode,type ComponentRef,type Ref} from 'react';
+import {Image,Pressable,StyleSheet,TextInput,View,type TextInputProps} from 'react-native';
+import {Button,ErrorText,Field,Icon,Press,Screen,Text,Wordmark,color,styles} from '../ui';
 import {LynxrGuy} from '../preview/LynxrGuy';
-import {useReducedMotion} from '../ui';
-export const palette={...light,muted:'#68645F',error:'#A12A23'};
+import {desktop} from '../theme';
+// Second name for the shared components, kept so home, inbox and onboarding draw from one source.
+export const palette={bg:desktop.bg,text:desktop.text,ink:desktop.text,muted:desktop.muted,field:desktop.flat,chip:desktop.surface2,gum:desktop.gum,error:desktop.bad};
 export const flowStyles=StyleSheet.create({
- title:{fontFamily:'Anton',fontSize:38,lineHeight:46,color:palette.text},
- body:{fontFamily:'AlbertSans',fontSize:17,lineHeight:25,color:palette.text},
- note:{fontFamily:'AlbertSans',fontSize:15,lineHeight:22,color:palette.muted},
- card:{borderRadius:24,padding:20,gap:14,backgroundColor:'rgba(255,255,255,.85)',borderWidth:1,borderColor:'#DDDAD4'},
- row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10},
+ title:styles.h1,body:styles.body,note:styles.dim,card:styles.card,
+ row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
 });
-export function FlowScreen({title,detail,children,footer,avatar,onProfile}:{title:string;detail?:string;children:ReactNode;footer?:ReactNode;avatar?:string|null;onProfile?:()=>void}){
- return <SafeAreaView style={{flex:1,backgroundColor:palette.bg}}><StatusBar style="dark"/>
-  <View pointerEvents="none" style={{position:'absolute',inset:0,backgroundImage:mesh.default.map((c,i)=>`radial-gradient(ellipse 70% 60% at ${i%2?'100%':'0%'} ${i<2?'0%':'100%'}, ${c}, transparent 75%)`).join(', ')}}/>
-  <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
-   <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,gap:22,flexGrow:1,width:'100%',maxWidth:760,alignSelf:'center'}}>
-    <View style={{flexDirection:'row',alignItems:'center',gap:12}}><Pressable accessibilityRole={onProfile?'button':undefined} accessibilityLabel={onProfile?'Open profile':undefined} disabled={!onProfile} onPress={onProfile} style={{minWidth:44,minHeight:44,justifyContent:'center'}}>{avatar?<Image accessibilityLabel="Your profile photo" source={{uri:avatar}} style={{width:44,height:44,borderRadius:22}}/>:<LynxrGuy size={42}/>}</Pressable><Text style={[flowStyles.body,{fontWeight:'700'}]}>lynxr</Text></View>
-    <View style={{gap:8}}><Text accessibilityRole="header" style={flowStyles.title}>{title}</Text>{detail&&<Text style={flowStyles.note}>{detail}</Text>}</View>{children}
-   </ScrollView>
-   {footer&&<View style={{padding:18,gap:10,borderTopWidth:1,borderColor:'#E0DDD6',backgroundColor:palette.bg}}>{footer}</View>}
-  </KeyboardAvoidingView>
- </SafeAreaView>;
+export function FlowScreen({title,detail,children,footer,avatar,onProfile,onBack,own=false,onRefresh,refreshing}:{onRefresh?:()=>void;refreshing?:boolean;title:string;detail?:string;children:ReactNode;footer?:ReactNode;avatar?:string|null;onProfile?:()=>void;onBack?:()=>void;own?:boolean}){
+ return <Screen onRefresh={onRefresh} refreshing={refreshing} contentStyle={{gap:24}} header={<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:22,minHeight:52}}>
+   {onBack?<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={({pressed})=>({width:44,height:44,marginLeft:-12,alignItems:'center',justifyContent:'center',opacity:pressed?0.5:1})}><Icon name="chevron.left" fallback="‹" size={20}/></Pressable>:<Wordmark/>}
+   {onProfile&&<Press accessibilityRole="button" accessibilityLabel="Open profile" onPress={onProfile} style={{width:44,height:44,borderRadius:22,backgroundColor:color.softInk,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{avatar?<Image accessibilityLabel="Your profile photo" source={{uri:avatar}} style={{width:44,height:44}}/>:<Icon name="person.fill" fallback="○" size={19}/>}</Press>}
+  </View>} footer={footer?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8,gap:8}}>{footer}</View>:undefined}>
+  <View style={{gap:6}}><Text own={own} accessibilityRole="header" style={styles.h1}>{title}</Text>{detail&&<Text style={styles.dim}>{detail}</Text>}</View>
+  {children}
+ </Screen>;
 }
-export function FlowText({children,quiet=false}:{children:ReactNode;quiet?:boolean}){return <Text style={quiet?flowStyles.note:flowStyles.body}>{children}</Text>;}
-export function FlowError({message}:{message:string|null}){return message?<Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[flowStyles.note,{color:palette.error}]}>{message}</Text>:null;}
-export function FlowButton({label,onPress,disabled=false,busy=false,secondary=false}:{label:string;onPress:()=>void;disabled?:boolean;busy?:boolean;secondary?:boolean}){
- return <Pressable accessibilityRole="button" accessibilityState={{disabled:disabled||busy,busy}} disabled={disabled||busy} onPress={onPress} style={({pressed})=>({minHeight:52,borderRadius:26,padding:14,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10,backgroundColor:secondary?palette.field:palette.ink,opacity:(disabled||busy)?0.6:pressed?0.8:1})}>
-  {busy&&<ActivityIndicator color={secondary?palette.ink:palette.bg}/>}<Text style={[flowStyles.body,{fontWeight:'700',textAlign:'center',color:secondary?palette.ink:palette.bg}]}>{label}</Text>
+export function FlowText({children,quiet=false,own=false}:{children:ReactNode;quiet?:boolean;own?:boolean}){return <Text own={own} style={quiet?styles.dim:styles.body}>{children}</Text>;}
+export const FlowError=ErrorText;
+export const FlowButton=Button;
+export function FlowField({label,...props}:TextInputProps&{label:string;ref?:Ref<ComponentRef<typeof TextInput>>}){return <View style={{gap:7}}><Text style={styles.kicker}>{label}</Text><Field accessibilityLabel={label} {...props}/></View>;}
+/** Picked is ink with a check, so it never depends on colour alone. */
+export function Choice({label,selected,onPress,disabled=false,own}:{label:string;selected:boolean;onPress:()=>void;disabled?:boolean;own?:boolean}){return <Press accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{checked:selected,disabled}} disabled={disabled} onPress={onPress} style={{minHeight:46,paddingHorizontal:18,paddingVertical:11,borderRadius:23,flexDirection:'row',alignItems:'center',gap:7,backgroundColor:selected?color.fill:color.softInk,opacity:disabled&&!selected?0.45:1}}>{selected&&<Icon name="checkmark" fallback="✓" size={13} tint={color.onFill}/>}<Text own={own} style={[styles.body,{fontWeight:'500',color:selected?color.onFill:color.ink}]}>{label}</Text></Press>;}
+export function CreationButton({onPress}:{onPress:()=>void}){return <Button label="Create a video" onPress={onPress}/>;}
+/** Agreement wording stays exactly as written. */
+export function Agree({children,label,value,onChange,disabled}:{children:ReactNode;label:string;value:boolean;onChange:(v:boolean)=>void;disabled?:boolean}){
+ return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{checked:value,disabled}} disabled={disabled} onPress={()=>onChange(!value)} style={{minHeight:44,flexDirection:'row',gap:12,alignItems:'flex-start',paddingVertical:6}}>
+  <View style={{width:24,height:24,borderRadius:8,marginTop:-1,alignItems:'center',justifyContent:'center',backgroundColor:value?color.fill:color.softInk,borderWidth:1.5,borderColor:value?color.fill:'rgba(20,20,18,.45)'}}>{value&&<Icon name="checkmark" fallback="✓" size={12} tint={color.onFill}/>}</View>
+  <Text own style={[styles.dim,{flex:1,color:color.text2}]}>{children}</Text>
  </Pressable>;
 }
-export function FlowField({label,...props}:TextInputProps&{label:string;ref?:Ref<ComponentRef<typeof TextInput>>}){return <View style={{gap:7}}><Text style={flowStyles.note}>{label}</Text><TextInput accessibilityLabel={label} placeholderTextColor={palette.muted} {...props} style={[flowStyles.body,{minHeight:52,padding:14,borderRadius:16,backgroundColor:palette.field,borderWidth:1,borderColor:'#D7D3CC'},props.style]}/></View>;}
-export function Choice({label,selected,onPress,disabled=false}:{label:string;selected:boolean;onPress:()=>void;disabled?:boolean}){return <Pressable accessibilityRole="checkbox" accessibilityState={{checked:selected,disabled}} disabled={disabled} onPress={onPress} style={{minHeight:48,paddingHorizontal:18,paddingVertical:12,borderRadius:24,backgroundColor:selected?palette.gum:palette.chip,borderWidth:1,borderColor:selected?palette.ink:'#D7D3CC',opacity:disabled?0.55:1}}><Text style={flowStyles.body}>{selected?'✓ ':''}{label}</Text></Pressable>;}
-export function CreationButton({onPress}:{onPress:()=>void}){
- const reduced=useReducedMotion(),scale=useRef(new Animated.Value(1)).current;
- function animate(value:number){Animated.timing(scale,{toValue:reduced?1:value,duration:120,useNativeDriver:true,isInteraction:false}).start();}
- return <Animated.View style={{transform:[{scale}]}}><Pressable accessibilityRole="button" accessibilityLabel="Create a video" onPressIn={()=>animate(0.96)} onPressOut={()=>animate(1)} onPress={onPress} style={{minHeight:76,padding:14,backgroundColor:palette.gum,borderRadius:38,alignItems:'center',flexDirection:'row',justifyContent:'center',gap:15}}><LynxrGuy size={42}/><Text style={[flowStyles.body,{fontWeight:'700'}]}>Create a video</Text></Pressable></Animated.View>;
+/** Extra detail, one tap away. */
+export function More({label,children}:{label:string;children:ReactNode}){
+ const [open,setOpen]=useState(false);
+ return <View style={{gap:10}}><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{expanded:open}} onPress={()=>setOpen(!open)} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:6}}><Text style={[styles.dim,{color:color.text2,fontWeight:'600'}]}>{label}</Text><Icon name={open?'chevron.up':'chevron.down'} fallback="⌄" size={11} tint={color.dim}/></Pressable>{open&&children}</View>;
 }
+export {LynxrGuy};

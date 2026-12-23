@@ -8,17 +8,22 @@
       "ios",
       "android"
     ],
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon.png"
+      },
       "buildNumber": "23",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "Use your camera to record clips in Creator Studio.",
+        "CFBundleDisplayName": "lynxr",
+        "NSCameraUsageDescription": "Use your camera to film your videos in lynxr.",
         "NSMicrophoneUsageDescription": "Record sound with your video clips.",
         "NSPhotoLibraryAddUsageDescription": "Save a finished video to Photos when you choose Save video.",
-        "NSPhotoLibraryUsageDescription": "Access your photo library only when you choose to save or import a Creator Studio video.",
-        "NSSpeechRecognitionUsageDescription": "Create editable speech-timed captions when you choose Analyze footage or Transcribe. Lynxr requires on-device recognition; unavailable languages or devices show an error without uploading your clip."
+        "NSPhotoLibraryUsageDescription": "Access your photo library only when you choose to save or import a video.",
+        "NSSpeechRecognitionUsageDescription": "lynxr listens so the teleprompter can follow your voice, your best takes can be found and captions can be timed. This happens on your iPhone. Your recording is not uploaded for it."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

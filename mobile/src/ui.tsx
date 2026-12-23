@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { AccessibilityInfo, ActivityIndicator, Animated, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text as NativeText, TextInput as NativeInput, View, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text as NativeText, TextInput as NativeInput, View, type PressableProps, type StyleProp, type TextProps, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { brand } from './branding';
-import { desktop, face, radius, space, type } from './theme';
+import { Backdrop } from './Backdrop';
+import { LynxrGuy } from './preview/LynxrGuy';
+import { settle, useReducedMotion } from './motion';
+import { desktop, face, margin, radius, space, type } from './theme';
+export { useReducedMotion } from './motion';
 
 export const color = {
   ink: desktop.text, dim: desktop.muted, text2: desktop.text2, panel: desktop.flat, bg: desktop.bg,
@@ -13,88 +16,115 @@ export const color = {
 };
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg },
-  content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.lg, paddingTop: space.sm, paddingBottom: space.xxl, gap: space.lg, flexGrow: 1 },
-  card: { backgroundColor: desktop.surface, borderColor: color.edge, borderWidth: 1, borderRadius: radius.section, padding: space.lg, gap: space.md, boxShadow: desktop.shadowCard },
+  screen: { flex: 1 },
+  content: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: margin, paddingTop: space.sm, paddingBottom: 40, gap: 20, flexGrow: 1 },
+  card: { backgroundColor: desktop.surface, borderRadius: radius.section, padding: 18, gap: space.md, boxShadow: desktop.shadowCard },
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   grow: { flex: 1, flexBasis: 190 },
-  kicker: { color: color.dim, fontSize: type.meta, fontWeight: '600', letterSpacing: 0.2 },
-  h1: { color: color.ink, fontSize: type.title, lineHeight: 34, fontWeight: '700', letterSpacing: -0.7 },
-  h2: { color: color.ink, fontSize: type.section, lineHeight: 28, fontWeight: '600', letterSpacing: -0.3 },
-  body: { color: color.ink, fontSize: type.body, lineHeight: 25 },
+  kicker: { color: color.dim, fontSize: type.meta, fontWeight: '600' },
+  h1: { color: color.ink, fontSize: type.title, lineHeight: 37, fontWeight: '700', letterSpacing: -0.9 },
+  h2: { color: color.ink, fontSize: type.section, lineHeight: 26, fontWeight: '700', letterSpacing: -0.4 },
+  body: { color: color.ink, fontSize: type.body, lineHeight: 24 },
   dim: { color: color.dim, fontSize: type.detail, lineHeight: 21 },
-  error: { color: color.bad, fontSize: 15, lineHeight: 21 },
+  error: { color: color.bad, fontSize: type.detail, lineHeight: 21, fontWeight: '500' },
+  loud: { color: color.ink, fontFamily: face.loud, textTransform: 'uppercase' },
   input: {
-    minHeight: 48, backgroundColor: color.panel, color: color.ink, borderColor: desktop.fieldEdge,
-    borderWidth: 1, borderRadius: radius.control, fontSize: 16, fontFamily: face.ui, paddingHorizontal: 14, paddingVertical: 12,
+    minHeight: 52, backgroundColor: color.panel, color: color.ink, borderColor: desktop.fieldEdge,
+    borderWidth: 1.5, borderRadius: radius.control, fontSize: 17, paddingHorizontal: 16, paddingVertical: 13,
   },
-  button: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: radius.control, paddingHorizontal: 16, paddingVertical: 13, backgroundColor: desktop.action },
-  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: desktop.line2 },
-  buttonText: { color: desktop.onAction, fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  centered: { justifyContent: 'center', alignItems: 'center', padding: 22, gap: 12 },
+  button: { minHeight: 52, flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center', borderRadius: desktop.pillRadius, paddingHorizontal: 22, paddingVertical: 13, backgroundColor: desktop.action },
+  secondary: { backgroundColor: color.softInk },
+  buttonText: { color: desktop.onAction, fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  centered: { justifyContent: 'center', alignItems: 'center', padding: margin, gap: 20 },
   spread: { gap: 8 },
-  wordmark: { color: color.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.63, textTransform: 'lowercase' },
-  pill: { alignSelf: 'flex-start', backgroundColor: color.softInk, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
-  pillText: { color: color.dim, fontSize: 11, fontWeight: '600' },
+  wordmark: { color: color.ink, fontFamily: face.wordmark, fontSize: 22, fontWeight: '700', letterSpacing: -1 },
+  pill: { alignSelf: 'flex-start', backgroundColor: color.softInk, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+  pillText: { color: color.text2, fontSize: 14, fontWeight: '600' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: color.edge },
-  mono: { fontFamily: face.mono, color: color.dim, fontSize: 12 },
+  mono: { color: color.dim, fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
 });
 
-export function Text({ style, ...props }: TextProps) {
-  return <NativeText {...props} style={[{ fontFamily: face.ui, color: color.ink }, style]} />;
+/** Our words are drawn lowercase. Pass `own` for people's text, names, links and legal wording. */
+export function Text({ style, own = false, ...props }: TextProps & { own?: boolean }) {
+  return <NativeText {...props} style={[{ color: color.ink, textTransform: own ? 'none' : 'lowercase' }, style]} />;
+}
+
+/** Giant statement line: six words or fewer, one at a time. Sizes to its container. */
+export function Loud({ children, size, style, ...props }: TextProps & { size: number }) {
+  return <NativeText adjustsFontSizeToFit maxFontSizeMultiplier={1.15} {...props}
+    style={[styles.loud, { fontSize: size, lineHeight: size * 1.02, letterSpacing: -size * 0.035 }, style]}>{children}</NativeText>;
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+/** Every pressable shape gives slightly under the finger. */
+export function Press({ style, onPressIn, onPressOut, ...props }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> }) {
+  const reduced = useReducedMotion(), scale = useRef(new Animated.Value(1)).current;
+  const to = (toValue: number) => { if (!reduced) Animated.timing(scale, { toValue, duration: 250, easing: settle, useNativeDriver: true, isInteraction: false }).start(); };
+  return <AnimatedPressable {...props} onPressIn={e => { to(0.965); onPressIn?.(e); }} onPressOut={e => { to(1); onPressOut?.(e); }}
+    style={[style, { transform: [{ scale }] }]} />;
 }
 
 export function Field({ style, onFocus, onBlur, ...props }: TextInputProps & { ref?: import('react').Ref<import('react').ComponentRef<typeof NativeInput>> }) {
   const [focused, setFocused] = useState(false);
-  return <NativeInput placeholderTextColor={color.dim} selectionColor={color.accent} keyboardAppearance={desktop.scheme === 'dark' ? 'dark' : 'light'} {...props}
+  return <NativeInput placeholderTextColor={color.dim} selectionColor={color.ink} keyboardAppearance="light" {...props}
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
-    style={[styles.input, style, focused && { borderColor: desktop.action }]} />;
+    style={[styles.input, style, focused && { borderColor: color.ink }]} />;
 }
 
-export function Screen({ children, header, footer, contentStyle, scrollKey }: { children: ReactNode; header?: ReactNode; footer?: ReactNode; contentStyle?: ViewStyle; scrollKey?: string }) {
+export function Screen({ children, header, footer, contentStyle, scrollKey, onRefresh, refreshing = false }: { onRefresh?: () => void; refreshing?: boolean; children: ReactNode; header?: ReactNode; footer?: ReactNode; contentStyle?: ViewStyle; scrollKey?: string }) {
   const scroll = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { if (scrollKey !== undefined) scroll.current?.scrollTo({y:0,animated:false}); }, [scrollKey]);
-  return <SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>
+  return <View style={styles.screen}><Backdrop/><SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {header}
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
+        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.dim} /> : undefined}>
         {children}
       </ScrollView>
       {footer}
     </KeyboardAvoidingView>
-  </SafeAreaView>;
+  </SafeAreaView></View>;
 }
 
 export function Wordmark() {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-    <Image source={require('../assets/mark.png')} style={{ width: 32, height: 32 }} accessibilityIgnoresInvertColors accessible={false} />
-    <Text style={styles.wordmark}>{brand.name}</Text>
+  return <View accessible accessibilityLabel="lynxr" style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+    <LynxrGuy size={30} /><Text style={styles.wordmark}>lynxr</Text>
   </View>;
 }
 
-export function Button({ label, onPress, secondary, disabled, testID, compact, busy = false, accessibilityLabel }: {
-  label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; testID?: string; compact?: boolean; busy?: boolean; accessibilityLabel?: string;
+/** `secondary` is a light neutral pill; `quiet` is a plain text link. One primary per screen. */
+export function Button({ label, onPress, secondary, quiet, disabled, testID, compact, busy = false, accessibilityLabel, own }: {
+  label: string; onPress: () => void; secondary?: boolean; quiet?: boolean; disabled?: boolean; testID?: string; compact?: boolean; busy?: boolean; accessibilityLabel?: string; own?: boolean;
 }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{ disabled: disabled||busy, busy }} disabled={disabled||busy}
-    onPress={onPress} style={({ pressed }) => [styles.button, {flexDirection:"row",gap:10}, secondary && styles.secondary, compact && { minHeight: 44, padding: 11 },
-      !secondary && pressed && { backgroundColor: desktop.actionHover }, (disabled || busy) && { backgroundColor: desktop.disabled }, secondary && pressed && { backgroundColor: color.softInk }]}>
-    {busy&&<ActivityIndicator accessible={false} color={secondary?color.text2:desktop.onAction}/> }
-    <Text style={[styles.buttonText, secondary && { color: color.text2 }, (disabled || busy) && { color: desktop.onDisabled }, compact && { fontSize: 14 }]}>{label}</Text>
-  </Pressable>;
+  const off = disabled || busy, soft = secondary || quiet;
+  return <Press testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled: off, busy }} disabled={off}
+    onPress={onPress} style={[styles.button, secondary && styles.secondary, compact && { minHeight: 44, paddingVertical: 9, paddingHorizontal: 16 },
+      off && !soft && { backgroundColor: desktop.disabled }, quiet && { backgroundColor: 'transparent' }]}>
+    {busy && <ActivityIndicator accessible={false} color={desktop.onDisabled} />}
+    <Text own={own} style={[styles.buttonText, soft && { color: color.ink, fontWeight: '600' }, quiet && { color: color.text2 }, off && { color: desktop.onDisabled }, (compact || quiet) && { fontSize: 15 }]}>{label}</Text>
+  </Press>;
 }
 
 export function Back({ onPress, label = 'Back to home', disabled }: { onPress: () => void; label?: string; disabled?: boolean }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => ({ minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, opacity: pressed ? 0.5 : 1 })}>
-    <Icon name="chevron.left" fallback="‹" size={18} />
-    <Text style={{ color: color.dim, fontSize: 15 }}>{label}</Text>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={8}
+    style={({ pressed }) => ({ width: 44, height: 44, marginLeft: -12, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.5 : 1 })}>
+    <Icon name="chevron.left" fallback="‹" size={20} />
   </Pressable>;
 }
 
+/** Waiting, empty, stuck and finished moments: the guy keeps people company. */
+export function Moment({ title, detail, mood, size = 104, children }: { title: string; detail?: string; mood?: 'happy' | 'sleep' | 'curious' | 'tired'; size?: number; children?: ReactNode }) {
+  return <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 10, paddingVertical: 28 }}>
+    <View style={{ marginBottom: 18 }}><LynxrGuy size={size} mood={mood} /></View>
+    <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
+    {detail && <Text style={[styles.dim, { textAlign: 'center', maxWidth: 300 }]}>{detail}</Text>}
+    {children && <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 12 }}>{children}</View>}
+  </View>;
+}
+
 export function Loading({ label }: { label: string }) {
-  return <View style={[styles.screen, styles.centered]} accessibilityLiveRegion="polite">
-    <ActivityIndicator color={color.ink} />
-    <Text style={styles.dim}>{label}</Text>
+  return <View style={styles.screen} accessibilityLiveRegion="polite"><Backdrop />
+    <View style={[styles.screen, styles.centered]}><LynxrGuy size={112} /><Text style={styles.dim}>{label}</Text></View>
   </View>;
 }
 
@@ -128,14 +158,14 @@ export function Icon({ name, fallback, size = 20, tint = color.ink }: {
     : <Text accessible={false} style={{ fontSize: size, color: tint }}>{fallback}</Text>;
 }
 
-/** Native list rows keep navigation distinct from primary actions. */
-export function NavigationRow({ label, detail, icon, onPress, disabled = false }: {
-  label: string; detail?: string; icon: SymbolViewProps['name']; onPress: () => void; disabled?: boolean;
+/** Rows sit on the page with a hairline between them, not in boxes. */
+export function NavigationRow({ label, detail, icon, onPress, disabled = false, own }: {
+  label: string; detail?: string; icon: SymbolViewProps['name']; onPress: () => void; disabled?: boolean; own?: boolean;
 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => ({ minHeight: 56, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.control, backgroundColor: pressed ? color.softInk : color.panel, opacity: disabled ? 0.5 : 1 })}>
-    <Icon name={icon} fallback="›" size={20} tint={color.text2} />
-    <View style={{ flex: 1, gap: 3 }}><Text style={styles.body}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
+    style={({ pressed }) => ({ minHeight: 58, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: 1, borderBottomColor: color.edge, opacity: disabled ? 0.45 : pressed ? 0.55 : 1 })}>
+    <Icon name={icon} fallback="›" size={21} tint={color.ink} />
+    <View style={{ flex: 1, gap: 2 }}><Text own={own} style={[styles.body, { fontWeight: '500' }]}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
     <Icon name="chevron.right" fallback="›" size={13} tint={color.dim} />
   </Pressable>;
 }
@@ -164,7 +194,7 @@ export function Disclosure({ label, detail, children, initialOpen = false }: { l
 
 export function Progress({ value, total, label }: { value: number; total: number; label: string }) {
   const percent = total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0;
-  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: total, now: value }} style={{ height: 4, borderRadius: 2, backgroundColor: color.softInk, overflow: 'hidden' }}>
+  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: total, now: value }} style={{ height: 6, borderRadius: 3, backgroundColor: color.softInk, overflow: 'hidden' }}>
     <View style={{ width: `${percent}%`, height: '100%', backgroundColor: desktop.action }} />
   </View>;
 }
@@ -173,17 +203,7 @@ export function JourneySteps({ steps, current }: { steps: string[]; current: num
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
     {steps.map((step, i) => <View key={step} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {i > 0 && <Icon name="chevron.right" fallback="›" size={10} tint={color.dim} />}
-      <Text accessibilityLabel={`${i + 1}. ${step}${i === current ? ', current step' : ''}`} style={{ fontSize: 13, fontWeight: i === current ? '700' : '400', color: i === current ? desktop.action : color.dim }}>{step}</Text>
+      <Text accessibilityLabel={`${i + 1}. ${step}${i === current ? ', current step' : ''}`} style={{ fontSize: 14, fontWeight: i === current ? '700' : '400', color: i === current ? color.ink : color.dim }}>{step}</Text>
     </View>)}
   </View>;
-}
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(true);
-  useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduced(value); });
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => { active = false; sub.remove(); };
-  }, []);
-  return reduced;
 }

@@ -104,7 +104,7 @@ final class StudioStore {
       let supplied = try JSONSerialization.data(withJSONObject: raw["script"] ?? [:], options: [.sortedKeys])
       guard original == supplied else { throw StudioError("The source script snapshot is immutable. Start a new project for a different script.") }
     }
-    guard (current?["revision"] as? Int ?? -1) == expected else { throw StudioError("Project changed. Reload before editing; no changes were overwritten.") }
+    guard (current?["revision"] as? Int ?? -1) == expected else { throw StudioError("This changed somewhere else. Open it again before editing. Nothing was lost.") }
     guard let shots = raw["shots"] as? [StudioJSON], !shots.isEmpty, let takes = raw["takes"] as? [StudioJSON] else { throw StudioError("Project needs a shot list and takes.") }
     let ids = try shots.map { s -> String in guard let id = s["id"] as? String else { throw StudioError("Shot identity missing.") }; try validID(id); return id }
     guard Set(ids).count == ids.count else { throw StudioError("Duplicate shot identity.") }
@@ -288,12 +288,12 @@ final class StudioStore {
     let attrs = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
     return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
   }
-  func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Storage is low. Free space outside Lynxr, then retry. Existing clips have been retained.") } }
+  func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Your iPhone is almost full. Free up some space, then try again. Your clips are safe.") } }
   func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera", fileExtension: String = "mov") throws -> StudioJSON {
     lock.lock(); defer { lock.unlock() }; try space(128 * 1024 * 1024)
     var p = try load(owner, id)
     guard (p["shots"] as? [StudioJSON])?.contains(where: { $0["id"] as? String == shot }) == true,
-          p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Resolve the interrupted recording before starting another take.") }
+          p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Your last recording got cut off. Sort that one out before you film again.") }
     guard ["mov", "mp4"].contains(fileExtension) else { throw StudioError("Choose a MOV or MP4 video.") }
     let takeID = UUID().uuidString
     let record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).\(fileExtension)", "startedAt": ISO8601DateFormatter().string(from: Date())]
@@ -369,10 +369,16 @@ final class StudioStore {
     }
     var changed = false
     var takes = p["takes"] as? [StudioJSON] ?? []
+    // Attempts at different lines can share one recording: check each file once.
+    var states: [String: String] = [:]
     for i in takes.indices where takes[i]["state"] as? String == "ready" {
-      let url = try mediaURL(owner, id, takes[i]["file"] as! String)
-      if !FileManager.default.fileExists(atPath: url.path) { takes[i]["state"] = "missing"; changed = true }
-      else if (try? await StudioMedia.inspect(url)) == nil { takes[i]["state"] = "damaged"; changed = true }
+      let file = takes[i]["file"] as! String
+      if states[file] == nil {
+        let url = try mediaURL(owner, id, file)
+        if !FileManager.default.fileExists(atPath: url.path) { states[file] = "missing" }
+        else { states[file] = (try? await StudioMedia.inspect(url)) == nil ? "damaged" : "ready" }
+      }
+      if states[file] != "ready" { takes[i]["state"] = states[file]; changed = true }
     }
     p["takes"] = takes
     var exports = p["exports"] as? [StudioJSON] ?? []

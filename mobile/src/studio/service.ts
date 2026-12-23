@@ -69,6 +69,8 @@ export function studioService(owner: string) {
     importAudio: (id:string,uri:string,revision:number,agreed:boolean)=>call(async()=>decode(await studioNative!.importAudio(owner,id,uri,revision,agreed))),
     analyzeTake:(id:string,take:string)=>call(async()=>decode(await studioNative!.analyzeTake(owner,id,take))),
     transcribe: (id:string,shot:string,take:string)=>call(async()=>decode(await studioNative!.transcribe(owner,id,shot,take))),
+    /** Hears a whole continuous recording (up to 10 minutes) and stores rollWords on that take. */
+    transcribeRoll:(id:string,take:string)=>call(async()=>decode(await studioNative!.transcribeRoll(owner,id,take))),
     uri: (id: string, file: string) =>
       call<string>(() => studioNative!.uri(owner, id, file)),
     readEditorDraft:(id:string)=>call<EditorDraft|null>(async()=>{

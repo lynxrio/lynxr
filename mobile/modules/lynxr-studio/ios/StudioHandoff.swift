@@ -72,7 +72,7 @@ import AVFoundation
     let permission = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
     try StudioStore.shared.check(owner)
     guard permission == .authorized || permission == .limited else {
-      throw StudioError("Allow Photos additions in iOS Settings, or use Share video → Save to Files. Your video is still in Lynxr.")
+      throw StudioError("Let lynxr add to Photos in Settings, or share it and save to Files. Your video is still here.")
     }
     try await PHPhotoLibrary.shared().performChanges {
       PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)

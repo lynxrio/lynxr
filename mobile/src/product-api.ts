@@ -20,13 +20,13 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     const { data, error } = await client.from('lynxr_creators').select('id,data,updated_at').eq('id',userId).maybeSingle();
     await owner();
     if (error || data && (data.id !== userId || !data.updated_at || !data.data || typeof data.data !== 'object'))
-      throw new Error('Couldn’t load your cloud workspace. Check your connection and try again.');
+      throw new Error('We couldn’t load your stuff. Check your connection and try again.');
     return data;
   }
   async function update(command: CreatorCommand, expected: string | null) {
     const row = await read();
     if ((row?.updated_at ?? null) !== expected)
-      throw new ProductConflict('Your cloud workspace changed. Reload the latest version and review your edits before saving. Your draft is still in this form.');
+      throw new ProductConflict('This changed somewhere else. Load the latest version and check your edits before saving. What you typed is still here.');
     const data = mutateCreator(row?.data ?? {}, command, new Date().toISOString());
     return persist(row,data);
   }
@@ -39,9 +39,9 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
       : await client.from('lynxr_creators').insert({id:userId,data}).select('id,data,updated_at').single();
     await owner();
     if (result.error?.code === '23505' || !result.error && !result.data)
-      throw new ProductConflict('Your cloud workspace changed. Reload before saving. Your draft is still in this form.');
+      throw new ProductConflict('This changed somewhere else. Load the latest version before saving. What you typed is still here.');
     if (result.error || result.data?.id !== userId)
-      throw new Error('Couldn’t confirm this save. Refresh your cloud workspace before retrying; your draft remains in this form.');
+      throw new Error('We couldn’t tell if that saved. Refresh before you try again. What you typed is still here.');
     return result.data;
   }
   async function submit(submission:Submission) {

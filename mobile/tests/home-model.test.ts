@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {homeModel} from '../src/home-model';
+import {filmedVideos,homeModel,postedVideos,postingWeek} from '../src/home-model';
 import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
@@ -19,4 +19,21 @@ test('reference hooks retain speech/OCR distinctions and saved/dismiss actions',
  const data={library:[{id:'speech',url:'https://www.instagram.com/reel/FixtureABC1/',canon:'',platform:'instagram'},{id:'text',url:'https://www.instagram.com/reel/FixtureABC2/',canon:'',platform:'instagram'},{id:'dismissed',url:'https://www.instagram.com/reel/FixtureABC3/',canon:'',platform:'instagram'}],adaptations:[{id:'s',libraryId:'speech',status:'done',source:{script:{segments:[[0,1,'Actual speech']] as [number,number,string][]}}},{id:'t',libraryId:'text',status:'done',source:{shots:[{onscreen_text:'Actual OCR',visual:'Model description'}]}}],sourceStates:{version:1,items:{dismissed:{state:'dismissed',updatedAt:now.toISOString()},text:{state:'saved',updatedAt:now.toISOString()}}}};
  const m=homeModel(data,[],now);assert.equal(m.sources.length,2);assert.equal(m.sources[0].hookKind,'On-screen text');assert.equal(m.sources[0].hook,'Actual OCR');assert.equal(m.sources[1].hookKind,'Spoken reference');
  assert.throws(()=>homeModel({...data,sourceStates:{version:2}},[],now),/newer/);
+});
+test('the posting week marks local days once, monday first, and never the future',()=>{
+ const w=postingWeek(['2026-12-21T09:00:00Z','2026-12-21T20:00:00Z','2026-12-23T01:00:00Z','2026-12-24T01:00:00Z','2026-12-20T23:00:00Z',null,'nonsense'],now);
+ assert.deepEqual(w,{days:[true,false,true,false,false,false,false],today:2});
+ // 01:00 UTC on wednesday is still tuesday evening in New York.
+ assert.deepEqual(postingWeek(['2026-12-23T01:00:00Z'],now,300).days,[false,true,false,false,false,false,false]);
+ const data=saveProfile({name:'Sam'},{weeklyGoal:1,adult:true,step:'complete'},now.toISOString());
+ assert.equal(homeModel(data,[post(1,'2026-12-21T03:00:00Z')],now,300).observedThisWeek,0);
+});
+test('posts merge across sources once, newest first, and take a cover only from a finished local video',()=>{
+ const url='https://www.tiktok.com/@creator/video/7000000000000000001';
+ const records=[{platform:'tiktok' as const,handle:'creator',snapshot:{observedAt:now.toISOString(),videos:[{id:'7000000000000000001',url,caption:'Mine',publishedAt:'2026-12-20T00:00:00Z',durationSeconds:null,views:5,likes:null,comments:null,shares:null}]}}] as never;
+ const project={id:'p1',exports:[{id:'e1',file:'done.mp4',status:'done'},{id:'e2',file:'half.mp4',status:'failed'}],publications:[{url:url+'?x=1',exportId:'e1'}],takes:[],script:{title:'Mine'}} as never;
+ const v=postedVideos(records,[{...post(1,'2026-12-22T00:00:00Z')},{...post(2,'2026-12-20T00:00:00Z'),platform:'tiktok',url}],[project]);
+ assert.equal(v.length,2);assert.equal(v[0].posted_at,'2026-12-22T00:00:00Z');assert.equal(v[0].film,undefined);assert.equal(v[1].views,5);assert.deepEqual(v[1].film,{project:'p1',file:'done.mp4',start:0.4});
+ const filmed=filmedVideos([{id:'p2',script:{title:'T'},takes:[{state:'ready',createdAt:'2026-12-21T15:00:00Z',file:'a'},{state:'ready',createdAt:'2026-12-21T16:00:00Z',file:'b'},{state:'damaged',createdAt:'2026-12-22T16:00:00Z',file:'c'}]} as never]);
+ assert.equal(filmed.length,1);assert.equal(filmed[0].film!.file,'b');assert.equal(filmed[0].views,null);
 });

@@ -11,7 +11,7 @@ import { selected } from '../../src/studio/model';
 import { TakeCover } from '../../src/studio/TakeCover';
 import type { Project } from '../../src/studio/model';
 import { scriptDisplay } from '../../src/script-display';
-import { Back, Button, color, ErrorText, LoadingCard, Progress, Screen, styles } from '../../src/ui';
+import { Back, Button, color, ErrorText, Icon, LoadingCard, Moment, Progress, Screen, styles } from '../../src/ui';
 export default function Projects() {
   const owner = useSession()!.user.id;
   const focused = useIsFocused();
@@ -42,30 +42,36 @@ export default function Projects() {
     }, [api,attempt]),
   );
   return (
-    <Screen>
+    <Screen onRefresh={()=>setAttempt(n=>n+1)} refreshing={loading&&projects.length>0} footer={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}>
+      <Button label={creating?'Opening…':'Film without a script'} busy={creating} onPress={()=>{if(creating)return;setCreating(true);setError(null);void api.save(newUnscriptedProject(owner,randomUUID,new Date().toISOString()),true).then(p=>router.push({pathname:'/studio/[project]',params:{project:p.id}})).catch(e=>setError(e.message)).finally(()=>setCreating(false));}}/>
+    </View>}>
       <Back onPress={() => router.replace('/')} />
-      <Text accessibilityRole="header" style={styles.h1}>Projects</Text>
-      <Text style={styles.dim}>
-        Pick up where you left off. Recordings stay on this iPhone.
-      </Text>
-      <Button label={creating?'Creating workspace…':'Film or import without a script'} disabled={creating} onPress={()=>{if(creating)return;setCreating(true);setError(null);void api.save(newUnscriptedProject(owner,randomUUID,new Date().toISOString()),true).then(p=>router.push({pathname:'/studio/[project]',params:{project:p.id}})).catch(e=>setError(e.message)).finally(()=>setCreating(false));}}/>
+      <View style={{gap:6}}>
+        <Text accessibilityRole="header" style={styles.h1}>Your projects</Text>
+        <Text style={styles.dim}>Recordings stay on this iPhone.</Text>
+      </View>
       <RecoverWorkspace onRecovered={()=>setAttempt(n=>n+1)}/>
       <ErrorText message={error} />
-      {loading && <LoadingCard label="Loading local recording projects…"/>}
-      {!!error && <Button secondary label="Retry projects" onPress={()=>setAttempt(n=>n+1)}/>}
+      {loading && !projects.length && <LoadingCard label="Opening your projects…"/>}
+      {!!error && <Button secondary label="Try again" onPress={()=>setAttempt(n=>n+1)}/>}
       {!loading && !error && !projects.length && (
-        <View style={styles.card}><Text style={styles.h2}>Room for your next idea.</Text><Text style={styles.dim}>Start filming, import footage, or open a saved script.</Text></View>
+        <Moment title="Room for your next idea." detail="Film something, bring in a video, or open a script you saved."/>
       )}
+      <View>
       {projects.map((p, projectIndex) => {
         const display = scriptDisplay(p.script?.snapshot, p.script.title);
         const complete = p.shots?.filter(s => selected(p, s)).length ?? 0;
         const firstShot = p.shots?.find(s => selected(p, s));
         const firstTake = firstShot && selected(p, firstShot);
-        const recorded = p.shots?.filter(s => selected(p, s)?.kind === 'camera').length ?? 0;
         const imported = p.shots?.filter(s => selected(p, s)?.kind === 'imported').length ?? 0;
+        const finished = p.exports?.filter(e=>e.status==='done').length ?? 0;
+        const all = p.shots?.length ?? 0;
+        const detail = p.damaged ? 'Your recordings are safe. Open it to fix it.' : [
+          finished ? `${finished} finished ${finished===1?'video':'videos'}` : complete===all ? 'Ready to edit' : `${complete} of ${all} filmed`,
+          imported ? `${imported} imported` : '', display.example ? 'Example script' : '', p.takes.some(t=>t.kind==='synthetic_fixture')?'Example video':''].filter(Boolean).join(' · ');
         return <Pressable key={p.id} testID={`project-${p.script.id}`} accessibilityRole="button"
-          accessibilityLabel={p.damaged ? 'Project needs recovery — recordings retained' : display.title}
-          style={({ pressed }) => [styles.card, { gap: 14, opacity: pressed ? 0.6 : 1 }]}
+          accessibilityLabel={p.damaged ? 'This project needs fixing. Your recordings are safe.' : `${display.title}. ${detail}`}
+          style={({ pressed }) => ({ flexDirection:'row',gap:14,alignItems:'center',paddingVertical:14,borderBottomWidth:1,borderBottomColor:color.edge, opacity: pressed ? 0.55 : 1 })}
           onPress={() =>
             router.push({
               pathname: '/studio/[project]',
@@ -73,18 +79,16 @@ export default function Projects() {
             })
           }
         >
-          <View style={{flexDirection:'row',gap:14,alignItems:'center'}}>
-            {focused && projectIndex<4 && <TakeCover key={owner+p.id} owner={owner} project={p.id} file={firstTake?.file} start={firstShot?.trimStart}/>}
-            <View style={{flex:1,gap:6}}><Text style={styles.kicker}>{p.damaged ? 'Needs recovery' : display.example ? 'Example script' : complete === p.shots.length ? 'Ready to edit' : 'Continue recording'}</Text>
-              <Text numberOfLines={2} style={[styles.h2,{fontSize:19,lineHeight:25}]}>{p.damaged ? 'Project needs recovery' : display.title}</Text>
-              {!p.damaged && <Text style={styles.dim}>{complete} of {p.shots.length} shots ready · {p.exports.filter(e=>e.status==='done').length} exports</Text>}
-            </View><Text style={{color:color.dim,fontSize:24}}>›</Text>
+          {focused && projectIndex<4 && <TakeCover key={owner+p.id} owner={owner} project={p.id} file={firstTake?.file} start={firstShot?.trimStart}/>}
+          <View style={{flex:1,gap:4}}>
+            <Text own={!p.damaged} numberOfLines={2} style={[styles.body,{fontWeight:'600'}]}>{p.damaged ? 'this project needs fixing' : display.title}</Text>
+            <Text style={styles.mono}>{detail}</Text>
+            {!p.damaged && complete<all && complete>0 && <View style={{marginTop:6}}><Progress value={complete} total={all} label="Lines filmed"/></View>}
           </View>
-          {!p.damaged && <><Progress value={complete} total={p.shots.length} label="Playable shots"/>
-            <Text style={styles.pillText}>{[recorded ? `${recorded} recorded` : '', imported ? `${imported} imported` : '', p.shots.length-complete ? `${p.shots.length-complete} pending` : '', p.takes.some(t=>t.kind==='synthetic_fixture')?'Example media':''].filter(Boolean).join(' · ')}</Text></>}
-
+          <Icon name="chevron.right" fallback="›" size={13} tint={color.dim}/>
         </Pressable>;
       })}
+      </View>
     </Screen>
   );
 }

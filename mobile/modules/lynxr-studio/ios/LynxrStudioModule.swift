@@ -45,6 +45,9 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("transcribe") { (owner: String, project: String, shot: String, take: String) async throws -> String in
       try self.json(await StudioSpeech.transcribe(StudioStore.shared, owner, project, shot, take))
     }
+    AsyncFunction("transcribeRoll") { (owner: String, project: String, take: String) async throws -> String in
+      try self.json(await StudioSpeech.transcribeRoll(StudioStore.shared, owner, project, take))
+    }
     AsyncFunction("uri") { (owner: String, id: String, file: String) in try StudioStore.shared.mediaURL(owner, id, file).absoluteString }
     AsyncFunction("readEditorDraft") { (owner: String, id: String) -> String? in
       guard let value = try StudioStore.shared.readEditorDraft(owner, id) else { return nil }
@@ -67,6 +70,7 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("saveVideo") { (owner: String, id: String, exportID: String) async throws -> String in
       try await StudioHandoff.shared.save(owner, id, exportID)
     }
+    AsyncFunction("haptic") { (kind: String) in await MainActor.run { StudioHaptics.play(kind) } }
     AsyncFunction("cancelExport") { StudioMedia.cancelAll() }
     AsyncFunction("freeBytes") { StudioStore.shared.availableBytes() }
     AsyncFunction("permissions") { () async -> Bool in
@@ -107,6 +111,8 @@ public final class LynxrStudioModule: Module {
       Prop("facing") { (view, value: String) in view.facing = value }
       Prop("recording") { (view, value: Bool) in view.wantsRecording = value }
       Prop("voiceFollow") { (view, value: Bool) in view.voiceFollow = value }
+      // Just under ten minutes, so the last frames never tip a full recording past the 600 second limits.
+      Prop("maxSeconds") { (view, value: Double?) in view.maxSeconds = min(599.5, max(1, value ?? 180)) }
     }
   }
   private func json(_ value: Any) throws -> String { String(data: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), encoding: .utf8)! }

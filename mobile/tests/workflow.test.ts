@@ -124,7 +124,7 @@ test('existing-account sign-in, original script list and detail use only authent
   const { api } = await m.signIn();
   const data = await api.read();
   assert.equal(data.name, 'Fixture one');
-  assert.equal(statusLabel(entries(data)[0]), 'Completed');
+  assert.equal(statusLabel(entries(data)[0]), 'Ready');
   assert.deepEqual(scriptSections(entries(data)[0]), [
     { title: 'What they say', lines: ['A synthetic spoken line'] },
     { title: 'What’s on screen', lines: ['A synthetic wide shot', 'Text: Fixture title'] },

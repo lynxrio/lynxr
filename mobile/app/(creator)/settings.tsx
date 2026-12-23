@@ -14,7 +14,7 @@ import { canRequestDeletion, deletionPending, mobileApi, submissionOutbox } from
 import type { DeletionStatus } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
 import { brand } from '../../src/branding';
-import { Back, Button, Disclosure, ErrorText, NavigationRow, Screen, styles } from '../../src/ui';
+import { Back, Button, ErrorText, NavigationRow, Screen, styles } from '../../src/ui';
 export default function Settings() {
   const session=useSession()!;
   const router=useRouter();
@@ -35,7 +35,7 @@ export default function Settings() {
     void mobileApi(client!,session.user.id).snapshot().then(snapshot=>{
       if(active)setDeletionStatus({owner:session.user.id,status:deletionPending(snapshot)?'pending':'clear'});
     }).catch(e=>{
-      if(active){setDeletionStatus({owner:session.user.id,status:'unavailable'});setError(e instanceof Error?e.message:'Couldn’t verify account deletion status. Try again.');}
+      if(active){setDeletionStatus({owner:session.user.id,status:'unavailable'});setError(e instanceof Error?e.message:'We couldn’t check if your account is being deleted. Try again.');}
     });
     return ()=>{active=false;};
   },[session.user.id,deletionCheckAttempt]);
@@ -44,7 +44,7 @@ export default function Settings() {
     try {
       if(storeRelease){
         if(!cloudDeleted){await deleteCloudAccount(client!,session.user.id);setDeletedAccount(session.user.id);}
-        if(!studioNative)throw Error('Cloud account deleted. Local Studio cleanup is unavailable; remove this app to clear its local data.');
+        if(!studioNative)throw Error('Your account is deleted, but we couldn’t clear the videos on this phone. Delete the app to remove them.');
         await studioNative.deleteOwnerData(session.user.id);
         await shareInbox.deleteOwnerData(session.user.id);
         await shareInbox.setOwner(null);
@@ -59,40 +59,43 @@ export default function Settings() {
     try {
       await submissionOutbox(storage,session.user.id).clear();
       const {error}=await client!.auth.signOut({scope:'local'});
-      if(error) throw new Error('Couldn’t sign out. Check your connection and try again.');
+      if(error) throw new Error('We couldn’t sign you out. Check your connection and try again.');
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
-  return <Screen>
-    <Back onPress={()=>router.replace('/')}/>
-    <Text accessibilityRole="header" style={styles.h1}>Settings</Text>
-    <Text style={styles.body}>{session.user.email}</Text>
+  return <Screen contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back onPress={()=>router.replace('/')}/></View>}>
+    <View style={{gap:4}}><Text accessibilityRole="header" style={styles.h1}>Settings</Text>
+      <Text own style={styles.dim}>{session.user.email}</Text></View>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
-    <Text style={styles.kicker}>Workspace</Text>
-    <NavigationRow label="Brands" icon="tag" onPress={()=>router.push('/brands')}/>
-    <NavigationRow label="Plan and usage" icon="chart.bar" onPress={()=>router.push('/plan')}/>
-    <Text style={styles.kicker}>Help & privacy</Text>
-    <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void Linking.openURL(brand.privacy)}/>
-    <NavigationRow label="Contact support" icon="questionmark.circle" onPress={()=>void Linking.openURL(brand.support)}/>
-    <NavigationRow label="App information" icon="info.circle" onPress={()=>setInfo(!info)}/>
-    {info && <View style={styles.card}>
-      <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} · build {Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'}</Text>
-      <Text style={styles.dim}>{process.env.EXPO_PUBLIC_LOCAL_TEST === '1' ? 'Isolated environment · example accounts · real generation disconnected' : 'Configured service · capability availability is controlled by the server'}</Text>
-      <Text style={styles.dim}>Recording projects are stored on this device. App information contains no account credentials.</Text>
-    </View>}
-    <NavigationRow label="Creator setup and goals" detail="Name, niches, weekly goal and onboarding tour" icon="person.crop.circle" onPress={()=>router.push('/onboarding')}/>
-    <NavigationRow label="Connected accounts" detail="View actual account status and manage access" icon="link" onPress={()=>router.push('/connections')}/>
-    <Feedback key={session.user.id} owner={session.user.id}/>
+    <View>
+      <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
+      <NavigationRow label="Brands" icon="tag" onPress={()=>router.push('/brands')}/>
+      <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
+      <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
+    </View>
+    <View>
+      <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void Linking.openURL(brand.support)}/>
+      <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void Linking.openURL(brand.privacy)}/>
+      <NavigationRow label="About this app" icon="info.circle" onPress={()=>setInfo(!info)}/>
+      {info && <View style={{gap:4,paddingVertical:14}}>
+        <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} ({Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'})</Text>
+        {process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && <Text style={styles.dim}>Test version. Example accounts only, and no real scripts get written.</Text>}
+        <Text style={styles.dim}>Videos you film are kept on this phone.</Text>
+      </View>}
+      <Feedback key={session.user.id} owner={session.user.id}/>
+    </View>
     <AnalyticsSettings />
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
-    <Text style={styles.h2}>Delete account</Text>
-    {storeRelease ? <Text style={styles.body}>Permanently delete your Lynxr cloud account, scripts and associated personal data, then remove this account’s local Studio recordings and exports. This also deletes your web account. Copies you saved to Photos or shared to another app remain there.</Text> : <Text style={styles.body}>Request permanent deletion of your entire Lynxr account and associated personal data, including your web account. Fulfillment is manual, within 30 days; we’ll confirm completion by email. This is a deletion request, not immediate deletion. New mobile generation is disabled once requested.</Text>}
-    {storeRelease ? <Button secondary label={cloudDeleted?'Finish removing local data':'Delete account permanently'} disabled={busy} busy={busy} onPress={()=>Alert.alert('Permanently delete your account?', 'This deletes your cloud scripts and this account’s local Studio media. It cannot be undone. Exports already saved outside Lynxr remain there.',[{text:'Keep account',style:'cancel'},{text:'Delete permanently',style:'destructive',onPress:()=>void deletion()}])}/> : visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking account deletion status…</Text> :
-    visibleDeletionStatus==='pending' ? <Text accessibilityLiveRegion="polite" style={styles.body}>Deletion requested. You may sign out now. Contact support if you have questions.</Text> :
-    visibleDeletionStatus==='unavailable' ? <>
-      <Text style={styles.dim}>Deletion status is unavailable. Verify it before making another request.</Text>
-      <Button secondary label="Retry status check" disabled={busy} onPress={()=>setDeletionCheckAttempt(attempt=>attempt+1)}/>
-    </> :
-    <Button secondary label="Request account deletion" disabled={busy||!canRequestDeletion(visibleDeletionStatus)} onPress={()=>Alert.alert('Delete your Lynxr account?', 'This affects your web account too. Your scripts and account will be permanently removed during fulfillment.',[{text:'Keep account',style:'cancel'},{text:'Request deletion',style:'destructive',onPress:()=>void deletion()}])}/>}
+    <View style={{gap:12,marginTop:12}}>
+      <Text style={styles.h2}>Delete account</Text>
+      {storeRelease ? <Text own style={styles.dim}>This permanently deletes your lynxr account, your scripts and the personal data tied to them, then removes this account’s recordings and finished videos from this phone. It deletes your account on the website too. Videos you saved to Photos or shared to another app stay there.</Text> : <Text own style={styles.dim}>This asks us to permanently delete your whole lynxr account and the personal data tied to it, including your account on the website. We do it by hand within 30 days and email you when it’s done, so it isn’t instant. New scripts are turned off as soon as you ask.</Text>}
+      {storeRelease ? <Button secondary label={cloudDeleted?'Finish clearing this phone':'Delete my account'} disabled={busy} busy={busy} onPress={()=>Alert.alert('delete your account for good?', 'This deletes your scripts and this account’s videos on this phone. It can’t be undone. Videos you already saved outside lynxr stay there.',[{text:'keep account',style:'cancel'},{text:'delete for good',style:'destructive',onPress:()=>void deletion()}])}/> : visibleDeletionStatus==='checking' ? <Text style={styles.dim}>Checking your account…</Text> :
+      visibleDeletionStatus==='pending' ? <Text accessibilityLiveRegion="polite" style={styles.body}>We got your request to delete your account. You can sign out now. Questions? Tap get help.</Text> :
+      visibleDeletionStatus==='unavailable' ? <>
+        <Text style={styles.dim}>We can’t tell if you already asked to delete your account. Check again before you ask.</Text>
+        <Button secondary label="Check again" disabled={busy} onPress={()=>setDeletionCheckAttempt(attempt=>attempt+1)}/>
+      </> :
+      <Button secondary label="Ask to delete my account" disabled={busy||!canRequestDeletion(visibleDeletionStatus)} onPress={()=>Alert.alert('delete your lynxr account?', 'This deletes your account on the website too. Your scripts and account are removed for good once we finish.',[{text:'keep account',style:'cancel'},{text:'ask to delete',style:'destructive',onPress:()=>void deletion()}])}/>}
+    </View>
   </Screen>;
 }

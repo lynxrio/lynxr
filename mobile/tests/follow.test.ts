@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceScript,followSpeech,followStart,followTarget,spokenWords} from '../src/studio/follow';
+import {advanceScript,followSpeech,followStart,followTarget,lineStartsOf,spokenWords} from '../src/studio/follow';
 
 const script = spokenWords('Welcome back to the studio. Today we talk about trust.');
 
@@ -78,4 +78,42 @@ test('revised partial results neither move back nor count words twice',()=>{
 
 test('a new take starts from the top',()=>{
  assert.equal(say(followStart(),'I used').at,2);
+});
+
+const lines = ['I used to hate filming.', 'My phone kept falling off the shelf.', 'Now it is easy.'];
+const joined = spokenWords(lines.join(' ')), starts = lineStartsOf(lines);
+const roll = (...heard: (string | [string])[]) => heard.reduce((state, text) =>
+  followSpeech(state, joined, typeof text === 'string' ? text : text[0], typeof text !== 'string', starts), followStart());
+
+test('line starts count spoken words and skip empty lines',()=>{
+ assert.deepEqual(starts,[0,5,12]);
+ assert.deepEqual(lineStartsOf(['One two','','three']),[0,2]);
+});
+
+test('saying a line again moves the prompt back, then it reads on',()=>{
+ assert.equal(roll('I used to hate filming').at,5);
+ assert.equal(roll('I used to hate filming','I used to hate filming my phone kept falling my phone kept').at,8);
+ const again=['I used to hate filming my phone kept falling','I used to hate filming my phone kept falling my phone kept'];
+ assert.equal(roll(...again,again[1]+' falling off the shelf').at,12);
+});
+
+test('an earlier line can be repeated after a pause or a restart',()=>{
+ assert.equal(roll(['I used to hate filming my phone kept falling off the shelf'],'I used to hate').at,4);
+ assert.equal(roll('I used to hate filming my phone kept falling off','I used','I used to hate filming').at,5);
+});
+
+test('used-up words do not pull the prompt back twice',()=>{
+ const heard='I used to hate filming my phone kept falling my phone kept';
+ assert.equal(roll('I used to hate filming my phone kept falling',heard,heard,heard+' falling').at,9);
+});
+
+test('ad-libs, common words and revisions never move back',()=>{
+ assert.equal(roll('I used to hate filming','I used to hate filming and it was so i just').at,5);
+ assert.equal(roll('I used to hate filming','I used to hate').at,5);
+ assert.equal(roll('I used to hate filming my phone','I used to hate filming my phone it was so i can').at,7);
+ assert.equal(roll('I used to hate filming my phone','I used to hate filming my phone the shelf').at,12,'reading ahead still wins');
+});
+
+test('without line starts a repeat holds its place',()=>{
+ assert.equal(followSpeech(followSpeech(followStart(),joined,'I used to hate filming my phone'),joined,'I used to hate filming my phone I used to hate').at,7);
 });
