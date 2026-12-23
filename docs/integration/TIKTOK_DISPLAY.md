@@ -57,8 +57,7 @@ requests remote revocation. Fixtures cover replacement and uncertain-commit race
 
 ## Credential and callback checklist — no secret values in this document
 
-1. Use existing Lynxr TikTok app `7721630454927706119`; do not create a duplicate.
-   Its observed production state is Draft with no products/scopes configured.
+1. Build27 release records identify the newer Lynxr draft app `7721980741806065672`; earlier portal records identify `7721630454927706119`. Inventory both existing apps and confirm which app owns the configured client credentials before activation. Do not create another app, delete either app, or claim a credential-to-app match from secret names alone.
 2. Obtain approved sandbox creation, configure Login Kit Web and Display API,
    exact approved read scopes, official policy URLs and the intended test domain.
    The fixed callback path is `/functions/v1/insights-connect/tt` on the approved
@@ -66,7 +65,7 @@ requests remote revocation. Fixtures cover replacement and uncertain-commit race
    the no-trailing-slash default. Production callback is not yet deployed/approved.
 3. Configure `TT_CLIENT_KEY`, `TT_CLIENT_SECRET`, `TT_SCOPES`, `TT_API_MODE`,
    `INSIGHTS_TOKEN_KEY` and, only if needed, exact `TT_REDIRECT_URI` using the
-   secret manager. Existing differently named secrets do not establish readiness.
+   secret manager. The follow-up resolver also supports the existing `TIKTOK_CLIENT_KEY` / `tiktok_client_secret` pair and explicit lowercase/uppercase aliases. Canonical TT credentials take precedence as one complete pair; partial canonical or conflicting alias values fail closed. Names alone do not establish valid credentials or readiness.
    Do not copy keys into chat, a repo, diagnostics or the App Group.
 4. In an authorized nonproduction backend, apply the migration before the function.
    The public OAuth callback requires platform JWT middleware disabled; the function

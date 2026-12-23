@@ -645,3 +645,17 @@ inspiration and publication drafts retain work without retaining generation
 consent. Added recording slots contain authored empty directions and no media.
 
 Build27 cache-stamp exception: `shared/creator-showcase.js` is consumed only by native code in this change; no served HTML or web entry point imports it. No served asset changed. The documented `[skip stamp]` exception avoids changing cache URLs across unrelated web pages. Plain cache-stamp consistency checks still run.
+
+## TikTok secret-name compatibility proposal — Build27 follow-up
+
+Keep the uploaded Build27 source immutable and prepare this server-only follow-up
+on a separate branch. Resolve TT_CLIENT_KEY/TT_CLIENT_SECRET as one canonical pair;
+a partially configured canonical pair must fail closed rather than mix app
+credentials with aliases. When neither canonical value exists, accept the existing
+TIKTOK_CLIENT_KEY/tiktok_client_secret names and their explicit all-lower/all-upper
+variants. Conflicting alias values fail closed. Never print or copy values.
+
+Apply the same resolver to Display authorization/exchange/refresh/revoke and the
+existing legacy refresh path. No scope, API-mode, vault-key, owner, protocol,
+provider-offering or production-release gate changes. No production secret rename,
+new key generation, migration or deployment follows from source compatibility.
