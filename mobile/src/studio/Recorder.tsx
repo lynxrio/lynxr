@@ -1,7 +1,7 @@
 import { analytics } from '../analytics';
 import { Icon, Loud, Press, Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, AppState, Linking, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, PanResponder, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../haptics';
 import { StudioCamera } from '../../modules/lynxr-studio';
@@ -56,8 +56,56 @@ export function Recorder({ owner, project, shot, roll, close, saved, previous, n
   const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'error'>('idle');
   const [readingHeight, setReadingHeight] = useState(0);
   const [matchedWords, setMatchedWords] = useState(0);
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const defaultBoxW = Math.max(220, width - 40);
+  const defaultBoxH = Math.round(height * (roll ? 0.42 : 0.31));
+  const defaultBoxX = 20;
+  const defaultBoxY = insets.top + 60;
+  const minBoxW = 200;
+  const maxBoxW = Math.max(minBoxW, width - 16);
+  const minBoxH = 120;
+  const maxBoxH = Math.round(height * 0.62);
+  const clampBox = (b: { x: number; y: number; w: number; h: number }) => {
+    const w = Math.min(maxBoxW, Math.max(minBoxW, b.w));
+    const h = Math.min(maxBoxH, Math.max(minBoxH, b.h));
+    const x = Math.min(Math.max(8, width - w - 8), Math.max(8, b.x));
+    const topLimit = insets.top + 54;
+    const bottomLimit = Math.max(topLimit, height - Math.max(insets.bottom, 12) - 110 - h);
+    const y = Math.min(bottomLimit, Math.max(topLimit, b.y));
+    return { x, y, w, h };
+  };
+  const [box, setBox] = useState(() => ({ x: defaultBoxX, y: defaultBoxY, w: defaultBoxW, h: defaultBoxH }));
+  const boxRef = useRef(box);
+  boxRef.current = box;
+  const dragStart = useRef(box);
+  const moveResponder = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { dragStart.current = boxRef.current; },
+    onPanResponderMove: (_, g) => {
+      setBox(clampBox({
+        x: dragStart.current.x + g.dx,
+        y: dragStart.current.y + g.dy,
+        w: dragStart.current.w,
+        h: dragStart.current.h,
+      }));
+    },
+  })).current;
+  const resizeResponder = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { dragStart.current = boxRef.current; },
+    onPanResponderMove: (_, g) => {
+      setBox(clampBox({
+        x: dragStart.current.x,
+        y: dragStart.current.y,
+        w: dragStart.current.w + g.dx,
+        h: dragStart.current.h + g.dy,
+      }));
+    },
+  })).current;
+  const resetBox = () => setBox(clampBox({ x: defaultBoxX, y: defaultBoxY, w: defaultBoxW, h: defaultBoxH }));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0), contentHeight = useRef(0), viewport = useRef(0);
   const script = useRef<string[]>([]), follow = useRef(followStart()), targetOffset = useRef(0);
@@ -179,13 +227,18 @@ export function Recorder({ owner, project, shot, roll, close, saved, previous, n
       </View>
       {settings && <View style={s.settings}>
         <Control label={`Text ${font}`} onPress={() => setFont(font >= 42 ? 24 : font + 6)}><Text style={s.label}>Text size {font}</Text></Control>
+        <Control label="Reset prompter box" onPress={resetBox}><Text style={s.label}>Reset box</Text></Control>
         <Control label={useCountdown ? 'Countdown on' : 'Countdown off'} disabled={busy} onPress={() => setUseCountdown(!useCountdown)}><Text style={s.label}>{useCountdown ? '3 second timer' : 'No timer'}</Text></Control>
         <Control label={prompt ? 'Hide prompter' : 'Show prompter'} disabled={!!roll && busy} onPress={() => { setPrompt(!prompt); setPlaying(false); }}><Text style={s.label}>{prompt ? 'Hide words' : 'Show words'}</Text></Control>
         {!roll && <Control label={`Speed ${speed}`} onPress={() => {setUsePace(false);setSpeed(speed >= 60 ? 12 : speed + 12);}}><Text style={s.label}>Speed {speed}</Text></Control>}
         {!roll && pace && <Control label={`Use my pace, ${pace.suggestedWpm} words a minute`} selected={usePace} onPress={()=>setUsePace(!usePace)}><Text style={s.label}>My pace</Text></Control>}
       </View>}
-      {prompt && <View style={{ height: height * (roll ? 0.42 : 0.31) }}>
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{paddingTop:readingHeight*readingAt,paddingBottom:Math.max(0,readingHeight*(1-readingAt)-font),gap:roll?font*0.7:0}} showsVerticalScrollIndicator={false}
+      <View style={{ flex: 1 }} pointerEvents="none" />
+      {prompt && <View style={[s.prompterBox, { left: box.x, top: box.y, width: box.w, height: box.h }]}>
+        <View style={s.dragHandle} accessibilityRole="adjustable" accessibilityLabel="Drag to move teleprompter" {...moveResponder.panHandlers}>
+          <View style={s.dragPill} />
+        </View>
+        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{paddingTop:readingHeight*readingAt,paddingBottom:Math.max(0,readingHeight*(1-readingAt)-font),paddingHorizontal:12,gap:roll?font*0.7:0}} showsVerticalScrollIndicator={false}
           onLayout={e => { viewport.current = e.nativeEvent.layout.height; setReadingHeight(viewport.current); }}
           onContentSizeChange={(_, h) => { contentHeight.current = h; }}
           onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
@@ -203,9 +256,11 @@ export function Recorder({ owner, project, shot, roll, close, saved, previous, n
           {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
             <Icon name={playing?'pause.fill':'play.fill'} fallback={playing?'Ⅱ':'▷'} size={17} tint={onCamera}/>
           </Control>}
+          <View style={s.resizeHandle} accessibilityRole="adjustable" accessibilityLabel="Drag to resize teleprompter" {...resizeResponder.panHandlers}>
+            <View style={s.resizeCorner} />
+          </View>
         </View>
       </View>}
-      <View style={{ flex: 1 }} pointerEvents="none" />
       {countdown !== null && <View pointerEvents="none" style={s.countdown}>
         <Loud accessibilityLiveRegion="polite" size={150} style={{ color: onCamera, fontVariant: ['tabular-nums'] }}>{countdown}</Loud>
       </View>}
@@ -259,4 +314,9 @@ const s = StyleSheet.create({
   doneLabel: { color: desktop.camera, fontSize: 22, fontWeight: '700' },
   captureLabel: { color: onCamera, fontSize: 15, textAlign: 'center', textShadowColor: shade(0.8), textShadowRadius: 5 },
   countdown: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
+  prompterBox: { position: 'absolute', borderRadius: 18, backgroundColor: shade(0.32), borderWidth: 1, borderColor: 'rgba(255, 253, 251, 0.22)', overflow: 'hidden', zIndex: 10 },
+  dragHandle: { height: 28, alignItems: 'center', justifyContent: 'center' },
+  dragPill: { width: 42, height: 5, borderRadius: 3, backgroundColor: 'rgba(255, 253, 251, 0.55)' },
+  resizeHandle: { width: 34, height: 34, alignItems: 'flex-end', justifyContent: 'flex-end', padding: 8 },
+  resizeCorner: { width: 12, height: 12, borderRightWidth: 2.5, borderBottomWidth: 2.5, borderColor: 'rgba(255, 253, 251, 0.75)', borderBottomRightRadius: 3 },
 });
