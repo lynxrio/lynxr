@@ -424,7 +424,7 @@
       }
     },
     "mobile/app/(creator)/plan.tsx": {
-      "sha256": "b10e046db93fda604c6134dffaee9647bcbfbca26d65c158d92d0fcd8bd3d20d",
+      "sha256": "0255985d7f30689fb79a08cca42d3ac1d84f288447cc493953c0cbdbdf026ae7",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
