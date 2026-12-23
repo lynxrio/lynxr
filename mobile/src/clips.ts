@@ -6,4 +6,4 @@ const here=(require as unknown as {context(dir:string,deep:boolean,match:RegExp)
 const files=new Set(here.keys());
 export const clip=(name:string):number|null=>files.has(`./${name}.gif`)?here(`./${name}.gif`):null;
 /** Only the ones that are here. */
-export const clips=(list:readonly (readonly [name:string,ms:number])[])=>list.flatMap(([name,ms])=>{const source=clip(name);return source===null?[]:[{source,ms}];});
+export const clips=(list:readonly (readonly [name:string,ms:number])[])=>list.flatMap(([name,ms])=>{const source=clip(name);return source===null?[]:[{name,source,ms}];});

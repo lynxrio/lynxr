@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bigWins,filmedVideos,homeModel,postedVideos,postingWeek} from '../src/home-model';
+import {bigWins,filmedVideos,homeModel,momentLine,moments,postedVideos,postingWeek} from '../src/home-model';
 import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
@@ -49,4 +49,18 @@ test('a big win is measured against this person\'s own middle video on the same 
  assert.ok(!bigWins([video(9,100000,45),...usual],now).some(w=>w.video.key==='v9'),'old news');
  assert.deepEqual(bigWins([video(9,null,1),...usual.slice(0,4)],now),[]);assert.deepEqual(bigWins(null,now),[]);
  assert.deepEqual(bigWins([video(9,100000,1),...[1,2,3,4,5].map(i=>video(i,0,i+3))],now),[],'nothing to compare with');
+});
+
+test('moments: a first video only while it is the only one, and goal and streak are never both',()=>{
+ const base={videos:null,projects:[],count:null,target:null,weeks:null,weekStart:'2026-12-21T00:00:00.000Z',now};
+ const film=(id:string,kind='camera',at='2026-12-23T09:00:00Z')=>({id,script:{title:'T'},takes:[{state:'ready',kind,createdAt:at,file:'a'}]}) as never;
+ const kinds=(over:object)=>moments({...base,...over}).map(m=>m.kind);
+ assert.deepEqual(kinds({}),[]);
+ assert.deepEqual(kinds({projects:[film('a')]}),['first']);assert.deepEqual(kinds({projects:[film('a'),film('b')]}),[]);
+ const practice={...(film('p') as object),script:{id:'onboarding-practice-v1',title:'P'}} as never;assert.deepEqual(kinds({projects:[practice]}),[],'practice is not the first');assert.deepEqual(kinds({projects:[practice,film('a')]}),['first']);
+ assert.deepEqual(kinds({projects:[film('a','imported')]}),[],'bringing one in is not filming one');assert.deepEqual(kinds({projects:[film('a','camera','2026-11-01T09:00:00Z')]}),[],'too long ago');
+ assert.deepEqual(kinds({count:2,target:3,weeks:4}),[]);assert.deepEqual(kinds({count:3,target:3,weeks:1}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:null}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:4}),['streak']);
+ const say=(over:object)=>momentLine(moments({...base,...over})[0]!);
+ assert.equal(say({count:3,target:3,weeks:1}),'3 for 3. you actually did it');assert.equal(say({count:5,target:3,weeks:1}),'5 this week. you actually did it');assert.equal(say({count:3,target:3,weeks:4}),'4 weeks straight. who’s stopping you');
+ assert.equal(moments({...base,count:3,target:3})[0]!.key,'goal:2026-12-21');
 });

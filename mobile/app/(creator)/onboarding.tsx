@@ -3,7 +3,7 @@ import {Avatar} from '../../src/redesign/Avatar';
 import {haptic,thud} from '../../src/haptics';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Animated,View,useWindowDimensions} from 'react-native';
-import {useRouter} from 'expo-router';
+import {useRouter,useLocalSearchParams,useNavigation} from 'expo-router';
 import {randomUUID} from 'expo-crypto';
 import {niches,readProfile,type CreatorProfile,type OnboardingStep} from '../../../shared/creator-profile';
 import {useSession} from '../../src/auth';
@@ -47,11 +47,14 @@ function PrompterDemo(){
 function LinkAccounts({onAdded}:{onAdded:(added:boolean)=>void}){const {view,added}=useAccounts({setup:true});useEffect(()=>onAdded(added),[added,onAdded]);return <View style={{gap:18}}>{view}</View>;}
 const pageFor=(p:CreatorProfile)=>({profile:14,niches:16,goals:17,connections:18,brand:18,voice:19,complete:14})[p.step];
 export default function Onboarding(){
+ // Test builds only: lynxr://onboarding?page=19 opens straight on that page.
+ const asked=Number(useLocalSearchParams<{page?:string}>().page),jump=__DEV__&&asked>=14&&asked<=25?asked:null;
  const owner=useSession()!.user.id,router=useRouter(),library=useLibrary(),{width}=useWindowDimensions();
  const api=useMemo(()=>productApi(client!,owner),[owner]),alive=useRef(true),lock=useRef(false);
  const [row,setRow]=useState<CreatorRow|null>(null),[profile,setProfile]=useState<CreatorProfile|null>(null),[page,setPage]=useState(14),[name,setName]=useState(''),[adult,setAdult]=useState(false),[brand,setBrand]=useState(''),[brandID]=useState(randomUUID);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[conflict,setConflict]=useState(false),[linked,setLinked]=useState(false);
  useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false;};},[api]);
+ useEffect(()=>{if(jump&&!loading)setPage(jump);},[jump,loading]);
  const savedBrands=Array.isArray(row?.data.brands)?row.data.brands as {id:string;name?:string}[]:[];
  async function load(){
   if(lock.current)return;lock.current=true;setLoading(true);setError(null);
@@ -87,6 +90,10 @@ export default function Onboarding(){
   catch(e){if(alive.current)setError(e instanceof Error?e.message:'The camera practice didn’t open. Your answers are saved, so keep going.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
+ const [gathered,setGathered]=useState<readonly number[]>([]),[holding,setHolding]=useState(false);
+ // A video dragged sideways would otherwise pull the whole page back with it.
+ const navigation=useNavigation(),dragging=page===19||page===20;
+ useEffect(()=>{navigation.setOptions({gestureEnabled:!dragging});},[navigation,dragging]);
  const blocked=loading||busy||!profile||conflict;
  useEffect(()=>{if(page===23)haptic('reward');else if(page===15)haptic('tap');},[page]);
  const body=()=>{
@@ -99,7 +106,7 @@ export default function Onboarding(){
   if(page===16)return <><Heading hint="pick up to 3. we write for these.">what do you make?</Heading><View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>{niches.map(n=><Choice key={n} label={n} selected={profile.niches.includes(n)} disabled={busy||!profile.niches.includes(n)&&profile.niches.length>=3} onPress={()=>{haptic('tick');setProfile({...profile,niches:profile.niches.includes(n)?profile.niches.filter(v=>v!==n):[...profile.niches,n]});}}/>)}</View></>;
   if(page===17)return <><Heading hint="this is the goal we count toward. change it anytime.">how many posts a week?</Heading><Goal value={profile.weeklyGoal} disabled={busy} onChange={weeklyGoal=>setProfile({...profile,weeklyGoal})}/></>;
   if(page===18)return <><Heading hint="we’ll write in their voice. you can add more later.">working with a brand rn?</Heading><SceneField label="Brand name" placeholder="who’s it for?" value={brand} onChangeText={setBrand} maxLength={120} editable={!busy} returnKeyType="done"/>{!!savedBrands.length&&<Text style={scene.quiet}>your other brands are already saved.</Text>}</>;
-  if(page===19||page===20)return <><Heading hint="tiktok or instagram. paste the link and we take it from there.">start with a video you like</Heading><Gather/></>;
+  if(page===19||page===20)return <><Heading hint="drag one into your library.">start with a video you like</Heading><Gather onHold={setHolding} added={gathered} onAdd={i=>setGathered(all=>all.includes(i)?all:[...all,i])}/></>;
   if(page===21)return <><Heading hint="this one’s an example.">we break it into beats, written for you</Heading><View style={{gap:10}}>{beats.map(([label,text],i)=><View key={label} style={{paddingHorizontal:20,paddingVertical:16,borderRadius:20,gap:2,backgroundColor:beatColors[i]}}><Text style={[styles.mono,{color:color.ink,fontWeight:'600'}]}>{label}</Text><Text style={[scene.text,{fontWeight:'700'}]}>{text}</Text></View>)}</View></>;
   if(page===22)return <><Heading hint="the words sit under your lens and follow your voice.">read it. mess up. keep going.</Heading><View style={scene.center}><PrompterDemo/><Text style={[scene.quiet,{textAlign:'center'}]}>we’ll ask to use your camera and mic. practice stays on this iPhone.</Text></View></>;
   return <View style={[scene.center,{gap:26}]}><LynxrGuy size={136}/><Loud accessibilityRole="header" size={Math.min(120,width*0.25)} numberOfLines={1}>day 1</Loud><View style={{gap:4}}><Text style={[styles.h2,{textAlign:'center'}]}>your first one starts now.</Text><Text style={[scene.quiet,{textAlign:'center'}]}>{profile.weeklyGoal} {profile.weeklyGoal===1?'post':'posts'} a week. that’s the plan.</Text></View></View>;
@@ -113,11 +120,11 @@ export default function Onboarding(){
   if(page===24)return profile.avatar?<><Button label="Looks good" disabled={blocked} onPress={next}/><Button quiet label="Choose another" busy={busy} disabled={blocked} onPress={()=>void choosePhoto()}/></>:<><Button label="Choose a photo" busy={busy} disabled={blocked} onPress={()=>void choosePhoto()}/><Button quiet label="Skip for now" disabled={blocked} onPress={next}/></>;
   if(page===25)return linked?<Next label="Keep going" disabled={blocked} onPress={next}/>:<Button quiet label="Skip for now" disabled={blocked} onPress={next}/>;
   if(page===22)return <><Button label="Try the camera" disabled={blocked} busy={busy} onPress={()=>void finish('practice')}/><Button quiet label="Skip for now" accessibilityLabel="Skip practice and continue" disabled={blocked} onPress={next}/></>;
-  if(page===23)return <><Button label="Paste my first link" disabled={blocked} busy={busy} onPress={()=>void finish('create')}/><Button quiet label="Look around first" disabled={blocked} onPress={()=>void finish('home')}/></>;
-  return <><Next label={verb} busy={busy} disabled={blocked||page===14&&(!name.trim()||!adult)||page===16&&!profile.niches.length||page===18&&!brand.trim()} onPress={next}/>{page===16&&!profile.niches.length&&<Button quiet label="Skip for now" disabled={blocked} onPress={next}/>}{page===18&&<Button quiet label="Not yet, skip" disabled={blocked} onPress={()=>void save('voice',19)}/>}</>;
+  if(page===23)return <><Button label="Paste my first video" disabled={blocked} busy={busy} onPress={()=>void finish('create')}/><Button quiet label="Look around first" disabled={blocked} onPress={()=>void finish('home')}/></>;
+  return <><Next label={verb} busy={busy} disabled={blocked||page===14&&(!name.trim()||!adult)||page===16&&!profile.niches.length||page===18&&!brand.trim()||(page===19||page===20)&&!gathered.length} onPress={next}/>{page===16&&!profile.niches.length&&<Button quiet label="Skip for now" disabled={blocked} onPress={next}/>}{page===18&&<Button quiet label="Not yet, skip" disabled={blocked} onPress={()=>void save('voice',19)}/>}</>;
  };
  const step=profile&&!loading?steps[page===20?19:page]:undefined;
- return <Scene back={!loading&&!!profile&&page>14} onBack={back} progress={step?{at:step,of:order.length}:undefined} footer={<>
+ return <Scene back={!loading&&!!profile&&page>14} onBack={back} holding={dragging?holding:undefined} progress={step?{at:step,of:order.length}:undefined} footer={<>
   <FlowError message={error}/>{conflict&&<Button secondary label="Load my latest answers" onPress={()=>void load()}/>}
   {actions()}
  </>}>{body()}</Scene>;

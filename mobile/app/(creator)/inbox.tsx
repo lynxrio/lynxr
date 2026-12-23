@@ -6,6 +6,7 @@ import {generationConsentText} from '../../../shared/product';
 import {shareInbox,type SharedLink} from '../../modules/lynxr-share-inbox';
 import {extractBatchVideoUrls,MAX_BATCH_LINKS} from '../../src/batch-links';
 import {useSession} from '../../src/auth';
+import {PasteButton} from '../../src/redesign/PasteButton';
 import {useLibrary} from '../../src/library';
 import {ownedBrands,type Snapshot} from '../../src/jobs';
 import {backendUrl,client} from '../../src/native-client';
@@ -13,7 +14,7 @@ import {creatorQueueAvailable} from '../../src/environment';
 import {productApi} from '../../src/product-api';
 import {brandDisplay} from '../../src/script-display';
 import {analytics} from '../../src/analytics';
-import {Agree,Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
+import {Agree,Choice,FlowButton,FlowError,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
 import {color,Icon,LoadingCard,Text,styles} from '../../src/ui';
 
 type QueueItem = {
@@ -40,7 +41,6 @@ export default function InboxScreen(){
 
  const [shared,setShared]=useState<SharedLink[]>([]);
  const [pasted,setPasted]=useState<QueueItem[]>([]);
- const [pasteText,setPasteText]=useState('');
  const [selected,setSelected]=useState<Record<string,boolean>>({});
  const [results,setResults]=useState<Record<string,ItemResult>>({});
  const [brand,setBrand]=useState('');
@@ -84,12 +84,9 @@ export default function InboxScreen(){
   return()=>{alive.current=false;seq.current++;sub.remove();};
  },[owner]);
 
- function addPastedLinks(){
-  const parsed=extractBatchVideoUrls(pasteText,MAX_BATCH_LINKS);
-  if(!parsed.urls.length){
-   setError('No tiktok or instagram video links in there. Paste the full links.');
-   return;
-  }
+ function addPastedLinks(text:string){
+  const parsed=extractBatchVideoUrls(text,MAX_BATCH_LINKS);
+  if(!parsed.urls.length)return false;
   const existingUrls=new Set(items.map(i=>i.url));
   const added:QueueItem[]=[];
   const nextSelected:Record<string,boolean>={...selected};
@@ -101,13 +98,13 @@ export default function InboxScreen(){
   }
   setPasted(prev=>[...prev,...added]);
   setSelected(nextSelected);
-  setPasteText('');
   setError(null);
   const parts=[`Added ${added.length} link${added.length===1?'':'s'}.`];
   if(parsed.skippedDuplicates)parts.push(`Skipped ${parsed.skippedDuplicates} you had twice.`);
   if(parsed.invalid)parts.push(`${parsed.invalid} didn’t look like a video link.`);
   if(parsed.truncated)parts.push(`${MAX_BATCH_LINKS} at a time is the most.`);
   setNotice(parts.join(' '));
+  return true;
  }
 
  async function saveLibraryOnly(targets:QueueItem[]){
@@ -209,11 +206,7 @@ export default function InboxScreen(){
   {!shareInbox.available&&<FlowText quiet>Sharing straight from tiktok or instagram isn’t on in this version. Pasting works.</FlowText>}
   {generationUnavailable&&<FlowText quiet>Script writing isn’t on in this version yet. You can still save links.</FlowText>}
 
-  <View style={{gap:10}}>
-   <FlowField label="Video links" placeholder="one link per line" multiline value={pasteText} onChangeText={setPasteText} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url" style={{minHeight:96,textAlignVertical:'top'}}/>
-   <FlowText quiet>Tiktok videos and instagram reels, up to {MAX_BATCH_LINKS} at a time.</FlowText>
-   {!!pasteText.trim()&&<FlowButton secondary label="Add these" disabled={busy} onPress={addPastedLinks}/>}
-  </View>
+  <PasteButton disabled={busy} take={addPastedLinks} hint={`One link or a whole list. Copy more and paste again, up to ${MAX_BATCH_LINKS}.`}/>
 
   {loading&&!items.length&&<LoadingCard label="Getting the links you shared…"/>}
   {!loading&&items.length===0&&!error&&<FlowText quiet>No links waiting. {shareInbox.available?'In tiktok or instagram, tap share, then lynxr, and it lands here.':'Paste some above.'}</FlowText>}

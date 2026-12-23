@@ -94,9 +94,9 @@ const squished=(m:Morph)=>[{scaleX:m.squish.interpolate({inputRange:[0,1,2,3],ou
 const partsOf=(m:Morph)=>({lift,busy:{current:false},body:{opacity:m.ball,transform:squished(m)},eyes:{
  opacity:m.eyes.interpolate({inputRange:[0,0.45,1,2,2.55,3],outputRange:[1,1,0,0,1,1]}),
  transform:[{scale:m.eyes.interpolate({inputRange:[0,0.45,1,2,2.55,3],outputRange:[1,1.12,1.6,1.4,1,1]})}]}});
-/** A meme is always him reacting to something: the very first visit, a page being opened, being held, a slow start, no internet. Never on a timer. `resting` keeps him himself; `now` is him being held. */
+/** A meme is always him reacting to something: the very first visit, a page being opened, something worth cheering, a slow start, no internet. Never on a timer. `resting` keeps him himself. */
 export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
- const reduced=useReducedMotion(),mood=useMood(),[at,setAt]=useState<Showing|null>(null),last=useRef(0),now=useRef<(()=>void)|null>(null),visit=useRef<((page:Page)=>void)|null>(null),react=useRef<((ms:number)=>()=>void)|null>(null),on=useRef(page),turns=useRef<Partial<Record<Page,number>>>({}),morph=useMorph(),parts=useMemo(()=>partsOf(morph),[morph]);
+ const reduced=useReducedMotion(),mood=useMood(),[at,setAt]=useState<Showing|null>(null),visit=useRef<((page:Page)=>void)|null>(null),react=useRef<((name:string,ms:number)=>()=>void)|null>(null),on=useRef(page),turns=useRef<Partial<Record<Page,number>>>({}),morph=useMorph(),parts=useMemo(()=>partsOf(morph),[morph]);
  useEffect(()=>{
   if(!owner||!mine||mood||resting||reduced||!ShapeMask)return;
   let active=true,playing=false;const timers:ReturnType<typeof setTimeout>[]=[],later=(f:()=>void,ms:number)=>{if(active)timers.push(setTimeout(f,ms));};
@@ -107,22 +107,18 @@ export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
    parts.busy.current=true;later(()=>run((quick?becomeFast:become)(morph)),quick?16:32);
    later(leave,ms);};
   const leave=()=>{leaving=true;timers.splice(0).forEach(clearTimeout);run(comeBack(morph),()=>{still(morph);parts.busy.current=false;setAt(null);playing=leaving=false;});};
-  const play=(i:number)=>{last.current=i;show(i,memes[i]!.ms);};
   const forPage=(p:Page)=>{const own=pageMemes[p];if(!own.length)return;const i=(turns.current[p]??-1)+1;turns.current[p]=i;const what:Showing=`${p}:${i%own.length}`,{ms}=own[i%own.length]!;
    if(!playing){show(what,ms,true);return;}
    timers.splice(0).forEach(clearTimeout);run(becomeNext(morph,leaving));leaving=false;later(()=>setAt(what),dip);later(leave,ms+dip);};
   // Only the latest page counts.
   visit.current=forPage;
-  // Never the same one twice in a row.
-  const next=()=>play((last.current+1+Math.floor(Math.random()*Math.max(1,memes.length-1)))%memes.length);
-  // The happiest one, for as long as there is something to read beside him. Gives back a way to end it early.
-  react.current=ms=>{if(!memes.length)return()=>{};timers.splice(0).forEach(clearTimeout);if(playing){run(becomeNext(morph,leaving));leaving=false;later(()=>setAt(0),dip);later(leave,ms);}else show(0,ms);return()=>{if(active&&playing&&!leaving)leave();};};
-  now.current=()=>{if(!playing&&memes.length){haptic('success');next();}};
+  // A chosen one, for as long as there is something to read beside him. Gives back a way to end it early.
+  react.current=(name,ms)=>{if(!memes.length)return()=>{};const i=Math.max(0,memes.findIndex(m=>m.name===name));timers.splice(0).forEach(clearTimeout);if(playing){run(becomeNext(morph,leaving));leaving=false;later(()=>setAt(i),dip);later(leave,ms);}else show(i,ms);return()=>{if(active&&playing&&!leaving)leave();};};
   const key=`lynxr.home.hello.${owner}`;
   void AsyncStorage.getItem(key).then(seen=>{
-   if(!playing&&!seen&&memes.length)later(()=>{haptic('success');play(0);void AsyncStorage.setItem(key,'1').catch(()=>{});},hello);
+   if(!playing&&!seen&&memes.length)later(()=>{haptic('success');show(0,memes[0]!.ms);void AsyncStorage.setItem(key,'1').catch(()=>{});},hello);
   }).catch(()=>{});
-  return()=>{active=false;now.current=visit.current=react.current=null;timers.forEach(clearTimeout);still(morph);parts.busy.current=false;setAt(null);};
+  return()=>{active=false;visit.current=react.current=null;timers.forEach(clearTimeout);still(morph);parts.busy.current=false;setAt(null);};
  },[owner,mine,mood,resting,reduced,morph,parts]);
  const land=useRef((p:Page)=>{if(on.current===p)return;on.current=p;visit.current?.(p);}).current,follows=!!page;
  useEffect(()=>follows?onHead(land):undefined,[follows,land]);
@@ -149,7 +145,7 @@ export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
  useEffect(()=>{turn.step();},[mood,turn]);
  // The pink draws in a little under the meme, so none of it shows around the edge.
  const under=useMemo(()=>morph.stretch.interpolate({inputRange:[0,0.7,1],outputRange:[1,1,0.92],extrapolate:'clamp'}),[morph]);
- return {at,morph,parts,now,react,under};
+ return {at,morph,parts,react,under};
 }
 /**
  * The shape he becomes: from his own circle to the blob's moving outline. Put its bottom right on the corner of the screen.
@@ -166,7 +162,7 @@ export function MemeBlob({at,morph,size,guy}:{at:Showing|null;morph:Morph;size:n
     <Animated.View style={{position:'absolute',left:x-guy.size/2,top:y-guy.size/2,width:guy.size,height:guy.size,transform:[{translateY:Animated.multiply(floating(lift,guy.size),morph.stretch.interpolate({inputRange:[0,1],outputRange:[1,0]}))},...squished(morph)]}}>
      <View style={{position:'absolute',width:guy.size,height:guy.size,borderRadius:guy.size/2,backgroundColor:white}}/>
      <Animated.View style={{position:'absolute',width:size,height:size,left:(guy.size-size)/2,top:(guy.size-size)/2,transform:[{translateX:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.right]})},{translateY:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.bottom]})},{scale:morph.stretch.interpolate({inputRange:[0,1],outputRange:[small,1]})}]}}>
-      <Blob size={size} loose={morph.stretch} tint={white}/>
+      <Blob size={size} loose={morph.stretch} tint={white} lit={false}/>
      </Animated.View>
     </Animated.View>
    </View>

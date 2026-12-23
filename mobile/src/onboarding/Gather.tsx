@@ -1,70 +1,103 @@
-import {useEffect,useRef,useState} from 'react';
-import {Animated,Easing,Image,Pressable,View} from 'react-native';
-import {haptic} from '../haptics';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {AccessibilityInfo,Animated,Easing,Image,PanResponder,View,type ImageSourcePropType} from 'react-native';
+import {haptic,thud} from '../haptics';
 import {settle,spring,useReducedMotion} from '../motion';
 import {Cards} from '../redesign/Cards';
 import {desktop} from '../theme';
-import {Icon,Text,color,styles} from '../ui';
+import {Text,color,styles} from '../ui';
 const w=78,h=125,native={useNativeDriver:true,isInteraction:false} as const;
-// Drawn for lynxr, so nobody's real video is used as an example.
+// Real covers stay out of the repo until the people who made them say yes, so an app built without them shows the drawn ones.
+const covers=(require as unknown as {context(dir:string,deep:boolean,match:RegExp):{(file:string):number;keys():string[]}}).context('../../assets/samples',false,/^\.\/cover-[a-z]+\.jpg$/);
+const real=covers.keys().length===3;
+const pick=(name:string,from:string,drawn:ImageSourcePropType,drawnFrom:string)=>real?{picture:covers(`./cover-${name}.jpg`) as ImageSourcePropType,from}:{picture:drawn,from:drawnFrom};
 const videos=[
- {picture:require('../../assets/samples/matcha.jpg'),from:'tiktok',link:'tiktok.com/@someone/video/…',x:-116,y:-76,turn:-7,low:true},
- {picture:require('../../assets/samples/glow.jpg'),from:'instagram',link:'instagram.com/reel/…',x:116,y:4,turn:6,low:false},
- {picture:require('../../assets/samples/desk.jpg'),from:'tiktok',link:'tiktok.com/@someone/video/…',x:-112,y:76,turn:5,low:true},
-] as const;
-const circle=Array.from({length:17},(_,i)=>i/16),sway=(size:number,start:number,turns=1)=>circle.map(t=>size*Math.sin((t*turns+start)*Math.PI*2));
-/** Videos from around the internet, going into their library one at a time: its link shows up in the box, then it flies in. */
-export function Gather(){
- const reduced=useReducedMotion(),[link,setLink]=useState<string>(videos[0].link),time=useRef(new Animated.Value(0)).current,box=useRef(new Animated.Value(0)).current,catching=useRef(new Animated.Value(0)).current;
- const v=useRef(videos.map(()=>({pull:new Animated.Value(0),lift:new Animated.Value(0),show:new Animated.Value(1)}))).current,send=useRef<(i:number)=>void>(()=>{});
+ {...pick('medal','instagram',require('../../assets/samples/matcha.jpg'),'tiktok'),x:-116,y:-76,turn:-7},
+ {...pick('app','instagram',require('../../assets/samples/glow.jpg'),'instagram'),x:116,y:4,turn:6},
+ {...pick('breakup','instagram',require('../../assets/samples/desk.jpg'),'tiktok'),x:-112,y:76,turn:5},
+];
+/** The middle of the library tile, and how close a video's own middle has to be let go to land in it. */
+const home={x:0,y:-15},reach=88;
+const circle=Array.from({length:17},(_,i)=>i/16),sway=(size:number,start:number)=>circle.map(t=>size*Math.sin((t+start)*Math.PI*2));
+const one=(a:number,b:number)=>({inputRange:[0,1],outputRange:[a,b]});
+/** Videos floating around the library. They drag one in themselves; now and then one leans that way to show how. */
+export function Gather({added,onAdd,onHold}:{added:readonly number[];onAdd:(i:number)=>void;onHold:(held:boolean)=>void}){
+ const reduced=useReducedMotion(),time=useRef(new Animated.Value(0)).current,open=useRef(new Animated.Value(0)).current,bump=useRef(new Animated.Value(0)).current,lean=useRef(new Animated.ValueXY()).current;
+ const v=useRef(videos.map(()=>({at:new Animated.ValueXY(),lift:new Animated.Value(0),gone:new Animated.Value(0)}))).current;
+ const [held,setHeld]=useState<number|null>(null);
+ // The first to start is the only one that moves: a second finger can't take another.
+ const now=useRef({held:null as number|null,over:false,tapped:{i:-1,at:0},alive:true,reduced,added,onAdd}).current;now.reduced=reduced;now.added=added;now.onAdd=onAdd;
+ useEffect(()=>{now.alive=true;return()=>{now.alive=false;};},[now]);
+ useEffect(()=>{if(reduced)return;const float=Animated.loop(Animated.timing(time,{toValue:1,duration:11000,easing:Easing.linear,...native}));float.start();return()=>{float.stop();time.setValue(0);};},[reduced,time]);
+ useEffect(()=>{onHold(held!==null);},[held,onHold]);useEffect(()=>()=>onHold(false),[onHold]);
+ const started=added.length>0;
  useEffect(()=>{
-  if(reduced)return;
-  const float=Animated.loop(Animated.timing(time,{toValue:1,duration:11000,easing:Easing.linear,...native}));float.start();
-  let alive=true,at=0,landed=0,busy=false,timer:ReturnType<typeof setTimeout>;
-  const go=(value:Animated.Value,toValue:number,duration:number,easing=settle)=>Animated.timing(value,{toValue,duration,easing,...native});
-  const next=(ms:number)=>{clearTimeout(timer);timer=setTimeout(()=>run(at),ms);};
-  const run=(i:number)=>{
-   if(busy)return;busy=true;at=(i+1)%videos.length;clearTimeout(timer);
-   const {pull,lift,show}=v[i]!;setLink(videos[i]!.link);
-   Animated.sequence([
-    Animated.parallel([go(box,1,260),go(lift,1,320,spring)]),
-    Animated.delay(420),
-    go(pull,1,480,Easing.in(Easing.cubic)),
-   ]).start(({finished})=>{
-    if(!finished||!alive)return;
-    // Felt for the first few only, so staying on this page isn't a buzz every other second.
-    if(landed++<videos.length)haptic('tap');
-    show.setValue(0);pull.setValue(0);lift.setValue(0);
-    Animated.sequence([go(catching,1,110,Easing.out(Easing.quad)),go(catching,0,420,spring)]).start();
-    go(box,0,400).start();
-    Animated.sequence([Animated.delay(700),go(show,1,600)]).start(({finished})=>{if(!finished||!alive)return;busy=false;next(900);});
+  if(reduced||started||held!==null)return;
+  let i=0,timer:ReturnType<typeof setTimeout>;
+  const nudge=()=>{const card=videos[i]!,{at,lift}=v[i]!;i=(i+1)%videos.length;const x=(home.x-card.x)*0.26,y=(home.y-card.y)*0.26;
+   Animated.parallel([
+    Animated.sequence([Animated.timing(at,{toValue:{x,y},duration:520,easing:settle,...native}),Animated.timing(at,{toValue:{x:0,y:0},duration:620,easing:spring,...native})]),
+    Animated.sequence([Animated.timing(lift,{toValue:0.6,duration:520,easing:settle,...native}),Animated.timing(lift,{toValue:0,duration:620,easing:settle,...native})]),
+    Animated.sequence([Animated.delay(260),Animated.timing(open,{toValue:0.45,duration:260,easing:settle,...native}),Animated.timing(open,{toValue:0,duration:480,easing:settle,...native})]),
+   ]).start(({finished})=>{if(finished)timer=setTimeout(nudge,1900);});};
+  timer=setTimeout(nudge,1200);
+  return()=>{clearTimeout(timer);v.forEach((a,k)=>{if(now.held!==k){a.at.stopAnimation();a.at.setValue({x:0,y:0});a.lift.stopAnimation();a.lift.setValue(0);}});open.stopAnimation();open.setValue(0);};
+ },[reduced,started,held,v,open,now]);
+ const pans=useMemo(()=>{
+  const to=(value:Animated.Value,toValue:number,duration:number,easing=settle)=>Animated.timing(value,{toValue,duration:now.reduced?0:duration,easing,...native});
+  const rest=()=>{now.over=false;Animated.parallel([to(open,0,300),Animated.timing(lean,{toValue:{x:0,y:0},duration:now.reduced?0:320,easing:spring,...native})]).start();};
+  const free=(i:number)=>{if(now.held===i)now.held=null;if(now.alive)setHeld(h=>h===i?null:h);};
+  const add=(i:number)=>{
+   if(now.added.includes(i))return;
+   const {at,gone}=v[i]!,card=videos[i]!;now.held=i;
+   Animated.parallel([Animated.timing(at,{toValue:{x:home.x-card.x,y:home.y-card.y},duration:now.reduced?0:200,easing:Easing.in(Easing.quad),...native}),to(gone,1,200,Easing.in(Easing.quad))]).start(()=>{
+    if(!now.alive)return;
+    thud(0.7);rest();free(i);now.onAdd(i);AccessibilityInfo.announceForAccessibility('Added to your library');
+    if(!now.reduced)Animated.sequence([to(bump,1,90,Easing.out(Easing.quad)),to(bump,0,460,spring)]).start();
    });
   };
-  send.current=run;next(900);
-  return()=>{alive=false;clearTimeout(timer);float.stop();[time,box,catching].forEach(a=>{a.stopAnimation();a.setValue(0);});v.forEach(a=>{for(const k of ['pull','lift','show'] as const){a[k].stopAnimation();a[k].setValue(k==='show'?1:0);}});};
- },[reduced,time,box,catching,v]);
- const one=(a:number,b:number)=>({inputRange:[0,1],outputRange:[a,b]});
+  const back=(i:number)=>{const {at,lift}=v[i]!;rest();Animated.parallel([Animated.timing(at,{toValue:{x:0,y:0},duration:now.reduced?0:460,easing:spring,...native}),to(lift,0,300)]).start(()=>free(i));};
+  return videos.map((card,i)=>({add:()=>add(i),handlers:PanResponder.create({
+   onStartShouldSetPanResponder:()=>now.held===null&&!now.added.includes(i),
+   // Once it is in their hand it stays there: no scrolling the page, no swiping back.
+   onPanResponderTerminationRequest:()=>false,onShouldBlockNativeResponder:()=>true,
+   onPanResponderGrant:()=>{const {at,lift}=v[i]!;now.held=i;setHeld(i);at.stopAnimation();at.setValue({x:0,y:0});lift.stopAnimation();to(lift,1,180,spring).start();haptic('tick');},
+   onPanResponderMove:(_,g)=>{
+    if(now.held!==i)return;v[i]!.at.setValue({x:g.dx,y:g.dy});
+    const x=card.x+g.dx-home.x,y=card.y+g.dy-home.y,over=Math.hypot(x,y)<reach;
+    if(!now.reduced)lean.setValue({x:Math.max(-9,Math.min(9,x*0.08)),y:Math.max(-9,Math.min(9,y*0.08))});
+    if(over!==now.over){now.over=over;open.stopAnimation();to(open,over?1:0,over?260:220,over?spring:settle).start();if(over)haptic('tick');}
+   },
+   onPanResponderRelease:(_,g)=>{
+    if(now.held!==i)return;
+    if(Math.hypot(card.x+g.dx-home.x,card.y+g.dy-home.y)<reach){add(i);return;}
+    // Dragging isn't for everyone, so two taps put it in as well.
+    if(Math.hypot(g.dx,g.dy)<8){const t=Date.now(),twice=now.tapped.i===i&&t-now.tapped.at<420;now.tapped={i,at:t};if(twice){add(i);return;}}
+    back(i);
+   },
+   onPanResponderTerminate:()=>{if(now.held===i)back(i);},
+  }).panHandlers}));
+ },[bump,lean,now,open,v]);
  return <View style={{flexGrow:1,justifyContent:'center',gap:18}}>
-  <View accessible accessibilityLabel="Videos from TikTok and Instagram going into your library" style={{height:306,alignItems:'center',justifyContent:'center'}}>
-   <Animated.View style={{alignItems:'center',gap:8,transform:[{scale:catching.interpolate(one(1,1.16))}]}}>
-    <View style={{width:92,height:92,borderRadius:30,alignItems:'center',justifyContent:'center',backgroundColor:color.fill,boxShadow:desktop.shadowCard}}><Cards scale={1.6} filled/></View>
+  <View style={{height:306,alignItems:'center',justifyContent:'center'}}>
+   <Animated.View accessible accessibilityLabel={`Your library, ${added.length} ${added.length===1?'video':'videos'}`} style={{alignItems:'center',gap:8,transform:[{translateX:lean.x},{translateY:lean.y},{scale:Animated.multiply(open.interpolate(one(1,1.18)),bump.interpolate(one(1,1.2)))}]}}>
+    <View style={{width:92,height:92,borderRadius:30,alignItems:'center',justifyContent:'center',backgroundColor:color.fill,boxShadow:desktop.shadowCard}}><Cards scale={1.6} filled/>
+     {started&&<View style={{position:'absolute',top:-7,right:-7,minWidth:28,height:28,borderRadius:14,paddingHorizontal:6,alignItems:'center',justifyContent:'center',backgroundColor:desktop.gum,borderWidth:2.5,borderColor:desktop.bg}}><Text allowFontScaling={false} style={{fontSize:13,fontWeight:'700',color:color.ink}}>{added.length}</Text></View>}
+    </View>
     <Text style={[styles.body,{fontWeight:'700'}]}>your library</Text>
    </Animated.View>
-   {videos.map((video,i)=>{const {pull,lift,show}=v[i]!,left=Animated.subtract(1,pull),drift=(range:number[])=>time.interpolate({inputRange:circle,outputRange:range});return <Animated.View key={i} style={{position:'absolute',width:w,height:h,zIndex:1,opacity:Animated.multiply(show,pull.interpolate({inputRange:[0,0.85,1],outputRange:[1,1,0]})),transform:[
-     {translateX:Animated.multiply(left,Animated.add(video.x,drift(sway(7,i*0.31))))},
-     {translateY:Animated.add(Animated.multiply(left,Animated.add(video.y,drift(sway(9,i*0.37+0.2)))),pull.interpolate({inputRange:[0,1],outputRange:[0,-12]}))},
-     {rotate:Animated.multiply(left,Animated.add(video.turn,drift(sway(2.5,i*0.4)))).interpolate({inputRange:[-90,90],outputRange:['-90deg','90deg']})},
-     {scale:Animated.multiply(lift.interpolate(one(1,1.1)),Animated.multiply(pull.interpolate(one(1,0.28)),show.interpolate(one(0.8,1))))}]}}>
-     <Pressable accessible={false} onPress={()=>send.current(i)} style={{flex:1,borderRadius:16,overflow:'hidden',borderWidth:2.5,borderColor:desktop.bg,boxShadow:desktop.shadowCard}}>
+   {videos.map((video,i)=>{if(added.includes(i))return null;const {at,lift,gone}=v[i]!,calm=Animated.subtract(1,lift),drift=(range:number[])=>Animated.multiply(calm,time.interpolate({inputRange:circle,outputRange:range}));return <Animated.View key={i} {...pans[i]!.handlers}
+    accessible accessibilityRole="button" accessibilityLabel={`Video from ${video.from}, ${i+1} of ${videos.length}`} accessibilityHint="Adds it to your library" accessibilityActions={[{name:'activate'}]} onAccessibilityAction={()=>pans[i]!.add()} onAccessibilityTap={()=>pans[i]!.add()}
+    style={{position:'absolute',width:w,height:h,zIndex:held===i?3:1,opacity:gone.interpolate({inputRange:[0,0.7,1],outputRange:[1,1,0]}),transform:[
+     {translateX:Animated.add(Animated.add(video.x,at.x),drift(sway(7,i*0.31)))},
+     {translateY:Animated.add(Animated.add(video.y,at.y),drift(sway(9,i*0.37+0.2)))},
+     {rotate:Animated.add(Animated.multiply(lift.interpolate(one(1,0.35)),video.turn),drift(sway(2.5,i*0.4))).interpolate({inputRange:[-90,90],outputRange:['-90deg','90deg']})},
+     {scale:Animated.multiply(lift.interpolate(one(1,1.14)),gone.interpolate(one(1,0.3)))}]}}>
+     <View style={{flex:1,borderRadius:16,overflow:'hidden',borderWidth:2.5,borderColor:desktop.bg,boxShadow:desktop.shadowCard}}>
       <Image source={video.picture} accessible={false} resizeMode="cover" style={{width:'100%',height:'100%'}}/>
-      <View style={{position:'absolute',left:5,[video.low?'bottom':'top']:5,borderRadius:8,paddingHorizontal:6,paddingVertical:2,backgroundColor:'rgba(20,20,18,.78)'}}><Text allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color:color.onFill}}>{video.from}</Text></View>
-     </Pressable>
+      <View style={{position:'absolute',left:5,bottom:5,borderRadius:8,paddingHorizontal:6,paddingVertical:2,backgroundColor:'rgba(20,20,18,.78)'}}><Text allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color:color.onFill}}>{video.from}</Text></View>
+     </View>
     </Animated.View>;})}
   </View>
-  <View accessible={false} style={{minHeight:54,borderRadius:27,paddingHorizontal:20,flexDirection:'row',alignItems:'center',gap:12,backgroundColor:color.panel}}>
-   <Animated.View style={{position:'absolute',inset:0,borderRadius:27,borderWidth:2,borderColor:color.accent,opacity:box}}/>
-   <Icon name="link" fallback="↗" size={17} tint={color.dim}/><Text own numberOfLines={1} style={[styles.dim,{flex:1}]}>{link}</Text>
-  </View>
-  <Text style={[styles.dim,{textAlign:'center'}]}>just an example. you add yours in a minute.</Text>
+  <Text style={[styles.dim,{textAlign:'center'}]}>just an example. you can paste yours anytime.</Text>
  </View>;
 }

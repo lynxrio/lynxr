@@ -5,6 +5,7 @@ import { RecordScriptButton } from '../../src/studio/RecordScriptButton';
 import { scriptTitle, statusLabel, type Adaptation } from '../../src/contracts';
 import { useLibrary } from '../../src/library';
 import { PageLink } from '../../src/redesign/Pager';
+import { PasteBox } from '../../src/redesign/PasteBox';
 import { answered, useAsked } from '../../src/redesign/pages';
 import { ProjectList } from '../../src/redesign/ProjectList';
 import { brandDisplay, scriptDisplay } from '../../src/script-display';
@@ -46,8 +47,8 @@ export function Library() {
       {(!!query || groups.length > 0) && <Field accessibilityLabel="Search library" clearButtonMode="while-editing" placeholder="search" value={query} onChangeText={setQuery} returnKeyType="search"/>}
       {data.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your scripts and brands are here. Scripts being written right now aren’t showing.</Text>}
       {!loading && !groups.length && !error && <>
-        <Moment title={query ? 'Nothing matches that.' : 'No scripts yet'} detail={query ? 'Try another title, brand or link.' : 'Paste a video you like and we’ll write your version.'} mood={query ? 'curious' : 'happy'}/>
-        {!query && <Button label="Paste a video" onPress={() => router.push('/create')}/>}
+        <Moment title={query ? 'Nothing matches that.' : 'No scripts yet'} detail={query ? 'Try another title, brand or link.' : 'They show up here once lynxr writes one.'} mood={query ? 'curious' : 'happy'}/>
+        {!query && <PasteBox/>}
       </>}
       {groups.map(group => <View key={group.id} style={{ paddingTop: 8 }}>
         <View style={[styles.bar, { alignItems: 'baseline', paddingBottom: 2 }]}><Text own={!group.mine} style={[styles.h2, { flex: 1 }]}>{group.title}</Text><Text style={styles.mono}>{group.ready} ready{group.writing ? ` · ${group.writing} writing` : ''}</Text></View>

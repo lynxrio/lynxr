@@ -1,3 +1,4 @@
+import {practiceScript} from './onboarding/practice';
 import type {CreatorData} from './contracts';
 import {readProfile} from '../../shared/creator-profile';
 import {sourceState} from '../../shared/creator-sources';
@@ -70,4 +71,26 @@ export function bigWins(videos:HomeVideo[]|null,now=new Date()):Win[]{
   const half=rest.length>>1,usual=Math.round(rest.length%2?rest[half]!:(rest[half-1]!+rest[half]!)/2),times=Math.floor(video.views!/usual);
   return usual>0&&times>=many?[{video,views:video.views!,usual,times}]:[];
  }).sort((a,b)=>b.times-a.times);
+}
+/** What he reacts to on home. `key` is what makes it happen once: the video, the week, or the very first time. */
+export type Moment={key:string}&(({kind:'win'}&Win)|{kind:'first';video:HomeVideo}|{kind:'goal'|'streak';count:number;target:number;weeks:number});
+/**
+ * Best first. Reaching the weekly goal is also what makes a streak longer, so that is one moment: the goal in the first week, the streak from
+ * the second. A first video counts only while it is the only one, so nobody is congratulated for it months later. The
+ * practice clip from sign-up doesn't count.
+ */
+export function moments({videos,projects,count,target,weeks,weekStart,now=new Date()}:{videos:HomeVideo[]|null;projects:Project[];count:number|null;target:number|null;weeks:number|null;weekStart:string;now?:Date}):Moment[]{
+ const all:Moment[]=bigWins(videos,now).map(w=>({kind:'win',key:w.video.key,...w}));
+ const filmed=projects.filter(p=>p.script.id!==practiceScript.id).map(p=>({...p,takes:p.takes.filter(t=>t.kind!=='imported')})).filter(p=>p.takes.some(t=>t.state==='ready')),film=filmed.length===1?filmedVideos(filmed).at(-1):undefined;
+ if(film&&now.getTime()-Date.parse(film.posted_at!)<7*86400000)all.push({kind:'first',key:'first',video:film});
+ if(target&&count!==null&&count>=target)all.push({kind:weeks&&weeks>1?'streak':'goal',key:`goal:${weekStart.slice(0,10)}`,count,target,weeks:weeks??1});
+ return all;
+}
+const plain=(n:number)=>{const step=n<100?1:10**(Math.floor(Math.log10(n))-1);return Math.floor(n/step)*step;};
+/** What he says. The fact comes first, so it is always clear what he means. */
+export function momentLine(m:Moment){
+ if(m.kind==='win')return `${plain(m.times).toLocaleString()}x your usual. ${m.times>=50?'who ARE you':m.times>=10?'ok main character':'do that again'}`;
+ if(m.kind==='first')return 'your first one. i’m not crying';
+ if(m.kind==='streak')return `${m.weeks} weeks straight. who’s stopping you`;
+ return m.count===m.target?`${m.count} for ${m.target}. you actually did it`:`${m.count} this week. you actually did it`;
 }

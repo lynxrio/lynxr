@@ -10,17 +10,15 @@ import {Suggested} from '../../src/redesign/Suggested';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import {Redirect,useFocusEffect,useRouter} from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as WebBrowser from 'expo-web-browser';
 import {useSession} from '../../src/auth';
-import {haptic} from '../../src/haptics';
 import {useLibrary} from '../../src/library';
 import {backendUrl,client,publishableKey} from '../../src/native-client';
 import {productApi} from '../../src/product-api';
 import {socialApi,type ObservedPost} from '../../src/social-api';
 import {useConnectedEvidence} from '../../src/connected-evidence';
-import {offerWin} from '../../src/redesign/win';
-import {bigWins,filmedVideos,homeModel,postedVideos,postingWeek,type HomeVideo} from '../../src/home-model';
+import {offerMoments} from '../../src/redesign/moments';
+import {filmedVideos,homeModel,moments,postedVideos,postingWeek,type HomeVideo} from '../../src/home-model';
 import {studioService} from '../../src/studio/service';
 import type {Project} from '../../src/studio/model';
 import {FlowButton,FlowError} from '../../src/redesign/ui';
@@ -55,20 +53,20 @@ function CreatorHome(){
  useEffect(()=>{if(!data){if(error)setFailed(true);return;}if(!failed)return;setFailed(false);if(socialAvailable){void loadMetrics();void evidence.refresh();}},[data,error]);
  const settled=!!data&&!!model?.profile.completedAt&&projectsSeen||!data&&!!error||!!profileError;
  useEffect(()=>{if(settled)arrive();},[settled]);
- // Only from real counts, and only once both places they come from have answered.
- useEffect(()=>{if(settled&&socialAvailable&&posts&&!evidence.loading)void offerWin(owner,bigWins(videos));},[settled,posts,evidence.loading,videos,owner]);
+ // Only from what really happened, and only once every place it comes from has answered.
+ const counted=settled&&!!model&&projectsSeen&&!projectsError&&(!socialAvailable||posts!==null&&!evidence.loading);
+ useEffect(()=>{if(counted&&model)void offerMoments(owner,moments({videos,projects,count:model.observedThisWeek,target:model.target,weeks:model.streakWeeks,weekStart:model.weekStart}));},[counted,videos,projects,model?.target,owner]);
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
- const target=model?.target??null,seen=model?.observedThisWeek??null,weekStart=model?.weekStart;
+ const target=model?.target??null,seen=model?.observedThisWeek??null;
  const reload=()=>{void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}};
  return <Screen onRefresh={reload} refreshing={loading&&!!data} bar contentStyle={{gap:28}} header={<Emerge style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[styles.h1,{fontSize:34,lineHeight:42}]}>hey, <Text style={[styles.h1,{fontSize:34,lineHeight:42}]}>{model?.name??'you'}</Text></Text></Emerge>}>
-  <GoalReward owner={owner} week={weekStart} reached={!!target&&seen!==null&&seen>=target}/>
   {!data&&(error||failed)?<Offline busy={loading} retry={reload}/>:<FlowError message={error||profileError||(picked?null:actionError)}/>}
   {data&&model&&<>
    <Emerge><StreakGrid owner={owner} verb={verb} marks={videos&&postingWeek(videos.map(v=>v.posted_at),now,offset)} count={seen} target={target} weeks={model.streakWeeks} videos={(videos??[]).filter(v=>v.posted_at).slice(0,8)} open={video=>setPicked({video})}
     note={videos===null?(metricsLoading||evidence.loading?'Counting this week’s posts…':'Posting progress is unavailable.'):!socialAvailable?'Counts the days you filmed on this iPhone.':model.capped?'From your latest 200 posts, so your streak is unavailable.':null}/></Emerge>
+   <Emerge><PasteBox/></Emerge>
    {socialAvailable&&videos?.length===0&&<NavigationRow label="Connect TikTok or Instagram" detail="So your posts light up the streak" icon="person.crop.circle.badge.checkmark" onPress={()=>router.push('/connections')}/>}
    {socialAvailable&&<FlowError message={metricsError||evidence.error}/>}
-   <Emerge><PasteBox/></Emerge>
    <Suggested data={data} projects={projects} sources={model.sources} pending={model.pending} open={reference=>setPicked({reference})}/>
    {projectsError&&<Text style={styles.dim}>Your projects didn’t load. Open your projects to try again.</Text>}
   </>}
@@ -89,13 +87,4 @@ function CreatorHome(){
    <FlowButton quiet label="Don’t suggest this" busy={busy} onPress={()=>void action(picked.reference.id,'dismissed')}/>
   </Sheet>}
  </Screen>;
-}
-/** Hitting the weekly goal is felt once per week, the first time home shows it. */
-function GoalReward({owner,week,reached}:{owner:string;week:string|undefined;reached:boolean}){
- useEffect(()=>{
-  if(!reached||!week)return;let active=true;const key=`lynxr.goal.felt.${owner}`,day=week.slice(0,10);
-  void AsyncStorage.getItem(key).then(v=>{if(!active||v===day)return;haptic('reward');return AsyncStorage.setItem(key,day);}).catch(()=>{});
-  return()=>{active=false;};
- },[owner,week,reached]);
- return null;
 }
