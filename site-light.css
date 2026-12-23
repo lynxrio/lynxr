@@ -1,0 +1,103 @@
+/* THE PUBLIC PAGES IN THE HOME PAGE'S LOOK (owner, 2026-12-23: "this also has to match our new vibe", about the privacy
+   page). Every page with body.night (privacy, terms, faq, about, pricing, the blog and its articles, the guides, 404,
+   waitlist, join) loads this after app.css. It hands the night's tokens back to the light theme on <html> (inherit), paints
+   the home page's ground (#FFFDFB, a soft orange glow top-left (owner, 2026-12-23), a soft raspberry glow bottom-right, no stars), makes the bar
+   and footer light, and turns every button into the home page's soft-black pill. app.css and its token hash are untouched;
+   selectors repeat .night to outrank the night blocks. Brand pink is raspberry #F0569B (owner, 2026-12-23), used only as
+   a quiet accent here (link underlines, selection) so long text stays easy to read. */
+html:not([data-look="v1"]) body.night.night.night.night {
+  color-scheme: light; background: #FFFDFB; color: #141412;
+  --bg: inherit; --surface: inherit; --surface-flat: inherit; --surface-2: inherit; --glass: inherit; --glass-solid: inherit;
+  --hover: inherit; --line: inherit; --line-2: inherit; --field-edge: inherit; --text: inherit; --text-2: inherit;
+  --text-3: inherit; --accent: inherit; --focus-ring: inherit; --info: inherit; --info-t: inherit; --good: inherit;
+  --good-t: inherit; --even: inherit; --bad: inherit; --sh-1: inherit; --sh-2: inherit; --sh-3: inherit;
+  --shadow-card: inherit; --shadow-pop: inherit; --g-shadow: inherit; --g-shadow-lift: inherit; --glass-edge: inherit; --glass-hi: inherit;
+  --glass-shadow: inherit; --gl-fill: inherit; --gl-edge: inherit; --gl-shadow: inherit; --gl-well-fill: inherit; --gl-well-edge: inherit;
+  --tile-chip: inherit; --tile-chip-edge: inherit; --tile-chip-shadow: inherit; --beat-bg: inherit; --callout-bg: inherit; --callout-edge: inherit;
+  --ico-grad: inherit; --ico-on-grad: inherit; --lbl-say-bg: inherit; --lbl-do-bg: inherit; --lpc-white: inherit; --off-bg: inherit;
+  --off-t: inherit; --lx-body: inherit; --lx-eye: inherit; --fill: inherit; --on-fill: inherit; --field-input: inherit;
+  --field-input-edge: inherit; --field-input-inset: inherit; --app-soft: inherit; --app-lift: inherit; --good-line: inherit; --bad-line: inherit;
+  --even-line: inherit; --beat-wash: inherit; --armed-fg: inherit; --armed-line: inherit; --armed-bg: inherit; --th-bg: inherit;
+  --row-alt: inherit; --filter-on: inherit; --selection: inherit; --bar-fill: inherit; --bar-fill-hov: inherit; --warm-t: inherit;
+  --warm-bar: inherit; --toggle-bg: inherit; --toggle-line: inherit; --toggle-icon: inherit; --toggle-knob: inherit; --ink: inherit;
+  --ink-2: inherit; --ink-line: inherit; --ink-line-2: inherit; --ink-focus: inherit; --st-good: inherit; --st-bad: inherit;
+  --gl-fill-frost: inherit; --gl-fill-scrim: inherit; --gl-well-shadow: inherit;
+  --lx-body: #FFFDFB; --lx-eye: #141412; --accent: #F0569B; --focus-ring: #141412;
+}
+html:not([data-look="v1"]) body.night.night.night.night::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: none;
+  background-color: #FFFDFB; background-size: auto;
+  background-image:
+    radial-gradient(circle 70vmax at 0% 0%, #FFECD9, rgba(255,236,217,.74) 19%, rgba(255,236,217,.54) 34%, rgba(255,236,217,.38) 47%, rgba(255,236,217,.24) 59%, rgba(255,236,217,.13) 71%, rgba(255,236,217,.05) 84%, rgba(255,236,217,0) 100%),
+    radial-gradient(circle 70vmax at 100% 100%, #FDE7EF, rgba(253,231,239,.74) 19%, rgba(253,231,239,.54) 34%, rgba(253,231,239,.38) 47%, rgba(253,231,239,.24) 59%, rgba(253,231,239,.13) 71%, rgba(253,231,239,.05) 84%, rgba(253,231,239,0) 100%);
+}
+html:not([data-look="v1"]) body.night.night.night.night ::selection { background: rgba(240,86,155,.22); }
+/* the bar: see-through over the cream ground, soft-black words, no hairline, a light frost once scrolled */
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; box-shadow: none; color: #141412; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar-in { background: transparent; border-color: transparent; box-shadow: none; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar .wordmark { color: #141412; font-weight: 700; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar .wordmark .mark { filter: drop-shadow(0 4px 10px rgba(60,20,50,.18)); }
+html:not([data-look="v1"]) body.night.night.night.night .lp-nav a:not(.btn), html:not([data-look="v1"]) body.night.night.night.night .lp-menu > a:not(.btn) { color: #55534d; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-nav a:not(.btn):hover { color: #141412; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-menu { background: #FFFDFB; }
+html:not([data-look="v1"]) body.night.night.night.night .lp-burger { color: #141412; background: rgba(20,20,18,.05); border-color: rgba(20,20,18,.08); }
+/* type: soft-black headings, warm dark-grey body text, raspberry underlines on links */
+html:not([data-look="v1"]) body.night.night.night.night :is(h1, h2, h3, h4, .lp-h1, .lp-h2, strong, b) { color: #141412; }
+html:not([data-look="v1"]) body.night.night.night.night :is(p, li, dd, dt, td, th, .lp-lede, .lp-seclede, figcaption) { color: #3b3a36; }
+html:not([data-look="v1"]) body.night.night.night.night main a:not(.btn) { color: #141412; text-decoration-color: rgba(240,86,155,.55); border-bottom-color: rgba(240,86,155,.55); }
+html:not([data-look="v1"]) body.night.night.night.night main a:not(.btn):hover { text-decoration-color: #F0569B; border-bottom-color: #F0569B; }
+html:not([data-look="v1"]) body.night.night.night.night :is(.legal-date, .post-meta, small) { color: #77746c; }
+html:not([data-look="v1"]) body.night.night.night.night :focus-visible { outline-color: #141412; }
+/* sections and cards: no dark steps; cards are near-white islands with the home page's soft lift */
+html:not([data-look="v1"]) body.night.night.night.night .hiw-switch { background: rgba(20,20,18,.06); }
+html:not([data-look="v1"]) body.night.night.night.night .hiw-switch a { color: #55534d; }
+html:not([data-look="v1"]) body.night.night.night.night .hiw-switch a[aria-current="page"] { background: #141412; color: #FFFDFB; }
+/* footer: light, quiet */
+html:not([data-look="v1"]) body.night.night.night.night > #site-footer { background: transparent; color: #3b3a36; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .foot-wordmark { color: #141412; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer :is(.foot-brand p, .foot-link) { color: #55534d; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .foot-link:hover { color: #141412; border-bottom-color: rgba(240,86,155,.55); }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer :is(.foot-label, .foot-legal) { color: #6b6860; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .foot-grid { border-bottom-color: rgba(20,20,18,.08); }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .fw-ch.spin { color: #6b6860; }
+/* buttons: the home page's "get the app" pill (soft-black, warm off-white words, bold, fully round). Was the orange. */
+html:not([data-look="v1"]) body.night.night.night.night .btn { background: #141412; color: #FFFDFB; border-color: #141412; border-radius: 999px; font-weight: 700; box-shadow: 0 10px 24px -12px rgba(20,20,18,.45); }
+html:not([data-look="v1"]) body.night.night.night.night .btn:hover:not(:disabled) { background: #2b2a27; }
+html:not([data-look="v1"]) body.night.night.night.night .btn:active:not(:disabled) { box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+html:not([data-look="v1"]) body.night.night.night.night .btn:focus-visible { outline: 2px solid #141412; outline-offset: 3px; }
+/* the bar's own glass layer (app.css paints it with ::before): none at the top so the glow runs under the bar, a light
+   frost with no hairline once the page scrolls */
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar::before { background: transparent; border-bottom: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .3s ease; }
+/* SCROLLING UNDER THE BAR (owner, 2026-12-23: "when i scroll down, have it be like a fade similar to the main landing page
+   where its like almost blurred"). No frosted panel and no hard edge: a soft band under the bar blurs the words and washes
+   them out as they rise into it, fading to nothing about 80px below the bar, so the line being read stays sharp. */
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 110px); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,253,251,.82) 0%, rgba(255,253,251,.66) 48%, rgba(255,253,251,0) 100%);
+  -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; /* app.css section 2 turns glass off site-wide with !important; this one band is the exception */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.6) 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 45%, rgba(0,0,0,.6) 70%, transparent 100%);
+  opacity: 0; transition: opacity .35s ease;
+}
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar.is-scrolled::after { opacity: 1; }
+@media (prefers-reduced-transparency: reduce) { html:not([data-look="v1"]) body.night.night.night.night .lp-bar::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(180deg, #FFFDFB 55%, rgba(255,253,251,0)); } }
+/* the bar's button: the home page's "get the app" pill with the Apple logo, straight to the App Store */
+html:not([data-look="v1"]) body.night.night.night.night .btn.btn-app { display: inline-flex; align-items: center; gap: 8px; padding-inline: 18px 20px; }
+html:not([data-look="v1"]) body.night.night.night.night .btn.btn-app .btn-apple { display: block; width: 17px; height: 17px; flex: none; margin-top: -2px; color: inherit; fill: currentColor; opacity: 1; }
+/* THE FOOTER (owner, 2026-12-23): the home page's one-line footer. Copyright left, five links in the middle, "for ugc
+   creators" right; on phones the links sit on their own row. */
+html:not([data-look="v1"]) body.night.night.night.night > #site-footer.slim-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: none; margin: 0;
+  padding: 56px clamp(20px, 5vw, 64px) calc(36px + env(safe-area-inset-bottom)); background: transparent; border: 0;
+  font-family: "Albert Sans", system-ui, sans-serif;
+}
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-c, html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-r { flex: 1 1 0; font-size: 15px; color: #6b6860; text-transform: none; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-r { text-align: right; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-links { display: flex; gap: clamp(28px, 6vw, 96px); }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-links a { font-size: 17px; font-weight: 600; color: #55534d; text-decoration: none; border: 0; }
+html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-links a:hover { color: #141412; }
+@media (max-width: 760px) {
+  html:not([data-look="v1"]) body.night.night.night.night > #site-footer.slim-foot { flex-wrap: wrap; justify-content: center; row-gap: 14px; padding-top: 40px; }
+  html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-links { order: -1; flex-basis: 100%; justify-content: center; gap: 22px; }
+  html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-c, html:not([data-look="v1"]) body.night.night.night.night #site-footer .sf-r { flex: 0 0 auto; font-size: 13px; text-align: center; }
+}

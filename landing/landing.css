@@ -1,7 +1,7 @@
 @font-face{font-family:Anton;src:url(fonts/Anton.woff2) format("woff2");font-display:swap}
 /* tip 10 design system + tip 4 one warm hue for every neutral */
 :root{--bg:#FFFDFB;--ink:#141412;--ink-2:#3A3935;--muted:#66635E;--field:#F1F0EC;--chip:#EFEEEA;--tint:rgba(20,20,18,.06);--line:rgba(20,20,18,.10);
---gum:#EE95CD;--ember:#FF5B3A;--star:#F4D23C;--sky:#79BDFF;--neon:#E043C9;--paper:#F6F6EF;
+--gum:#F0569B;--ember:#FF5B3A;--star:#F4D23C;--sky:#79BDFF;--neon:#E043C9;--paper:#F6F6EF;
 --shadow-card:0 1px 2px rgba(60,40,20,.05),0 8px 24px rgba(60,40,20,.07);
 --shadow-phone:0 2px 6px rgba(80,30,60,.08),0 30px 60px -20px rgba(150,50,110,.28);
 --edge:clamp(20px,5vw,64px);--max:1120px;
@@ -57,8 +57,8 @@ a{color:inherit}
 /* eased mesh (tip 6) */
 .mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#FFFDFB}
 .mesh::before,.mesh::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%}
-.mesh::before{left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#FCF4E6,rgba(252,244,230,.74) 19%,rgba(252,244,230,.54) 34%,rgba(252,244,230,.38) 47%,rgba(252,244,230,.24) 59%,rgba(252,244,230,.13) 71%,rgba(252,244,230,.05) 84%,rgba(252,244,230,0))}
-.mesh::after{right:-25vmax;bottom:-35vmax;background:radial-gradient(closest-side,#FBEAF4,rgba(251,234,244,.74) 19%,rgba(251,234,244,.54) 34%,rgba(251,234,244,.38) 47%,rgba(251,234,244,.24) 59%,rgba(251,234,244,.13) 71%,rgba(251,234,244,.05) 84%,rgba(251,234,244,0))}
+.mesh::before{left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#FFECD9,rgba(255,236,217,.74) 19%,rgba(255,236,217,.54) 34%,rgba(255,236,217,.38) 47%,rgba(255,236,217,.24) 59%,rgba(255,236,217,.13) 71%,rgba(255,236,217,.05) 84%,rgba(255,236,217,0))}
+.mesh::after{right:-25vmax;bottom:-35vmax;background:radial-gradient(closest-side,#FDE7EF,rgba(253,231,239,.74) 19%,rgba(253,231,239,.54) 34%,rgba(253,231,239,.38) 47%,rgba(253,231,239,.24) 59%,rgba(253,231,239,.13) 71%,rgba(253,231,239,.05) 84%,rgba(253,231,239,0))}
 
 /* tip 3: transform/opacity only */
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -78,7 +78,7 @@ a{color:inherit}
 
 /* frenzy-style shell for mockups 31-40. read with base.css */
 @font-face{font-family:"Archivo Black";src:url(fonts/ArchivoBlack.woff2) format("woff2");font-display:swap}
-:root{--plum:#1E0A17;--plum-2:#3A1330;--fzbg:var(--plum);--fzink:#FFFDFB;--glow:rgba(238,149,205,.55)}
+:root{--plum:#1E0A17;--plum-2:#3A1330;--fzbg:var(--plum);--fzink:#FFFDFB;--glow:rgba(240,86,155,.55)}
 body.fz{background:var(--fzbg);color:var(--fzink);transition:background-color .7s var(--ease),color .7s var(--ease)}
 body.fz.scrolled{--fzbg:var(--gum);--fzink:var(--ink)}
 body.fz.light{--fzbg:#FFFDFB;--fzink:var(--ink)}
@@ -96,18 +96,18 @@ body.light .vig{opacity:.12}
 /* the fixed center object: big in the hero, shrinks to the "lens" spot once you scroll */
 .center{position:fixed;left:50%;top:50%;z-index:6;transform:translate(-50%,-52%) scale(1);transition:transform .8s var(--ease);pointer-events:none}
 body.scrolled .center{transform:translate(-50%,-50%) scale(var(--small,.42))}
-.center .halo{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),rgba(238,149,205,.28) 40%,rgba(238,149,205,.1) 70%,rgba(238,149,205,0));z-index:-1;animation:pulse 3.2s ease-in-out infinite}
+.center .halo{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,var(--glow),rgba(240,86,155,.28) 40%,rgba(240,86,155,.1) 70%,rgba(240,86,155,0));z-index:-1;animation:pulse 3.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06);opacity:.8}}
 .gguy{width:min(42vmin,380px);height:auto;display:block;filter:drop-shadow(0 30px 50px rgba(0,0,0,.35));animation:float 5s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-12px) rotate(2deg)}}
 .tile{width:min(44vmin,400px);aspect-ratio:1;border-radius:24%;position:relative;display:grid;place-items:center;
- background:linear-gradient(160deg,#F7B9DE 0%,#EE95CD 45%,#D86FB2 100%);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -14px 30px rgba(120,20,80,.35),0 0 60px rgba(238,149,205,.65),0 30px 60px -20px rgba(0,0,0,.5)}
+ background:linear-gradient(160deg,#F9A3C8 0%,#F0569B 45%,#CF387D 100%);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -14px 30px rgba(120,20,80,.35),0 0 60px rgba(240,86,155,.65),0 30px 60px -20px rgba(0,0,0,.5)}
 .tile::before{content:"";position:absolute;left:18%;right:18%;top:7%;height:9%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.15))}
 .tile .gguy{width:62%;animation:none;filter:drop-shadow(0 16px 20px rgba(120,20,80,.45))}
-.island-big{width:min(46vmin,420px);height:min(12vmin,110px);border-radius:999px;background:#0B0B0A;position:relative;box-shadow:0 0 0 2px rgba(255,255,255,.06),0 0 70px rgba(238,149,205,.5)}
+.island-big{width:min(46vmin,420px);height:min(12vmin,110px);border-radius:999px;background:#0B0B0A;position:relative;box-shadow:0 0 0 2px rgba(255,255,255,.06),0 0 70px rgba(240,86,155,.5)}
 .island-big::after{content:"";position:absolute;right:9%;top:50%;width:28%;max-width:44px;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 38% 36%,#5a6a95,#121624 60%,#05060a)}
-.cphone{height:min(60vh,560px);aspect-ratio:780/1688;border-radius:46px;overflow:hidden;position:relative;outline:8px solid #1c1c1a;box-shadow:0 0 80px rgba(238,149,205,.45),0 40px 80px -30px rgba(0,0,0,.6)}
+.cphone{height:min(60vh,560px);aspect-ratio:780/1688;border-radius:46px;overflow:hidden;position:relative;outline:8px solid #1c1c1a;box-shadow:0 0 80px rgba(240,86,155,.45),0 40px 80px -30px rgba(0,0,0,.6)}
 .cphone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
 .cphone img.on{opacity:1}
 
@@ -122,7 +122,7 @@ body.light .mark{color:var(--ink);background:none;text-shadow:none}
 .cta{position:fixed;z-index:8;left:50%;bottom:calc(14vh + env(safe-area-inset-bottom));transform:translateX(-50%);transition:all .7s var(--ease)}
 body.scrolled .cta{left:auto;right:var(--edge);bottom:auto;top:16px;transform:none}
 .pill{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;background:#FBF8F2;color:var(--ink);font:700 18px/1 var(--font);text-decoration:none;white-space:nowrap;
- box-shadow:0 10px 30px -8px rgba(238,149,205,.6);transition:transform .25s var(--ease),height .7s var(--ease),font-size .7s var(--ease)}
+ box-shadow:0 10px 30px -8px rgba(240,86,155,.6);transition:transform .25s var(--ease),height .7s var(--ease),font-size .7s var(--ease)}
 .pill svg{width:22px;height:22px}
 body.scrolled .pill{height:44px;font-size:15px;padding:0 18px}
 .pill:hover{transform:scale(1.04)}
@@ -135,7 +135,7 @@ body:not(.scrolled) .cta:hover .qr{transform:translate(50%,0)}
 .qr p{margin:10px 0 0;font-size:14px;font-weight:600}
 
 /* footer row */
-.foot{position:fixed;z-index:7;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(24px,10vw,150px);font-size:15px;font-weight:600}
+.foot{position:fixed;z-index:7;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(24px,5vw,72px);font-size:15px;font-weight:600}
 .foot a{text-decoration:none;opacity:.6}.foot a:hover{opacity:1}
 .foot small{position:absolute;left:var(--edge);font-size:13px;font-weight:400;opacity:.6}
 .foot small.r{left:auto;right:var(--edge)}
@@ -175,9 +175,9 @@ body.scrolled .edit-tag{background:var(--ink)}
 @media(prefers-reduced-motion:reduce){.gguy .blink,.gguy .look{animation:none}}
 
 
-body.fz.light .ln{text-shadow:calc(var(--d) * -7px) 0 rgba(238,80,160,.35),calc(var(--d) * 7px) 0 rgba(80,170,255,.35)}
+body.fz.light .ln{text-shadow:calc(var(--d) * -7px) 0 rgba(240,86,155,.35),calc(var(--d) * 7px) 0 rgba(80,170,255,.35)}
 body.fz.light .pill{background:var(--ink);color:#FFFDFB;box-shadow:0 10px 26px -10px rgba(20,20,18,.5)}
-.center .halo{--glow:rgba(238,149,205,.45)}
+.center .halo{--glow:rgba(240,86,155,.45)}
 /* wordmark in albert sans bold, same as the current lynxr.io logo type (easier to read than archivo black) */
 @font-face{font-family:"Albert Sans";font-weight:700;src:url(fonts/AlbertSans-700.woff2) format("woff2");font-display:swap}
 body.fz.light .mark{font-family:"Albert Sans",var(--font);font-weight:700;letter-spacing:-.045em}
@@ -207,13 +207,13 @@ body.fz.light:not(.scrolled) .qr p{margin:0 0 9px}
 body.fz.light .cta:hover .qr,body.fz.light .cta:focus-within .qr{opacity:1;transform:none;pointer-events:auto;transition:opacity .3s var(--ease) .12s,transform .55s var(--ease) .08s}
 body.fz.light .qr svg{background:#FFFDFB;border-radius:14px;padding:9px;box-sizing:border-box}
 body.fz.light .qr p{color:rgba(255,255,255,.82);font-size:13px;margin-top:9px}
-/* "um" stays ember orange; "done." in glassy pink */
+/* "um" stays ember orange; "done." in raspberry pink */
 @font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
 /* "done." as retro arcade text: pixel font, banded pink fill, stepped hard shadow, soft neon glow */
 .ln .glass{position:relative;display:inline-block;font-family:"Press Start 2P",monospace;font-size:.74em;letter-spacing:.02em;margin-right:-.38em;line-height:1;vertical-align:.04em;
- color:#F7A8D8;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
- background-image:repeating-linear-gradient(180deg,#FFD3EE 0 .125em,#F7A8D8 .125em .25em,#EE7FC4 .25em .375em,#E35BB5 .375em .5em);
- text-shadow:none;filter:drop-shadow(.0625em .0625em 0 #B23A96) drop-shadow(.0625em .0625em 0 #6E1F6B) drop-shadow(0 0 .22em rgba(238,127,196,.55))}
+ color:#F0569B;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text;
+ background-image:repeating-linear-gradient(180deg,#FFCCE2 0 .125em,#F98DBE .125em .25em,#F0569B .25em .375em,#DB3D84 .375em .5em);
+ text-shadow:none;filter:drop-shadow(.0625em .0625em 0 #B0246A) drop-shadow(.0625em .0625em 0 #66123F) drop-shadow(0 0 .22em rgba(240,86,155,.5))}
 /* "stop" as a stop sign, in line and at full text size: a red octagon wrapped around the word, white rim, pole behind the next line */
 .ln .stopsign{position:relative;display:inline-block;margin:0 .06em 0 .04em;text-shadow:none}
 .ln .stopsign::before{content:"";position:absolute;inset:-.04em;background:#FFFDFB;clip-path:polygon(.33em 0,calc(100% - .33em) 0,100% .33em,100% calc(100% - .33em),calc(100% - .33em) 100%,.33em 100%,0 calc(100% - .33em),0 .33em);filter:drop-shadow(0 .02em .04em rgba(0,0,0,.2))}
@@ -307,7 +307,7 @@ body.lite.fz.light .ln{text-shadow:none}
 body.lite .ln>.sh,body.lite .ln>.so{display:block;will-change:opacity;transform:translateZ(0)}
 body.lite .ln>.sh{opacity:clamp(0,calc(1 - var(--d) * 1.5),1)}
 body.lite .ln>.so{position:absolute;left:0;right:0;top:7vh;opacity:calc(var(--d) * .7);filter:blur(14px);pointer-events:none;
- text-shadow:-7px 0 rgba(238,80,160,.35),7px 0 rgba(80,170,255,.35)}
+ text-shadow:-7px 0 rgba(240,86,155,.35),7px 0 rgba(80,170,255,.35)}
 @media (hover:none) and (pointer:coarse){.grain{display:none}.fly.emo{filter:none}.fly{backface-visibility:hidden}}
 @media(prefers-reduced-motion:reduce){body.lite .ln>.so{display:none}body.lite .ln>.sh{opacity:1}}
 /* phones: a blink on cue between gif morphs (fun.js adds body.blinknow) */
@@ -329,3 +329,10 @@ body.blinknow .gguy .blink{animation:blinkonce .26s ease-in-out}
 @media(min-width:761px){.ln{padding:10vh 0}}
 /* tablets use the crossfaded blur copy (.so): keep it lined up with the padding above */
 @media(min-width:761px){body.lite .ln>.so{top:10vh}}
+/* one-liner under the wordmark (owner, 2026-12-23: "teleprompter + editor"). Real text. It sits just under the big
+   wordmark, comes in with it out of the fog a beat later, and fades away when the wordmark shrinks to the corner. */
+.tagline{position:fixed;z-index:7;left:50%;top:calc(8vh + clamp(56px,8vw,110px)*1.12);transform:translateX(-50%);margin:0;white-space:nowrap;
+ font:600 clamp(15px,1.5vw,20px)/1.2 "Albert Sans",var(--font);letter-spacing:-.01em;color:#55534d;pointer-events:none;
+ transition:opacity .45s var(--ease),transform .7s var(--ease);animation:markfocus 1.3s cubic-bezier(.22,1,.36,1) backwards .35s}
+body.scrolled .tagline{opacity:0;transform:translate(-50%,-10px)}
+@media (prefers-reduced-motion:reduce){.tagline{animation:none}}

@@ -2,7 +2,7 @@
    for the main landing page ... the light background with some slight gradient"). Loaded only by agencyonly/ and lmg/,
    after app.css (selectors repeat .agency to outrank the night blocks, whose :is() counts as 0,3,0), so app.css (and its token review hash) is untouched.
    app.css puts the agency app on the night (#141414 + stars, "THE NIGHT IN BOTH APPS TOO"). This file hands every token that
-   block overrides back to the light theme on <html> (inherit), then paints the home page's ground: #FFFDFB with a soft cream
+   block overrides back to the light theme on <html> (inherit), then paints the home page's ground: #FFFDFB with a soft orange
    glow top-left and a soft pink glow bottom-right (the same two gradients as landing.css .mesh). No emojis or gifs here. */
 html:not([data-look="v1"]) body.agency.agency.agency.agency {
   color-scheme: light; background: #FFFDFB; color: var(--text);
@@ -27,8 +27,8 @@ html:not([data-look="v1"]) body.agency.agency.agency.agency::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: none;
   background-color: #FFFDFB; background-size: auto;
   background-image:
-    radial-gradient(70vmax 70vmax at 10% -5%, #FCF4E6, rgba(252,244,230,.54) 34%, rgba(252,244,230,.24) 59%, rgba(252,244,230,0) 100%),
-    radial-gradient(70vmax 70vmax at 95% 105%, #FBEAF4, rgba(251,234,244,.54) 34%, rgba(251,234,244,.24) 59%, rgba(251,234,244,0) 100%);
+    radial-gradient(circle 70vmax at 0% 0%, #FFECD9, rgba(255,236,217,.74) 19%, rgba(255,236,217,.54) 34%, rgba(255,236,217,.38) 47%, rgba(255,236,217,.24) 59%, rgba(255,236,217,.13) 71%, rgba(255,236,217,.05) 84%, rgba(255,236,217,0) 100%),
+    radial-gradient(circle 70vmax at 100% 100%, #FDE7EF, rgba(253,231,239,.74) 19%, rgba(253,231,239,.54) 34%, rgba(253,231,239,.38) 47%, rgba(253,231,239,.24) 59%, rgba(253,231,239,.13) 71%, rgba(253,231,239,.05) 84%, rgba(253,231,239,0) 100%);
 }
 /* cards are near-white on a near-white page: give them the home page's soft lift so they still read as islands */
 html:not([data-look="v1"]) body.agency.agency.agency.agency .gate-card { background: #FFFDFB; border: 1px solid rgba(20,20,18,.08); box-shadow: 0 22px 50px -24px rgba(60,20,50,.28); }
