@@ -669,6 +669,39 @@ check("Instagram hardened paths never log tokens, secrets, ciphers or full owner
  delete ENV.TT_REFRESH_URL;
 }
 
+// ── Existing secret-name compatibility. All keys are invented fixtures. ───────
+{
+ const saved={...ENV};
+ try {
+  reset();delete ENV.TT_CLIENT_KEY;delete ENV.TT_CLIENT_SECRET;
+  ENV.TIKTOK_CLIENT_KEY="alias-key-FIXTURE";ENV.tiktok_client_secret="alias-secret-FIXTURE";
+  ttExchange=()=>({status:200,body:TT_GRANT});ttMe=goodTtMe;ttList=goodTtList;ttRefresh=goodTtRefresh;ttRevoke=goodTtRevoke;
+  const started=await startTt();
+  check("existing mixed-case secrets build the official authorization URL without revealing the secret",started.r.status===200&&new URL(started.url).searchParams.get("client_key")===ENV.TIKTOK_CLIENT_KEY&&!started.url.includes(ENV.tiktok_client_secret));
+  r=await get(`/tt?code=fixture&state=${started.state}`);
+  const exchange=calls.find(c=>c.u.includes("/v2/oauth/token/"));
+  check("alias-backed code exchange uses the same resolved credential pair",loc(r)==="https://lynxr.io/?insights=connected&platform=tiktok"&&new URLSearchParams(exchange?.body).get("client_secret")===ENV.tiktok_client_secret);
+  tokens[0].expires_at=new Date(Date.now()+60000).toISOString();r=await tokenPost(ttIds);
+  const refresh=calls.filter(c=>c.u.includes("/v2/oauth/token/")).at(-1);
+  check("alias-backed refresh keeps the official lifecycle and encrypted persistence",r.status===200&&new URLSearchParams(refresh?.body).get("client_key")===ENV.TIKTOK_CLIENT_KEY&&tokens[0].grant_revision);
+  r=await post("",{action:"disconnect",platform:"tiktok",handle:HANDLE});
+  const revoke=calls.find(c=>c.u.includes("/v2/oauth/revoke/"));
+  check("alias-backed disconnect uses the same app credentials and removes the private grant",r.status===200&&tokens.length===0&&new URLSearchParams(revoke?.body).get("client_secret")===ENV.tiktok_client_secret);
+  reset();ENV.TT_CLIENT_KEY="partial-canonical-FIXTURE";let rejected=await startTt();
+  check("partial canonical credentials never mix with a complete legacy pair",rejected.r.status===409&&states.length===0);
+  delete ENV.TT_CLIENT_KEY;ENV.tiktok_client_key="conflicting-alias-FIXTURE";rejected=await startTt();
+  check("ambiguous alias keys refuse authorization without choosing an app",rejected.r.status===409&&states.length===0);
+  delete ENV.tiktok_client_key;
+  const scopes=ENV.TT_SCOPES;delete ENV.TT_SCOPES;rejected=await startTt();
+  check("aliases do not authorize guessed or missing scopes",rejected.r.status===409&&states.length===0);ENV.TT_SCOPES=scopes;
+  const mode=ENV.TT_API_MODE;delete ENV.TT_API_MODE;rejected=await startTt();
+  check("aliases do not bypass explicit Display mode",rejected.r.status===409&&states.length===0);ENV.TT_API_MODE=mode;
+  const vault=ENV.INSIGHTS_TOKEN_KEY;delete ENV.INSIGHTS_TOKEN_KEY;rejected=await startTt();
+  check("aliases do not bypass the valid private vault-key requirement",rejected.r.status===409&&states.length===0);ENV.INSIGHTS_TOKEN_KEY=vault;
+  check("alias configuration errors never log either credential",![ENV.TIKTOK_CLIENT_KEY,ENV.tiktok_client_secret,"partial-canonical-FIXTURE","conflicting-alias-FIXTURE"].some(value=>logged.join("\n").includes(value)));
+ } finally {for(const name of Object.keys(ENV))delete ENV[name];Object.assign(ENV,saved);}
+}
+
 // ── 14. nothing else routes ──────────────────────────────────────────────────────────────────────
 r = await get("/nonsense");
 check("an unknown route -> 404", r.status === 404);

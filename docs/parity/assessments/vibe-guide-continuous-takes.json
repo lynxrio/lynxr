@@ -19,11 +19,20 @@
   "studio.export"
  ],
  "files": {
+  ".github/workflows/product-parity.yml": {
+   "sha256": "647423992420a7a8be3f1a79f337971a76c88117773b1cbb80f025bdc7803341"
+  },
+  "docs/integration/BUILD27_PROVIDER_READINESS.md": {
+   "sha256": "b94b5194a4b49d1309a10f589316940d6ad7ab0d8e86f05ecbaf204a91468d9e"
+  },
+  "docs/integration/TIKTOK_DISPLAY.md": {
+   "sha256": "dc6a737229ac6dba010cba6097f212cc38b016092e26b6378a61abf0821849f9"
+  },
   "docs/parity/ARCHITECTURE.md": {
-   "sha256": "a298e27b61d176b52120a9b587263abc1a522e760b4659a24f116f511beb021e"
+   "sha256": "381fca5e2ebb8a0f47ad53c2dfa28035a53f6f9dfeec6c66ab571b35cdb379b4"
   },
   "docs/parity/registry.json": {
-   "sha256": "82d777871ff67f7f2b1fb1511870e531df549dee2e2b93dd67d249785c1baa32"
+   "sha256": "35b7e6b740a059dbebc23b501873d1f4b05b0003e71ea34d645b26ae735395ba"
   },
   "landing/fonts/ArchivoBlack.woff2": {
    "sha256": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30"
@@ -127,6 +136,9 @@
   "mobile/formats/contract.ts": {
    "sha256": "b3e70c3928a59c81399d64286243da0565b49d8009a470a9b4ac2bdf7fea756f"
   },
+  "mobile/launch/FILLER_TIMING_FOLLOWUP.md": {
+   "sha256": "0d390b2b96619099c85e88cfdcf838aba507c827efcb0e5f0c6bdc088a8d328f"
+  },
   "mobile/launch/app-store-20261216/METADATA_DRAFT.md": {
    "sha256": "2c637e2348630297abaaa9a47dff5ee008eed9b8476b45449c45d386167aa1fc"
   },
@@ -139,6 +151,9 @@
   "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
    "sha256": "80668edc4957741125884435a203af58fe3e2681541789d68b3316bb1eff39c6"
   },
+  "mobile/modules/lynxr-studio/ios/StudioCaptionWords.swift": {
+   "sha256": "ba515351dfc339448c96c186e79df8c4df413440b5bcbeea2b7384f47c28c8ed"
+  },
   "mobile/modules/lynxr-studio/ios/StudioHandoff.swift": {
    "sha256": "292923d745fb82497ad110bd55ff5825760a2b43ef79c39dfc87b478138be72c"
   },
@@ -146,13 +161,16 @@
    "sha256": "176a7fbc469618570f3b1b8f0e4532e252fb2d192cfe3b71a60b270889bb9ff0"
   },
   "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
-   "sha256": "ce0124760b93c8ec381aa9d28adc18d484b95c9b4dd1f21653534e8105dae9ec"
+   "sha256": "5cb12246a86f70b8615c2fe78d45af58fed78b46e090b42ad56cf56eaa444939"
   },
   "mobile/modules/lynxr-studio/ios/StudioRoll.swift": {
    "sha256": "12baba7ee6f8a677e943c8839327f4008ba34de9930fd81aec771bedac770941"
   },
   "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
    "sha256": "5f32cab2ca6ed655b3a0267b51d3002d5095ec34191e6f236e91b75b85677437"
+  },
+  "mobile/native-tests/studio/StudioNativeTests.swift": {
+   "sha256": "50ac5eb9ee8f355ab2fadc0d755db6c91703d2291c4dafcc7f0165069943e184"
   },
   "mobile/src/Backdrop.tsx": {
    "sha256": "d40993fa5149d23240b6f15d3168c1b4a942d8a29f41af27f66a0b68dab5d075"
@@ -286,6 +304,9 @@
   "mobile/src/studio/model.ts": {
    "sha256": "ee710348bcea2f0f52979274cc4881bade5edd1268aa6f6ac24d0c03c2cf77bc"
   },
+  "mobile/src/studio/recommendations.ts": {
+   "sha256": "30f477ef109a73df524c29a3ca259df13c06a3b1b41fad03efefce034725dbde"
+  },
   "mobile/src/studio/roll.ts": {
    "sha256": "478dd0d83d1c8f6c0c8abf53cc8da9ded54a66175f653442a0d46c7ab23947e0"
   },
@@ -300,6 +321,9 @@
   },
   "mobile/src/use-cloud-document.ts": {
    "sha256": "5ec8e4f7583b76b66dab268f1179dc0132e89d5024feb8f1afd5a073ae1dc4e0"
+  },
+  "mobile/tests/edit-recommendations.test.ts": {
+   "sha256": "5ef5e8d3a6fbe17a02fdb2d42365446f9fa46078257e218d33fcc5c6b84d8437"
   },
   "mobile/tests/follow.test.ts": {
    "sha256": "8f8034d94f53ef95f96c76f32a2b5fc482805cf86bf8fa7074d9c8d7a6373902"
@@ -319,8 +343,23 @@
   "mobile/tests/workspace.test.ts": {
    "sha256": "4ad62f292af0a5c036f5bc057401f02bdedf07395e552f8f00407c8253992b05"
   },
+  "mobile/tools/add_studio_tests.js": {
+   "sha256": "ea4b234948bf42da5ab3f6f915c52b97511c12456fc88c15f25176db26b65cf6"
+  },
   "shared/design-tokens.json": {
    "sha256": "e182beb19c1b183671f48487e27d77fab50fff05cc2e993c65ff5b6d08636ce4"
+  },
+  "supabase/functions/_shared/tiktok-config.ts": {
+   "sha256": "fa8a5ae1bebc361a0a0e2785da559e62f0334f067a0c654451e7ccbf66a94c83"
+  },
+  "supabase/functions/insights-connect/index.ts": {
+   "sha256": "0a9ccdaa10c0921082094c57dbdab119b431e91439230b0a4f45825db71a2da6"
+  },
+  "supabase/functions/test_edge_insights.mjs": {
+   "sha256": "9f101589041431df01bc7c5aae9a4522a0e64b3924a43e5d46722e0f1386c8b6"
+  },
+  "supabase/functions/test_tiktok_config.mjs": {
+   "sha256": "50926826d2d22373877310fd328062bb2d1cee1b1fb03da7de71cacf36b7c397"
   }
  }
 }

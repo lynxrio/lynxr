@@ -300,15 +300,7 @@ enum StudioSpeech {
     do { words = try await run(SFSpeechURLRecognitionRequest(url: url), recognizer: recognizer, timeout: 120, started: snapshot()) }
     catch is NoSpeech { throw StudioError("No speech was recognized. Existing captions are retained.") }
     try store.check(owner)
-    var cues: [StudioJSON] = []
-    for (word, start, length) in words {
-      let a = max(0, start), b = min(duration, start + length)
-      guard a.isFinite, b.isFinite, b > a else { continue }
-      if let last = cues.last, let start = last["start"] as? Double, let end = last["end"] as? Double, let text = last["text"] as? String,
-         a >= end, a - end < 0.5, b - start <= 2.5, text.split(separator: " ").count < 6, (text + " " + word).utf16.count <= 180 {
-        cues[cues.count - 1]["text"] = text + " " + word; cues[cues.count - 1]["end"] = b
-      } else if a >= (cues.last?["end"] as? Double ?? 0) { cues.append(["start": a, "end": b, "text": word]) }
-    }
+    let cues = StudioCaptionWords.group(words.map { StudioCaptionWords.Word(start: $0.1, end: $0.1 + $0.2, text: $0.0) }, duration: duration)
     guard !cues.isEmpty else { throw StudioError("No speech was recognized. Existing captions are retained.") }
     return try StudioSpeech.cues(cues, duration: duration)
   }

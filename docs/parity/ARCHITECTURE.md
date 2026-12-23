@@ -628,6 +628,17 @@ or posting claim. Restore the existing system-browser Google PKCE action in stor
 builds; provider credentials and consent remain with Google. Public submission is
 separate from internal QA and requires its existing login-policy review.
 
+## Recognized filler timing proposal — native Build27 follow-up
+
+Preserve frozen Build27 and prepare this independently on a follow-up branch.
+Extract native caption grouping without changing the stored cue schema. Keep only
+actual Apple-recognized timed segments; recognized um/uh/erm/hmm cues must remain
+isolated so the existing explicit filler-cut review can use their exact boundaries.
+Do not merge neighboring words into a filler cue, invent omitted words/timestamps,
+change recognition to a remote service, or claim recognition recall improved.
+Existing captions stay valid. The native change requires a later build and physical
+recognition/cut review before release; it cannot modify the uploaded Build27.
+
 ## Build 27 Creator Engine contract proposal
 
 Add a shared, pure showcase ranker accepting explicitly verified account-owned observations, independently verified Lynxr publication links, and niche-labelled references. Return at most eight deduplicated canonical videos. Missing counts remain null; sorting uses observed views, then observed engagement, then observation recency, within provenance priority. Submitted URLs and profile bio verification never establish account ownership. Native consumes only supported provider evidence; unavailable integrations cannot populate personal rankings. Web can reuse the ranker without changing its deployed UI.
@@ -666,3 +677,17 @@ not a quality, performance or virality measurement. A line without a complete at
 is reported to the creator and refilmed alone. Source footage is never deleted or
 rewritten. Interrupted rolls stay recoverable. No cloud table, API, web surface or
 publishing behaviour changes; posting still finishes in the destination app.
+
+## TikTok secret-name compatibility proposal — Build27 follow-up
+
+Keep the uploaded Build27 source immutable and prepare this server-only follow-up
+on a separate branch. Resolve TT_CLIENT_KEY/TT_CLIENT_SECRET as one canonical pair;
+a partially configured canonical pair must fail closed rather than mix app
+credentials with aliases. When neither canonical value exists, accept the existing
+TIKTOK_CLIENT_KEY/tiktok_client_secret names and their explicit all-lower/all-upper
+variants. Conflicting alias values fail closed. Never print or copy values.
+
+Apply the same resolver to Display authorization/exchange/refresh/revoke and the
+existing legacy refresh path. No scope, API-mode, vault-key, owner, protocol,
+provider-offering or production-release gate changes. No production secret rename,
+new key generation, migration or deployment follows from source compatibility.
