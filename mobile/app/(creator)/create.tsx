@@ -113,7 +113,7 @@ function CreatorRequest({owner}:{owner:string}) {
   async function write() { setSending(true); try { await send(); } finally { if (isCurrent()) setSending(false); } }
   if (sending) return <Screen contentStyle={{ justifyContent: 'center' }}><Moment title="Writing your script" detail="Sending your video over." /></Screen>;
   return <Screen scrollKey={confirmed?'review':'source'} onRefresh={() => void refresh()} refreshing={loading && !!data}
-    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label={confirmed && !pending ? 'Back to your link' : 'Back to home'} disabled={busy} onPress={() => confirmed && !pending ? setConfirmed(null) : router.replace('/')} /></View>}
+    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label={confirmed && !pending ? 'Back to your link' : 'Back to home'} disabled={busy} onPress={() => confirmed && !pending ? setConfirmed(null) : router.dismissTo('/')} /></View>}
     footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 4 }}>
       {!confirmed ? <Button label="Use this video" disabled={!url.trim() || busy || restoring} onPress={confirm} />
         : <Button busy={busy} label={pending ? 'Try again' : 'Write my script'} disabled={generationUnavailable || loading || restoring || !!libraryError || busy || !consent || !!brand && !selectedBrand || !!snapshot?.deletionPending || oldPending} onPress={() => void perform(write)} />}

@@ -1,3 +1,4 @@
+import {openPage} from '../../src/redesign/pages';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import {useRouter} from 'expo-router';
@@ -69,7 +70,7 @@ function CampaignWorkspace({owner}:{owner:string}){
     }
   }
   const step=campaign?2:analysis&&!editingBrief?1:0;
-  function back(){if(step===2){setSelected(null);setEditingBrief(true);}else if(step===1)setEditingBrief(true);else router.replace('/');}
+  function back(){if(step===2){setSelected(null);setEditingBrief(true);}else if(step===1)setEditingBrief(true);else if(router.canGoBack())router.back();else openPage(router,'library');}
   return <Screen scrollKey={String(step)} onRefresh={()=>void perform(reload)}>
     <Back label="Back" disabled={busy} onPress={back}/>
     <View style={{gap:12}}>

@@ -2,19 +2,45 @@ import {useEffect,useRef} from 'react';
 import {Animated,Easing,View} from 'react-native';
 import {useReducedMotion} from '../motion';
 import {desktop} from '../theme';
-// A cloud of one colour: six even lobes that breathe out of step while the whole thing slowly turns, so its edge never holds still.
-// Centre it on a corner of the screen: the body is fuller than the dips between lobes, so it always runs into both edges with no gap.
-const lobes=[2300,3100,2700,3500,2500,3300],step=360/lobes.length,loop=(v:Animated.Value,duration:number)=>Animated.loop(Animated.sequence([1,0].map(toValue=>Animated.timing(v,{toValue,duration,easing:Easing.inOut(Easing.sin),useNativeDriver:true,isInteraction:false}))));
-export function Blob({size}:{size:number}){
- const reduced=useReducedMotion(),turn=useRef(new Animated.Value(0)).current,breaths=useRef(lobes.map((_,i)=>new Animated.Value(i%2))).current;
- useEffect(()=>{
-  if(reduced){turn.setValue(0);breaths.forEach(b=>b.setValue(0.5));return;}
-  const all=[Animated.loop(Animated.timing(turn,{toValue:1,duration:36000,easing:Easing.linear,useNativeDriver:true,isInteraction:false})),...breaths.map((b,i)=>loop(b,lobes[i]!))];
-  all.forEach(a=>a.start());return()=>all.forEach(a=>a.stop());
- },[reduced,turn,breaths]);
- const oval={position:'absolute',borderRadius:size,backgroundColor:desktop.gum} as const;
- return <Animated.View pointerEvents="none" accessible={false} style={{width:size,height:size,alignItems:'center',justifyContent:'center',transform:[{rotate:turn.interpolate({inputRange:[0,1],outputRange:['0deg','360deg']})}]}}>
-  <View style={{...oval,width:size*0.84,height:size*0.84}}/>
-  {breaths.map((b,i)=><Animated.View key={i} style={{...oval,width:size*0.46,height:size*0.46,transform:[{rotate:`${i*step}deg`},{translateX:b.interpolate({inputRange:[0,1],outputRange:[size*0.2,size*0.27]})},{scale:b.interpolate({inputRange:[0,1],outputRange:[0.94,1.08]})}]}}/>)}
- </Animated.View>;
+// One loose body with no shape of its own: slow swells of different widths travel along its edge at different speeds, some each way, so
+// it bulges here and sinks there and never repeats. The edge is a fan of round-ended fingers packed closer than the eye can pick out,
+// each riding in and out on the same waves. The deepest dip is still wider than a fingertip, so there is never a corner.
+// Centre it on the bottom right corner of the screen: only that quarter is ever seen, so only that quarter has an edge drawn.
+const waves=[{count:2,height:0.05,ms:31000,way:1,shift:0.9},{count:3,height:0.046,ms:37000,way:-1,shift:0.4},{count:5,height:0.006,ms:29000,way:1,shift:2.1},{count:4,height:0.008,ms:23000,way:-1,shift:4.4}] as const;
+const from=165,to=285,round=15,gap=1.5,samples=36,tip=0.13,finger=0.36,ride=0.372;
+/** How far the edge reaches at rest, as a share of its size. */
+export const reach=ride+tip/2;
+const steps=Array.from({length:samples+1},(_,i)=>i/samples),fan=(a:number,b:number)=>Array.from({length:Math.floor((b-a)/gap)+1},(_,i)=>a+i*gap),angles=fan(from,to),wider=fan(from-round,to+round);
+const along=(angle:number,stops:readonly (readonly [number,number])[])=>{const i=Math.max(1,stops.findIndex(s=>s[0]>=angle)),[a,x]=stops[i-1]!,[b,y]=stops[i]!;return x+(y-x)*(angle-a)/(b-a);};
+// Contained: calmer and shorter beside the bottom bar, and always enough of it around the guy.
+const freedom=(angle:number)=>along(angle,[[150,0.2],[165,0.5],[198,0.55],[232,0.95],[285,1.05],[300,0.2]]);
+const lean=(angle:number)=>along(angle,[[150,-0.14],[165,-0.04],[198,-0.032],[228,0.008],[285,-0.016],[300,-0.14]])+0.05*Math.exp(-(((angle-226)/44)**2));
+// One clock for every blob on screen, so the one that spills over the page starts as the exact shape of the one it covers.
+const times=waves.map(()=>new Animated.Value(0));
+let showing=0,running:Animated.CompositeAnimation[]=[];
+function hold(){
+ // Steady time, because each wave is already a sine: easing on top would make it stop and start.
+ if(!showing++){running=times.map((t,i)=>{t.setValue(0);return Animated.loop(Animated.timing(t,{toValue:1,duration:waves[i]!.ms,easing:Easing.linear,useNativeDriver:true,isInteraction:false}));});running.forEach(a=>a.start());}
+ return()=>{if(!--showing){running.forEach(a=>a.stop());running=[];times.forEach(t=>t.setValue(0));}};
+}
+/**
+ * `spill` runs 0 to 1 as the blob floods the page: the edge bulges unevenly on the way, so it pours instead of growing as a circle.
+ * `loose` runs 0 to 1 from a plain circle to its own loose edge, for something round turning into it.
+ */
+export function Blob({size,spill,loose,tint=desktop.gum}:{size:number;spill?:Animated.Value;loose?:Animated.Value;tint?:string}){
+ const reduced=useReducedMotion(),edge=useRef<{size:number;out:ReturnType<typeof Animated.add>[]}|null>(null),all=loose?wider:angles;
+ useEffect(()=>reduced?undefined:hold(),[reduced]);
+ if(edge.current?.size!==size)edge.current={size,out:all.map(angle=>{
+  const turn=angle*Math.PI/180,free=size*freedom(angle),off=size*lean(angle);
+  const [a,b,c,d]=waves.map((w,i)=>times[i]!.interpolate({inputRange:steps,outputRange:steps.map(s=>free*w.height*Math.sin(w.count*turn+w.way*s*2*Math.PI+w.shift)+(i?0:off))}));
+  const wander=Animated.add(Animated.add(a!,b!),Animated.add(c!,d!)),bulge=size*0.028*Math.sin(4*turn+1.1),still=size*(ride-(finger-tip)/2);
+  return Animated.add(loose?Animated.multiply(wander,loose):wander,spill?spill.interpolate({inputRange:[0,0.45,1],outputRange:[still,still+bulge,still+bulge]}):still);
+ })};
+ const disc=(share:number)=>({position:'absolute',width:size*share,height:size*share,left:size*(1-share)/2,top:size*(1-share)/2,borderRadius:size*share/2,backgroundColor:tint} as const);
+ return <View pointerEvents="none" accessible={false} style={{width:size,height:size}}>
+  <View style={disc(0.5)}/>
+  {/* While it is still a circle, all of it shows, not just the quarter with an edge. The edge runs a little further round to meet it. */}
+  {loose&&<Animated.View style={[disc(reach*2),{transform:[{scale:loose.interpolate({inputRange:[0,1],outputRange:[1,0.7],extrapolateLeft:'clamp'})}]}]}/>}
+  {edge.current.out.map((out,i)=><Animated.View key={all[i]} style={{position:'absolute',width:size*finger,height:size*tip,left:size*(1-finger)/2,top:size*(1-tip)/2,borderRadius:size*tip/2,backgroundColor:tint,transform:[{rotate:`${all[i]}deg`},{translateX:out}]}}/>)}
+ </View>;
 }

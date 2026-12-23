@@ -3,6 +3,7 @@
     "name": "Lynxr",
     "slug": "lynxr-mobile",
     "icon": "./assets/icon.png",
+    "orientation": "portrait",
     "scheme": "lynxr-mobile",
     "platforms": [
       "ios",

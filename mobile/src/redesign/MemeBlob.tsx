@@ -1,0 +1,179 @@
+import {useEffect,useMemo,useRef,useState,type ComponentType,type ReactNode} from 'react';
+import {Animated,Easing,Image,View,type ViewProps} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {nativeView} from './native-view';
+import {haptic} from '../haptics';
+import {settle,useReducedMotion} from '../motion';
+import {floating} from '../preview/LynxrGuy';
+import {desktop} from '../theme';
+import {lift,moodShown,useMood,type Mood} from './Arrive';
+import {Blob,reach} from './Blob';
+import {clip,clips} from '../clips';
+import {onHead} from './heading';
+import type {Page} from './pages';
+// The first is the one everyone meets on their first visit. The rest are the "yes!" memes picked for the landing page. Each is cut to a
+// `cut` point square for the corner, with the face where the blob is never too small to show it, for the whole loop.
+const cut=205;
+const memes=clips([
+ ['meme-luffy',3600],
+ ['meme-elf',3400],
+ ['meme-frozen',4500],
+ ['meme-minions',3200],
+ ['meme-mullet',3700],
+]);
+// These two ship in the app because they show exactly when nothing can be fetched.
+const moodPictures={wait:clip('meme-wait'),offline:clip('meme-offline')} as const;
+// What he turns into when a page is landed on. They take turns, so the same page is not the same joke twice running.
+const pageMemes:Record<Page,readonly {source:number;ms:number}[]>={
+ home:clips([
+  ['page-home-kevin',3700],
+  ['page-home-ironman',3200],
+  ['page-home-homeeee',2450],
+ ]),
+ profile:clips([
+  ['page-profile-cranston',3000],
+  ['page-profile-fallon',3200],
+  ['page-profile-whatido',3450],
+ ]),
+ library:clips([
+  ['page-library-spongebob',3200],
+  ['page-library-snoopy',3000],
+  ['page-library-cat',3040],
+ ]),
+};
+type Showing=number|Mood|`${Page}:${number}`;
+const sourceOf=(at:Showing)=>{if(typeof at==='number')return memes[at]!.source;if(at==='wait'||at==='offline')return moodPictures[at]!;const [page,i]=at.split(':') as [Page,string];return pageMemes[page][Number(i)]!.source;};
+// He starts as soon as a page is chosen. This is only for a page that changed some other way, and long enough that a slide passing one does not count.
+const landed=420;
+const hello=2600;
+// Children: the shape, then what shows through it. An app build without the native half simply has no memes.
+const ShapeMask:ComponentType<ViewProps&{children:ReactNode}>|null=nativeView('ShapeMaskView');
+// The landing page's own numbers (landing.css, .gifball and .geyes): he squishes, stretches into his new shape as plain white, the meme
+// comes up through him, and his eyes hang on a beat, widen and go last. On the way back the meme goes first and his eyes return early.
+const squash=Easing.bezier(0.3,1.4,0.6,1),stretchOut=Easing.bezier(0.34,1.45,0.64,1),stretchIn=Easing.bezier(0.34,1.3,0.64,1);
+function useMorph(){
+ const v=useRef(null as unknown as Record<'ball'|'squish'|'stretch'|'photo'|'zoom'|'eyes',Animated.Value>);
+ v.current??={ball:new Animated.Value(1),squish:new Animated.Value(0),stretch:new Animated.Value(0),photo:new Animated.Value(0),zoom:new Animated.Value(0),eyes:new Animated.Value(0)};
+ return v.current;
+}
+const white=desktop.bg;
+type Morph=ReturnType<typeof useMorph>;
+const to=(value:Animated.Value,toValue:number,duration:number,easing=settle,delay=0)=>Animated.timing(value,{toValue,duration,easing,delay,useNativeDriver:true,isInteraction:false});
+const become=(m:Morph)=>Animated.parallel([
+ to(m.ball,0,110,Easing.linear),
+ Animated.sequence([to(m.squish,1,152,squash),to(m.squish,2,114,squash),to(m.squish,3,114,squash)]),
+ to(m.stretch,1,550,stretchOut,140),
+ to(m.photo,1,250,Easing.ease,320),to(m.zoom,1,450,stretchOut,320),
+ to(m.eyes,1,600,Easing.linear),
+]);
+// The same moves in half the time, for a page: he should be there about when the page is.
+const becomeFast=(m:Morph)=>Animated.parallel([
+ to(m.ball,0,60,Easing.linear),
+ Animated.sequence([to(m.squish,1,80,squash),to(m.squish,2,60,squash),to(m.squish,3,60,squash)]),
+ to(m.stretch,1,300,stretchOut,50),
+ to(m.photo,1,130,Easing.ease,130),to(m.zoom,1,240,stretchOut,130),
+ to(m.eyes,1,300,Easing.linear),
+]);
+// From one meme straight into another, wherever he is in between: the picture dips to white, changes, and comes back.
+const dip=70;
+const becomeNext=(m:Morph,leaving:boolean)=>Animated.parallel([
+ to(m.ball,0,60,Easing.linear),to(m.squish,3,120,settle),to(m.stretch,1,220,settle),
+ Animated.sequence([to(m.photo,0,dip,Easing.linear),to(m.photo,1,130,Easing.ease,30)]),to(m.zoom,1,220,settle),
+ // His eyes are gone at 1 and at 2, so he takes the nearer one.
+ to(m.eyes,leaving?2:1,100,Easing.linear),
+]);
+const comeBack=(m:Morph)=>{m.eyes.setValue(2);return Animated.parallel([
+ to(m.photo,0,120,Easing.linear),to(m.zoom,0,200),
+ to(m.stretch,0,450,stretchIn),
+ to(m.eyes,3,500,Easing.linear),
+ to(m.ball,1,110,Easing.linear,450),
+]);};
+const still=(m:Morph)=>{for(const k of ['squish','stretch','photo','zoom','eyes'] as const){m[k].stopAnimation();m[k].setValue(0);}m.ball.stopAnimation();m.ball.setValue(1);};
+const squished=(m:Morph)=>[{scaleX:m.squish.interpolate({inputRange:[0,1,2,3],outputRange:[1,1.13,0.95,1]})},{scaleY:m.squish.interpolate({inputRange:[0,1,2,3],outputRange:[1,0.84,1.06,1]})}];
+/** What the guy himself does during it. */
+const partsOf=(m:Morph)=>({lift,busy:{current:false},body:{opacity:m.ball,transform:squished(m)},eyes:{
+ opacity:m.eyes.interpolate({inputRange:[0,0.45,1,2,2.55,3],outputRange:[1,1,0,0,1,1]}),
+ transform:[{scale:m.eyes.interpolate({inputRange:[0,0.45,1,2,2.55,3],outputRange:[1,1.12,1.6,1.4,1,1]})}]}});
+/** A meme is always him reacting to something: the very first visit, a page being opened, being held, a slow start, no internet. Never on a timer. `resting` keeps him himself; `now` is him being held. */
+export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
+ const reduced=useReducedMotion(),mood=useMood(),[at,setAt]=useState<Showing|null>(null),last=useRef(0),now=useRef<(()=>void)|null>(null),visit=useRef<((page:Page)=>void)|null>(null),react=useRef<((ms:number)=>()=>void)|null>(null),on=useRef(page),turns=useRef<Partial<Record<Page,number>>>({}),morph=useMorph(),parts=useMemo(()=>partsOf(morph),[morph]);
+ useEffect(()=>{
+  if(!owner||!mine||mood||resting||reduced||!ShapeMask)return;
+  let active=true,playing=false;const timers:ReturnType<typeof setTimeout>[]=[],later=(f:()=>void,ms:number)=>{if(active)timers.push(setTimeout(f,ms));};
+  const run=(a:Animated.CompositeAnimation,done?:()=>void)=>a.start(({finished})=>{if(finished&&active)done?.();});
+  let leaving=false;
+  const show=(what:Showing,ms:number,quick=false)=>{playing=true;leaving=false;timers.splice(0).forEach(clearTimeout);setAt(what);
+   // One frame, so the white shape is there before he fades into it.
+   parts.busy.current=true;later(()=>run((quick?becomeFast:become)(morph)),quick?16:32);
+   later(leave,ms);};
+  const leave=()=>{leaving=true;timers.splice(0).forEach(clearTimeout);run(comeBack(morph),()=>{still(morph);parts.busy.current=false;setAt(null);playing=leaving=false;});};
+  const play=(i:number)=>{last.current=i;show(i,memes[i]!.ms);};
+  const forPage=(p:Page)=>{const own=pageMemes[p];if(!own.length)return;const i=(turns.current[p]??-1)+1;turns.current[p]=i;const what:Showing=`${p}:${i%own.length}`,{ms}=own[i%own.length]!;
+   if(!playing){show(what,ms,true);return;}
+   timers.splice(0).forEach(clearTimeout);run(becomeNext(morph,leaving));leaving=false;later(()=>setAt(what),dip);later(leave,ms+dip);};
+  // Only the latest page counts.
+  visit.current=forPage;
+  // Never the same one twice in a row.
+  const next=()=>play((last.current+1+Math.floor(Math.random()*Math.max(1,memes.length-1)))%memes.length);
+  // The happiest one, for as long as there is something to read beside him. Gives back a way to end it early.
+  react.current=ms=>{if(!memes.length)return()=>{};timers.splice(0).forEach(clearTimeout);if(playing){run(becomeNext(morph,leaving));leaving=false;later(()=>setAt(0),dip);later(leave,ms);}else show(0,ms);return()=>{if(active&&playing&&!leaving)leave();};};
+  now.current=()=>{if(!playing&&memes.length){haptic('success');next();}};
+  const key=`lynxr.home.hello.${owner}`;
+  void AsyncStorage.getItem(key).then(seen=>{
+   if(!playing&&!seen&&memes.length)later(()=>{haptic('success');play(0);void AsyncStorage.setItem(key,'1').catch(()=>{});},hello);
+  }).catch(()=>{});
+  return()=>{active=false;now.current=visit.current=react.current=null;timers.forEach(clearTimeout);still(morph);parts.busy.current=false;setAt(null);};
+ },[owner,mine,mood,resting,reduced,morph,parts]);
+ const land=useRef((p:Page)=>{if(on.current===p)return;on.current=p;visit.current?.(p);}).current,follows=!!page;
+ useEffect(()=>follows?onHead(land):undefined,[follows,land]);
+ useEffect(()=>{if(!page||on.current===page)return;const t=setTimeout(()=>land(page),landed);return()=>clearTimeout(t);},[page,land]);
+ // The mood he is asked for and the one he is in. He always finishes turning back before he turns into anything else.
+ const turn=useRef({want:null as Mood|null,is:null as Mood|null,moving:false,since:0,step:()=>{}}).current;
+ turn.want=mood&&moodPictures[mood]!==null?mood:null;
+ useEffect(()=>{
+  if(!mine||resting||reduced||!ShapeMask)return;
+  let active=true,timer:ReturnType<typeof setTimeout>|undefined;
+  turn.step=()=>{
+   if(!active||turn.moving||turn.is===turn.want)return;
+   if(!turn.is){
+    const next=turn.want!;turn.is=next;turn.moving=true;turn.since=Date.now();parts.busy.current=true;moodShown(true);still(morph);setAt(next);
+    timer=setTimeout(()=>become(morph).start(({finished})=>{if(finished&&active){turn.moving=false;turn.step();}}),32);return;
+   }
+   // Long enough to be read, never a flash.
+   turn.moving=true;
+   timer=setTimeout(()=>comeBack(morph).start(({finished})=>{if(!finished||!active)return;still(morph);parts.busy.current=false;setAt(null);turn.is=null;turn.moving=false;moodShown(false);turn.step();}),Math.max(0,turn.since+1500-Date.now()));
+  };
+  turn.step();
+  return()=>{active=false;clearTimeout(timer);turn.step=()=>{};if(turn.is){still(morph);parts.busy.current=false;setAt(null);turn.is=null;moodShown(false);}turn.moving=false;};
+ },[mine,resting,reduced,morph,parts,turn]);
+ useEffect(()=>{turn.step();},[mood,turn]);
+ // The pink draws in a little under the meme, so none of it shows around the edge.
+ const under=useMemo(()=>morph.stretch.interpolate({inputRange:[0,0.7,1],outputRange:[1,1,0.92],extrapolate:'clamp'}),[morph]);
+ return {at,morph,parts,now,react,under};
+}
+/**
+ * The shape he becomes: from his own circle to the blob's moving outline. Put its bottom right on the corner of the screen.
+ * `guy` is his size and where he stands. The timings above know nothing about the shape, so a different one only changes the mask here.
+ */
+export function MemeBlob({at,morph,size,guy}:{at:Showing|null;morph:Morph;size:number;guy:{size:number;right:number;bottom:number}}){
+ if(at===null||!ShapeMask)return null;
+ // Room for the edge at its loosest, and for the stretch to overshoot.
+ const box=Math.ceil(size*0.7),x=box-guy.right,y=box-guy.bottom,small=guy.size/(size*reach*2);
+ return <View accessible={false} style={{width:box,height:box}}>
+  <ShapeMask style={{width:box,height:box}}>
+   <View collapsable={false} style={{position:'absolute',width:box,height:box}}>
+    {/* Squished about his own middle, then on to the corner while the edge comes loose. */}
+    <Animated.View style={{position:'absolute',left:x-guy.size/2,top:y-guy.size/2,width:guy.size,height:guy.size,transform:[{translateY:Animated.multiply(floating(lift,guy.size),morph.stretch.interpolate({inputRange:[0,1],outputRange:[1,0]}))},...squished(morph)]}}>
+     <View style={{position:'absolute',width:guy.size,height:guy.size,borderRadius:guy.size/2,backgroundColor:white}}/>
+     <Animated.View style={{position:'absolute',width:size,height:size,left:(guy.size-size)/2,top:(guy.size-size)/2,transform:[{translateX:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.right]})},{translateY:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.bottom]})},{scale:morph.stretch.interpolate({inputRange:[0,1],outputRange:[small,1]})}]}}>
+      <Blob size={size} loose={morph.stretch} tint={white}/>
+     </Animated.View>
+    </Animated.View>
+   </View>
+   <View collapsable={false} style={{position:'absolute',width:box,height:box,backgroundColor:white}}>
+    {/* From the corner of the screen, so no gap opens beside it. */}
+    <Animated.View style={{position:'absolute',right:0,bottom:0,transformOrigin:'right bottom',opacity:morph.photo,transform:[{scale:morph.zoom.interpolate({inputRange:[0,1],outputRange:[0.9,1]})}]}}><Image key={String(at)} source={sourceOf(at)} accessible={false} resizeMode="cover" style={{width:cut,height:cut}}/></Animated.View>
+   </View>
+  </ShapeMask>
+ </View>;
+}

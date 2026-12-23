@@ -24,6 +24,7 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("voiceSaveSummary") { (owner: String, summary: String, recordingIDs: [String]) async throws -> String in try self.json(await VoiceCalibration.shared.saveSummary(owner, json: summary, recordingIDs: recordingIDs)) }
     AsyncFunction("voiceDeleteAll") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.deleteAll(owner)) }
     AsyncFunction("chooseAvatar") { (owner: String) async throws -> String? in try await CreatorAvatar.shared.choose(owner) }
+    AsyncFunction("poppedAvatar") { (saved: String) async -> String? in await CreatorAvatar.popped(saved) }
     AsyncFunction("recoverLocalOwner") { (owner: String, previous: String) in try StudioStore.shared.recoverLocalOwner(owner, previous) }
     AsyncFunction("list") { (owner: String) in try self.json(StudioStore.shared.list(owner)) }
     AsyncFunction("load") { (owner: String, id: String) async throws -> String in try self.json(await StudioStore.shared.recover(owner, id)) }
@@ -70,6 +71,7 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("saveVideo") { (owner: String, id: String, exportID: String) async throws -> String in
       try await StudioHandoff.shared.save(owner, id, exportID)
     }
+    AsyncFunction("thud") { (strength: Double, kind: String) in await MainActor.run { StudioHaptics.thud(strength, kind) } }
     AsyncFunction("haptic") { (kind: String) in await MainActor.run { StudioHaptics.play(kind) } }
     AsyncFunction("cancelExport") { StudioMedia.cancelAll() }
     AsyncFunction("freeBytes") { StudioStore.shared.availableBytes() }
@@ -103,6 +105,8 @@ public final class LynxrStudioModule: Module {
       } catch { StudioStore.shared.setCaptureLive(record["takeId"] as! String, false); throw error }
     }
     #endif
+    View(ShapeMaskView.self) {}
+    View(DarkGlassView.self) {}
     View(StudioCameraView.self) {
       Events("onState", "onVoice")
       Prop("ownerId") { (view, value: String) in view.ownerId = value }

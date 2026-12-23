@@ -5,7 +5,7 @@ import { CloudProfile } from '../../src/CloudProfile';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
@@ -13,9 +13,12 @@ import { useSession } from '../../src/auth';
 import { canRequestDeletion, deletionPending, mobileApi, submissionOutbox } from '../../src/jobs';
 import type { DeletionStatus } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
+import { PageLink } from '../../src/redesign/Pager';
 import { brand } from '../../src/branding';
-import { Back, Button, ErrorText, NavigationRow, Screen, styles } from '../../src/ui';
-export default function Settings() {
+import { getHelp, openLink } from '../../src/help';
+import { Button, ErrorText, NavigationRow, Reveal, Screen, styles } from '../../src/ui';
+export default function ProfileLink() { return <PageLink page="profile"/>; }
+export function Settings() {
   const session=useSession()!;
   const router=useRouter();
   const storeRelease=process.env.EXPO_PUBLIC_APP_STORE_RELEASE==='1';
@@ -62,26 +65,24 @@ export default function Settings() {
       if(error) throw new Error('We couldn’t sign you out. Check your connection and try again.');
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
-  return <Screen contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back onPress={()=>router.replace('/')}/></View>}>
-    <View style={{gap:4}}><Text accessibilityRole="header" style={styles.h1}>Settings</Text>
-      <Text own style={styles.dim}>{session.user.email}</Text></View>
+  return <Screen bar contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" style={[styles.h1,{fontSize:34,lineHeight:42}]}>Profile</Text>
+      <Text own style={styles.dim}>{session.user.email}</Text></View>}>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
     <View>
       <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
-      <NavigationRow label="Brands" icon="tag" onPress={()=>router.push('/brands')}/>
       <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
       <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
     </View>
     <View>
-      <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void Linking.openURL(brand.support)}/>
-      <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void Linking.openURL(brand.privacy)}/>
+      <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void getHelp()}/>
+      <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void openLink(brand.privacy)}/>
       <NavigationRow label="About this app" icon="info.circle" onPress={()=>setInfo(!info)}/>
-      {info && <View style={{gap:4,paddingVertical:14}}>
+      <Reveal on={info}>{info && <View style={{gap:4,paddingVertical:14}}>
         <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} ({Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'})</Text>
         {process.env.EXPO_PUBLIC_LOCAL_TEST === '1' && <Text style={styles.dim}>Test version. Example accounts only, and no real scripts get written.</Text>}
         <Text style={styles.dim}>Videos you film are kept on this phone.</Text>
-      </View>}
+      </View>}</Reveal>
       <Feedback key={session.user.id} owner={session.user.id}/>
     </View>
     <AnalyticsSettings />

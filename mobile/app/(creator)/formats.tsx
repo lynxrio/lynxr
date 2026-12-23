@@ -1,3 +1,4 @@
+import {openPage} from '../../src/redesign/pages';
 import { Text } from '../../src/ui';
 import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -78,7 +79,7 @@ export default function FormatLibrary() {
   }
   return (
     <Screen scrollKey={chosen?.id ?? ''}>
-      <Back label="Back" disabled={busy} onPress={() => { if (chosen) setChosen(null); else router.replace('/'); }} />
+      <Back label="Back" disabled={busy} onPress={() => { if (chosen) setChosen(null); else if (router.canGoBack()) router.back(); else openPage(router,'library'); }} />
       <View style={{ gap: 6 }}>
         <Text accessibilityRole="header" style={styles.h1}>{chosen ? chosen.name : 'formats'}</Text>
         {!chosen && <Text style={styles.dim}>Shapes for your next video. We wrote these, and they aren’t ranked by views.</Text>}

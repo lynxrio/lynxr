@@ -55,3 +55,19 @@ export function homeModel<P extends {posted_at:string|null}=ObservedPost>(data:C
  }).reverse();
  return {name:typeof data.name==='string'&&data.name.trim()?data.name.trim():null,profile,target,weekStart:new Date(start).toISOString(),observedThisWeek:dated?count(start,start+week):null,streakWeeks:streak,capped:(posts?.length??0)>=200,recent:posts?.slice(0,5)??null,sources,pending:adaptations.filter(a=>a?.status==='queued'||a?.status==='running').length};
 }
+export type Win={video:HomeVideo;views:number;usual:number;times:number};
+const fresh=30*86400000,enough=5,compared=20,many=5,floor=1000;
+/**
+ * Videos doing far better than this person's own usual, best first. Usual is the middle of their latest other videos on the same platform,
+ * so one earlier hit doesn't move it. Too few videos, or too few views to mean anything, is no win rather than a guess.
+ */
+export function bigWins(videos:HomeVideo[]|null,now=new Date()):Win[]{
+ const counted=(videos??[]).filter(v=>v.platform&&v.views!==null&&v.posted_at&&Date.parse(v.posted_at)<=now.getTime()).sort(newest);
+ return counted.flatMap(video=>{
+  if(now.getTime()-Date.parse(video.posted_at!)>fresh||video.views!<floor)return [];
+  const rest=counted.filter(v=>v.key!==video.key&&v.platform===video.platform).slice(0,compared).map(v=>v.views!).sort((a,b)=>a-b);
+  if(rest.length<enough)return [];
+  const half=rest.length>>1,usual=Math.round(rest.length%2?rest[half]!:(rest[half-1]!+rest[half]!)/2),times=Math.floor(video.views!/usual);
+  return usual>0&&times>=many?[{video,views:video.views!,usual,times}]:[];
+ }).sort((a,b)=>b.times-a.times);
+}

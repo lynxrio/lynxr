@@ -20,8 +20,8 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertLessThanOrEqual(output.count, 48 * 1024)
     let source = CGImageSourceCreateWithData(output as CFData, nil)!
     let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)! as NSDictionary
-    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 240)
-    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 240)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 400)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 488)
     XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
     XCTAssertNil((properties[kCGImagePropertyExifDictionary] as? NSDictionary)?[kCGImagePropertyExifUserComment])
     XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data("not an image".utf8)))

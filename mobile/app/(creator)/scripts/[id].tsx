@@ -45,7 +45,7 @@ export default function ScriptDetail() {
   const display = job ? scriptDisplay(job, scriptTitle(job, data)) : null;
   const waiting = job?.status === 'queued' || job?.status === 'running';
   return <Screen onRefresh={() => void refresh()} refreshing={loading && !!data} footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/></View> : undefined}>
-    <Back label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
+    <Back label="Back" onPress={() => router.canGoBack() ? router.back() : router.dismissTo('/')} />
     {!job && !error && (data ? <Moment mood="curious" title="This script isn’t here" detail="It may have been removed, or it’s on another account." /> : <Moment title="Getting your script" />)}
     <ErrorText message={error || actionError} />
     {job && <>

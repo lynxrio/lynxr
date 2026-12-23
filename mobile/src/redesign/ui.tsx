@@ -26,15 +26,15 @@ export function FlowField({label,...props}:TextInputProps&{label:string;ref?:Ref
 export function Choice({label,selected,onPress,disabled=false,own}:{label:string;selected:boolean;onPress:()=>void;disabled?:boolean;own?:boolean}){return <Press accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{checked:selected,disabled}} disabled={disabled} onPress={onPress} style={{minHeight:46,paddingHorizontal:18,paddingVertical:11,borderRadius:23,flexDirection:'row',alignItems:'center',gap:7,backgroundColor:selected?color.fill:color.softInk,opacity:disabled&&!selected?0.45:1}}>{selected&&<Icon name="checkmark" fallback="✓" size={13} tint={color.onFill}/>}<Text own={own} style={[styles.body,{fontWeight:'500',color:selected?color.onFill:color.ink}]}>{label}</Text></Press>;}
 export function CreationButton({onPress}:{onPress:()=>void}){return <Button label="Create a video" onPress={onPress}/>;}
 /** Agreement wording stays exactly as written. */
-export function Agree({children,label,value,onChange,disabled}:{children:ReactNode;label:string;value:boolean;onChange:(v:boolean)=>void;disabled?:boolean}){
+export function Agree({children,label,value,onChange,disabled,tint=color.text2}:{children:ReactNode;label:string;value:boolean;onChange:(v:boolean)=>void;disabled?:boolean;tint?:string}){
  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{checked:value,disabled}} disabled={disabled} onPress={()=>onChange(!value)} style={{minHeight:44,flexDirection:'row',gap:12,alignItems:'flex-start',paddingVertical:6}}>
   <View style={{width:24,height:24,borderRadius:8,marginTop:-1,alignItems:'center',justifyContent:'center',backgroundColor:value?color.fill:color.softInk,borderWidth:1.5,borderColor:value?color.fill:'rgba(20,20,18,.45)'}}>{value&&<Icon name="checkmark" fallback="✓" size={12} tint={color.onFill}/>}</View>
-  <Text own style={[styles.dim,{flex:1,color:color.text2}]}>{children}</Text>
+  <Text own style={[styles.dim,{flex:1,color:tint}]}>{children}</Text>
  </Pressable>;
 }
 /** Extra detail, one tap away. */
-export function More({label,children}:{label:string;children:ReactNode}){
+export function More({label,children,tint=color.text2}:{label:string;children:ReactNode;tint?:string}){
  const [open,setOpen]=useState(false);
- return <View style={{gap:10}}><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{expanded:open}} onPress={()=>setOpen(!open)} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:6}}><Text style={[styles.dim,{color:color.text2,fontWeight:'600'}]}>{label}</Text><Icon name={open?'chevron.up':'chevron.down'} fallback="⌄" size={11} tint={color.dim}/></Pressable>{open&&children}</View>;
+ return <View style={{gap:10}}><Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{expanded:open}} onPress={()=>setOpen(!open)} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:6}}><Text style={[styles.dim,{color:tint,fontWeight:'600'}]}>{label}</Text><Icon name={open?'chevron.up':'chevron.down'} fallback="⌄" size={11} tint={tint===color.text2?color.dim:tint}/></Pressable>{open&&children}</View>;
 }
 export {LynxrGuy};

@@ -1,3 +1,4 @@
+import {openPage} from '../../src/redesign/pages';
 import { useEffect,useMemo,useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,7 @@ export default function Plan() {
   const allowance=data?.allowance, state=allowance?allowanceState(allowance):null;
   const label=data?(data.plan.plans[data.plan.plan_code??data.allowance.plan]?.label??data.allowance.plan):'';
   return <Screen onRefresh={()=>setAttempt(n=>n+1)} refreshing={loading&&attempt>0}
-    header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back to settings" onPress={()=>router.replace('/settings')}/></View>}>
+    header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back to profile" onPress={()=>openPage(router,'profile')}/></View>}>
     <Text accessibilityRole="header" style={styles.h1}>Your plan</Text>
     <ErrorText message={error}/>
     {loading&&<LoadingCard label="Getting your plan…"/>}
@@ -42,6 +43,6 @@ export default function Plan() {
         {data.plan.features.includes('complimentary_pro')&&allowance.plan==='pro'&&<Text style={styles.dim}>On us. No payment, and it doesn’t renew by itself.</Text>}</View>
       <More label="What’s included">{data.plan.features.length?<View style={{gap:6}}>{data.plan.features.map(feature=><Text key={feature} style={styles.body}>{feature.replaceAll('_',' ')}</Text>)}</View>:<Text style={styles.dim}>Nothing extra on this plan.</Text>}</More>
     </>}
-    <Text style={styles.dim}>It’s the same plan as on the website. This app has no in-app purchases or automatic renewal. Question about your plan? Tap get help in settings.</Text>
+    <Text style={styles.dim}>It’s the same plan as on the website. This app has no in-app purchases or automatic renewal. Question about your plan? Tap get help in profile.</Text>
   </Screen>;
 }

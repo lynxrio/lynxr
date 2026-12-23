@@ -1,5 +1,10 @@
-import {BottomCreatorBar} from '../../src/redesign/BottomCreatorBar';
 import {Sheet} from '../../src/redesign/Sheet';
+import {Library} from './library';
+import {Settings} from './settings';
+import {Pager} from '../../src/redesign/Pager';
+import {arrive,Emerge} from '../../src/redesign/Arrive';
+import {Offline} from '../../src/redesign/Offline';
+import {PasteBox} from '../../src/redesign/PasteBox';
 import {StreakGrid} from '../../src/redesign/StreakGrid';
 import {Suggested} from '../../src/redesign/Suggested';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -14,13 +19,16 @@ import {backendUrl,client,publishableKey} from '../../src/native-client';
 import {productApi} from '../../src/product-api';
 import {socialApi,type ObservedPost} from '../../src/social-api';
 import {useConnectedEvidence} from '../../src/connected-evidence';
-import {filmedVideos,homeModel,postedVideos,postingWeek,type HomeVideo} from '../../src/home-model';
+import {offerWin} from '../../src/redesign/win';
+import {bigWins,filmedVideos,homeModel,postedVideos,postingWeek,type HomeVideo} from '../../src/home-model';
 import {studioService} from '../../src/studio/service';
 import type {Project} from '../../src/studio/model';
 import {FlowButton,FlowError} from '../../src/redesign/ui';
-import {Moment,NavigationRow,Screen,Text,styles} from '../../src/ui';
+import {NavigationRow,Screen,Text,styles} from '../../src/ui';
 const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
-export default function CreatorHome(){
+/** Profile, library and home, side by side. */
+export default function Pages(){return <Pager>{{profile:<Settings/>,library:<Library/>,home:<CreatorHome/>}}</Pager>;}
+function CreatorHome(){
  const owner=useSession()!.user.id,router=useRouter(),{data,error,loading,refresh}=useLibrary();
  const api=useMemo(()=>socialApi(client!,owner,backendUrl,publishableKey),[owner]);
  const evidence=useConnectedEvidence(api);
@@ -28,8 +36,8 @@ export default function CreatorHome(){
  const [posts,setPosts]=useState<ObservedPost[]|null>(null),[metricsLoading,setMetricsLoading]=useState(true),[metricsError,setMetricsError]=useState<string|null>(null),[actionError,setActionError]=useState<string|null>(null),[busy,setBusy]=useState(false);
  async function loadMetrics(){if(!socialAvailable){setMetricsLoading(false);return;}setMetricsLoading(true);try{const rows=await api.posts();if(alive.current){setPosts(rows);setMetricsError(null);}}catch(e){if(alive.current)setMetricsError(e instanceof Error?e.message:'Your post numbers aren’t loading right now.');}finally{if(alive.current)setMetricsLoading(false);}}
  useEffect(()=>{alive.current=true;void loadMetrics();return()=>{alive.current=false;};},[api]);
- const studio=useMemo(()=>studioService(owner),[owner]),[projects,setProjects]=useState<Project[]>([]),[projectsError,setProjectsError]=useState(false);
- useFocusEffect(useCallback(()=>{let active=true;void studio.list().then(all=>{if(active){setProjects(all.filter(p=>!p.damaged).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));setProjectsError(false);}}).catch(()=>{if(active)setProjectsError(true);});return()=>{active=false;};},[studio]));
+ const studio=useMemo(()=>studioService(owner),[owner]),[projects,setProjects]=useState<Project[]>([]),[projectsError,setProjectsError]=useState(false),[projectsSeen,setProjectsSeen]=useState(false);
+ useFocusEffect(useCallback(()=>{let active=true;void studio.list().then(all=>{if(active){setProjects(all.filter(p=>!p.damaged).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));setProjectsError(false);}}).catch(()=>{if(active)setProjectsError(true);}).finally(()=>{if(active)setProjectsSeen(true);});return()=>{active=false;};},[studio]));
  const [picked,setPicked]=useState<{video:HomeVideo}|{reference:ReturnType<typeof homeModel>['sources'][number]}|null>(null);
  // The App Store build has no social accounts, so there the days are the days you filmed, and it says so.
  const verb=socialAvailable?'posted':'filmed';
@@ -42,20 +50,25 @@ export default function CreatorHome(){
   try{const product=productApi(client!,owner),row=await product.read();await product.sourceAction(id,state,row?.updated_at??null);await refresh();if(alive.current)setPicked(null);}catch(e){if(alive.current)setActionError(e instanceof Error?e.message:'That didn’t save. Try again.');}finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  async function view(url:string){try{await WebBrowser.openBrowserAsync(url,{presentationStyle:WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN});}catch{if(alive.current)setActionError('That video didn’t open. Try again.');}}
+ // The first load failed. It stays that way while it is being tried again.
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{if(!data){if(error)setFailed(true);return;}if(!failed)return;setFailed(false);if(socialAvailable){void loadMetrics();void evidence.refresh();}},[data,error]);
+ const settled=!!data&&!!model?.profile.completedAt&&projectsSeen||!data&&!!error||!!profileError;
+ useEffect(()=>{if(settled)arrive();},[settled]);
+ // Only from real counts, and only once both places they come from have answered.
+ useEffect(()=>{if(settled&&socialAvailable&&posts&&!evidence.loading)void offerWin(owner,bigWins(videos));},[settled,posts,evidence.loading,videos,owner]);
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
  const target=model?.target??null,seen=model?.observedThisWeek??null,weekStart=model?.weekStart;
  const reload=()=>{void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}};
- return <Screen onRefresh={reload} refreshing={loading&&!!data} contentStyle={{gap:28,paddingBottom:56}} header={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[styles.h1,{fontSize:34,lineHeight:42}]}>hey, <Text own={!!model?.name} style={[styles.h1,{fontSize:34,lineHeight:42}]}>{model?.name??'you'}</Text></Text></View>}
-  footer={<View style={{paddingHorizontal:22,paddingTop:8,paddingBottom:6}}><BottomCreatorBar owner={owner} data={data??null} avatar={model?.profile.avatar}/></View>}>
+ return <Screen onRefresh={reload} refreshing={loading&&!!data} bar contentStyle={{gap:28}} header={<Emerge style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[styles.h1,{fontSize:34,lineHeight:42}]}>hey, <Text style={[styles.h1,{fontSize:34,lineHeight:42}]}>{model?.name??'you'}</Text></Text></Emerge>}>
   <GoalReward owner={owner} week={weekStart} reached={!!target&&seen!==null&&seen>=target}/>
-  <FlowError message={error||profileError||(picked?null:actionError)}/>
-  {loading&&!data&&<Moment title="Opening your videos…"/>}
-  {!loading&&!data&&<FlowButton secondary label="Try again" onPress={reload}/>}
+  {!data&&(error||failed)?<Offline busy={loading} retry={reload}/>:<FlowError message={error||profileError||(picked?null:actionError)}/>}
   {data&&model&&<>
-   <StreakGrid owner={owner} verb={verb} marks={videos&&postingWeek(videos.map(v=>v.posted_at),now,offset)} count={seen} target={target} weeks={model.streakWeeks} videos={(videos??[]).filter(v=>v.posted_at).slice(0,8)} open={video=>setPicked({video})}
-    note={videos===null?(metricsLoading||evidence.loading?'Counting this week’s posts…':'Posting progress is unavailable.'):!socialAvailable?'Counts the days you filmed on this iPhone.':model.capped?'From your latest 200 posts, so your streak is unavailable.':null}/>
+   <Emerge><StreakGrid owner={owner} verb={verb} marks={videos&&postingWeek(videos.map(v=>v.posted_at),now,offset)} count={seen} target={target} weeks={model.streakWeeks} videos={(videos??[]).filter(v=>v.posted_at).slice(0,8)} open={video=>setPicked({video})}
+    note={videos===null?(metricsLoading||evidence.loading?'Counting this week’s posts…':'Posting progress is unavailable.'):!socialAvailable?'Counts the days you filmed on this iPhone.':model.capped?'From your latest 200 posts, so your streak is unavailable.':null}/></Emerge>
    {socialAvailable&&videos?.length===0&&<NavigationRow label="Connect TikTok or Instagram" detail="So your posts light up the streak" icon="person.crop.circle.badge.checkmark" onPress={()=>router.push('/connections')}/>}
    {socialAvailable&&<FlowError message={metricsError||evidence.error}/>}
+   <Emerge><PasteBox/></Emerge>
    <Suggested data={data} projects={projects} sources={model.sources} pending={model.pending} open={reference=>setPicked({reference})}/>
    {projectsError&&<Text style={styles.dim}>Your projects didn’t load. Open your projects to try again.</Text>}
   </>}

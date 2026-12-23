@@ -1,3 +1,4 @@
+import {openPage} from '../../../src/redesign/pages';
 import { haptic } from '../../../src/haptics';
 import {PerformanceReview} from '../../../src/studio/PerformanceReview';
 import {reportPublication} from '../../../src/studio/intelligence';
@@ -378,12 +379,12 @@ export default function Studio() {
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
     const leave = () => {
-      if (sorting) { router.replace('/projects'); return; }
-      void perform(async () => { if (p && shot && editing) await saveDraft(); router.replace('/projects'); });
+      if (sorting) { openPage(router,'library','projects'); return; }
+      void perform(async () => { if (p && shot && editing) await saveDraft(); openPage(router,'library','projects'); });
     };
     const edits = (label = 'More edits') => <Button quiet label={label} disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setEditing(false); setMode(p?.takes.length ? 'edit' : 'shots'); setView('editor'); })}/>;
     const frame = (body: ReactNode, footer?: ReactNode, key = '') => <Screen scrollKey={key} footer={footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6, gap: 4 }}>{footer}</View> : undefined}>
-      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
+      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'portrait' }} />
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
       <Back label="Back to projects" disabled={busy && !sorting} onPress={leave}/>
       {body}
@@ -485,7 +486,7 @@ export default function Studio() {
         })}/>)}
     </View> : undefined}>
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
-      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'default' }} />
+      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'portrait' }} />
       <Back
         label={draftIssue ? 'Back to projects' : 'Back to your video'}
         disabled={busy}
@@ -493,7 +494,7 @@ export default function Studio() {
           if (busy) return;
           void perform(async () => {
             if (p&&(!draftIssue||draftStatus==='failed')) await saveDraft();
-            if (draftIssue || !p) { router.replace('/projects'); return; }
+            if (draftIssue || !p) { openPage(router,'library','projects'); return; }
             setPreview(null); setRenderPaused(false); setView('flow');
           });
         }}

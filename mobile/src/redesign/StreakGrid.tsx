@@ -7,7 +7,7 @@ import {Icon,Press,Text,color,styles} from '../ui';
 const names=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 export const compact=(n:number)=>n<1000?String(n):n<1e6?`${(n/1000).toFixed(n<1e4?1:0).replace(/\.0$/,'')}k`:`${(n/1e6).toFixed(1).replace(/\.0$/,'')}m`;
 const day=(at:string)=>new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const tint={tiktok:'#dfeeff',instagram:'#fbe1f1'} as const;
+export const tint={tiktok:'#dfeeff',instagram:'#fcdfea'} as const;
 /** The week as flames, joined to the videos that lit them. */
 export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note}:{owner:string;verb:'posted'|'filmed';marks:{days:boolean[];today:number}|null;count:number|null;target:number|null;weeks:number|null;videos:HomeVideo[];open:(v:HomeVideo)=>void;note?:string|null}){
  const router=useRouter(),cells=Array.from({length:8},(_,i)=>videos[i]??null),lit=marks?.days.flatMap((on,i)=>on?[names[i]]:[])??[];

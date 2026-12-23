@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filmedVideos,homeModel,postedVideos,postingWeek} from '../src/home-model';
+import {bigWins,filmedVideos,homeModel,postedVideos,postingWeek} from '../src/home-model';
 import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
@@ -36,4 +36,17 @@ test('posts merge across sources once, newest first, and take a cover only from 
  assert.equal(v.length,2);assert.equal(v[0].posted_at,'2026-12-22T00:00:00Z');assert.equal(v[0].film,undefined);assert.equal(v[1].views,5);assert.deepEqual(v[1].film,{project:'p1',file:'done.mp4',start:0.4});
  const filmed=filmedVideos([{id:'p2',script:{title:'T'},takes:[{state:'ready',createdAt:'2026-12-21T15:00:00Z',file:'a'},{state:'ready',createdAt:'2026-12-21T16:00:00Z',file:'b'},{state:'damaged',createdAt:'2026-12-22T16:00:00Z',file:'c'}]} as never]);
  assert.equal(filmed.length,1);assert.equal(filmed[0].film!.file,'b');assert.equal(filmed[0].views,null);
+});
+
+test('a big win is measured against this person\'s own middle video on the same platform, and never guessed',()=>{
+ const video=(id:number,views:number|null,days:number,platform:'tiktok'|'instagram'='tiktok')=>({key:'v'+id,url:null,title:null,platform,posted_at:new Date(now.getTime()-days*86400000).toISOString(),views,likes:null,comments:null,asOf:null});
+ const usual=[90,100,100,110,5000].map((v,i)=>video(i+1,v,i+5));
+ const wins=bigWins([video(9,100000,1),...usual],now);
+ assert.equal(wins[0].video.key,'v9');assert.equal(wins[0].usual,100);assert.equal(wins[0].times,1000);
+ assert.deepEqual(bigWins([video(9,100000,1),...usual.slice(0,4)],now),[],'too few videos to know what is usual');
+ assert.deepEqual(bigWins([video(9,100000,1,'instagram'),...usual.slice(0,4)],now),[],'another platform is not their usual');
+ assert.ok(!bigWins([video(9,900,1),...usual],now).some(w=>w.video.key==='v9'),'too few views to celebrate');
+ assert.ok(!bigWins([video(9,100000,45),...usual],now).some(w=>w.video.key==='v9'),'old news');
+ assert.deepEqual(bigWins([video(9,null,1),...usual.slice(0,4)],now),[]);assert.deepEqual(bigWins(null,now),[]);
+ assert.deepEqual(bigWins([video(9,100000,1),...[1,2,3,4,5].map(i=>video(i,0,i+3))],now),[],'nothing to compare with');
 });

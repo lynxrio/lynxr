@@ -200,7 +200,7 @@ export default function InboxScreen(){
  }
 
  const open=items.filter(i=>results[i.key]?.status!=='queued'),count=selectedItems.length,all=open.length>0&&count===open.length;
- return <FlowScreen title="Paste a few videos" onBack={()=>{if(!busy)router.replace('/');}} onRefresh={()=>{if(!busy)void load();}} refreshing={loading&&items.length>0}
+ return <FlowScreen title="Paste a few videos" onBack={()=>{if(!busy)router.dismissTo('/');}} onRefresh={()=>{if(!busy)void load();}} refreshing={loading&&items.length>0}
   footer={open.length>0?<>
    <FlowButton label={busy?'Sending them over':count===1?'Write 1 script':`Write ${count} scripts`} busy={busy} disabled={loading||busy||!count||!consent||generationUnavailable||!!snapshot?.deletionPending} onPress={()=>void analyzeBatch()}/>
    <FlowButton quiet label="Just save them" disabled={loading||busy||!count} onPress={()=>void saveLibraryOnly(selectedItems)}/>
