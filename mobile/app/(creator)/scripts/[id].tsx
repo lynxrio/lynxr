@@ -8,14 +8,23 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { Alert, Linking, Pressable, View } from 'react-native';
-import { canRetryJob, entries, scriptSections, scriptTitle, statusLabel } from '../../../src/contracts';
+import { canRetryJob, entries, scriptSections, scriptTitle } from '../../../src/contracts';
 import { useSession } from '../../../src/auth';
 import { mobileApi, jobMessage } from '../../../src/jobs';
 import { client } from '../../../src/native-client';
 import { useLibrary } from '../../../src/library';
 import { brandDisplay, scriptDisplay } from '../../../src/script-display';
 import { videoUrl } from '../../../src/video-url';
-import { Back, Button, Disclosure, ErrorText, Screen, styles } from '../../../src/ui';
+import { More } from '../../../src/redesign/ui';
+import { beatColors } from '../../../src/theme';
+import { Back, Button, Disclosure, ErrorText, Moment, Screen, styles } from '../../../src/ui';
+
+/** "Do:" and "On screen:" are ours; the words after them are the script's. */
+function Line({ line, caption }: { line: string; caption: boolean }) {
+  const cue = /^(Do|On screen|Text): /.exec(line);
+  if (cue) return <Text own selectable style={styles.dim}><Text style={[styles.dim, { fontWeight: '600' }]}>{cue[1]} </Text>{line.slice(cue[0].length)}</Text>;
+  return <Text own selectable style={caption ? styles.body : { fontSize: 23, lineHeight: 32, fontWeight: '500', letterSpacing: -0.4 }}>{line}</Text>;
+}
 
 export default function ScriptDetail() {
   const { id, original } = useLocalSearchParams<{ id: string; original?: string }>();
@@ -33,50 +42,60 @@ export default function ScriptDetail() {
   const source = job?.sourceUrl || (Array.isArray(data?.library) ? data.library.find(item => item.id === job?.libraryId)?.url : undefined);
   let sourceUrl: string | undefined;
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
-  return <Screen footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 6 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/><Text style={[styles.dim, { textAlign: 'center', fontSize: 12 }]}>Script → Record → Edit → Export</Text></View> : undefined}>
-    <View style={styles.bar}>
-      <Back onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
-      <Button secondary compact label={loading ? 'Refreshing…' : 'Refresh'} disabled={loading} onPress={() => void refresh()} />
-    </View>
-    <Text accessibilityRole="header" style={styles.h1}>{job ? scriptDisplay(job, scriptTitle(job, data)).title : 'Script'}</Text>
-    {job && scriptDisplay(job, scriptTitle(job, data)).example && <View style={styles.pill}><Text style={styles.pillText}>Example script · not AI-generated</Text></View>}
+  const display = job ? scriptDisplay(job, scriptTitle(job, data)) : null;
+  const waiting = job?.status === 'queued' || job?.status === 'running';
+  return <Screen onRefresh={() => void refresh()} refreshing={loading && !!data} footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/></View> : undefined}>
+    <Back label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
+    {!job && !error && (data ? <Moment mood="curious" title="This script isn’t here" detail="It may have been removed, or it’s on another account." /> : <Moment title="Getting your script" />)}
     <ErrorText message={error || actionError} />
-    {!job && !error && <Text style={styles.dim}>{data ? 'This script isn’t in your library.' : 'Loading script…'}</Text>}
     {job && <>
-      {campaign&&<Disclosure label="Campaign brief snapshot" detail={campaign.notice}><View style={styles.spread}><Text selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>{campaign.rows.map(field=><Text key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}<Text selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text></View></Disclosure>}
-      {(source || job.brandName || job.format?.name) && <Disclosure label="Source & brand" detail={job.brandName ? brandDisplay({id:job.brandId||'',name:job.brandName}) : 'Original reference'}><View style={styles.spread}>
-        {job.brandName && <Text style={styles.kicker}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
-        {job.format?.name && <Text style={styles.dim}>{job.format.name}</Text>}
-        {source && <Text selectable style={styles.dim}>{source}</Text>}
-        {sourceUrl && <Button secondary label="Open original video" onPress={() => { void Linking.openURL(sourceUrl!).catch(() => setActionError('Couldn’t open this source.')); }} />}
-      </View></Disclosure>}
-      {(job.status !== 'done' || sections.length === 0) && <View style={styles.card} accessibilityLiveRegion="polite">
-        <Text style={styles.kicker}>{statusLabel(job)}</Text>
-        {job.status === 'queued' && <Text style={styles.body}>Waiting for the worker. Check your library later.</Text>}
-        {job.status === 'running' && <Text style={styles.body}>Your script is being prepared.</Text>}
-        {job.status === 'error' && <Text style={styles.body}>
-          {job.mobile ? jobMessage(job.note) : job.noteKind && job.note ? job.note : job.retrying ? 'We’ll try again automatically.' : 'This script couldn’t be completed.'}
-        </Text>}
-        {canRetryJob(job) && job.mobile === true && <Button label={busy ? 'Retrying…' : 'Retry processing'} disabled={busy} onPress={() => {
+      <View style={{ gap: 10 }}>
+        <Text own accessibilityRole="header" style={styles.h1}>{display!.title}</Text>
+        {display!.example && <View style={styles.pill}><Text style={styles.pillText}>example script, not written by ai</Text></View>}
+      </View>
+      {waiting && <Moment title="writing your script" detail="You can leave. It’ll be here when you’re back."><Button quiet label="Check again" disabled={loading} onPress={() => void refresh()} /></Moment>}
+      {job.status === 'error' && <Moment mood="tired" title={job.retrying && !job.mobile ? 'trying that again' : 'that one didn’t work'}
+        detail={job.mobile ? jobMessage(job.note) : job.noteKind && job.note ? job.note : job.retrying ? 'Nothing to do. We’re already on it.' : 'We couldn’t write a script from this video.'}>
+        {canRetryJob(job) && job.mobile === true && <Button label={busy ? 'Trying again' : 'Try again'} busy={busy} disabled={busy} onPress={() => {
           setBusy(true); setActionError(null);
           void mobileApi(client!,session.user.id).retry(job.id).then(refresh).catch(e=>setActionError(e.message)).finally(()=>setBusy(false));
         }} />}
-        {job.status === 'done' && sections.length === 0 && <Text style={styles.dim}>There is no script text available for this video.</Text>}
+      </Moment>}
+      {job.status === 'done' && sections.length === 0 && <Moment mood="curious" title="no words in this one" detail="We didn’t find anything spoken or written in the video." />}
+      {editing ? <CloudScriptEditor key={session.user.id+job.id} owner={session.user.id} id={job.id} onSaved={refresh} onClose={()=>setEditing(false)}/>
+        : <View style={{ gap: 30 }}>{sections.map(({ title, lines }, at) => {
+          const [label, timing] = title.split(' · ');
+          return <View key={title} style={{ gap: 9 }}>
+            <View accessible accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ width: 11, height: 11, borderRadius: 4, backgroundColor: beatColors[at % beatColors.length] }} />
+              <Text style={styles.kicker}>{label}</Text>{timing && <Text style={styles.mono}>{timing}</Text>}
+            </View>
+            {lines.map((line, index) => <Line key={index} line={line} caption={label === 'Caption'} />)}
+          </View>;
+        })}</View>}
+      {job.status === 'done' && !editing && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {!!sections.length && <Button secondary compact label={copied ? 'Copied' : 'Copy script'} onPress={() => {
+          void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
+        }} />}
+        {job.brandId && job.adaptation && job.mobile !== true && <Button secondary compact label="Edit script" onPress={()=>setEditing(true)}/>}
       </View>}
-      <View style={styles.bar}>
-      {!!sections.length && <Button secondary label={copied ? 'Copied' : 'Copy script'} onPress={() => {
-        void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
-      }} />}
-      {job.status === 'done' && job.brandId && job.adaptation && job.mobile !== true && !editing && <Button secondary label="Edit cloud script" onPress={()=>setEditing(true)}/>}
+      <View>
+        {(source || job.brandName || job.format?.name) && <Disclosure label="Where it came from" detail={job.brandName ? 'The video and brand behind it' : 'The video behind it'}><View style={styles.spread}>
+          {job.brandName && <Text own style={styles.body}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
+          {job.format?.name && <Text own style={styles.dim}>{job.format.name}</Text>}
+          {source && <Text own selectable style={styles.dim}>{source}</Text>}
+          {sourceUrl && <Button secondary label="Watch the original" onPress={() => { void Linking.openURL(sourceUrl!).catch(() => setActionError('Couldn’t open that video.')); }} />}
+        </View></Disclosure>}
+        {campaign && <Disclosure label="The brief behind it" detail={campaign.notice}><View style={styles.spread}>
+          {campaign.rows.map(field=><Text own key={field.key} selectable style={styles.dim}><Text style={[styles.dim, { fontWeight: '600' }]}>{field.label} </Text>{field.value}</Text>)}
+          <More label="Record details"><View style={styles.spread}>
+            <Text own selectable style={styles.mono}>Campaign {campaign.campaignId||'unavailable'} · concept {campaign.ideaId||'unavailable'}</Text>
+            <Text own selectable style={styles.mono}>Source SHA-256 {campaign.sourceSha256}</Text>
+          </View></More>
+        </View></Disclosure>}
+        <Feedback key={session.user.id+job.id} owner={session.user.id} generationId={job.id} modelVersion={typeof job.modelVersion==='string'?job.modelVersion:undefined} stage="script"/>
       </View>
-      {editing && <CloudScriptEditor key={session.user.id+job.id} owner={session.user.id} id={job.id} onSaved={refresh} onClose={()=>setEditing(false)}/>}
-      {job.status === 'done' && <Text style={styles.dim}>Studio edits stay on this iPhone. Cloud edits update your web library.</Text>}
-      <Feedback key={session.user.id+job.id} owner={session.user.id} generationId={job.id} modelVersion={typeof job.modelVersion==='string'?job.modelVersion:undefined} stage="script"/>
-      {sections.map(({ title, lines }) => <View key={title} style={{gap:10,paddingVertical:12,borderBottomWidth:1,borderBottomColor:'#ffffff14'}}>
-        <Text accessibilityRole="header" style={[styles.kicker,{fontSize:15}]}>{title.split(' · ')[0]}{title.includes(' · ') && <Text style={[styles.mono, { fontWeight: '400' }]}> · {title.split(' · ').slice(1).join(' · ')}</Text>}</Text>
-        {lines.map((line, index) => <Text key={index} selectable style={styles.body}>{line}</Text>)}
-      </View>)}
-      {job.mobile === true && job.status === 'done' && <Pressable accessibilityRole="button" accessibilityLabel="Report an unsafe or inappropriate script" style={{ minHeight: 44, justifyContent: 'center' }} onPress={()=>Alert.alert('Report script?', 'The support team will review this script. Do not use unsafe output.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])}><Text style={styles.dim}>Report this script</Text></Pressable>}
+      {job.mobile === true && job.status === 'done' && <Pressable accessibilityRole="button" accessibilityLabel="Report an unsafe or inappropriate script" style={{ minHeight: 44, justifyContent: 'center' }} onPress={()=>Alert.alert('Report this script?', 'Our team will look at it. Don’t film anything unsafe.',[{text:'Cancel',style:'cancel'},{text:'Report',onPress:()=>void mobileApi(client!,session.user.id).report(job.id,'Creator flagged unsafe or inappropriate output').then(()=>Alert.alert('Report received')).catch(e=>setActionError(e.message))}])}><Text style={styles.dim}>Report this script</Text></Pressable>}
     </>}
   </Screen>;
 }

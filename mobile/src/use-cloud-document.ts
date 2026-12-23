@@ -15,7 +15,7 @@ export function useCloudDocument(owner: string) {
     const id=++request.current;
     setLoading(true);setError(null);
     try {const next=await api.read();if(active.current&&id===request.current)setRow(next);}
-    catch {if(active.current&&id===request.current)setError('Couldn’t load your cloud workspace. Check your connection and try again.');}
+    catch {if(active.current&&id===request.current)setError('We couldn’t load your stuff. Check your connection and try again.');}
     finally {if(active.current&&id===request.current)setLoading(false);}
   },[api]);
   useEffect(()=>{active.current=true;void reload();return()=>{active.current=false;++request.current;};},[reload]);

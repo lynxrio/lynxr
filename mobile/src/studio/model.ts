@@ -21,7 +21,15 @@ export type Shot = {
   trimStart: number;
   trimEnd: number | null;
 };
+/** Timed words heard on device in one continuous recording. Seconds are from the start of the file. */
+export type RollWord={text:string;start:number;end:number};
+/** One try at one line. Several attempts share the roll's file; the take's shotId is the line it belongs to. */
+export type Attempt={rollId:string;start:number;end:number;text:string;score:number;complete:boolean};
+/** A continuous recording across several lines. Written before capture so an interrupted roll is found on reopen. */
+export type Roll={version:1;id:string;startedAt:string;shotIds:string[];state:'recording'|'sorted'};
 export type Take = {
+  attempt?:Attempt;
+  rollWords?:{version:1;engine:string;locale:string;words:RollWord[]};
   id: string;
   shotId: string;
   file: string;
@@ -53,6 +61,7 @@ export type AudioMix = {
   track?:{kind:'imported';file:string;duration:number;trimStart:number;trimEnd:number;volume:number;waveform:number[];usageAcknowledgedAt:string};
 };
 export type Project = {
+  roll?:Roll;
   publicationDrafts?:Record<string,{destination:'instagram'|'tiktok'|'other';caption:string}>;
   creatorContext?:import('./intelligence').CreatorContext;
   publications?:import('./intelligence').PublicationReport[];

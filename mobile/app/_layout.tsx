@@ -20,9 +20,8 @@ function Routes() {
   useEffect(() => {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
-  const routeParts:readonly string[]=segments;
-  const lightRoute = ['sign-in','onboarding','connections','inbox'].some(route=>routeParts.includes(route)) || routeParts[0]==='(creator)' && (routeParts.length===1 || routeParts[1]==='index');
-  return <><StatusBar style={lightRoute?'dark':'light'}/><Stack screenOptions={{ headerShown: false, statusBarStyle:lightRoute?'dark':'light', contentStyle: { backgroundColor: color.bg } }}>
+  // Every normal screen is light; the recorder sets its own light text over the camera.
+  return <><StatusBar style="dark"/><Stack screenOptions={{ headerShown: false, statusBarStyle:'dark', contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />
@@ -42,18 +41,17 @@ export default function RootLayout() {
 function ProductLayout() {
   const [fonts, fontError] = useFonts({
     AlbertSans: require('../assets/fonts/AlbertSans.ttf'),
+    ArchivoBlack: require('../assets/fonts/ArchivoBlack.ttf'),
     Anton: require('../assets/fonts/Anton.ttf'),
-    IBMPlexMono: require('../assets/fonts/IBMPlexMono-Regular.ttf'),
-    IBMPlexMonoSemiBold: require('../assets/fonts/IBMPlexMono-SemiBold.ttf'),
   });
-  if (!fonts) return <><StatusBar style="light" />{fontError
-    ? <Screen><Text style={styles.error}>Couldn’t load the interface. Close and reopen Lynxr.</Text></Screen>
+  if (!fonts) return <><StatusBar style="dark" />{fontError
+    ? <Screen><Text style={styles.error}>That didn’t load. Close lynxr and open it again.</Text></Screen>
     : <Loading label="Opening lynxr…" />}</>;
   return <>
     {client ? <AuthProvider loading={<Loading label="Opening lynxr…" />}><Routes /></AuthProvider>
       : <Screen>
         <Text accessibilityRole="header" style={styles.h1}>lynxr</Text>
-        <Text style={styles.body}>This build hasn’t been connected to a Lynxr environment.</Text>
+        <Text style={styles.body}>This version isn’t set up yet.</Text>
       </Screen>}
   </>;
 }

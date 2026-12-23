@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Alert,AppState,Switch,View} from 'react-native';
+import {Alert,AppState,Pressable,View} from 'react-native';
 import {useRouter} from 'expo-router';
 import {randomUUID} from 'expo-crypto';
 import {generationConsentText} from '../../../shared/product';
@@ -13,7 +13,8 @@ import {creatorQueueAvailable} from '../../src/environment';
 import {productApi} from '../../src/product-api';
 import {brandDisplay} from '../../src/script-display';
 import {analytics} from '../../src/analytics';
-import {Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
+import {Agree,Choice,FlowButton,FlowError,FlowField,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
+import {color,Icon,LoadingCard,Text,styles} from '../../src/ui';
 
 type QueueItem = {
  key: string;
@@ -71,7 +72,7 @@ export default function InboxScreen(){
     setError(null);
    }
   }catch{
-   if(alive.current&&n===seq.current)setError('Couldn’t open this account’s share queue. Unlock your iPhone and retry.');
+   if(alive.current&&n===seq.current)setError('We couldn’t open the links you shared. Unlock your phone and try again.');
   }finally{
    if(alive.current&&n===seq.current)setLoading(false);
   }
@@ -86,7 +87,7 @@ export default function InboxScreen(){
  function addPastedLinks(){
   const parsed=extractBatchVideoUrls(pasteText,MAX_BATCH_LINKS);
   if(!parsed.urls.length){
-   setError('No valid Instagram or TikTok video links found. Paste one or more full video URLs.');
+   setError('No tiktok or instagram video links in there. Paste the full links.');
    return;
   }
   const existingUrls=new Set(items.map(i=>i.url));
@@ -102,10 +103,10 @@ export default function InboxScreen(){
   setSelected(nextSelected);
   setPasteText('');
   setError(null);
-  const parts=[`Added ${added.length} link${added.length===1?'':'s'} to batch queue.`];
-  if(parsed.skippedDuplicates)parts.push(`${parsed.skippedDuplicates} duplicate skipped.`);
-  if(parsed.invalid)parts.push(`${parsed.invalid} unrecognized item${parsed.invalid===1?'':'s'} ignored.`);
-  if(parsed.truncated)parts.push(`Limit is ${MAX_BATCH_LINKS} links per paste.`);
+  const parts=[`Added ${added.length} link${added.length===1?'':'s'}.`];
+  if(parsed.skippedDuplicates)parts.push(`Skipped ${parsed.skippedDuplicates} you had twice.`);
+  if(parsed.invalid)parts.push(`${parsed.invalid} didn’t look like a video link.`);
+  if(parsed.truncated)parts.push(`${MAX_BATCH_LINKS} at a time is the most.`);
   setNotice(parts.join(' '));
  }
 
@@ -124,10 +125,10 @@ export default function InboxScreen(){
    }
    if(!isCurrent())return;
    await refresh();await load();
-   if(isCurrent())setNotice(`Saved ${savedCount} reference${savedCount===1?'':'s'} to your cloud library. No AI processing has started.`);
+   if(isCurrent())setNotice(`Saved ${savedCount} to your library. No scripts started.`);
   }catch(e){
    if(isCurrent()){
-    setError(e instanceof Error?e.message:'Couldn’t confirm the cloud save. Remaining links are kept for retry.');
+    setError(e instanceof Error?e.message:'We couldn’t tell if that saved. The rest are still here, so try again.');
     const kept=await shareInbox.list(owner).catch(()=>null);
     if(isCurrent()&&kept)setShared(kept);
    }
@@ -138,9 +139,9 @@ export default function InboxScreen(){
 
  async function analyzeBatch(){
   if(lock.current||!selectedItems.length||!consent)return;
-  if(generationUnavailable){setError('Generation is awaiting release verification. You can still save links to your library.');return;}
-  if(brand&&!selectedBrand){setError('Selected brand is unavailable. Refresh your workspace before analyzing.');return;}
-  if(snapshot?.deletionPending){setError('Account deletion is pending; new analysis is disabled.');return;}
+  if(generationUnavailable){setError('Script writing isn’t on in this version yet. You can still save links to your library.');return;}
+  if(brand&&!selectedBrand){setError('We can’t find that brand. Pick another one.');return;}
+  if(snapshot?.deletionPending){setError('Your account is being deleted, so new scripts are off.');return;}
 
   lock.current=true;setBusy(true);setError(null);setNotice(null);
   let queued=0,failed=0;
@@ -167,13 +168,13 @@ export default function InboxScreen(){
     }catch(e){
      if(!isCurrent())return;
      failed++;
-     setResults(prev=>({...prev,[item.key]:{status:'failed',message:e instanceof Error?e.message:'Couldn’t queue this link. Retained for retry.'}}));
+     setResults(prev=>({...prev,[item.key]:{status:'failed',message:e instanceof Error?e.message:'This one didn’t send. It’s still here, so try again.'}}));
     }
    }
    if(!isCurrent())return;
    await refresh();
    await load();
-   setNotice(`Batch complete: ${queued} queued for analysis${failed?`, ${failed} failed (kept for retry)`:''}.`);
+   setNotice(`Writing ${queued} script${queued===1?'':'s'}.${failed?` ${failed} didn’t send and ${failed===1?'is':'are'} still here.`:''}`);
   }finally{
    lock.current=false;if(isCurrent())setBusy(false);
   }
@@ -186,7 +187,7 @@ export default function InboxScreen(){
    if(item.shareId){await shareInbox.acknowledge(item.shareId,owner);await load();}
    else setPasted(prev=>prev.filter(p=>p.key!==item.key));
   }catch{
-   if(isCurrent())setError('Couldn’t discard this link. Retry after checking your account.');
+   if(isCurrent())setError('We couldn’t remove that link. Try again.');
   }finally{
    lock.current=false;if(isCurrent())setBusy(false);
   }
@@ -198,59 +199,51 @@ export default function InboxScreen(){
   setSelected(next);
  }
 
- return <FlowScreen title="Direct share & mass analysis." detail="Share links straight from TikTok or Instagram to Lynxr without copy-pasting, or paste multiple links below to analyze in one batch." footer={<FlowButton secondary label="Back to home" disabled={busy} onPress={()=>router.replace('/')}/>}>
-  <FlowError message={error}/>{notice&&<FlowText>{notice}</FlowText>}
-  {!shareInbox.available&&<FlowText quiet>Share Extension storage is unavailable in this build. You can still paste multiple video links below.</FlowText>}
-  {generationUnavailable&&<FlowText quiet>Batch AI generation is awaiting release verification. Saving links to your library still works.</FlowText>}
+ const open=items.filter(i=>results[i.key]?.status!=='queued'),count=selectedItems.length,all=open.length>0&&count===open.length;
+ return <FlowScreen title="Paste a few videos" onBack={()=>{if(!busy)router.replace('/');}} onRefresh={()=>{if(!busy)void load();}} refreshing={loading&&items.length>0}
+  footer={open.length>0?<>
+   <FlowButton label={busy?'Sending them over':count===1?'Write 1 script':`Write ${count} scripts`} busy={busy} disabled={loading||busy||!count||!consent||generationUnavailable||!!snapshot?.deletionPending} onPress={()=>void analyzeBatch()}/>
+   <FlowButton quiet label="Just save them" disabled={loading||busy||!count} onPress={()=>void saveLibraryOnly(selectedItems)}/>
+  </>:undefined}>
+  <FlowError message={error}/>{notice&&<Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text>}
+  {!shareInbox.available&&<FlowText quiet>Sharing straight from tiktok or instagram isn’t on in this version. Pasting works.</FlowText>}
+  {generationUnavailable&&<FlowText quiet>Script writing isn’t on in this version yet. You can still save links.</FlowText>}
 
-  <View style={flowStyles.card}>
-   <FlowText>Paste multiple links</FlowText>
-   <FlowText quiet>One per line or separated by spaces (up to {MAX_BATCH_LINKS} Instagram/TikTok links at a time).</FlowText>
-   <FlowField label="Video links" placeholder="https://www.tiktok.com/@creator/video/…&#10;https://www.instagram.com/reel/…" multiline value={pasteText} onChangeText={setPasteText} editable={!busy} autoCapitalize="none" autoCorrect={false} style={{minHeight:110,textAlignVertical:'top'}}/>
-   <FlowButton secondary label="Add links to batch queue" disabled={busy||!pasteText.trim()} onPress={addPastedLinks}/>
+  <View style={{gap:10}}>
+   <FlowField label="Video links" placeholder="one link per line" multiline value={pasteText} onChangeText={setPasteText} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url" style={{minHeight:96,textAlignVertical:'top'}}/>
+   <FlowText quiet>Tiktok videos and instagram reels, up to {MAX_BATCH_LINKS} at a time.</FlowText>
+   {!!pasteText.trim()&&<FlowButton secondary label="Add these" disabled={busy} onPress={addPastedLinks}/>}
   </View>
 
-  {loading&&<FlowText>Loading links shared from TikTok/Instagram…</FlowText>}
-  {!loading&&items.length===0&&!error&&<FlowText>No links waiting. In TikTok or Instagram, tap Share → Lynxr → Analyze in Lynxr, or paste multiple links above.</FlowText>}
+  {loading&&!items.length&&<LoadingCard label="Getting the links you shared…"/>}
+  {!loading&&items.length===0&&!error&&<FlowText quiet>No links waiting. {shareInbox.available?'In tiktok or instagram, tap share, then lynxr, and it lands here.':'Paste some above.'}</FlowText>}
 
-  {items.length>0&&<View style={flowStyles.card}>
-   <FlowText>Batch queue · {selectedItems.length} of {items.length} selected</FlowText>
-   <View style={flowStyles.row}>
-    <FlowButton secondary label="Select all" disabled={busy} onPress={()=>toggleAll(true)}/>
-    <FlowButton secondary label="Clear selection" disabled={busy} onPress={()=>toggleAll(false)}/>
-   </View>
-   <FlowText quiet>Intended brand for this batch</FlowText>
-   <View style={flowStyles.row}>
-    <Choice label="Original (no brand)" selected={brand===''} disabled={busy} onPress={()=>setBrand('')}/>
-    {brands.map(b=><Choice key={b.id} label={brandDisplay(b)} selected={brand===b.id} disabled={busy} onPress={()=>setBrand(b.id)}/>)}
-   </View>
-   <View style={flowStyles.row}>
-    <View style={{flex:1}}><FlowText quiet>{generationConsentText}</FlowText></View>
-    <Switch accessibilityLabel="Content rights and AI processing consent for selected batch" value={consent} disabled={busy} onValueChange={setConsent}/>
-   </View>
-   <FlowButton label={busy?'Analyzing batch…':`Analyze ${selectedItems.length} video${selectedItems.length===1?'':'s'}`} busy={busy} disabled={loading||busy||!selectedItems.length||!consent||generationUnavailable||!!snapshot?.deletionPending} onPress={()=>void analyzeBatch()}/>
-   <FlowButton secondary label={`Save ${selectedItems.length} to library (no AI)`} disabled={loading||busy||!selectedItems.length} onPress={()=>void saveLibraryOnly(selectedItems)}/>
+  {items.length>0&&<View>
+   <View style={[styles.bar,{minHeight:44}]}><Text style={styles.kicker}>{count} of {open.length} picked</Text>{open.length>1&&<FlowButton quiet compact label={all?'Clear':'Pick all'} disabled={busy} onPress={()=>toggleAll(!all)}/>}</View>
+   {items.map(item=>{
+    const res=results[item.key],sent=res?.status==='queued',on=selected[item.key]!==false&&!sent;
+    return <View key={item.key} style={{paddingVertical:10,gap:2,borderBottomWidth:1,borderBottomColor:color.edge}}>
+     <Pressable accessibilityRole="checkbox" accessibilityLabel={item.url} accessibilityState={{checked:on,disabled:busy||sent}} disabled={busy||sent} onPress={()=>setSelected(prev=>({...prev,[item.key]:!on}))} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:12}}>
+      <Icon name={sent?'checkmark':on?'checkmark.circle.fill':'circle'} fallback={on||sent?'✓':'○'} size={24} tint={on||sent?color.ink:color.dim}/>
+      <View style={{flex:1,gap:2}}><Text own numberOfLines={2} style={styles.body}>{item.url.replace(/^https?:\/\/(www\.)?/,'')}</Text>
+       {(item.shareId||res)&&<Text accessibilityLiveRegion="polite" style={styles.dim}>{res?.status==='submitting'?'Sending':sent?'Writing your script':`Shared${item.createdAt?` ${new Date(item.createdAt).toLocaleDateString()}`:''}`}</Text>}</View>
+     </Pressable>
+     {res?.status==='failed'&&<FlowError message={res.message}/>}
+     <View style={{flexDirection:'row',marginLeft:20}}>{res?.status==='queued'?<FlowButton quiet compact label="Open script" onPress={()=>router.push({pathname:'/scripts/[id]',params:{id:res.scriptId}})}/>:<>
+      <FlowButton quiet compact label="Just this one" accessibilityLabel="Review this video on its own" disabled={busy} onPress={()=>router.push({pathname:'/create',params:{url:item.url}})}/>
+      <FlowButton quiet compact label="Remove" disabled={busy} onPress={()=>Alert.alert('remove this link?','It comes off this list. The video itself isn’t touched.',[{text:'cancel',style:'cancel'},{text:'remove',style:'destructive',onPress:()=>void discard(item)}])}/>
+     </>}</View>
+    </View>;
+   })}
   </View>}
 
-  {items.map(item=>{
-   const res=results[item.key];
-   const isSelected=selected[item.key]!==false&&res?.status!=='queued';
-   return <View key={item.key} style={flowStyles.card}>
+  {open.length>0&&<>
+   <View style={{gap:10}}><Text style={styles.kicker}>Who are they for?</Text>
     <View style={flowStyles.row}>
-     {res?.status!=='queued'&&<Choice label={isSelected?'Selected':'Select'} selected={isSelected} disabled={busy} onPress={()=>setSelected(prev=>({...prev,[item.key]:!isSelected}))}/>}
-     <FlowText quiet>{item.shareId?'Shared from app':'Added in batch'}{item.createdAt?` · ${new Date(item.createdAt).toLocaleString()}`:''}</FlowText>
-    </View>
-    <FlowText>{item.url}</FlowText>
-    {res?.status==='submitting'&&<FlowText quiet>Queueing for analysis…</FlowText>}
-    {res?.status==='queued'&&<><FlowText>Queued for analysis.</FlowText><FlowButton secondary label="Open script" onPress={()=>router.push({pathname:'/scripts/[id]',params:{id:res.scriptId}})}/></>}
-    {res?.status==='failed'&&<FlowError message={res.message}/>}
-    {res?.status!=='queued'&&<View style={flowStyles.row}>
-     <FlowButton secondary label="Review single" disabled={busy} onPress={()=>router.push({pathname:'/create',params:{url:item.url}})}/>
-     <FlowButton secondary label="Discard" disabled={busy} onPress={()=>Alert.alert('Discard this link?','Removes this link from your local queue.',[{text:'Cancel',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>void discard(item)}])}/>
-    </View>}
-   </View>;
-  })}
-
-  <FlowButton secondary label="Refresh shared queue" disabled={busy||loading} onPress={()=>void load()}/>
+     <Choice label="Just me" selected={brand===''} disabled={busy} onPress={()=>setBrand('')}/>
+     {brands.map(b=><Choice key={b.id} own label={brandDisplay(b)} selected={brand===b.id} disabled={busy} onPress={()=>setBrand(b.id)}/>)}
+    </View></View>
+   <Agree label="Content rights and AI processing consent for the picked videos" value={consent} disabled={busy} onChange={setConsent}>{generationConsentText}</Agree>
+  </>}
  </FlowScreen>;
 }

@@ -1,0 +1,326 @@
+{
+ "base": "a8c54e37e6be3fc83e1a92763339f10529da1f2f",
+ "summary": "Warm light native look and plainer words on every screen, plus continuous takes: one recording is sorted into attempts per script line on the iPhone, the cleanest attempt is picked, pauses are trimmed and captions added before the creator reviews the finished video. Home is a posting week, the posts behind it and what to make next, with an icon bar and one create button; the opening is a short timed story with touch feedback.",
+ "mobileImpact": "Native iOS only. The web app, its CSS, cloud documents, database and production configuration are unchanged; the shared token file changes only its native block. Local Studio projects gain optional roll and attempt fields, and older projects still open. Home reads the same owner-scoped posts and connected evidence and now counts days in local time. A native haptic function adds touch feedback; it is switched off while recording. Exported captions are larger and centered.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with a generated voice and simulated camera only. Physical iPhone acceptance of a long recording, speech accuracy, line jump-back and storage is still required; no device result is claimed.",
+ "features": [
+  "native.design",
+  "onboarding",
+  "navigation.home",
+  "navigation.library",
+  "settings",
+  "scripts.edit",
+  "campaigns",
+  "publishing",
+  "studio.capture",
+  "studio.speech",
+  "studio.edit",
+  "studio.export"
+ ],
+ "files": {
+  "docs/parity/ARCHITECTURE.md": {
+   "sha256": "381fca5e2ebb8a0f47ad53c2dfa28035a53f6f9dfeec6c66ab571b35cdb379b4"
+  },
+  "docs/parity/registry.json": {
+   "sha256": "35b7e6b740a059dbebc23b501873d1f4b05b0003e71ea34d645b26ae735395ba"
+  },
+  "landing/fonts/ArchivoBlack.woff2": {
+   "sha256": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30"
+  },
+  "mobile/app.json": {
+   "sha256": "090138d0c96b31a706604a776bdda645ac602ff68d80f3fa201464fd56314e16"
+  },
+  "mobile/app/(creator)/_layout.tsx": {
+   "sha256": "36c2445b55b5ae7d558c5742c3a25842b4b00bf131f44a8d4ad32fcd7a39eccc"
+  },
+  "mobile/app/(creator)/brands.tsx": {
+   "sha256": "2ec833d0a649a874feec725db02c8edfc7f8b3c8c03db727ac06534c01a09366"
+  },
+  "mobile/app/(creator)/connections.tsx": {
+   "sha256": "87e67a4db192185b97d0e2993f22532871c2c5b31514c4292d6057e61abc7f42"
+  },
+  "mobile/app/(creator)/create.tsx": {
+   "sha256": "8fd8bac2dec78c28d484f6c8c85ea7936d6613f0e46638627f3595a643c3b81d"
+  },
+  "mobile/app/(creator)/discover.tsx": {
+   "sha256": "71dfdfa7df0b7ed65735e52eb8b909b5e1f7910081e3b0218f7ebd314cca0b27"
+  },
+  "mobile/app/(creator)/formats.tsx": {
+   "sha256": "fb9b9ea4411a217123ce82e7af60141a9900b147ef6a838146c7911703aae6a4"
+  },
+  "mobile/app/(creator)/inbox.tsx": {
+   "sha256": "06708c4468cabd1234a1e91d97bd5453e34adf3f76be28a5815007e007709403"
+  },
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "6f01e8bee913eeb533026d99efc3134430def44260ca589ebb0d16bc085c63fc"
+  },
+  "mobile/app/(creator)/library.tsx": {
+   "sha256": "85381c3028dc3474dac52cc1158429d7cf7205f1453326e23ed71751ec4d8c28"
+  },
+  "mobile/app/(creator)/onboarding.tsx": {
+   "sha256": "c5b92c53104977dc059057c76b2b7a7e2daace3803aa0b49e5fb673e15014927"
+  },
+  "mobile/app/(creator)/plan.tsx": {
+   "sha256": "65c1dd2376f2d806f803d4093cb0752dcf4bf4a51127a6dbe65e4d8fb314dc31"
+  },
+  "mobile/app/(creator)/projects.tsx": {
+   "sha256": "d04859ef92a7586c08d43eb532bcb8cb8947c4f5c8f37dea4f755496025c8c80"
+  },
+  "mobile/app/(creator)/scripts/[id].tsx": {
+   "sha256": "2dd34fecaca4ca580fb5dd64a9352cfcb2a60566d36cd629072d8ad978b4b5c5"
+  },
+  "mobile/app/(creator)/settings.tsx": {
+   "sha256": "55d23d491a6ffc04f387edcfb080388966648e6b08fac28dcca0bd789683ec92"
+  },
+  "mobile/app/(creator)/studio/[project].tsx": {
+   "sha256": "eb5d62e7c6a47cc79d7e23ef853d927836225399336022a8815dbfd81e3d7f8d"
+  },
+  "mobile/app/_layout.tsx": {
+   "sha256": "2ea8db016db167f85df1afd105ef295d07441f8d2f1ae2bb28b0137a30cab79d"
+  },
+  "mobile/app/auth/callback.tsx": {
+   "sha256": "674be820313f534ac1b6bcebc1a1443ab0f40277fa08bcb0dcd081e61579f556"
+  },
+  "mobile/app/sign-in.tsx": {
+   "sha256": "e2a79b2d1c8fcadcf9551433f1c4d5519bd177142f04507dfd2ec73c781bb3a2"
+  },
+  "mobile/assets/fonts/ArchivoBlack.ttf": {
+   "sha256": "45f01ba428c4aa627b488f5343b79611b56fdabdb20fdf7f574961106dcb7e32"
+  },
+  "mobile/assets/fonts/OFL-ArchivoBlack.txt": {
+   "sha256": "4cafdbbd100af37a23805af09b7068e4daafb4516dc3d6d52436f4a9d7b4c0d3"
+  },
+  "mobile/assets/fonts/README.md": {
+   "sha256": "fbcd2532aafe2cf99c0cbcb988b6f876575da80b58741940906ba22b931fdfc2"
+  },
+  "mobile/assets/fonts/provenance.json": {
+   "sha256": "ecf9881c5aa809a3b2dcc4405b4411a3c7354be30bb7f33f416aaa0892bcc38b"
+  },
+  "mobile/assets/icon.png": {
+   "sha256": "a88f8befe3975505af47825141eaaa685e0a1a6b0e710f4ab00a11186275591d"
+  },
+  "mobile/assets/reactions/film-f.gif": {
+   "sha256": "2626831d8a72bb5d7250edfb9c3c301269941093586ae2102927e4527d948fc3"
+  },
+  "mobile/assets/reactions/film-i.gif": {
+   "sha256": "cf75c451433664ba9488ed0897774756c9c1bd6cb3da3195c89e98e5f371da16"
+  },
+  "mobile/assets/reactions/film-l.gif": {
+   "sha256": "2a2fdc40264d65de888736b1c2b9c95fa93196980eb3bdc6a5488d8e0b584dfe"
+  },
+  "mobile/assets/reactions/film-m.gif": {
+   "sha256": "16055031ca2748f648db6e818d2eef5302a19c8e18634ec6b6be5e9d93360788"
+  },
+  "mobile/assets/reactions/happy.gif": {
+   "sha256": "0c983d18b2e473b92106935ae408d20aa8952b54fc427718ecc4f7bb7a7a5cb1"
+  },
+  "mobile/assets/reactions/ready-still.png": {
+   "sha256": "e2119ccfeef0f4b54836f414f44276f5ad404b6e219b5b8d6932f8782aab0911"
+  },
+  "mobile/assets/reactions/ready.gif": {
+   "sha256": "0e5bd5a43dc59596cd04a930728606a355760aa15f1961621377b5828323c64d"
+  },
+  "mobile/assets/sound/opening.m4a": {
+   "sha256": "19307cba5b46d7b9ed631dfad105e4180070792f75249cb2a9640b3c3b26a493"
+  },
+  "mobile/formats/contract.ts": {
+   "sha256": "b3e70c3928a59c81399d64286243da0565b49d8009a470a9b4ac2bdf7fea756f"
+  },
+  "mobile/launch/app-store-20261216/METADATA_DRAFT.md": {
+   "sha256": "2c637e2348630297abaaa9a47dff5ee008eed9b8476b45449c45d386167aa1fc"
+  },
+  "mobile/modules/lynxr-studio/index.ts": {
+   "sha256": "63f939cb57cc9c2e09451997d57b5777f5008a4424d9c79185ad21528b16285b"
+  },
+  "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+   "sha256": "d9b8aaa39b2080a73a5a6ab33909914576b41b781367fe1b2b1192f6089b96c1"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+   "sha256": "80668edc4957741125884435a203af58fe3e2681541789d68b3316bb1eff39c6"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioHandoff.swift": {
+   "sha256": "292923d745fb82497ad110bd55ff5825760a2b43ef79c39dfc87b478138be72c"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioHaptics.swift": {
+   "sha256": "176a7fbc469618570f3b1b8f0e4532e252fb2d192cfe3b71a60b270889bb9ff0"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+   "sha256": "5cb12246a86f70b8615c2fe78d45af58fed78b46e090b42ad56cf56eaa444939"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioRoll.swift": {
+   "sha256": "12baba7ee6f8a677e943c8839327f4008ba34de9930fd81aec771bedac770941"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+   "sha256": "5f32cab2ca6ed655b3a0267b51d3002d5095ec34191e6f236e91b75b85677437"
+  },
+  "mobile/src/Backdrop.tsx": {
+   "sha256": "d40993fa5149d23240b6f15d3168c1b4a942d8a29f41af27f66a0b68dab5d075"
+  },
+  "mobile/src/CloudProfile.tsx": {
+   "sha256": "6f6f3c2b88fbf49ee1587100d617c4030e3f220f304a2f26a6a5708c26d7b311"
+  },
+  "mobile/src/CloudScriptEditor.tsx": {
+   "sha256": "372f0650d147832ed04c87fc41c837227a0f5eee5c0711bd6bfcceed9535a808"
+  },
+  "mobile/src/Feedback.tsx": {
+   "sha256": "c86679af3281b50c8da657e4ab372ce646d7949e5502b27a09e83fba6aab35e5"
+  },
+  "mobile/src/PublishSheet.tsx": {
+   "sha256": "86fa1e006c9e03b9d961b0fe17065d83fb2c7419b958aa902f047cffc3224646"
+  },
+  "mobile/src/analytics/Settings.tsx": {
+   "sha256": "8da83e1f07105d1805a4d6d65e97a1bb2b433ca12619f10de377e6f887af8c69"
+  },
+  "mobile/src/apple-auth.tsx": {
+   "sha256": "1f788a1b15c574d9c2f4c1ec438b0610161e3629783a329ec28bef416cab4341"
+  },
+  "mobile/src/contracts.ts": {
+   "sha256": "9583995b061ad5973ef6cef35308810055c1aa9115ee02c87820eb66d8307eab"
+  },
+  "mobile/src/haptics.ts": {
+   "sha256": "4ee60bef10e26bff3d0e53783def274d05911a238a42b095b70fc839f1736013"
+  },
+  "mobile/src/home-model.ts": {
+   "sha256": "3fb2214bccd5d937227193802f92a882fb976ca79266f372833c08af208248d0"
+  },
+  "mobile/src/jobs.ts": {
+   "sha256": "099d9f3e89b9117921d2511ad087cb3fabea6fd01017ca26dc19170e85299bb2"
+  },
+  "mobile/src/library.tsx": {
+   "sha256": "e7f5138c241b2488981d9f6f89378b2a23a667c7f96a38958089bc771c50aa48"
+  },
+  "mobile/src/motion.ts": {
+   "sha256": "78d41dec541549674e5292a32a033cb71b9c9c69c319d2d35559290d44fd36c2"
+  },
+  "mobile/src/onboarding/Cuts.tsx": {
+   "sha256": "51933c59a8956dca62020c92a5e9d9931968e30414d57f825d7b67aaac6f7fc7"
+  },
+  "mobile/src/onboarding/MorphGuy.tsx": {
+   "sha256": "ca49d3da47f10ad97ea643e62e07b398ddb574d5160e47f94cbeac805a4ab193"
+  },
+  "mobile/src/onboarding/Scene.tsx": {
+   "sha256": "8b2219db23f35da87b92b78183681cc81c1f9e57440e88f062d0b055e4cde1f5"
+  },
+  "mobile/src/onboarding/Welcome.tsx": {
+   "sha256": "c9bdbcfe16995601ea5fa05317095a21a1dce2f810bb82a2b19a6efeef5289b6"
+  },
+  "mobile/src/onboarding/story.json": {
+   "sha256": "046c6e598501043bfc1b6808c8157be492037934ba8e0f5e73d8b9b7d92fe439"
+  },
+  "mobile/src/onboarding/story.ts": {
+   "sha256": "465e0e37c25a122309bcd44d36782eae196c9badf4f4228f10ede21267ff221d"
+  },
+  "mobile/src/preview/LynxrGuy.tsx": {
+   "sha256": "851886bc04b64cbeada3ef980b8003adeed0e74040f81a4f01058ff92a306c01"
+  },
+  "mobile/src/product-api.ts": {
+   "sha256": "13caa61a25f44b131f4d6c550c7ee95c5e55aeb5d9488edb39834c53b721914c"
+  },
+  "mobile/src/publishing.ts": {
+   "sha256": "20eb68b07c01156c93513414efa8953d54af52669bedcd8e035ec6aca814100d"
+  },
+  "mobile/src/redesign/Blob.tsx": {
+   "sha256": "9b83deaa45176703a52181eaa13c11d5bcbb2bbe00881d4e572172c7ee2a3679"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "3987eb52d79e150f6d7b4065cf57b2ca9973eccd599288d34a5ed2d7a126921e"
+  },
+  "mobile/src/redesign/ConnectedEvidence.tsx": {
+   "sha256": "aa555f866c17f9ffa50a91a9388b6d751368782b02d0465c0f5267175f887849"
+  },
+  "mobile/src/redesign/CreatorShowcase.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/ResumeWork.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/Sheet.tsx": {
+   "sha256": "9db8bbcc7f0ccaa2086045d0415be257fdb20544b8674c49c5427942b1d1d13c"
+  },
+  "mobile/src/redesign/StreakGrid.tsx": {
+   "sha256": "d35a1979d7c6156062b0e9c832da6a522e54335421971c8d471b520c169487f8"
+  },
+  "mobile/src/redesign/Suggested.tsx": {
+   "sha256": "08a783a92a2fcd75503ff81b4c523a0eb38daa3396c1818984ac55c65e816d7f"
+  },
+  "mobile/src/redesign/ui.tsx": {
+   "sha256": "903c4e6cfa7a7210b602ab2b24748f4d0a8012c13dee54f67a06fb62a37956e4"
+  },
+  "mobile/src/studio/AIReview.tsx": {
+   "sha256": "267c38793b766454c0e1c5f617a36302654bdf2932ec27fcc18c6da899e90cbd"
+  },
+  "mobile/src/studio/AudioEditor.tsx": {
+   "sha256": "131b3d696bf373b279c74cf3237aee5e2b15efe04e30d883aa87c8d628ac70f4"
+  },
+  "mobile/src/studio/DirectCaptureButton.tsx": {
+   "sha256": "b364092ee410296a8873e877a871454a79d6606edd2844ba922be09342682370"
+  },
+  "mobile/src/studio/PerformanceReview.tsx": {
+   "sha256": "4e4ef4553077b2e14458ac960b5ba4e1e3db08f9309c6f1e40642bf770abea88"
+  },
+  "mobile/src/studio/Preview.tsx": {
+   "sha256": "776d22429443df69c4a5e7e2a7dec331b828f6d80bdd72c3234ea875e2519c0e"
+  },
+  "mobile/src/studio/RecordScriptButton.tsx": {
+   "sha256": "dcbb102e9b5509fd1c93e7c50d3767c81cb9faeabd062f935741518a89c32106"
+  },
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "f4460afe7b8271441eab75d63932d0b59abd79f3b07cd0793ef810257cd13258"
+  },
+  "mobile/src/studio/RecoverWorkspace.tsx": {
+   "sha256": "faf46fee8a564e754dee65850118dcf02c93a842526a5668337d5ded0e42d1dc"
+  },
+  "mobile/src/studio/RollResult.tsx": {
+   "sha256": "a0386be275c27a0f4b2f4fc508bfd724ff7fd4f30ff87849e5c9c122a1732186"
+  },
+  "mobile/src/studio/SpeechEditor.tsx": {
+   "sha256": "42d996411a6c56da5c40afde6ec77208819194e1d96d9aebce87dd2f885962f0"
+  },
+  "mobile/src/studio/TakeCover.tsx": {
+   "sha256": "6c229b2fd5fbe90751771f64d96322fcbab97fdfc2fe917d5cbb9122c17aad9e"
+  },
+  "mobile/src/studio/follow.ts": {
+   "sha256": "f92371a2d7d7efd72a8d38e5ac48be527cf1c6ede802f2e98ac76f56c7ff28fd"
+  },
+  "mobile/src/studio/model.ts": {
+   "sha256": "ee710348bcea2f0f52979274cc4881bade5edd1268aa6f6ac24d0c03c2cf77bc"
+  },
+  "mobile/src/studio/roll.ts": {
+   "sha256": "478dd0d83d1c8f6c0c8abf53cc8da9ded54a66175f653442a0d46c7ab23947e0"
+  },
+  "mobile/src/studio/service.ts": {
+   "sha256": "4d551e14311b3333573702402e5e1ce03ca5cc8cb654f9064c0a1caede867ed3"
+  },
+  "mobile/src/theme.ts": {
+   "sha256": "9ec8ff5e44755d277bb0eaa5c044837e337d895cb6682f6513283018dea1b602"
+  },
+  "mobile/src/ui.tsx": {
+   "sha256": "6640f1d92103e2c7894d703bb9cf66a9cbede28a8264683a28a6bbf79988adee"
+  },
+  "mobile/src/use-cloud-document.ts": {
+   "sha256": "5ec8e4f7583b76b66dab268f1179dc0132e89d5024feb8f1afd5a073ae1dc4e0"
+  },
+  "mobile/tests/follow.test.ts": {
+   "sha256": "8f8034d94f53ef95f96c76f32a2b5fc482805cf86bf8fa7074d9c8d7a6373902"
+  },
+  "mobile/tests/home-model.test.ts": {
+   "sha256": "b4a8c9923287a9f8c7ca2410131c309961f591f6a8928471501d5d7fd6871135"
+  },
+  "mobile/tests/publishing.test.ts": {
+   "sha256": "53b84b4ded7cc60f519172e1e4f997c2ddd8818dbc51b42a0de92617492567dc"
+  },
+  "mobile/tests/roll.test.ts": {
+   "sha256": "b18b166ee2f2ad2e535a737cea3f109b0cafc003da526e2fced36b6f15e0a662"
+  },
+  "mobile/tests/workflow.test.ts": {
+   "sha256": "b9793863eb178e3e411a5eead54ef99108ad16ab3aa2b93a7c574e9eb1ea9360"
+  },
+  "mobile/tests/workspace.test.ts": {
+   "sha256": "4ad62f292af0a5c036f5bc057401f02bdedf07395e552f8f00407c8253992b05"
+  },
+  "shared/design-tokens.json": {
+   "sha256": "e182beb19c1b183671f48487e27d77fab50fff05cc2e993c65ff5b6d08636ce4"
+  }
+ }
+}

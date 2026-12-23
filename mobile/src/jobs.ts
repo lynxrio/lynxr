@@ -19,17 +19,17 @@ export type Submission = { id: string; userId: string; url: string; brand: strin
 export type DurableStorage = { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void>; removeItem(key: string): Promise<void> };
 
 const messages: Record<string, string> = {
-  allowance_exhausted: 'Your free allowance is used. Try again after your allowance renews.',
-  mobile_unavailable: 'Generation is not enabled for this environment yet. Your library remains available.',
-  free_release_only: 'This initial release supports free accounts. Contact support for access.',
-  deletion_pending: 'Account deletion is pending. New generation is disabled.',
-  source_unavailable: 'This video could not be accessed. Check that the link is public and you have permission to use it.',
-  processing_failed: 'Processing failed. Retry when you’re ready; the failed charge was returned.',
-  interrupted: 'Processing was interrupted. Retry to resume with a new attempt.',
-  retry_limit: 'This job reached its retry limit. Contact support.',
-  idempotency_conflict: 'This saved request changed. Contact support before trying again.',
+  allowance_exhausted: 'You’ve used your free scripts for now. You get more when they renew.',
+  mobile_unavailable: 'We can’t write scripts right now. Everything you saved is still here.',
+  free_release_only: 'The app only works with free accounts right now. Contact support for access.',
+  deletion_pending: 'Your account is being deleted, so you can’t make new scripts.',
+  source_unavailable: 'We couldn’t open that video. Check that the link is public and you have permission to use it.',
+  processing_failed: 'That one didn’t work. It didn’t count against your scripts, so try again.',
+  interrupted: 'That got cut off. Try again.',
+  retry_limit: 'We tried this one too many times. Contact support.',
+  idempotency_conflict: 'Something about this one changed. Contact support before trying again.',
 };
-export function jobMessage(code?: string) { return code && messages[code] || 'Couldn’t complete the request. Check your connection and try again.'; }
+export function jobMessage(code?: string) { return code && messages[code] || 'That didn’t go through. Check your connection and try again.'; }
 
 export function deletionPending(snapshot: unknown): boolean {
   if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) ||
