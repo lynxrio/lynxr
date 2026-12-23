@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StudioCamera } from '../../modules/lynxr-studio';
 import { face } from '../theme';
 import type { Shot } from './model';
-import { advanceScript, followTarget, spokenWords } from './follow';
+import { followSpeech, followStart, followTarget, spokenWords } from './follow';
 import {readProfile,type VoiceSummary} from '../../../shared/creator-profile';
 import {useLibrary} from '../library';
 import {studioService} from './service';
@@ -60,9 +60,9 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0), contentHeight = useRef(0), viewport = useRef(0);
-  const script = useRef<string[]>([]), targetOffset = useRef(0);
+  const script = useRef<string[]>([]), follow = useRef(followStart()), targetOffset = useRef(0);
   const maxOffset = () => Math.max(0, contentHeight.current - viewport.current);
-  const resetPrompt = () => { setMatchedWords(0); targetOffset.current = 0; offset.current = 0; scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const resetPrompt = () => { follow.current = followStart(); setMatchedWords(0); targetOffset.current = 0; offset.current = 0; scroll.current?.scrollTo({ y: 0, animated: false }); };
   useEffect(() => {
     if (!playing || !prompt) return;
     const timer = setInterval(() => {
@@ -122,11 +122,12 @@ export function Recorder({ owner, project, shot, close, saved, previous, next, p
         if (value === 'saved') { setRecording(false); setPlaying(false); setVoiceState('idle'); analytics.capture(owner, { event: 'mobile_recording_saved' }); saved(); }
         if (value === 'error') { setCountdown(null); setRecording(false); setPlaying(false); setVoiceState('idle'); }
       }} onVoice={(e) => {
-        const { transcript, error } = e.nativeEvent;
+        const { transcript, final, error } = e.nativeEvent;
         if (error) { setVoiceState('error'); setVoiceNote(error); return; }
+        follow.current = followSpeech(follow.current, script.current, transcript, final);
         if (!transcript) return;
-        setMatchedWords(previous=>Math.max(previous,advanceScript(script.current, transcript)));
-        targetOffset.current = Math.max(targetOffset.current, followTarget(script.current, transcript, contentHeight.current, viewport.current, true));
+        setMatchedWords(follow.current.at);
+        targetOffset.current = Math.max(targetOffset.current, followTarget(follow.current.at, script.current.length, contentHeight.current, viewport.current, true));
       }} />
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={s.header}>
