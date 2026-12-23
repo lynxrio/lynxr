@@ -1,0 +1,88 @@
+{
+  "base": "4054b45b874ab89e1e69db672f72d7d1ed414aba",
+  "summary": "Build 28 candidate integrating top 8 creator videos first on Home, bottom-center Record bar, direct share & batch analysis, TikTok secret-name compatibility (PR #55), and recognized filler timing preservation (PR #56).",
+  "mobileImpact": "Native Home, Share Inbox/Batch Analysis, ShareViewController, Studio filler timing, and Edge TikTok config compatibility. Existing Build 27 submission (1.0.1 (27), Waiting for Review) and Studio files remain untouched.",
+  "owner": "Kevin technical implementation",
+  "releaseGate": "Validate Build 28 offline checks, native simulator/release compilation, and physical-device QA before any new App Store submission. Do not modify live Build 22 or submitted Build 27.",
+  "features": [
+    "home",
+    "native-studio",
+    "share-inbox",
+    "scripts",
+    "release"
+  ],
+  "files": {
+    ".github/workflows/product-parity.yml": {
+      "sha256": "647423992420a7a8be3f1a79f337971a76c88117773b1cbb80f025bdc7803341"
+    },
+    "docs/integration/BUILD27_PROVIDER_READINESS.md": {
+      "sha256": "b94b5194a4b49d1309a10f589316940d6ad7ab0d8e86f05ecbaf204a91468d9e"
+    },
+    "docs/integration/TIKTOK_DISPLAY.md": {
+      "sha256": "dc6a737229ac6dba010cba6097f212cc38b016092e26b6378a61abf0821849f9"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "e830ce8738543b3e251778c82b1ce4a48392ea5780ea3c511cf0ae68448e3545"
+    },
+    "docs/parity/registry.json": {
+      "sha256": "decb0e65d73ba026c0f7686049658550573e7ea32471ceb69637a9e034a9cba5"
+    },
+    "mobile/app/(creator)/inbox.tsx": {
+      "sha256": "7d3c6f2b07d2e1a4b0922bf95932c23ee4ed231f1d88106f19ba283903be2ee7"
+    },
+    "mobile/app/(creator)/index.tsx": {
+      "sha256": "51d9182e9c2a86276458aa15faab3560842b706bf5dee4c782ac5e2728d18489"
+    },
+    "mobile/launch/FILLER_TIMING_FOLLOWUP.md": {
+      "sha256": "0d390b2b96619099c85e88cfdcf838aba507c827efcb0e5f0c6bdc088a8d328f"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioCaptionWords.swift": {
+      "sha256": "ba515351dfc339448c96c186e79df8c4df413440b5bcbeea2b7384f47c28c8ed"
+    },
+    "mobile/modules/lynxr-studio/ios/StudioMedia.swift": {
+      "sha256": "3545c2c5ab6d167a6d96adb9d942f78dd10fae9d9db4f5659d927a38072dc087"
+    },
+    "mobile/native-tests/studio/StudioNativeTests.swift": {
+      "sha256": "50ac5eb9ee8f355ab2fadc0d755db6c91703d2291c4dafcc7f0165069943e184"
+    },
+    "mobile/plugins/ShareViewController.swift": {
+      "sha256": "7d7dd8fc6ce25bcd18a23ac1988e8519dc73b73ba47cd1e797fdc4ae3586227f"
+    },
+    "mobile/src/auth-link.ts": {
+      "sha256": "e93361bcb7d12bc677f059142554e66c0a84571805b54ed46b80ed192b635729"
+    },
+    "mobile/src/batch-links.ts": {
+      "sha256": "7e8a6434e15b4e2c06ac4f8757bea6f034015b90a7b354c6963e5e20c1e07590"
+    },
+    "mobile/src/redesign/BottomCreatorBar.tsx": {
+      "sha256": "f7e3ad41bbcfedc618e0f414aeb1b217261535051101ffdc9f61a9bfc3ebd27c"
+    },
+    "mobile/src/redesign/CreatorShowcase.tsx": {
+      "sha256": "81c1164d9c781f25cdf409482e41274deb0ab12fa466c7d43ece9fa2cbf9c07c"
+    },
+    "mobile/src/studio/recommendations.ts": {
+      "sha256": "30f477ef109a73df524c29a3ca259df13c06a3b1b41fad03efefce034725dbde"
+    },
+    "mobile/tests/batch-links.test.ts": {
+      "sha256": "7b4673abddf12b03b72ee33c2d2d4c0def6101fc369ca68313014377450b87d7"
+    },
+    "mobile/tests/edit-recommendations.test.ts": {
+      "sha256": "5ef5e8d3a6fbe17a02fdb2d42365446f9fa46078257e218d33fcc5c6b84d8437"
+    },
+    "mobile/tools/add_studio_tests.js": {
+      "sha256": "ea4b234948bf42da5ab3f6f915c52b97511c12456fc88c15f25176db26b65cf6"
+    },
+    "supabase/functions/_shared/tiktok-config.ts": {
+      "sha256": "fa8a5ae1bebc361a0a0e2785da559e62f0334f067a0c654451e7ccbf66a94c83"
+    },
+    "supabase/functions/insights-connect/index.ts": {
+      "sha256": "0a9ccdaa10c0921082094c57dbdab119b431e91439230b0a4f45825db71a2da6"
+    },
+    "supabase/functions/test_edge_insights.mjs": {
+      "sha256": "9f101589041431df01bc7c5aae9a4522a0e64b3924a43e5d46722e0f1386c8b6"
+    },
+    "supabase/functions/test_tiktok_config.mjs": {
+      "sha256": "50926826d2d22373877310fd328062bb2d1cee1b1fb03da7de71cacf36b7c397"
+    }
+  }
+}
