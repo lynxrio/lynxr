@@ -136,7 +136,11 @@ Deno.serve(async (req) => {
   }
 
   const { status, periodEnd, cancelAt } = mapEventStatus(event);
-  const priceId = typeof event.product_id === "string" ? event.product_id : null;
+  const rawPriceId = typeof event.product_id === "string" ? event.product_id : null;
+  // Preserve Stripe's live `pro.provider_price_id` on `lynxr_billing_plans` by mapping
+  // RevenueCat's Apple product ID when REVENUECAT_PRO_PRICE_ID is configured.
+  const mappedPro = (Deno.env.get("REVENUECAT_PRO_PRICE_ID") ?? "").trim();
+  const priceId = rawPriceId === "lynxr_unlimited_monthly" && mappedPro ? mappedPro : rawPriceId;
   const subscription =
     typeof event.original_transaction_id === "string"
       ? event.original_transaction_id
