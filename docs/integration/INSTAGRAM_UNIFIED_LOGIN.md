@@ -20,10 +20,10 @@ Docs: https://developers.facebook.com/documentation/instagram-platform/instagram
    - `instagram_manage_comments`
    - `instagram_manage_messages` *(required by Unified Login configuration even while `META_MESSAGING_ENABLED=false`)*
 4. Set **OAuth Redirect URI** *(exact match)*:
-   `https://esakjfogplfszievvabi.supabase.co/functions/v1/insights-connect/ig`
+   `https://esakjfogplfszievvabi.supabase.co/functions/v1/instagram-unified/callback`
 5. Set **Webhook Callback URL** & **Verify Token**:
    `https://esakjfogplfszievvabi.supabase.co/functions/v1/instagram-webhook`
-   (`META_WEBHOOK_VERIFY_TOKEN` generated randomly; set identically in Supabase Edge Function secrets).
+   (`META_WEBHOOK_VERIFY_TOKEN` generated and set live in Supabase; local backup at `~/.lynxr-builds/meta_webhook_verify_token` `0600`).
 6. Keep app in **Development Mode** while testing with authorized tester professional accounts. Switch to **Live Mode** only after Meta **App Review** approves **Advanced Access** for each requested permission.
 
 ## 3. Release Readiness Matrix
