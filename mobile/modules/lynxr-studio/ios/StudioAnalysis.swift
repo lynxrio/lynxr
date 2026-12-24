@@ -70,6 +70,28 @@ enum StudioAnalysis {
     guard let raw = raw else { return ["removedRanges":[],"zoom":1.0,"captionPosition":"bottom","framing":"fill","fadeSeconds":0.0,"gain":1.0,"noiseGateDB":NSNull()] }
     guard let r = raw as? StudioJSON, let zoom = r["zoom"] as? Double, zoom.isFinite, (1...1.3).contains(zoom), let gain = r["gain"] as? Double, gain.isFinite, (0...4).contains(gain), let fade = r["fadeSeconds"] as? Double, fade.isFinite, (0...0.3).contains(fade), ["top","middle","bottom"].contains(r["captionPosition"] as? String ?? ""),["fill","fit"].contains(r["framing"] as? String ?? ""), let ranges = r["removedRanges"] as? [[Double]], ranges.count<=500 else { throw StudioError("Review the selected take's editing instructions.") }
     if let gate = r["noiseGateDB"], !(gate is NSNull) { guard let db = gate as? Double, db.isFinite, (-80 ... -20).contains(db) else { throw StudioError("Invalid noise-reduction threshold.") } }
+    if let style = r["captionStyle"], !(style is NSNull) {
+      guard let s = style as? String, ["clean","highlight_yellow","highlight_pink","pill_dark","bold_pop"].contains(s) else { throw StudioError("Invalid caption style preset.") }
+    }
+    if let autoZoom = r["autoZoom"], !(autoZoom is NSNull) {
+      guard autoZoom is Bool else { throw StudioError("Invalid auto-zoom setting.") }
+    }
+    if let voiceEnhance = r["voiceEnhance"], !(voiceEnhance is NSNull) {
+      guard voiceEnhance is Bool else { throw StudioError("Invalid voice clarity setting.") }
+    }
+    if let overlays = r["reactionOverlays"], !(overlays is NSNull) {
+      guard let items = overlays as? [StudioJSON], items.count <= 20 else { throw StudioError("Invalid reaction overlays.") }
+      for item in items {
+        guard let file = item["file"] as? String, file.hasPrefix("media/"),
+              let start = (item["start"] as? NSNumber)?.doubleValue, start.isFinite, start >= 0,
+              let end = (item["end"] as? NSNumber)?.doubleValue, end.isFinite, end > start,
+              let x = (item["x"] as? NSNumber)?.doubleValue, x.isFinite, (0...1).contains(x),
+              let y = (item["y"] as? NSNumber)?.doubleValue, y.isFinite, (0...1).contains(y),
+              let width = (item["width"] as? NSNumber)?.doubleValue, width.isFinite, (0.1...0.9).contains(width) else {
+          throw StudioError("Invalid reaction overlay placement or timing.")
+        }
+      }
+    }
     var previous = 0.0
     for range in ranges { guard range.count == 2, range.allSatisfy({$0.isFinite}),range[0]>=previous,range[1]>range[0] else { throw StudioError("Invalid cut timing.") }; previous=range[1] }
     return r

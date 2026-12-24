@@ -1,14 +1,16 @@
-import {keptRanges} from './recommendations';
+import {defaultRender,keptRanges} from './recommendations';
 import {validateCues,speechRanges} from './speech';
 import { editShot, selected, trim } from './model';
-import type { Project, Shot } from './model';
+import type { CaptionStyle, Project, Shot } from './model';
 
-export type ShotDraft = { spoken:string;visual:string;onScreen:string;target:string;caption:string;captionEnabled:boolean;overlayText:string;start:string;end:string;speechCues?:string;speechTakeId?:string;speechEnabled?:boolean;removePauses?:boolean };
+export type ShotDraft = { spoken:string;visual:string;onScreen:string;target:string;caption:string;captionEnabled:boolean;overlayText:string;start:string;end:string;speechCues?:string;speechTakeId?:string;speechEnabled?:boolean;removePauses?:boolean;captionStyle?:CaptionStyle;autoZoom?:boolean;voiceEnhance?:boolean };
 export type EditorDraft = {version:1;id:string;ownerId:string;projectId:string;shotId:string;baseRevision:number;state:'pending'|'applied'|'retained';fields:ShotDraft;appliedRevision?:number};
 export function shotDraft(project:Project,shot:Shot):ShotDraft {
   const edit=shot.selectedTakeId?shot.speechEdits?.[shot.selectedTakeId]:undefined;
+  const render=shot.selectedTakeId?shot.renderEdits?.[shot.selectedTakeId]:undefined;
   return {spoken:shot.spoken??'',visual:shot.visual??'',onScreen:shot.onScreen??'',target:shot.targetSeconds?.toString()??'',
     caption:shot.caption,captionEnabled:shot.captionEnabled,overlayText:shot.overlayText??'',start:String(shot.trimStart),end:String(shot.trimEnd??selected(project,shot)?.duration??''),
+    ...(render?{captionStyle:render.captionStyle??'clean',autoZoom:!!render.autoZoom,voiceEnhance:!!render.voiceEnhance}:{captionStyle:'clean',autoZoom:false,voiceEnhance:false}),
     ...(selected(project,shot)?.speech ? {speechCues:JSON.stringify(edit?.takeId===shot.selectedTakeId?edit.cues:selected(project,shot)!.speech!.cues),speechTakeId:shot.selectedTakeId!,speechEnabled:edit?.takeId===shot.selectedTakeId?edit.enabled:false,removePauses:edit?.takeId===shot.selectedTakeId?edit.removePauses:false}: {})};
 }
 export function applyShotDraft(project:Project,shot:Shot,draft:ShotDraft):Project {
@@ -25,6 +27,20 @@ export function applyShotDraft(project:Project,shot:Shot,draft:ShotDraft):Projec
     const validated=trim(next,shot.id,start,end);
     // Keep a legacy full-duration null boundary unchanged when merely viewing.
     if(start!==shot.trimStart || end!==(shot.trimEnd??selected(project,shot)?.duration))next=validated;
+    const takeId=shot.selectedTakeId!;
+    const existing=shot.renderEdits?.[takeId];
+    const hasChanges=(draft.captionStyle!==undefined&&draft.captionStyle!==(existing?.captionStyle??'clean'))
+      ||(draft.autoZoom!==undefined&&!!draft.autoZoom!==!!existing?.autoZoom)
+      ||(draft.voiceEnhance!==undefined&&!!draft.voiceEnhance!==!!existing?.voiceEnhance);
+    if(hasChanges){
+      const base=existing??defaultRender();
+      next=editShot(next,shot.id,{renderEdits:{...next.shots.find(s=>s.id===shot.id)?.renderEdits,[takeId]:{
+        ...base,
+        ...(draft.captionStyle!==undefined?{captionStyle:draft.captionStyle}:{}),
+        ...(draft.autoZoom!==undefined?{autoZoom:!!draft.autoZoom}:{}),
+        ...(draft.voiceEnhance!==undefined?{voiceEnhance:!!draft.voiceEnhance}:{}),
+      }}});
+    }
   }
   if(draft.speechCues!==undefined) {
     const take=selected(project,shot);

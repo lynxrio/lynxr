@@ -1,20 +1,65 @@
 import {useState} from 'react';
-import {View} from 'react-native';
+import {Pressable,ScrollView,View} from 'react-native';
 import {Text,Field,Button,styles,ToggleRow} from '../ui';
 import type {ShotDraft} from './editing';
+import type {CaptionStyle} from './model';
 import type {SpeechCue} from './speech';
+
+const CAPTION_PRESETS:{id:CaptionStyle;label:string;accent:string}[]=[
+  {id:'clean',label:'Clean',accent:'#FFFFFF'},
+  {id:'highlight_yellow',label:'Yellow pop',accent:'#FFD83B'},
+  {id:'highlight_pink',label:'Pink pop',accent:'#FF6EA8'},
+  {id:'pill_dark',label:'Dark pill',accent:'#141412'},
+  {id:'bold_pop',label:'Bold cap',accent:'#FFD83B'},
+];
+
 /** All fields use the existing durable editor journal, including invalid partial times. */
 export function SpeechEditor({draft,disabled,available,latest,transcribe,update}:{draft:ShotDraft;disabled:boolean;available:boolean;latest?:SpeechCue[];transcribe:()=>void;update:(patch:Partial<ShotDraft>)=>void}) {
   const [expanded,setExpanded]=useState(false);
   let cues:{start:number|string;end:number|string;text:string}[]=[];
   try{cues=JSON.parse(draft.speechCues??'[]');}catch{/* Preserved invalid draft stays visible through save errors. */}
   const change=(index:number,patch:Partial<(typeof cues)[number]>)=>update({speechCues:JSON.stringify(cues.map((cue,i)=>i===index?{...cue,...patch}:cue))});
+  const activeStyle=draft.captionStyle??'clean';
   return <View style={styles.spread}>
     <Text style={styles.kicker}>Captions from your voice</Text>
     <Text style={styles.dim}>English, clips up to 60 seconds. Your clip never leaves this iPhone. Give the words a read, some can be wrong.</Text>
     <Button secondary label={cues.length?'Listen again':'Write captions from this take'} disabled={disabled||!available} onPress={transcribe}/>
     {!!latest?.length&&JSON.stringify(latest)!==draft.speechCues&&<Button secondary label="Use the newest captions" disabled={disabled} onPress={()=>update({speechCues:JSON.stringify(latest)})}/>}
     {!available&&<Text style={styles.dim}>Pick a take first. You can still type a caption yourself.</Text>}
+    {available&&<>
+      <Text style={styles.kicker}>Caption style</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingVertical:2}}>
+        {CAPTION_PRESETS.map(preset=>{
+          const selected=activeStyle===preset.id;
+          return <Pressable
+            key={preset.id}
+            accessibilityRole="button"
+            accessibilityState={{selected,disabled}}
+            disabled={disabled}
+            onPress={()=>update({captionStyle:preset.id})}
+            style={{
+              paddingHorizontal:12,
+              paddingVertical:8,
+              borderRadius:999,
+              borderWidth:1,
+              borderColor:selected?'#141412':'#DDD5CA',
+              backgroundColor:selected?'#141412':'#FAF7F2',
+              flexDirection:'row',
+              alignItems:'center',
+              gap:6,
+              opacity:disabled?0.5:1,
+            }}
+          >
+            <View style={{width:8,height:8,borderRadius:4,backgroundColor:preset.accent,borderWidth:preset.id==='clean'?1:0,borderColor:'#B8AFA2'}}/>
+            <Text style={{fontSize:13,fontWeight:'700',color:selected?'#FAF7F2':'#141412'}}>{preset.label}</Text>
+          </Pressable>;
+        })}
+      </ScrollView>
+      <ToggleRow label="Dynamic punch-in zoom" disabled={disabled} value={!!draft.autoZoom} onValueChange={autoZoom=>update({autoZoom})}/>
+      <Text style={styles.dim}>Gentle rhythmic 1.0×–1.09× zoom cuts on export to keep pacing lively.</Text>
+      <ToggleRow label="Voice clarity boost" disabled={disabled} value={!!draft.voiceEnhance} onValueChange={voiceEnhance=>update({voiceEnhance})}/>
+      <Text style={styles.dim}>On-device rumble filter, gentle presence boost, and safe peak limiting.</Text>
+    </>}
     {!!cues.length&&<>
       <ToggleRow label="Show captions" disabled={disabled} value={!!draft.speechEnabled} onValueChange={speechEnabled=>update({speechEnabled})}/>
       <ToggleRow label="Cut the pauses" disabled={disabled} value={!!draft.removePauses} onValueChange={removePauses=>update({removePauses})}/>

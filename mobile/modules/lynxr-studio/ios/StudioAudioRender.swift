@@ -15,7 +15,7 @@ enum StudioAudioRender {
     guard CMBlockBufferGetDataPointer(block,atOffset:0,lengthAtOffsetOut:nil,totalLengthOut:&length,dataPointerOut:&pointer)==kCMBlockBufferNoErr,let pointer=pointer else {throw StudioError("Audio samples unavailable.")}
     try body(UnsafeRawPointer(pointer).assumingMemoryBound(to:Float.self),length/MemoryLayout<Float>.size)
   }
-  static func process(_ source:URL, destination:URL, gain:Double, gateDB:Double?, store:StudioStore, owner:String) async throws -> URL {
+  static func process(_ source:URL, destination:URL, gain:Double, gateDB:Double?, voiceEnhance:Bool = false, store:StudioStore, owner:String) async throws -> URL {
     let epoch=StudioAnalysis.snapshot()
     let asset=AVURLAsset(url:source)
     let (peakReader,peakOutput)=try await reader(asset);defer{peakReader.cancelReading()}
@@ -28,19 +28,41 @@ enum StudioAudioRender {
     let writer=try AVAudioFile(forWriting:destination,settings:format.settings)
     let (audioReader,output)=try await reader(asset);defer{audioReader.cancelReading()}
     var detector=0.0,envelope=1.0
+    // 1-pole high-pass (~85 Hz) and gentle presence emphasis state for optional voice clarity.
+    var hpPrevIn=0.0,hpPrevOut=0.0,lpMid=0.0
+    let hpAlpha=exp(-2.0*Double.pi*85.0/44100.0)
+    let midAlpha=exp(-2.0*Double.pi*1800.0/44100.0)
     let threshold=gateDB.map{pow(10,$0/20)}
     while let sample=output.copyNextSampleBuffer(){
       try StudioAnalysis.checkpoint(store,owner,epoch)
       try samples(sample){values,count in
         guard count>0,let pcm=AVAudioPCMBuffer(pcmFormat:format,frameCapacity:AVAudioFrameCount(count)),let target=pcm.floatChannelData?[0] else{throw StudioError("Cannot prepare audio processing buffer.")};pcm.frameLength=AVAudioFrameCount(count)
         for i in 0..<count{
-          let value=Double(values[i]);guard value.isFinite else{throw StudioError("Invalid audio sample.")}
+          let raw=Double(values[i]);guard raw.isFinite else{throw StudioError("Invalid audio sample.")}
+          var value=raw
+          if voiceEnhance {
+            let hp=hpAlpha*(hpPrevOut+value-hpPrevIn)
+            hpPrevIn=value;hpPrevOut=hp
+            lpMid=midAlpha*lpMid+(1-midAlpha)*hp
+            // Subtle high-mid presence lift (+20%) without harshness.
+            value=hp+0.20*(hp-lpMid)
+          }
           let magnitude=abs(value),coefficient=magnitude>detector ? exp(-1/(44100*0.005)) : exp(-1/(44100*0.08))
           detector=coefficient*detector+(1-coefficient)*magnitude
           let desired=threshold.map{detector < $0 ? 0.25 : 1.0} ?? 1
           let smoothing=desired>envelope ? exp(-1/(44100*0.005)) : exp(-1/(44100*0.12))
           envelope=smoothing*envelope+(1-smoothing)*desired
-          target[i]=Float(value*applied*envelope)
+          var out=value*applied*envelope
+          if voiceEnhance {
+            // Soft-knee limiter keeping peaks safely below 0 dBFS.
+            out=out*1.12
+            if abs(out)>0.75 {
+              let sign=out>=0 ? 1.0 : -1.0
+              let excess=(abs(out)-0.75)/0.25
+              out=sign*(0.75+0.20*tanh(excess))
+            }
+          }
+          target[i]=Float(max(-0.98,min(0.98,out)))
         };try writer.write(from:pcm)
       }
     }

@@ -1,6 +1,8 @@
 import type {SpeechCue,SpeechEdit} from './speech';
 import type { Adaptation } from '../contracts';
-export type RenderEdit={removedRanges:[number,number][];zoom:number;captionPosition:'bottom'|'middle'|'top';framing:'fill'|'fit';fadeSeconds:number;gain:number;noiseGateDB:number|null};
+export type CaptionStyle='clean'|'highlight_yellow'|'highlight_pink'|'pill_dark'|'bold_pop';
+export type ReactionOverlay={file:string;start:number;end:number;x:number;y:number;width:number};
+export type RenderEdit={removedRanges:[number,number][];zoom:number;captionPosition:'bottom'|'middle'|'top';framing:'fill'|'fit';fadeSeconds:number;gain:number;noiseGateDB:number|null;captionStyle?:CaptionStyle;autoZoom?:boolean;voiceEnhance?:boolean;reactionOverlays?:ReactionOverlay[]};
 export type MediaAnalysis={version:1;engine:'apple_local_signal_v1';measuredAt:string;processingSeconds:number;inferenceCostUSD:0;duration:number;faceAnalysis?:'complete'|'unavailable';audio:{rmsDB:number;peak:number;clippedFraction:number;windows:{start:number;end:number;rmsDB:number}[]}|null;faces:{time:number;x:number;y:number;width:number;height:number}[]};
 export type Shot = {
   renderEdits?:Record<string,RenderEdit>;

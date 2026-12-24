@@ -1,7 +1,7 @@
 import {selected,type Project,type Shot,type RenderEdit} from './model';
 import {validateCues,type SpeechEdit} from './speech';
 type Patch=Partial<Pick<Shot,'renderEdits'|'speechEdits'|'selectedTakeId'|'visual'>>;
-export type EditSuggestion={id:string;shotId:string;takeId:string;kind:'captions'|'silence'|'filler'|'take'|'punch'|'framing'|'position'|'normalization'|'noise'|'transition'|'broll';title:string;reason:string;state:'pending'|'accepted'|'rejected'|'undone';before:Patch;after:Patch};
+export type EditSuggestion={id:string;shotId:string;takeId:string;kind:'captions'|'silence'|'filler'|'take'|'punch'|'autozoom'|'framing'|'position'|'normalization'|'noise'|'transition'|'broll';title:string;reason:string;state:'pending'|'accepted'|'rejected'|'undone';before:Patch;after:Patch};
 export type EditPlan={version:1;id:string;ownerId:string;projectId:string;baseRevision:number;createdAt:string;processingSeconds:number;inferenceCostUSD:0;suggestions:EditSuggestion[];limitations:string[]};
 export type EditDecision={planId:string;suggestionId:string;kind:EditSuggestion['kind'];decision:'accepted'|'rejected'|'undone';at:string;takeId:string;shotId:string};
 export const defaultRender=():RenderEdit=>({removedRanges:[],zoom:1,captionPosition:'bottom',framing:'fill',fadeSeconds:0,gain:1,noiseGateDB:null});
@@ -37,10 +37,13 @@ export function buildEditPlan(p:Project,uuid:()=>string,now:string,processingSec
    if(floor!==undefined&&floor> -65&&floor< -30)effect('noise','Reduce low-level background noise',`Conservative downward gate near ${floor.toFixed(0)} dBFS. Preview for lost quiet consonants; this cannot remove all noise.`,{noiseGateDB:Math.min(-30,floor+3)});
   }
   // Only isolated filler cues have sufficiently precise timing for a proposed cut.
-  for(const c of cues){if(!/^(um|uh|erm|hmm)[.,!?]?$/i.test(c.text.trim())||c.start<start+.15||c.end>end-.15)continue;
+  const fillerPattern=/^(um+|uh+|er+m?|ah+|hm+|like|you know|basically|literally|i mean)[.,!?]?$/i;
+  for(const c of cues){if(!fillerPattern.test(c.text.trim())||c.start<start+.15||c.end>end-.15)continue;
    try{keptRanges(start,end,[[c.start,c.end]]);effect('filler',`Remove “${c.text}” at ${c.start.toFixed(2)}s`,'Transcript-based filler candidate; listen before accepting.',{removedRanges:[[c.start,c.end]]});}catch{}
   }
   if(end-start>=5)effect('punch','Try a subtle punch-in','Optional 8% crop for this shot; inspect face and hand framing.',{zoom:1.08});
+  if(end-start>=6)effect('autozoom','Enable dynamic punch-in zoom','Subtle rhythmic 1.0×–1.09× alternating zoom on export; inspect face and hand framing.',{autoZoom:true});
+  if(analysis?.audio)effect('normalization','Boost voice clarity','On-device rumble filter, gentle presence boost, and peak-safe limiting on export.',{voiceEnhance:true});
   if(take.width>take.height)effect('framing','Keep the full horizontal frame','Fit the source within the vertical canvas instead of cutting away the sides.',{framing:'fit'});
   if(analysis?.faces.length){const low=analysis.faces.some(f=>f.y<.35);effect('position',`Move captions to ${low?'top':'bottom'}`,'Sampled on-device face bounds inform placement; review movement, graphics and platform controls.',{captionPosition:low?'top':'bottom'});}
   if(p.shots.indexOf(shot)>0)effect('transition','Add a short fade through black','Editable 0.12-second edge fade; the default remains a jump cut.',{fadeSeconds:.12});

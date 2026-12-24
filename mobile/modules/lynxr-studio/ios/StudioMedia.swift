@@ -2,6 +2,7 @@ import AVFoundation
 import UIKit
 import CoreImage
 import CoreText
+import ImageIO
 import Speech
 
 /// Native composition; no source upload, model, third-party encoder or network.
@@ -94,6 +95,44 @@ enum StudioMedia {
       return (a, b, try captionImage(text, position: position, style: style, activeWordIndex: idx))
     }
   }
+
+  /// Decodes local GIF/PNG/JPEG reaction overlays via ImageIO with frame delays, clamped inside 1080×1920.
+  private static func reactionFrames(url: URL, start: Double, end: Double, x: Double, y: Double, widthFraction: Double) -> [(Double, Double, CIImage)] {
+    guard end > start, let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return [] }
+    let count = CGImageSourceGetCount(source)
+    guard count > 0 else { return [] }
+    var decoded: [(Double, CIImage)] = []
+    decoded.reserveCapacity(min(count, 120))
+    for idx in 0..<min(count, 120) {
+      guard let cg = CGImageSourceCreateImageAtIndex(source, idx, nil) else { continue }
+      let props = CGImageSourceCopyPropertiesAtIndex(source, idx, nil) as? [CFString: Any]
+      let gifProps = props?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+      let delay = (gifProps?[kCGImagePropertyGIFUnclampedDelayTime] as? Double)
+        ?? (gifProps?[kCGImagePropertyGIFDelayTime] as? Double)
+        ?? 0.1
+      let safeDelay = max(0.04, min(delay, 2.0))
+      let img = CIImage(cgImage: cg)
+      let targetW = max(108.0, min(972.0, 1080.0 * widthFraction))
+      let scale = targetW / max(1.0, img.extent.width)
+      let scaledH = img.extent.height * scale
+      let tx = max(0.0, min(1080.0 - targetW, x * 1080.0 - targetW / 2.0))
+      let ty = max(0.0, min(1920.0 - scaledH, y * 1920.0 - scaledH / 2.0))
+      let positioned = img.transformed(by: CGAffineTransform(scaleX: scale, y: scale)).transformed(by: CGAffineTransform(translationX: tx, y: ty))
+      decoded.append((safeDelay, positioned))
+    }
+    guard !decoded.isEmpty else { return [] }
+    var windows: [(Double, Double, CIImage)] = []
+    var t = start
+    var frameIdx = 0
+    while t < end - 0.001 && windows.count < 300 {
+      let (delay, image) = decoded[frameIdx % decoded.count]
+      let next = min(end, t + delay)
+      windows.append((t, next, image))
+      t = next
+      frameIdx += 1
+    }
+    return windows
+  }
   private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil) async throws {
     guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Stopped. Your clips are safe.") }
     guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw StudioError("We couldn’t make the video on this iPhone. Your clips are safe.") }
@@ -168,12 +207,13 @@ enum StudioMedia {
         let effects = clip["effects"] as! StudioJSON
         var audioAsset = asset
         let gain = effects["gain"] as! Double, gate = effects["noiseGateDB"] as? Double
-        if gain != 1 || gate != nil, !(try await asset.loadTracks(withMediaType: .audio)).isEmpty {
+        let voiceEnhance = (effects["voiceEnhance"] as? Bool) == true
+        if gain != 1 || gate != nil || voiceEnhance, !(try await asset.loadTracks(withMediaType: .audio)).isEmpty {
           // Lines picked from one recording share a file; process it once per setting.
-          let key = "\(clip["file"] as! String)|\(gain)|\(gate ?? 0)"
+          let key = "\(clip["file"] as! String)|\(gain)|\(gate ?? 0)|\(voiceEnhance ? 1 : 0)"
           if processedAudio[key] == nil {
             let url = try store.mediaURL(owner, projectID, "exports/\(UUID().uuidString).wav")
-            processedAudio[key] = try await StudioAudioRender.process(try store.mediaURL(owner, projectID, clip["file"] as! String), destination: url, gain: gain, gateDB: gate, store: store, owner: owner)
+            processedAudio[key] = try await StudioAudioRender.process(try store.mediaURL(owner, projectID, clip["file"] as! String), destination: url, gain: gain, gateDB: gate, voiceEnhance: voiceEnhance, store: store, owner: owner)
           }
           audioAsset = AVURLAsset(url: processedAudio[key]!)
         }
@@ -188,15 +228,46 @@ enum StudioMedia {
         }
         let size = try await sourceVideo.load(.naturalSize); let preferred = try await sourceVideo.load(.preferredTransform)
         let bounds = CGRect(origin: .zero, size: size).applying(preferred)
-        let scale = (effects["framing"] as? String == "fit" ? min(1080 / abs(bounds.width), 1920 / abs(bounds.height)) : max(1080 / abs(bounds.width), 1920 / abs(bounds.height))) * (effects["zoom"] as! Double)
-        let transform = preferred.concatenating(CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY)).concatenating(CGAffineTransform(scaleX: scale, y: scale)).concatenating(CGAffineTransform(translationX: (1080 - abs(bounds.width) * scale) / 2, y: (1920 - abs(bounds.height) * scale) / 2))
-        let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video); layer.setTransform(transform, at: cursor)
+        let baseScale = (effects["framing"] as? String == "fit" ? min(1080 / abs(bounds.width), 1920 / abs(bounds.height)) : max(1080 / abs(bounds.width), 1920 / abs(bounds.height))) * (effects["zoom"] as! Double)
+        let makeTransform: (Double) -> CGAffineTransform = { multiplier in
+          let s = baseScale * multiplier
+          return preferred.concatenating(CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY)).concatenating(CGAffineTransform(scaleX: s, y: s)).concatenating(CGAffineTransform(translationX: (1080 - abs(bounds.width) * s) / 2, y: (1920 - abs(bounds.height) * s) / 2))
+        }
+        let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video)
+        if (effects["autoZoom"] as? Bool) == true && duration.seconds >= 3.2 {
+          var offset = 0.0
+          var stepIndex = 0
+          while offset < duration.seconds - 0.01 {
+            let mult = stepIndex % 2 == 1 ? 1.09 : 1.0
+            layer.setTransform(makeTransform(mult), at: cursor + CMTime(seconds: offset, preferredTimescale: 600))
+            offset += 3.2
+            stepIndex += 1
+          }
+        } else {
+          layer.setTransform(makeTransform(1.0), at: cursor)
+        }
         let fade = min(effects["fadeSeconds"] as! Double, duration.seconds / 4)
         if fade > 0 {
           layer.setOpacityRamp(fromStartOpacity: 0, toEndOpacity: 1, timeRange: CMTimeRange(start: cursor, duration: CMTime(seconds: fade, preferredTimescale: 600)))
           layer.setOpacityRamp(fromStartOpacity: 1, toEndOpacity: 0, timeRange: CMTimeRange(start: cursor + duration - CMTime(seconds: fade, preferredTimescale: 600), duration: CMTime(seconds: fade, preferredTimescale: 600)))
         }
         let instruction = AVMutableVideoCompositionInstruction(); instruction.backgroundColor = UIColor.black.cgColor; instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
+        if let reactionOverlays = effects["reactionOverlays"] as? [StudioJSON] {
+          for item in reactionOverlays {
+            guard let file = item["file"] as? String,
+                  let rStart = (item["start"] as? NSNumber)?.doubleValue,
+                  let rEnd = (item["end"] as? NSNumber)?.doubleValue,
+                  let rx = (item["x"] as? NSNumber)?.doubleValue,
+                  let ry = (item["y"] as? NSNumber)?.doubleValue,
+                  let rw = (item["width"] as? NSNumber)?.doubleValue,
+                  let url = try? store.mediaURL(owner, projectID, file) else { continue }
+            let clipA = clip["start"] as! Double, clipB = clip["end"] as! Double
+            let winA = max(clipA, rStart), winB = min(clipB, rEnd)
+            if winB > winA {
+              captions.append(contentsOf: reactionFrames(url: url, start: cursor.seconds + winA - clipA, end: cursor.seconds + winB - clipA, x: rx, y: ry, widthFraction: rw))
+            }
+          }
+        }
         let captionStyle = (effects["captionStyle"] as? String) ?? "clean"
         let caption = clip["caption"] as! String
         if !caption.isEmpty {

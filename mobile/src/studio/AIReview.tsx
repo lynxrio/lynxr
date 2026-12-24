@@ -8,6 +8,7 @@ const plain:Record<EditSuggestion['kind'],[string,string]>={
  filler:['Cut an “um”','Listen after to make sure it still flows.'],
  take:['Try a cleaner take','The sound is less distorted in another take. You decide if it’s better.'],
  punch:['Zoom in a little','A small crop. Check your head and hands still fit.'],
+ autozoom:['Dynamic punch-in zoom','Gentle rhythmic zoom cuts on export. Check your framing.'],
  framing:['Show the whole wide shot','Keeps the sides instead of cropping them.'],
  position:['Move the captions off your face','Based on where your face was. Check the whole clip.'],
  normalization:['Make your voice louder','Turns this clip up without distorting it.'],
