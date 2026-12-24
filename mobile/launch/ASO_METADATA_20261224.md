@@ -38,6 +38,10 @@ Find scripts by brand in your synced library. Studio takes, edits and exports st
 
 Plans
 Includes 3 lifetime free scripts. Unlimited script generation is available via Lynxr Unlimited ($29.99/month, auto-renewing US subscription managed in Apple Account Settings).
+
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Lynxr Terms: https://lynxr.io/terms/
+Privacy Policy: https://lynxr.io/privacy/
 ```
 
 ## 2. Dynamic Island Screenshot Set (`1320 × 2868` px PNGs)
