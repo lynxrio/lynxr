@@ -71,7 +71,7 @@ enum StudioAnalysis {
     guard let r = raw as? StudioJSON, let zoom = r["zoom"] as? Double, zoom.isFinite, (1...1.3).contains(zoom), let gain = r["gain"] as? Double, gain.isFinite, (0...4).contains(gain), let fade = r["fadeSeconds"] as? Double, fade.isFinite, (0...0.3).contains(fade), ["top","middle","bottom"].contains(r["captionPosition"] as? String ?? ""),["fill","fit"].contains(r["framing"] as? String ?? ""), let ranges = r["removedRanges"] as? [[Double]], ranges.count<=500 else { throw StudioError("Review the selected take's editing instructions.") }
     if let gate = r["noiseGateDB"], !(gate is NSNull) { guard let db = gate as? Double, db.isFinite, (-80 ... -20).contains(db) else { throw StudioError("Invalid noise-reduction threshold.") } }
     if let style = r["captionStyle"], !(style is NSNull) {
-      guard let s = style as? String, ["clean","highlight_yellow","highlight_pink","pill_dark","bold_pop"].contains(s) else { throw StudioError("Invalid caption style preset.") }
+      guard let s = style as? String, ["clean","highlight_yellow","highlight_pink","pill_dark","pill_white","bold_pop"].contains(s) else { throw StudioError("Invalid caption style preset.") }
     }
     if let autoZoom = r["autoZoom"], !(autoZoom is NSNull) {
       guard autoZoom is Bool else { throw StudioError("Invalid auto-zoom setting.") }

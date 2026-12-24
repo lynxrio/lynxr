@@ -39,9 +39,17 @@ enum StudioMedia {
       let pill = UIBezierPath(roundedRect: CGRect(x: 24, y: 40, width: 892, height: 300), cornerRadius: 36)
       ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.78))
       ctx.addPath(pill.cgPath); ctx.fillPath()
+    } else if style == "pill_white" {
+      let pill = UIBezierPath(roundedRect: CGRect(x: 24, y: 40, width: 892, height: 300), cornerRadius: 36)
+      ctx.setShadow(offset: CGSize(width: 0, height: -4), blur: 18, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.22))
+      ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.96))
+      ctx.addPath(pill.cgPath); ctx.fillPath()
+      ctx.setShadow(offset: .zero, blur: 0, color: nil)
     }
     let center = NSMutableParagraphStyle(); center.alignment = .center
-    let baseColor = CGColor(red: 1, green: 0.992, blue: 0.984, alpha: 1)
+    let baseColor = style == "pill_white"
+      ? CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1)
+      : CGColor(red: 1, green: 0.992, blue: 0.984, alpha: 1)
     let highlightColor: CGColor = style == "highlight_pink"
       ? CGColor(red: 1.0, green: 0.431, blue: 0.659, alpha: 1)
       : CGColor(red: 1.0, green: 0.847, blue: 0.231, alpha: 1)
@@ -72,12 +80,17 @@ enum StudioMedia {
       if CTFrameGetVisibleStringRange(frame).length == display.utf16.count { fitted = frame; break }
     }
     guard let frame = fitted else { throw StudioError("That caption is too long to fit. Shorten it and try again.") }
-    // A dark outline behind the fill, then a soft shadow, keeps the words readable on any footage.
-    ctx.setShadow(offset: CGSize(width: 0, height: -3), blur: 14, color: CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.75))
-    ctx.setLineJoin(.round); ctx.setLineWidth(style == "bold_pop" ? 13 : 10); ctx.setStrokeColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1))
-    ctx.setTextDrawingMode(.stroke); CTFrameDraw(frame, ctx)
-    ctx.setShadow(offset: .zero, blur: 0, color: nil)
-    ctx.setTextDrawingMode(.fill); CTFrameDraw(frame, ctx)
+    if style == "pill_white" {
+      // Crisp black ink on solid white pill — no outline needed.
+      ctx.setTextDrawingMode(.fill); CTFrameDraw(frame, ctx)
+    } else {
+      // A dark outline behind the fill, then a soft shadow, keeps the words readable on any footage.
+      ctx.setShadow(offset: CGSize(width: 0, height: -3), blur: 14, color: CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.75))
+      ctx.setLineJoin(.round); ctx.setLineWidth(style == "bold_pop" ? 13 : 10); ctx.setStrokeColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1))
+      ctx.setTextDrawingMode(.stroke); CTFrameDraw(frame, ctx)
+      ctx.setShadow(offset: .zero, blur: 0, color: nil)
+      ctx.setTextDrawingMode(.fill); CTFrameDraw(frame, ctx)
+    }
     guard let image = ctx.makeImage() else { throw StudioError("Cannot render captions.") }
     return CIImage(cgImage: image).transformed(by: CGAffineTransform(translationX: 70, y: y))
   }

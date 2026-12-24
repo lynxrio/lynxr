@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Pressable,ScrollView,View} from 'react-native';
 import {Text,Field,Button,styles,ToggleRow} from '../ui';
+import {CreatorExtrasPanel} from './CreatorExtrasPanel';
 import type {ShotDraft} from './editing';
 import type {CaptionStyle} from './model';
 import type {SpeechCue} from './speech';
@@ -10,6 +11,7 @@ const CAPTION_PRESETS:{id:CaptionStyle;label:string;accent:string}[]=[
   {id:'highlight_yellow',label:'Yellow pop',accent:'#FFD83B'},
   {id:'highlight_pink',label:'Pink pop',accent:'#FF6EA8'},
   {id:'pill_dark',label:'Dark pill',accent:'#141412'},
+  {id:'pill_white',label:'White pill',accent:'#FFFFFF'},
   {id:'bold_pop',label:'Bold cap',accent:'#FFD83B'},
 ];
 
@@ -50,7 +52,7 @@ export function SpeechEditor({draft,disabled,available,latest,transcribe,update}
               opacity:disabled?0.5:1,
             }}
           >
-            <View style={{width:8,height:8,borderRadius:4,backgroundColor:preset.accent,borderWidth:preset.id==='clean'?1:0,borderColor:'#B8AFA2'}}/>
+            <View style={{width:8,height:8,borderRadius:4,backgroundColor:preset.accent,borderWidth:preset.id==='clean'||preset.id==='pill_white'?1:0,borderColor:'#B8AFA2'}}/>
             <Text style={{fontSize:13,fontWeight:'700',color:selected?'#FAF7F2':'#141412'}}>{preset.label}</Text>
           </Pressable>;
         })}
@@ -59,6 +61,7 @@ export function SpeechEditor({draft,disabled,available,latest,transcribe,update}
       <Text style={styles.dim}>Gentle rhythmic 1.0×–1.09× zoom cuts on export to keep pacing lively.</Text>
       <ToggleRow label="Voice clarity boost" disabled={disabled} value={!!draft.voiceEnhance} onValueChange={voiceEnhance=>update({voiceEnhance})}/>
       <Text style={styles.dim}>On-device rumble filter, gentle presence boost, and safe peak limiting.</Text>
+      <CreatorExtrasPanel disabled={disabled}/>
     </>}
     {!!cues.length&&<>
       <ToggleRow label="Show captions" disabled={disabled} value={!!draft.speechEnabled} onValueChange={speechEnabled=>update({speechEnabled})}/>
