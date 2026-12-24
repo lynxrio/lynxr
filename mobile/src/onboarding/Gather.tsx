@@ -2,7 +2,6 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,Animated,Easing,Image,PanResponder,View,type ImageSourcePropType} from 'react-native';
 import {haptic,thud} from '../haptics';
 import {settle,spring,useReducedMotion} from '../motion';
-import {Cards} from '../redesign/Cards';
 import {desktop} from '../theme';
 import {Text,color,styles} from '../ui';
 const w=78,h=125,native={useNativeDriver:true,isInteraction:false} as const;
@@ -19,6 +18,16 @@ const videos=[
 const home={x:0,y:-15},reach=88;
 const circle=Array.from({length:17},(_,i)=>i/16),sway=(size:number,start:number)=>circle.map(t=>size*Math.sin((t+start)*Math.PI*2));
 const one=(a:number,b:number)=>({inputRange:[0,1],outputRange:[a,b]});
+// The library's own three cards. What they drag in takes the front one, and the ones before it move back a place.
+const slots=[{x:0,y:0,turn:0,size:1},{x:-19,y:4,turn:-13,size:0.88},{x:19,y:4,turn:13,size:0.88}] as const,cw=35,ch=54;
+const places=slots.map((_,i)=>i),spot=(at:Animated.Value,of:(s:typeof slots[number])=>number)=>at.interpolate({inputRange:places,outputRange:slots.map(of)});
+function Card({slot,picture}:{slot:number;picture?:ImageSourcePropType}){
+ const reduced=useReducedMotion(),at=useRef(new Animated.Value(slot)).current;
+ useEffect(()=>{const a=Animated.timing(at,{toValue:slot,duration:reduced?0:420,easing:spring,...native});a.start();return()=>a.stop();},[at,reduced,slot]);
+ return <Animated.View style={{position:'absolute',width:cw,height:ch,zIndex:3-slot,borderRadius:9,overflow:'hidden',backgroundColor:desktop.bg,opacity:picture||!slot?1:0.62,...(picture&&{borderWidth:1.5,borderColor:desktop.bg}),transform:[{translateX:spot(at,s=>s.x)},{translateY:spot(at,s=>s.y)},{rotate:at.interpolate({inputRange:places,outputRange:slots.map(s=>`${s.turn}deg`)})},{scale:spot(at,s=>s.size)}]}}>
+  {!!picture&&<Image source={picture} accessible={false} resizeMode="cover" style={{width:'100%',height:'100%'}}/>}
+ </Animated.View>;
+}
 /** Videos floating around the library. They drag one in themselves; now and then one leans that way to show how. */
 export function Gather({added,onAdd,onHold}:{added:readonly number[];onAdd:(i:number)=>void;onHold:(held:boolean)=>void}){
  const reduced=useReducedMotion(),time=useRef(new Animated.Value(0)).current,open=useRef(new Animated.Value(0)).current,bump=useRef(new Animated.Value(0)).current,lean=useRef(new Animated.ValueXY()).current;
@@ -80,18 +89,19 @@ export function Gather({added,onAdd,onHold}:{added:readonly number[];onAdd:(i:nu
  return <View style={{flexGrow:1,justifyContent:'center',gap:18}}>
   <View style={{height:306,alignItems:'center',justifyContent:'center'}}>
    <Animated.View accessible accessibilityLabel={`Your library, ${added.length} ${added.length===1?'video':'videos'}`} style={{alignItems:'center',gap:8,transform:[{translateX:lean.x},{translateY:lean.y},{scale:Animated.multiply(open.interpolate(one(1,1.18)),bump.interpolate(one(1,1.2)))}]}}>
-    <View style={{width:92,height:92,borderRadius:30,alignItems:'center',justifyContent:'center',backgroundColor:color.fill,boxShadow:desktop.shadowCard}}><Cards scale={1.6} filled/>
-     {started&&<View style={{position:'absolute',top:-7,right:-7,minWidth:28,height:28,borderRadius:14,paddingHorizontal:6,alignItems:'center',justifyContent:'center',backgroundColor:desktop.gum,borderWidth:2.5,borderColor:desktop.bg}}><Text allowFontScaling={false} style={{fontSize:13,fontWeight:'700',color:color.ink}}>{added.length}</Text></View>}
+    <View style={{width:92,height:92,borderRadius:30,alignItems:'center',justifyContent:'center',backgroundColor:color.fill,boxShadow:desktop.shadowCard}}>
+     {places.slice(added.length).map(slot=><Card key={`blank${slot}`} slot={slot}/>)}
+     {added.map((i,n)=><Card key={i} slot={added.length-1-n} picture={videos[i]!.picture}/>)}
     </View>
     <Text style={[styles.body,{fontWeight:'700'}]}>your library</Text>
    </Animated.View>
    {videos.map((video,i)=>{if(added.includes(i))return null;const {at,lift,gone}=v[i]!,calm=Animated.subtract(1,lift),drift=(range:number[])=>Animated.multiply(calm,time.interpolate({inputRange:circle,outputRange:range}));return <Animated.View key={i} {...pans[i]!.handlers}
     accessible accessibilityRole="button" accessibilityLabel={`Video from ${video.from}, ${i+1} of ${videos.length}`} accessibilityHint="Adds it to your library" accessibilityActions={[{name:'activate'}]} onAccessibilityAction={()=>pans[i]!.add()} onAccessibilityTap={()=>pans[i]!.add()}
-    style={{position:'absolute',width:w,height:h,zIndex:held===i?3:1,opacity:gone.interpolate({inputRange:[0,0.7,1],outputRange:[1,1,0]}),transform:[
+    style={{position:'absolute',width:w,height:h,zIndex:held===i?3:1,transform:[
      {translateX:Animated.add(Animated.add(video.x,at.x),drift(sway(7,i*0.31)))},
      {translateY:Animated.add(Animated.add(video.y,at.y),drift(sway(9,i*0.37+0.2)))},
      {rotate:Animated.add(Animated.multiply(lift.interpolate(one(1,0.35)),video.turn),drift(sway(2.5,i*0.4))).interpolate({inputRange:[-90,90],outputRange:['-90deg','90deg']})},
-     {scale:Animated.multiply(lift.interpolate(one(1,1.14)),gone.interpolate(one(1,0.3)))}]}}>
+     {scale:Animated.multiply(lift.interpolate(one(1,1.14)),gone.interpolate(one(1,cw/w/1.14)))}]}}>
      <View style={{flex:1,borderRadius:16,overflow:'hidden',borderWidth:2.5,borderColor:desktop.bg,boxShadow:desktop.shadowCard}}>
       <Image source={video.picture} accessible={false} resizeMode="cover" style={{width:'100%',height:'100%'}}/>
       <View style={{position:'absolute',left:5,bottom:5,borderRadius:8,paddingHorizontal:6,paddingVertical:2,backgroundColor:'rgba(20,20,18,.78)'}}><Text allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color:color.onFill}}>{video.from}</Text></View>

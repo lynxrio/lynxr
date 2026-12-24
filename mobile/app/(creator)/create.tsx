@@ -19,6 +19,7 @@ import { videoUrl } from '../../src/video-url';
 import { brandDisplay } from '../../src/script-display';
 import { keepBrand, lastBrand, pastedVideo } from '../../src/pasted';
 import { PasteButton } from '../../src/redesign/PasteButton';
+import { backFrom } from '../../src/redesign/creative';
 import { Picked } from '../../src/redesign/Picked';
 import { Back, Button, color, ErrorText, LoadingCard, Screen, styles, Text } from '../../src/ui';
 import { Agree, Choice, flowStyles } from '../../src/redesign/ui';
@@ -146,8 +147,8 @@ function CreatorRequest({owner}:{owner:string}) {
   }, [ticking, left]);
   const paste = (text: string) => { const next = pastedVideo(text); if (!next) return false; pick(next); return true; };
   if (sending) return <Screen contentStyle={{ justifyContent: 'center', gap: 22 }}><Picked url={confirmed ?? url} going/><View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4 }}><Text accessibilityRole="header" style={styles.h1}>Writing your script</Text><Text style={styles.dim}>Sending your video over.</Text></View></Screen>;
-  return <Screen scrollKey={confirmed?'picked':'source'} onRefresh={() => void refresh()} refreshing={loading && !!data}
-    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back to home" disabled={busy} onPress={() => { setLeft(null); router.dismissTo('/'); }} /></View>}
+  return <Screen title="Script" scrollKey={confirmed?'picked':'source'} onRefresh={() => void refresh()} refreshing={loading && !!data}
+    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back" disabled={busy} onPress={() => { setLeft(null); backFrom(router); }} /></View>}
     footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 4 }}>
       {!confirmed ? <DirectCaptureButton key={owner}/>
         : had ? <Button label="Open it" onPress={() => router.replace({ pathname: '/scripts/[id]', params: { id: had.id } })}/>

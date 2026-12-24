@@ -61,6 +61,7 @@ function Product() {
     AlbertSans: require('../assets/fonts/AlbertSans.ttf'),
     ArchivoBlack: require('../assets/fonts/ArchivoBlack.ttf'),
     Anton: require('../assets/fonts/Anton.ttf'),
+    LynxrBlock: require('../assets/fonts/LynxrBlock.ttf'),
   });
   if (!fonts) return <><StatusBar style="dark" />{fontError
     ? <Screen><Text style={styles.error}>That didn’t load. Close lynxr and open it again.</Text></Screen>

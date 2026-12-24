@@ -2,7 +2,6 @@ import { useEffect, useRef, type ComponentProps } from 'react';
 import { Animated, Easing } from 'react-native';
 import { desktop } from '../theme';
 import { settle, spring, useReducedMotion } from '../motion';
-import { Cheeks } from '../redesign/Blush';
 
 // Proportions measured from favicon.svg: a 300-unit circle, 22.5-unit strokes, 53.13° arms.
 // Closing lays the arms flat, ^^ to --. Each eye keeps its width and only slims a little (`shut`), so an arm has to get shorter as
@@ -22,7 +21,7 @@ const quick = { useNativeDriver: true, isInteraction: false } as const;
 /** How far his float has carried him. */
 export const floating = (lift: Animated.Value, size: number) => lift.interpolate({ inputRange: [0, 1], outputRange: [size * 0.025, -size * 0.045] });
 /** A circle with ^^ eyes. `gaze` (-1 to 1 each way) points his eyes at something. Large (or `alive`) he blinks and looks around like he does on lynxr.io; small he is flat and still. */
-export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks = glances, gaze, parts, melt, glow }: { /** His blush, on his cheeks. */ glow?: Animated.Value;  size?: number; mood?: Mood; alive?: boolean; looks?: readonly Look[]; gaze?: Look | null; parts?: GuyParts; /** For when he is the blob: how much of his own ball is left, and how big his eyes are. */ melt?: { body: Animated.AnimatedInterpolation<number> | number; eyes: Animated.AnimatedInterpolation<number> | number } }) {
+export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks = glances, gaze, parts, melt }: { size?: number; mood?: Mood; alive?: boolean; looks?: readonly Look[]; gaze?: Look | null; parts?: GuyParts; /** For when he is the blob: how much of his own ball is left, and how big his eyes are. */ melt?: { body: Animated.AnimatedInterpolation<number> | number; eyes: Animated.AnimatedInterpolation<number> | number } }) {
   const reduced = useReducedMotion(), large = size >= 72, watching = !!gaze, gazeX = gaze?.[0] ?? 0, gazeY = gaze?.[1] ?? 0;
   const rest = mood === 'sleep' ? 0 : mood === 'tired' ? 0.55 : 1;
   const own = useRef(new Animated.Value(0)).current, lift = parts?.lift ?? own, floated = !!parts, busy = parts?.busy;
@@ -73,7 +72,6 @@ export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks
     } : { boxShadow: `0px 1px ${Math.max(3, size / 9)}px rgba(74, 48, 30, .24)` }, parts?.body]} /></Animated.View>
     <Animated.View style={[{ position: 'absolute', inset: 0 }, parts?.eyes]}>
     <Animated.View style={{ position: 'absolute', inset: 0, transform: [{ scale: melt?.eyes ?? 1 }, { translateX: Animated.multiply(look.x, size * 0.1) }, { translateY: Animated.add(Animated.multiply(look.y, size * 0.073), mood === 'curious' ? -size * 0.07 : 0) }] }}>
-      {glow && <Cheeks glow={glow} size={size} />}
       {eyes.flatMap(([x, side]) => [-1, 1].map(end => <Animated.View key={`${x}${end}`} style={{
         position: 'absolute', left: (x - piece / 2) * size, top: (0.5 - stroke / 2) * size, width: piece * size, height: stroke * size,
         borderRadius: size, backgroundColor: desktop.guyEye, transform: [

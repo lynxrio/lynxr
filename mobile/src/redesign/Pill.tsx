@@ -1,17 +1,15 @@
-import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions, type ViewProps } from 'react-native';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { haptic } from '../haptics';
+import { desktop } from '../theme';
 import { settle, spring, useReducedMotion } from '../motion';
-import { LiquidGlass, nativeView } from './native-view';
 import { across, felt, pages, slideTo, usePage, type Page } from './pages';
 
 const tab = 64, tall = 64, edge = 5, native = { useNativeDriver: true, isInteraction: false } as const;
-// Before liquid glass: a dark blur, which needs more ink over it to carry the icons.
-const Blur: ComponentType<ViewProps> | null = LiquidGlass ? null : nativeView('DarkGlassView');
-const round = tall / 2, drop = (tall - edge * 2) / 2;
+const drop = (tall - edge * 2) / 2;
 const names: Record<Page, string> = { profile: 'Profile and settings', library: 'Library', home: 'Home' };
 /**
- * Profile, library and home on dark glass, with a lighter bubble on the one you are on. The bubble follows the pages when they are swiped.
+ * Profile, library and home on a dark bar, with a lighter bubble on the one you are on. The bubble follows the pages when they are swiped.
  * Hold it and it comes along under your finger, a little bigger; the page only changes when you let go.
  */
 export function Pill({ left, children }: { left: number; children: (page: Page, on: boolean) => ReactNode }) {
@@ -27,7 +25,7 @@ export function Pill({ left, children }: { left: number; children: (page: Page, 
     let start = 0;
     const grow = (to: 0 | 1) => { if (now.reduced) held.setValue(0); else Animated.timing(held, { toValue: to, duration: to ? 180 : 320, easing: to ? settle : spring, ...native }).start(); };
     const cross = (i: number) => { if (i !== now.over) { now.over = i; haptic('tick'); } };
-    // A drop of glass: longer and thinner the faster it is pulled, and round again when it stops.
+    // Like a drop: longer and thinner the faster it is pulled, and round again when it stops.
     const drag = (speed: number) => { if (!now.reduced) Animated.spring(pull, { toValue: Math.min(1, Math.abs(speed) / 0.9), stiffness: 260, damping: 16, mass: 0.7, ...native }).start(); clearTimeout(now.rest); now.rest = setTimeout(() => Animated.spring(pull, { toValue: 0, stiffness: 200, damping: 11, mass: 0.7, ...native }).start(), 70); };
     const settleOn = (i: number) => {
       felt.current = true;
@@ -54,15 +52,10 @@ export function Pill({ left, children }: { left: number; children: (page: Page, 
   }, [held, left, mine, now, own, pull]);
   const paged = across.interpolate({ inputRange: [0, width * (pages.length - 1)], outputRange: [0, tab * (pages.length - 1)], extrapolate: 'clamp' });
   const x = Animated.add(Animated.multiply(paged, Animated.subtract(1, mine)), Animated.multiply(own, mine)), grown = (to: number) => held.interpolate({ inputRange: [0, 1], outputRange: [1, to] });
-  return <Animated.View style={{ width: tab * pages.length + edge * 2, height: tall, borderRadius: tall / 2, boxShadow: '0px 8px 26px rgba(60, 36, 40, .22)', transform: [{ scale: grown(1.045) }] }}>
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: round }, !LiquidGlass && { overflow: 'hidden' }]}>
-      {LiquidGlass ? <LiquidGlass glassEffectStyle="clear" colorScheme="dark" tintColor="rgba(36, 14, 25, .6)" style={[StyleSheet.absoluteFill, { borderRadius: round }]} />
-        : <>{Blur && <Blur style={StyleSheet.absoluteFill} />}<View style={[StyleSheet.absoluteFill, { borderRadius: round, backgroundColor: Blur ? 'rgba(24, 19, 22, .6)' : 'rgba(24, 19, 22, .92)', borderWidth: 1, borderColor: 'rgba(255, 253, 251, .24)' }]} /></>}
-    </View>
+  return <Animated.View style={{ width: tab * pages.length + edge * 2, height: tall, borderRadius: tall / 2, backgroundColor: desktop.action, boxShadow: '0px 8px 26px rgba(60, 36, 40, .22)', transform: [{ scale: grown(1.045) }] }}>
     <Animated.View pointerEvents="none" style={{ position: 'absolute', left: edge, top: edge, width: tab, height: tall - edge * 2, transform: [{ translateX: x }] }}>
       <Animated.View style={{ flex: 1, transform: [{ scaleX: grown(1.16) }, { scaleY: grown(1.08) }, { scaleX: pull.interpolate({ inputRange: [0, 1], outputRange: [1, 1.24] }) }, { scaleY: pull.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) }] }}>
-        {LiquidGlass ? <LiquidGlass glassEffectStyle="clear" colorScheme="light" style={[StyleSheet.absoluteFill, { borderRadius: drop }]} />
-          : <View style={[StyleSheet.absoluteFill, { borderRadius: drop, backgroundColor: 'rgba(255, 253, 251, .2)' }]} />}
+        <View style={[StyleSheet.absoluteFill, { borderRadius: drop, backgroundColor: 'rgba(255, 253, 251, .2)' }]} />
       </Animated.View>
     </Animated.View>
     <View {...pan.panHandlers} style={{ position: 'absolute', inset: 0, paddingHorizontal: edge, flexDirection: 'row' }}>

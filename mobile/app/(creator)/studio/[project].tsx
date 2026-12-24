@@ -30,13 +30,21 @@ import { LocalPreview, Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
 import { FinishedVideo, LineList, missingTitle, shotText, Working } from '../../../src/studio/RollResult';
 import { pendingRoll, pickAttempt, rollLines, startRoll, sortRoll } from '../../../src/studio/roll';
-import { Back, Button, color, Disclosure, ErrorText, Icon, LoadingCard, Moment, ToggleRow, Screen, styles } from '../../../src/ui';
+import { blank } from '../../../src/redesign/waiting';
+import { PlusTile } from '../../../src/redesign/EmptyTab';
+import { InBlocks, Sign, Slab } from '../../../src/blocks/blocks';
+import { Win } from '../../../src/blocks/Win';
+import { Back, Button, color, Disclosure, ErrorText, LoadingCard, Moment, ToggleRow, Screen, styles } from '../../../src/ui';
 
 /** A changed edit means the last finished video no longer matches; rendering sets this back to 'export'. */
 const changed = (p: Project): Project => ({ ...p, workflow: { version: 1, stage: 'edit', updatedAt: new Date().toISOString() } });
 
-export default function Studio() {
-  const { project: id } = useLocalSearchParams<{ project: string }>();
+export default function StudioPage() {
+  const { project, read, edit } = useLocalSearchParams<{ project: string; read?: string; edit?: string }>();
+  return <Studio id={project} read={read} edit={edit}/>;
+}
+/** `away` and `corner`: opened by the editor page itself, so back leaves it, and the way to other videos sits at the top. */
+export function Studio({ id, read, edit, away, corner }: { id: string; read?: string; edit?: string; away?: () => void; corner?: ReactNode }) {
   const owner = useSession()!.user.id;
   const {height: screenHeight} = useWindowDimensions();
   const api = useMemo(() => studioService(owner), [owner]);
@@ -45,13 +53,14 @@ export default function Studio() {
   const [index, setIndex] = useState(0);
   const restoredStage=useRef<string|null>(null);
   const [mode, setMode] = useState<'shots' | 'edit' | 'export'>('shots');
-  useEffect(()=>{if(p&&p.ownerId===owner&&p.id===id&&restoredStage.current!==owner+id){restoredStage.current=owner+id;if(p.workflow)setMode(p.workflow.stage==='film'?'shots':p.workflow.stage);}},[p,owner,id]);
+  useEffect(()=>{if(p&&p.ownerId===owner&&p.id===id&&restoredStage.current!==owner+id){restoredStage.current=owner+id;if(p.workflow&&edit!=='1')setMode(p.workflow.stage==='film'?'shots':p.workflow.stage);}},[p,owner,id,edit]);
   const hasProject = p !== null;
   useEffect(() => {
     if (hasProject) analytics.capture(owner, { event: 'mobile_studio_stage_viewed', stage: mode });
   }, [owner, mode, hasProject]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [won,setWon]=useState(false);
   const cancelledAnalysis=useRef(false);
   const [analyzing,setAnalyzing]=useState(false);
   const [exporting,setExporting]=useState(false);
@@ -110,6 +119,7 @@ export default function Studio() {
   const lastRender = p?.exports.at(-1);
   const upToDate = lastRender?.status === 'done' && p?.workflow?.stage === 'export';
   const previewSelected=!!previewTake&&previewTake.id===shot?.selectedTakeId;
+  const wantsEdit = useRef(edit === '1');
   const load = useCallback(async () => {
     const flushed=await journal.flush().then(()=>true,()=>false);
     const [project,saved]=await Promise.allSettled([api.load(id),api.readEditorDraft(id)]);
@@ -134,7 +144,11 @@ export default function Studio() {
           if(data.takes.some(t=>t.state==='ready')){setMode('edit');setView('editor');}else setEditing(true);
           setDraft(pending.fields);setDraftStatus(flushed?'saved':'failed');setDraftIssue(null);
         }
-      } else setDraftIssue(null);
+      } else {
+        setDraftIssue(null);
+        // Picked in the editor: straight to the edits, once. Going back from there is the video itself.
+        if(wantsEdit.current&&(away||data.takes.some(t=>t.state==='ready'))){wantsEdit.current=false;setMode('edit');setView('editor');}
+      }
     }
     setProject(data);
     try {const retained=await api.retainedEditorDrafts(id);if(current())setRetainedDrafts(retained);}
@@ -144,7 +158,7 @@ export default function Studio() {
     alive.current = true;
     activeOperation.current=null;lock.current=false;setBusy(false);setError(null);setPreview(null);setCamera(null);setPublishing(null);
     draftRef.current=null;setProject(null);setIndex(0);setDraftIssue(null);setDraftStatus('idle');setRecoveredDraft(false);setRetainedDrafts([]);
-    setView('flow');setEditing(false);setSorting(false);setSortFailed(false);setRenderPaused(false);setOpenLine(null);
+    setView(away?'editor':'flow');setEditing(false);setSorting(false);setSortFailed(false);setRenderPaused(false);setOpenLine(null);
     void load().catch((e) => {if(current())setError(e.message);});
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') {void journal.flush().catch(()=>{});void api.cancel();}
@@ -312,7 +326,7 @@ export default function Studio() {
     cancelledRender.current = false; setRenderPaused(false); setExporting(true);
     try {
       const result = await api.export(id, true);
-      if (current()) { setProject(result); haptic('reward'); }
+      if (current()) { setProject(result); haptic('reward'); if (!p?.exports.some(e => e.status === 'done')) setWon(true); }
       analytics.capture(owner, { event: 'mobile_export_completed' });
     } catch (e) {
       if (!current()) return;
@@ -348,6 +362,14 @@ export default function Studio() {
     const saved = await api.save(changed(latest));
     if (current()) setProject(saved);
   }
+  // Came here to read: the teleprompter opens by itself, once. Closing it leaves them on the script.
+  const wantsRead = useRef(read === '1');
+  useEffect(() => {
+    // Opening saves whatever is in the box, so it waits until the box holds this script's own words.
+    if (!wantsRead.current || !p || !shot || busy || camera || draft.spoken !== shotDraft(p, shot).spoken) return;
+    wantsRead.current = false;
+    if (Platform.OS === 'ios' && !draftIssue && !recoveredDraft && !pending && nothingFilmed && lines.length) void perform(() => openRoll());
+  }, [p, shot, draft, busy, camera, draftIssue, recoveredDraft, pending, nothingFilmed, lines]);
   if (camera && p && shot) {
     const rolling = camera === 'roll' ? p.roll?.shotIds.flatMap(shotId => p.shots.filter(s => s.id === shotId)) : undefined;
     return (<>
@@ -379,16 +401,19 @@ export default function Studio() {
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
     const leave = () => {
-      if (sorting) { openPage(router,'library','projects'); return; }
-      void perform(async () => { if (p && shot && editing) await saveDraft(); openPage(router,'library','projects'); });
+      const out = away ?? (() => openPage(router,'library','projects'));
+      if (sorting) { out(); return; }
+      void perform(async () => { if (p && shot && editing) await saveDraft(); out(); });
     };
     const edits = (label = 'More edits') => <Button quiet label={label} disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setEditing(false); setMode(p?.takes.length ? 'edit' : 'shots'); setView('editor'); })}/>;
-    const frame = (body: ReactNode, footer?: ReactNode, key = '') => <Screen scrollKey={key} footer={footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6, gap: 4 }}>{footer}</View> : undefined}>
-      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'portrait' }} />
+    // Nothing filmed yet: this is still the recording part.
+    const shooting = !!p && nothingFilmed;
+    const frame = (body: ReactNode, footer?: ReactNode, key = '') => <InBlocks tone={shooting ? 'ice' : 'gold'}><Screen title={shooting ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back to projects" disabled={busy && !sorting} onPress={leave}/></View>} scrollKey={key} footer={footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6, gap: 4 }}>{footer}</View> : undefined}>
+      <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'portrait' }} />
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
-      <Back label="Back to projects" disabled={busy && !sorting} onPress={leave}/>
+      {won && <Win title="Video made!" detail="It’s ready to post" closed={() => setWon(false)}/>}
       {body}
-    </Screen>;
+    </Screen></InBlocks>;
     const samples = p?.takes.some(t => t.kind === 'synthetic_fixture') && <Text accessibilityRole="alert" style={styles.error}>Sample clip, not filmed with your camera</Text>;
     if (!p) return frame(<><ErrorText message={error}/>{error ? <Button secondary label="Try again" disabled={busy} onPress={() => void perform(load)}/> : <LoadingCard label="Opening your video"/>}</>);
     if (pending || sorting) return frame(sortFailed && !sorting
@@ -404,7 +429,7 @@ export default function Studio() {
           <Text style={styles.dim}>{heard ? 'No line came out whole that time. Give it another go.' : spoken.length ? 'Say it all in one go. If you mess up, just say the line again.' : 'Just film, or write what you want to say first.'}</Text>
         </View>
         <ErrorText message={error}/>{samples}
-        {title!.example && <View style={styles.pill}><Text style={styles.pillText}>Example script, not written by AI</Text></View>}
+        {title!.example && <View style={[styles.pill, { borderRadius: 0 }]}><Text style={styles.pillText}>Example script, not written by AI</Text></View>}
         <View style={{ gap: 18 }}>{p.shots.map((s, i) => editing && i === index || p.shots.length === 1 && !s.spoken?.trim()
           ? <View key={s.id} style={{ gap: 6 }}><TextInput autoFocus={editing} multiline editable={!busy && !draftIssue} accessibilityLabel={`Words for line ${i + 1}`} style={{ fontSize: 20, lineHeight: 28 }} value={i === index ? draft.spoken : s.spoken ?? ''} placeholder="What do you want to say?" onChangeText={v => updateDraft({ spoken: v })}/>
             {draftStatus === 'failed' && <Text style={styles.error}>That change didn’t save. Copy it before you leave.</Text>}</View>
@@ -451,7 +476,7 @@ export default function Studio() {
   }
   const ready = !!p && p.shots.every(s => selected(p, s));
   const shotTakesAll = p && shot ? p.takes.filter(t => t.shotId === shot.id).reverse() : [];
-  const roundButton = { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: color.softInk } as const;
+  const roundButton = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' } as const;
   const importVideo = () => void perform(async () => {
     const result = await DocumentPicker.getDocumentAsync({ type: 'video/*', copyToCacheDirectory: true, multiple: false });
     if (result.canceled || !shot) return;
@@ -466,11 +491,23 @@ export default function Studio() {
     if (current()) { setProject(saved); setPreview(null); if (imported.cleanupWarning) setError(imported.cleanupWarning); }
   });
   return (
-    <Screen scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6 }}>
+    <InBlocks tone={mode === 'shots' && !away ? 'ice' : 'gold'}><Screen title={mode === 'shots' && !away ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><View><Back
+        label={away ? 'Back' : draftIssue ? 'Back to projects' : 'Back to your video'}
+        disabled={busy}
+        onPress={() => {
+          if (busy) return;
+          void perform(async () => {
+            if (p&&(!draftIssue||draftStatus==='failed')) await saveDraft();
+            if (away) { away(); return; }
+            if (draftIssue || !p) { openPage(router,'library','projects'); return; }
+            setPreview(null); setRenderPaused(false); setView('flow');
+          });
+        }}
+      /></View>{corner}</View>} scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6 }}>
       {mode === 'shots' && (ready
         ? <Button label="Next: edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })}/>
         : <Button label="Film this shot" testID="record-shot" disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)}/>)}
-      {mode === 'edit' && <Button label="Next: finish it" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })}/>}
+      {mode === 'edit' && <Button label="Next: finish it" disabled={busy||nothingFilmed} onPress={() => void perform(async () => { await saveDraft(); setMode('export'); setPreview(null); })}/>}
       {mode === 'export' && (upToDate && latestExport && !exporting
         ? <Button label="Post it" disabled={busy} onPress={() => { setPreview(null); setPublishing(latestExport.id); }}/>
         : <Button busy={exporting} label={exporting ? 'Putting it together' : 'Make my video'} disabled={busy || !ready} onPress={() => void perform(async () => {
@@ -478,7 +515,7 @@ export default function Studio() {
           try {
             const result = await api.export(id, includeExportText);
             if (!current()) return;
-            setProject(result); haptic('reward');
+            setProject(result); haptic('reward'); setWon(true);
             analytics.capture(owner, { event: 'mobile_export_completed' });
             setPreview(await api.uri(id, result.exports.at(-1)!.file));
           } catch (e) { if (!cancelledRender.current) throw e; }
@@ -486,30 +523,19 @@ export default function Studio() {
         })}/>)}
     </View> : undefined}>
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
-      <Stack.Screen options={{ statusBarStyle: 'dark', orientation: 'portrait' }} />
-      <Back
-        label={draftIssue ? 'Back to projects' : 'Back to your video'}
-        disabled={busy}
-        onPress={() => {
-          if (busy) return;
-          void perform(async () => {
-            if (p&&(!draftIssue||draftStatus==='failed')) await saveDraft();
-            if (draftIssue || !p) { openPage(router,'library','projects'); return; }
-            setPreview(null); setRenderPaused(false); setView('flow');
-          });
-        }}
-      />
-      <Text own={!!p} accessibilityRole="header" style={styles.h1}>{p ? scriptDisplay(p.script.snapshot, p.script.title).title : 'Opening your video'}</Text>
+      <Stack.Screen options={{ statusBarStyle: 'light', orientation: 'portrait' }} />
+      {won && <Win title="Video made!" detail="It’s ready to post" closed={() => setWon(false)}/>}
+      <Text own={!!p && !blank(p)} accessibilityRole="header" style={styles.h1}>{!p ? 'Opening your video' : blank(p) ? 'New video' : scriptDisplay(p.script.snapshot, p.script.title).title}</Text>
       <ErrorText message={error} />
       {!p&&!error&&<LoadingCard label="Opening your video"/>}
       {!p&&!!error&&<Button secondary label="Try again" disabled={busy} onPress={()=>void perform(load)}/>}
       {p && (
         <>
-          {scriptDisplay(p.script.snapshot, p.script.title).example && <View style={styles.pill}><Text style={styles.pillText}>Example script, not written by AI</Text></View>}
+          {scriptDisplay(p.script.snapshot, p.script.title).example && <View style={[styles.pill, { borderRadius: 0 }]}><Text style={styles.pillText}>Example script, not written by AI</Text></View>}
           {p.takes.some((t) => t.kind === 'synthetic_fixture') && (
             <Text accessibilityRole="alert" style={styles.error}>Sample clip, not filmed with your camera</Text>
           )}
-          <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 26, backgroundColor: color.softInk }}>
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6 }}>
             {(['shots', 'edit', 'export'] as const).map((m) => (
               <Pressable
                 key={m}
@@ -517,15 +543,16 @@ export default function Studio() {
                 accessibilityLabel={m === 'shots' ? 'Film' : m === 'edit' ? 'Edit' : 'Finish'}
                 accessibilityState={{ selected: mode === m, disabled: busy }}
                 disabled={busy || mode === m}
-                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: mode === m ? color.glass : 'transparent', ...(mode === m ? { boxShadow: '0 1px 4px rgba(20,20,18,0.12)' } : {}) }}
+                style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', }}
                 onPress={() => void perform(async () => { await saveDraft(); setMode(m); setPreview(null); })}
-              ><Text style={{ fontSize: 15, fontWeight: '600', color: mode === m ? color.ink : color.dim }}>{m === 'shots' ? 'Film' : m === 'edit' ? 'Edit' : 'Finish'}</Text></Pressable>
+              ><Slab kind={mode === m ? 'secondary' : 'plain'}/><Text style={{ fontSize: 15, fontWeight: '600', color: mode === m ? color.bg : color.ink }}>{m === 'shots' ? 'Film' : m === 'edit' ? 'Edit' : 'Finish'}</Text></Pressable>
             ))}
           </View>
           {(!!draftIssue||draftStatus==='failed')&&<View style={{gap:10}}><ErrorText message={draftIssue}/>
             {draftRef.current&&<Button secondary label="Copy my changes" onPress={()=>{void Clipboard.setStringAsync(JSON.stringify(draftRef.current?.fields,null,2)).catch(()=>setError('Couldn’t copy your changes. They’re still on this iPhone.'));}}/>}
             {!!draftIssue&&draftRef.current&&<Button secondary label="Set them aside and carry on" disabled={busy} onPress={()=>void perform(retainDraft)}/>}
           </View>}
+          {mode==='edit'&&!take&&!exporting&&<View style={{alignSelf:'center'}}><PlusTile label="Add a video" hint="From Files" width={Math.min(380,screenHeight*0.4)*9/16} ratio={9/16} busy={busy} disabled={busy||!!draftIssue||Platform.OS!=='ios'} onPress={importVideo}/></View>}
           {mode==='edit'&&take&&!preview&&!exporting&&<LocalPreview portrait key={owner+id+take.id} owner={owner} project={id} file={take.file} start={shot?.trimStart} end={shot?.trimEnd??take.duration??undefined} height={Math.min(380,screenHeight*0.4)}/>}
           {mode==='export'&&latestExport&&!publishing&&!exporting&&<LocalPreview portrait key={owner+id+(previewExport?.id??latestExport.id)} owner={owner} project={id} file={previewExport?.file??latestExport.file} height={Math.min(440,screenHeight*0.46)}/>}
           {mode !== 'export' && shot && (
@@ -534,8 +561,8 @@ export default function Studio() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingVertical:4}}>
                   {timeline!.clips.map((clip,i)=>{const media=selected(p,p.shots[i]!),on=i===index;return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={`Clip ${i+1}: ${shotText(p.shots[i]!)||clip.label}, ${clip.duration===null?'not filmed yet':clip.duration.toFixed(1)+' seconds'}`} accessibilityState={{selected:on,disabled:busy||on}} disabled={busy||on}
                     onPress={()=>void perform(async()=>{await saveDraft();setIndex(i);setPreview(null);})}
-                    style={{width:128,minHeight:80,padding:12,gap:6,borderRadius:18,backgroundColor:on?color.fill:color.panel}}>
-                    <Text own numberOfLines={2} style={{fontSize:14,lineHeight:19,fontWeight:'600',color:on?color.onFill:color.ink}}>{shotText(p.shots[i]!)||clip.label}</Text>
+                    style={{width:128,minHeight:80,padding:12,gap:6}}><Slab kind={on?'secondary':'plain'}/>
+                    <Text own numberOfLines={2} style={{fontSize:14,lineHeight:19,fontWeight:'600',color:on?color.onFill:color.ink}}>{shotText(p.shots[i]!)||(clip.label==='Untitled shot'?`clip ${i+1}`:clip.label)}</Text>
                     <Text style={{fontSize:14,fontVariant:['tabular-nums'],color:on?color.onFill:clip.duration===null?color.bad:color.dim}}>{clip.duration===null?'Not filmed yet':`${clip.duration.toFixed(1)}s${media?.kind==='imported'?' added':media?.kind==='synthetic_fixture'?' sample':''}`}</Text>
                   </Pressable>;})}
                 </ScrollView>
@@ -543,10 +570,10 @@ export default function Studio() {
               </View>}
               {mode==='shots'&&<View style={styles.bar}>
                 <Pressable accessibilityRole="button" accessibilityLabel="Previous beat" accessibilityState={{ disabled: busy || index === 0 }} disabled={busy || index === 0}
-                  onPress={() => void perform(() => navigate(-1))} style={[roundButton, { opacity: index === 0 ? 0.3 : 1 }]}><Icon name="chevron.left" fallback="‹" size={16}/></Pressable>
+                  onPress={() => void perform(() => navigate(-1))} style={[roundButton, { opacity: index === 0 ? 0.3 : 1 }]}><Slab kind="plain"/><Sign name="left"/></Pressable>
                 <Text style={[styles.body,{fontWeight:'600'}]}>Shot {index + 1} of {p.shots.length}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel="Next beat" accessibilityState={{ disabled: busy || index === p.shots.length - 1 }} disabled={busy || index === p.shots.length - 1}
-                  onPress={() => void perform(() => navigate(1))} style={[roundButton, { opacity: index === p.shots.length - 1 ? 0.3 : 1 }]}><Icon name="chevron.right" fallback="›" size={16}/></Pressable>
+                  onPress={() => void perform(() => navigate(1))} style={[roundButton, { opacity: index === p.shots.length - 1 ? 0.3 : 1 }]}><Slab kind="plain"/><Sign name="right"/></Pressable>
               </View>}
               {draftStatus!=='idle' && <Text accessibilityLiveRegion="polite" style={draftStatus==='failed'?styles.error:styles.dim}>
                 {draftStatus==='saving'?'Saving your changes':draftStatus==='saved'?'Changes kept on this iPhone':'That change didn’t save. Keep this open.'}
@@ -598,8 +625,8 @@ export default function Studio() {
                     {(['start','end'] as const).map(edge=><View key={edge} style={{flex:1,gap:8}}><Text style={styles.dim}>{edge==='start'?'Starts at':'Ends at'}, seconds</Text>
                       <TextInput editable={!busy&&!draftIssue} accessibilityLabel={`Trim ${edge} seconds`} style={{fontVariant:['tabular-nums']}} keyboardType="decimal-pad" value={draft[edge]} onChangeText={v=>updateDraft({[edge]:v})}/>
                       <View style={{flexDirection:'row',gap:8}}>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`${edge==='start'?'Start':'End'} a quarter second earlier`} disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim(edge,-0.25)} style={roundButton}><Icon name="minus" fallback="−" size={16}/></Pressable>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`${edge==='start'?'Start':'End'} a quarter second later`} disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim(edge,0.25)} style={roundButton}><Icon name="plus" fallback="+" size={16}/></Pressable>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`${edge==='start'?'Start':'End'} a quarter second earlier`} disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim(edge,-0.25)} style={roundButton}><Slab kind="plain"/><Sign name="minus"/></Pressable>
+                        <Pressable accessibilityRole="button" accessibilityLabel={`${edge==='start'?'Start':'End'} a quarter second later`} disabled={busy||!take||!!draftIssue} onPress={()=>quickTrim(edge,0.25)} style={roundButton}><Slab kind="plain"/><Sign name="plus"/></Pressable>
                       </View>
                     </View>)}
                   </View>
@@ -714,6 +741,6 @@ export default function Studio() {
           {campaign&&<Disclosure label="Brand brief" detail="What they asked for"><View style={styles.spread}><Text style={styles.dim}>{campaign.notice}</Text>{campaign.rows.map(field=><Text own key={field.key} selectable style={styles.dim}>{field.label}: {field.value}</Text>)}</View></Disclosure>}
         </>
       )}
-    </Screen>
+    </Screen></InBlocks>
   );
 }

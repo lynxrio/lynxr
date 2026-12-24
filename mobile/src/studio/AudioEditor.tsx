@@ -55,7 +55,7 @@ export function AudioEditor({owner,project,disabled,apply,importTrack}:{owner:st
    {project.takes.some(t=>t.speech?.cues.length)&&<><Text style={styles.dim}>You’re talking in this one. Around 15% keeps the music under your voice.</Text><Button secondary label="Set music to 15%" disabled={disabled||picking} onPress={()=>void apply({...mix,originalVolume:1,track:{...mix.track!,volume:.15}}).catch(e=>setError(e.message))}/></>}
    <Text style={styles.kicker}>Music, {mix.track.duration.toFixed(1)} seconds</Text>
    <View accessible accessibilityLabel="Shape of your music" style={{height:56,flexDirection:'row',alignItems:'center',gap:2}}>
-    {mix.track.waveform.map((peak,i)=><View key={i} style={{flex:1,height:Math.max(2,peak*52),borderRadius:2,backgroundColor:color.ink}}/>)}
+    {mix.track.waveform.map((peak,i)=><View key={i} style={{flex:1,height:Math.max(2,peak*52),backgroundColor:color.ink}}/>)}
    </View>
    {uri&&!disabled&&!picking&&<AudioPlayback key={`${owner}:${project.id}:${mix.track.file}`} uri={uri} start={mix.track.trimStart} end={mix.track.trimEnd} volume={mix.track.volume}/>}
    <Text style={styles.kicker}>Start, seconds</Text><Field accessibilityLabel="Audio trim start seconds" keyboardType="decimal-pad" value={start} onChangeText={setStart} editable={!disabled&&!picking}/>

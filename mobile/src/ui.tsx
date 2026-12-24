@@ -3,10 +3,13 @@ import { Children, createContext, useCallback, useContext, useEffect, useRef, us
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text as NativeText, TextInput as NativeInput, View, type PressableProps, type StyleProp, type TextStyle, type TextProps, type TextInputProps, type ViewStyle, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from './Backdrop';
+import { TopFade, Backdrop } from './Backdrop';
 import { LynxrGuy } from './preview/LynxrGuy';
+import { haptic } from './haptics';
 import { settle, useReducedMotion } from './motion';
 import { useLoading } from './redesign/Arrive';
+import { scrolled, scrollEnd, scrollStart } from './redesign/tuck';
+import { Cracked, drop, labelOn, Ground, Pixels, Sign, Slab, Slot, Drawn, Stacking, Top, useBlocks, type Cut, type Picture } from './blocks/blocks';
 import { desktop, face, margin, radius, space, type } from './theme';
 export { useReducedMotion } from './motion';
 
@@ -23,8 +26,8 @@ export const styles = StyleSheet.create({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   grow: { flex: 1, flexBasis: 190 },
   kicker: { color: color.dim, fontSize: type.meta, fontWeight: '600' },
-  h1: { color: color.ink, fontSize: type.title, lineHeight: 37, fontWeight: '700', letterSpacing: -0.9 },
-  h2: { color: color.ink, fontSize: type.section, lineHeight: 26, fontWeight: '700', letterSpacing: -0.4 },
+  h1: { color: color.ink, fontSize: type.title, lineHeight: 37, fontWeight: '800', letterSpacing: -1.1 },
+  h2: { color: color.ink, fontSize: type.section, lineHeight: 26, fontWeight: '800', letterSpacing: -0.6 },
   body: { color: color.ink, fontSize: type.body, lineHeight: 24 },
   dim: { color: color.dim, fontSize: type.detail, lineHeight: 21 },
   error: { color: color.bad, fontSize: type.detail, lineHeight: 21, fontWeight: '500' },
@@ -73,10 +76,18 @@ export function Press({ style, onPressIn, onPressOut, ...props }: Omit<Pressable
 }
 
 export function Field({ style, onFocus, onBlur, ...props }: TextInputProps & { ref?: import('react').Ref<import('react').ComponentRef<typeof NativeInput>> }) {
-  const [focused, setFocused] = useState(false);
-  return <NativeInput placeholderTextColor={color.dim} selectionColor={color.ink} keyboardAppearance="light" {...props}
-    onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
-    style={[styles.input, style, focused && { borderColor: color.ink }]} />;
+  const [focused, setFocused] = useState(false), [typed, setTyped] = useState(props.defaultValue ?? ''), blocks = useBlocks();
+  const watch = { onFocus: (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => { setFocused(true); onFocus?.(e); }, onBlur: (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => { setFocused(false); onBlur?.(e); } };
+  if (!blocks) return <NativeInput placeholderTextColor={color.dim} selectionColor={color.ink} keyboardAppearance="light" {...props} {...watch} style={[styles.input, style, focused && { borderColor: color.ink }]} />;
+  // Pressed into the page like the space a block came out of. The hint is ours, so it is in block letters; what people write stays in the clean type.
+  const { placeholder, onChangeText, accessibilityLabel, ...rest } = props, { flex, width, alignSelf, minHeight, height, ...own } = StyleSheet.flatten(style) ?? {}, empty = !(props.value ?? typed);
+  return <View style={{ flex, width, alignSelf, borderWidth: 4, borderColor: focused ? desktop.gum : color.ink, backgroundColor: color.bg }}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}><Ground fill="paper"/>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: '#cfc8bd' }}/><View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: '#cfc8bd' }}/></View>
+    {empty && !!placeholder && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 18, right: 14, top: 4, bottom: 0, justifyContent: props.multiline ? 'flex-start' : 'center', paddingTop: props.multiline ? 12 : 0 }}><Pixels numberOfLines={props.multiline ? 3 : 1} adjustsFontSizeToFit={!props.multiline} size={20} tint={color.text2}>{placeholder}</Pixels></View>}
+    <NativeInput selectionColor={color.ink} keyboardAppearance="light" {...rest} accessibilityLabel={empty && placeholder ? [accessibilityLabel, placeholder].filter(Boolean).join(', ') : accessibilityLabel} onChangeText={v => { setTyped(v); onChangeText?.(v); }} {...watch}
+      style={[styles.input, { backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0, paddingLeft: 18 }, own, { minHeight: Number(minHeight ?? 52) - 4, ...(height === undefined ? {} : { height }) }]} />
+  </View>;
 }
 
 /** `bar`: the shared bottom bar floats over this page, so it runs to the bottom edge, leaves room to scroll clear of the blob, and has no backdrop of its own. */
@@ -94,26 +105,31 @@ export function Reveal({ on, children, style }: { on: boolean; children: ReactNo
   return <View ref={view} collapsable={false} style={style}>{children}</View>;
 }
 
-export function Screen({ children, header, footer, bar, contentStyle, scrollKey, onRefresh, refreshing = false }: { onRefresh?: () => void; refreshing?: boolean; children: ReactNode; header?: ReactNode; footer?: ReactNode; bar?: boolean; contentStyle?: ViewStyle; scrollKey?: string }) {
+export function Screen({ title, children, header, footer, bar, fade, contentStyle, scrollKey, onRefresh, refreshing = false }: { /** What a creating page is called, in block letters next to the way back. */ title?: string; onRefresh?: () => void; refreshing?: boolean; children: ReactNode; header?: ReactNode; footer?: ReactNode; bar?: boolean; /** Nothing stays at the top, so what scrolls away fades out under the clock. */ fade?: boolean; contentStyle?: ViewStyle; scrollKey?: string }) {
   const scroll = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { if (scrollKey !== undefined) scroll.current?.scrollTo({y:0,animated:false}); }, [scrollKey]);
-  const top = useSafeAreaInsets().top, at = useRef(0), reduced = useReducedMotion(), { height } = useWindowDimensions();
+  const top = useSafeAreaInsets().top, tone = useBlocks(), at = useRef(0), reduced = useReducedMotion(), { height } = useWindowDimensions();
   const reveal = useCallback((opened: Box) => opened.measureInWindow((_x, y, _w, tall) => {
     // Up far enough to show the end of it, but never so far that its start leaves the top.
     const by = Math.min(y + tall - (height - (bar ? 116 : 40)), y - 180);
     if (by > 0) scroll.current?.scrollTo({ y: at.current + by, animated: !reduced });
   }), [bar, height, reduced]);
+  // Only a pull shows the spinner. Refreshing by itself used to push the whole page down under their finger.
+  const [pulled, setPulled] = useState(false);
+  useEffect(() => { if (!refreshing) setPulled(false); }, [refreshing]);
   const page = <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    {header}
-    <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, contentStyle, bar && { paddingBottom: 188 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={32} onScroll={e => { at.current = e.nativeEvent.contentOffset.y; }}
-      refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.dim} /> : undefined}>
+    {tone && header ? <Top tone={tone} title={title} above={top}>{header}</Top> : header}
+    <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, tone && header ? { paddingTop: drop + 14 } : null, contentStyle, bar && { paddingBottom: 188 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={bar ? 16 : 32}
+      onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent; at.current = contentOffset.y; if (bar) scrolled(contentOffset.y, contentSize.height - layoutMeasurement.height); }}
+      onScrollBeginDrag={bar ? scrollStart : undefined} onScrollEndDrag={bar ? e => scrollEnd(e.nativeEvent.velocity?.y) : undefined} onMomentumScrollEnd={bar ? () => scrollEnd() : undefined}
+      refreshControl={onRefresh ? <RefreshControl refreshing={refreshing && pulled} onRefresh={() => { setPulled(true); onRefresh(); }} tintColor={color.dim} /> : undefined}>
       <Reveals.Provider value={reveal}>{children}</Reveals.Provider>
     </ScrollView>
     {footer}
   </KeyboardAvoidingView>;
   // The three pages of the bottom bar share the one backdrop behind them (Pager).
-  if (bar) return <View style={[styles.screen, { paddingTop: top }]}>{page}</View>;
-  return <View style={styles.screen}><Backdrop/><SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>{page}</SafeAreaView></View>;
+  if (bar) return <View style={[styles.screen, { paddingTop: top }]}>{page}{fade && <TopFade top={top} />}</View>;
+  return <View style={[styles.screen, { backgroundColor: color.bg }]}>{!tone && <Backdrop/>}<SafeAreaView style={styles.screen} edges={['top', 'bottom', 'left', 'right']}>{page}</SafeAreaView></View>;
 }
 
 export function Wordmark() {
@@ -126,26 +142,32 @@ export function Wordmark() {
 export function Button({ label, onPress, secondary, quiet, disabled, testID, compact, busy = false, accessibilityLabel, own }: {
   label: string; onPress: () => void; secondary?: boolean; quiet?: boolean; disabled?: boolean; testID?: string; compact?: boolean; busy?: boolean; accessibilityLabel?: string; own?: boolean;
 }) {
-  const off = disabled || busy, soft = secondary || quiet;
+  const off = disabled || busy, soft = secondary || quiet, kind: 'primary' | 'secondary' | 'off' | null = quiet || !useBlocks() ? null : secondary ? 'secondary' : off ? 'off' : 'primary';
+  const plain = quiet && !!useBlocks();
   return <Press testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled: off, busy }} disabled={off}
     onPress={onPress} style={[styles.button, secondary && styles.secondary, compact && { minHeight: 44, paddingVertical: 9, paddingHorizontal: 16 },
-      off && !soft && { backgroundColor: desktop.disabled }, quiet && { backgroundColor: 'transparent' }]}>
+      off && !soft && { backgroundColor: desktop.disabled }, quiet && { backgroundColor: 'transparent' }, kind && { backgroundColor: 'transparent', borderRadius: 0, paddingVertical: 6 }, kind && secondary && off && { opacity: 0.45 }]}>
+    {kind && <Slab kind={kind} shift={label.length * 6}/>}
     {busy && <ActivityIndicator accessible={false} color={desktop.onDisabled} />}
-    <Text own={own} style={[styles.buttonText, soft && { color: color.ink, fontWeight: '600' }, off && { color: desktop.onDisabled }, (compact || quiet) && { fontSize: 15 }]}>{label}</Text>
+    {kind ? <Pixels adjustsFontSizeToFit minimumFontScale={0.6} size={secondary || compact ? 20 : 30} tint={labelOn[kind].tint} shade={labelOn[kind].shade} style={{ flexShrink: 1 }}>{label}</Pixels>
+      : plain ? <Pixels adjustsFontSizeToFit minimumFontScale={0.6} size={20} tint={off ? desktop.onDisabled : color.ink} style={{ flexShrink: 1 }}>{label}</Pixels>
+      : <Text own={own} style={[styles.buttonText, soft && { color: color.ink, fontWeight: '600' }, off && { color: desktop.onDisabled }, (compact || quiet) && { fontSize: 15 }]}>{label}</Text>}
   </Press>;
 }
 
 export function Back({ onPress, label = 'Back to home', disabled }: { onPress: () => void; label?: string; disabled?: boolean }) {
+  const blocks = !!useBlocks();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={8}
-    style={({ pressed }) => ({ width: 44, height: 44, marginLeft: -12, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.5 : 1 })}>
-    <Icon name="chevron.left" fallback="‹" size={20} />
+    style={({ pressed }) => ({ width: 44, height: 44, marginLeft: blocks ? 0 : -12, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : pressed ? 0.5 : 1 })}>
+    {blocks ? <><Slab kind="secondary"/><Drawn name="back" size={24}/></> : <Icon name="chevron.left" fallback="‹" size={20} />}
   </Pressable>;
 }
 
 /** Waiting, empty, stuck and finished moments: the guy keeps people company. */
-export function Moment({ title, detail, mood, size = 104, children }: { title: string; detail?: string; mood?: 'happy' | 'sleep' | 'curious' | 'tired'; size?: number; children?: ReactNode }) {
+export function Moment({ title, detail, mood, size = 104, making = false, children }: { /** Something is being made: on a creating page it is blocks that land. */ making?: boolean; title: string; detail?: string; mood?: 'happy' | 'sleep' | 'curious' | 'tired'; size?: number; children?: ReactNode }) {
+  const blocks = !!useBlocks() && making;
   return <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 10, paddingVertical: 28 }}>
-    <View style={{ marginBottom: 18 }}><LynxrGuy size={size} mood={mood} /></View>
+    {blocks ? <Stacking size={56}/> : <View style={{ marginBottom: 18 }}><LynxrGuy size={size} mood={mood} /></View>}
     <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
     {detail && <Text style={[styles.dim, { textAlign: 'center', maxWidth: 300 }]}>{detail}</Text>}
     {children && <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 12 }}>{children}</View>}
@@ -159,7 +181,7 @@ export function Loading({ label }: { label: string }) {
 }
 
 export function LoadingCard({label}:{label:string}) {
-  const reduced=useReducedMotion();
+  const reduced=useReducedMotion(),blocks=!!useBlocks();
   const opacity=useRef(new Animated.Value(1)).current;
   useEffect(()=>{
     if(reduced){opacity.setValue(1);return;}
@@ -168,6 +190,7 @@ export function LoadingCard({label}:{label:string}) {
       Animated.timing(opacity,{toValue:1,duration:700,useNativeDriver:true}),
     ]));animation.start();return()=>animation.stop();
   },[opacity,reduced]);
+  if(blocks)return <View accessibilityLiveRegion="polite" accessibilityState={{busy:true}}><Stacking label={label}/></View>;
   return <View style={styles.card} accessibilityLiveRegion="polite" accessibilityState={{busy:true}}>
     <Text style={styles.dim}>{label}</Text>
     <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{gap:10,opacity}}>
@@ -177,6 +200,8 @@ export function LoadingCard({label}:{label:string}) {
 }
 
 export function ErrorText({ message }: { message: string | null }) {
+  const blocks = !!useBlocks();
+  if (message && blocks) return <View accessible accessibilityRole="alert" accessibilityLabel={message} accessibilityLiveRegion="polite"><Cracked message={message}/></View>;
   return message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{message}</Text> : null;
 }
 
@@ -189,42 +214,54 @@ export function Icon({ name, fallback, size = 20, tint = color.ink }: {
 }
 
 /** Rows sit on the page with a hairline between them, not in boxes. */
-export function NavigationRow({ label, detail, icon, onPress, disabled = false, own }: {
-  label: string; detail?: string; icon: SymbolViewProps['name']; onPress: () => void; disabled?: boolean; own?: boolean;
+/** Rows that belong together, on one white card like the ones on home. On a creating page they stay on the page itself. */
+export function Group({ children }: { children: ReactNode }) {
+  if (useBlocks()) return <View>{children}</View>;
+  return <View style={{ borderRadius: radius.section, backgroundColor: desktop.surface, boxShadow: desktop.shadowCard }}><View style={{ borderRadius: radius.section, overflow: 'hidden', paddingHorizontal: 18 }}><View style={{ marginBottom: -1 }}>{children}</View></View></View>;
+}
+
+export function NavigationRow({ label, detail, icon, drawn, onPress, disabled = false, own }: {
+  /** On a creating page, the block drawing in place of the icon. */ drawn?: Picture;  label: string; detail?: string; icon: SymbolViewProps['name']; onPress: () => void; disabled?: boolean; own?: boolean;
 }) {
+  const blocks = !!useBlocks(), slot = blocks && drawn;
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-    style={({ pressed }) => ({ minHeight: 58, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: 1, borderBottomColor: color.edge, opacity: disabled ? 0.45 : pressed ? 0.55 : 1 })}>
-    <Icon name={icon} fallback="›" size={21} tint={color.ink} />
+    style={({ pressed }) => ({ minHeight: 58, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: blocks ? 0 : 1, borderBottomColor: color.edge, opacity: disabled ? 0.45 : pressed ? 0.55 : 1, ...(blocks ? { paddingHorizontal: 14, paddingBottom: 17, marginBottom: 10 } : {}) })}>
+    {blocks && <Slab kind="plain"/>}
+    {slot ? <Slot name={slot}/> : <Icon name={icon} fallback="›" size={21} tint={color.ink} />}
     <View style={{ flex: 1, gap: 2 }}><Text own={own} style={[styles.body, { fontWeight: '500' }]}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
-    <Icon name="chevron.right" fallback="›" size={13} tint={color.dim} />
+    {blocks ? <Sign name="right"/> : <Icon name="chevron.right" fallback="›" size={13} tint={color.dim} />}
   </Pressable>;
 }
 
 export function ToggleRow({ label, detail, value, onValueChange, disabled = false }: {
   label: string; detail?: string; value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean;
 }) {
+  const blocks = !!useBlocks();
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }}>
     <View style={{ flex: 1, gap: 4 }}><Text style={styles.body}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
-    <Switch accessibilityLabel={label} disabled={disabled} value={value} onValueChange={onValueChange} trackColor={{ true: desktop.action }} />
+    {blocks ? <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled }} disabled={disabled} onPress={() => { haptic('tick'); onValueChange(!value); }} hitSlop={8} style={{ width: 66, height: 36, opacity: disabled ? 0.45 : 1 }}>
+      <Slab kind={value ? 'primary' : 'off'}/><View style={{ position: 'absolute', top: 0, bottom: 0, width: 34, [value ? 'right' : 'left']: 0 }}><Slab kind="plain"/></View>
+    </Pressable> : <Switch accessibilityLabel={label} disabled={disabled} value={value} onValueChange={onValueChange} trackColor={{ true: desktop.action }} />}
   </View>;
 }
 
 /** Children stay mounted so collapsing never discards a form or its pending draft. */
 export function Disclosure({ label, detail, children, initialOpen = false }: { label: string; detail?: string; children: ReactNode; initialOpen?: boolean }) {
-  const [open, setOpen] = useState(initialOpen);
+  const [open, setOpen] = useState(initialOpen), blocks = !!useBlocks();
   return <View style={{ gap: open ? 12 : 0 }}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
-      style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+      style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, ...(blocks ? { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 15 } : {}) }}>
+      {blocks && <Slab kind="plain"/>}
       <View style={{ flex: 1, gap: 4 }}><Text style={[styles.body, { fontWeight: '600' }]}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
-      <Icon name={open ? 'chevron.up' : 'chevron.down'} fallback={open ? '⌃' : '⌄'} size={14} tint={color.dim} />
+      {blocks ? <Sign name={open ? 'up' : 'down'}/> : <Icon name={open ? 'chevron.up' : 'chevron.down'} fallback={open ? '⌃' : '⌄'} size={14} tint={color.dim} />}
     </Pressable>
     <Reveal on={open} style={!open && { display: 'none' }}><View accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>{children}</View></Reveal>
   </View>;
 }
 
 export function Progress({ value, total, label }: { value: number; total: number; label: string }) {
-  const percent = total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0;
-  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: total, now: value }} style={{ height: 6, borderRadius: 3, backgroundColor: color.softInk, overflow: 'hidden' }}>
+  const blocks = !!useBlocks(), percent = total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0;
+  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: total, now: value }} style={{ height: blocks ? 12 : 6, borderRadius: blocks ? 0 : 3, borderWidth: blocks ? 3 : 0, borderColor: color.ink, backgroundColor: color.softInk, overflow: 'hidden' }}>
     <View style={{ width: `${percent}%`, height: '100%', backgroundColor: desktop.action }} />
   </View>;
 }

@@ -17,3 +17,6 @@ __pycache__/
 /assets/reactions/meme-*.gif
 /assets/reactions/page-*.gif
 /assets/samples/cover-*.jpg
+# Kept on this machine only (src/local/README.md).
+/src/local/*
+!/src/local/README.md

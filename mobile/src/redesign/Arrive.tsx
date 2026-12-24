@@ -1,13 +1,13 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {AccessibilityInfo,Animated,Easing,useWindowDimensions,View,type StyleProp,type ViewStyle} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {settle,spring,useReducedMotion} from '../motion';
+import {spring,useReducedMotion} from '../motion';
 // Opening the app: the blob is the loading screen. When the page is ready everything else comes out of it, nearest first. Once per launch.
 /** The corner everything lives in: the blob on the very corner, and where the guy stands, measured from it. */
 export const corner=(inset:number)=>({blob:330,guy:80,right:56,bottom:inset?62:50});
-const small=0.6,blobMs=480,after=480,spread=560,travel=640,out=Easing.bezier(0.2,0.85,0.25,1);
+const hidden=0.001,pourMs=1150,eyesAt=560,after=620,spread=560,travel=640,out=Easing.bezier(0.2,0.85,0.25,1);
 // Shared by the loading screen and the bottom bar, so one takes over from the other without anything moving.
-export const blobIn=new Animated.Value(0),faceIn=new Animated.Value(small),lift=new Animated.Value(0);
+export const blobIn=new Animated.Value(0),faceIn=new Animated.Value(hidden),lift=new Animated.Value(0);
 let done=false,ready=false,born=0;
 const waiting=new Set<()=>void>();
 /** The page has what it needs, so its pieces can start coming out. */
@@ -36,9 +36,9 @@ function growBlob(){
  if(born)return;born=Date.now();
  void still().then(reduced=>{
   if(reduced){blobIn.setValue(1);faceIn.setValue(1);return;}
-  // He is there from the first frame and pops up to full size, then the blob grows out from behind him.
-  Animated.timing(faceIn,{toValue:1,duration:360,easing:spring,useNativeDriver:true,isInteraction:false}).start();
-  Animated.timing(blobIn,{toValue:1,duration:blobMs,delay:200,easing:settle,useNativeDriver:true,isInteraction:false}).start();
+  // He pours in from the corner, and his eyes open once there is enough of him to hold them. The blob does its own easing (Blob.tsx, `pour`).
+  Animated.timing(faceIn,{toValue:1,duration:420,delay:eyesAt,easing:spring,useNativeDriver:true,isInteraction:false}).start();
+  Animated.timing(blobIn,{toValue:1,duration:pourMs,easing:Easing.linear,useNativeDriver:true,isInteraction:false}).start();
  });
 }
 let floats=0,float:Animated.CompositeAnimation|null=null;
@@ -67,9 +67,11 @@ export function useCorner(shown:boolean){
 export function useOpening(){
  useFloat();
  useEffect(()=>{growBlob();return losePatience();},[]);
- useEffect(()=>()=>{if(!taken){born=0;blobIn.setValue(0);faceIn.setValue(small);}},[]);
+ useEffect(()=>()=>{if(!taken){born=0;blobIn.setValue(0);faceIn.setValue(hidden);}},[]);
 }
 export const useTurn=()=>useSyncExternalStore(f=>{hearers.add(f);return()=>{hearers.delete(f);};},()=>turn);
+/** Sign-up has no corner blob, so the loading screen leaves whatever it was in the middle of. Home may have claimed the corner before handing over to it. */
+export function leaveCorner(){if(turn!=='loading')return;setMood(null);say('leaving');}
 export const endOpening=()=>say('over');
 /** One piece of the page. `first` does not wait for the page to load. */
 export function Emerge({first,style,children}:{first?:boolean;style?:StyleProp<ViewStyle>;children:ReactNode}){

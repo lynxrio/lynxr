@@ -1,19 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, View } from 'react-native';
-import { randomUUID } from 'expo-crypto';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readProfile } from '../../../shared/creator-profile';
 import { useLibrary } from '../library';
-import { settle } from '../motion';
+import { settle, spring } from '../motion';
 import { studioService } from '../studio/service';
-import { newUnscriptedProject } from '../studio/model';
-import { creatorContext } from '../studio/intelligence';
 import { Icon } from '../ui';
 import { haptic } from '../haptics';
 import { blobIn, corner, Emerge, endOpening, faceIn, useCorner, useTurn } from './Arrive';
 import { Avatar } from './Avatar';
-import { openPage, usePage } from './pages';
+import { usePage } from './pages';
 import { Pill } from './Pill';
 import { Cards } from './Cards';
 import { Blob } from './Blob';
@@ -23,27 +20,33 @@ import { melt, whole } from './look';
 import { endMoment, momentShown, useMoment } from './moments';
 import { LynxrGuy } from '../preview/LynxrGuy';
 import { Spill } from './Spill';
+import { goThrough, onCreative, setCreative, takeAgain, type Way } from './creative';
+import { rise, tuck, useTucked } from './tuck';
+import { TakeCover } from '../studio/TakeCover';
+import { selected, type Project } from '../studio/model';
+import { editable, postable } from './waiting';
+import { Tools } from './Tools';
 import { desktop } from '../theme';
-import { FlowError } from './ui';
 
 const light = desktop.bg;
 const faces = { win: 'meme-luffy', first: 'meme-frozen', goal: 'meme-minions', streak: 'meme-elf' } as const;
 /** One bar for profile, library and home. It lives above the pages, so it never moves or restarts when they do. */
 export function BottomCreatorBar({ owner }: { owner: string }) {
-  const router = useRouter(), shown = usePathname() === '/', inset = useSafeAreaInsets().bottom, { data } = useLibrary();
+  const path = usePathname(), before = useRef(path), router = useRouter(), shown = path === '/', inset = useSafeAreaInsets().bottom, { data } = useLibrary();
   const avatar = useMemo(() => { try { return data ? readProfile(data).avatar ?? null : null; } catch { return null; } }, [data]);
   const show = useRef(new Animated.Value(shown ? 1 : 0)).current;
   useEffect(() => { Animated.timing(show, { toValue: shown ? 1 : 0, duration: shown ? 240 : 140, easing: settle, useNativeDriver: true }).start(); }, [shown, show]);
   useCorner(shown);
   // The bar floats low: `floor` is what is left between it and the real bottom of the screen.
-  const floor = inset ? 20 : 14, target = 96, { blob, guy, right, bottom: stand } = corner(inset);
+  const floor = inset ? 20 : 14, target = 96, sink = 78, stay = 24, { blob, guy, right, bottom: stand } = corner(inset);
   const api = useMemo(() => studioService(owner), [owner]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), tucked = useTucked();
+  // Where the pink leads this time. null is the menu.
   // A choice was made: its page opens underneath, then the pink fades away to it.
   const [leaving, setLeaving] = useState(false);
-  const meme = useMeme(owner, open || !shown, useTurn() === 'over', usePage());
+  const meme = useMeme(owner, open || !shown || tucked, useTurn() === 'over', usePage());
   // Something worth reacting to: the facts first, he looks at them, then he reacts.
-  const found = useMoment(owner), page = usePage(), ready = useTurn() === 'over' && shown && page === 'home' && !open;
+  const found = useMoment(owner), page = usePage(), ready = useTurn() === 'over' && shown && page === 'home' && !open && !tucked;
   const [stage, setStage] = useState<'no' | 'numbers' | 'reacting'>('no'), stop = useRef<(() => void) | undefined>(undefined);
   const win = stage === 'no' ? null : found, kind = found?.kind;
   useEffect(() => {
@@ -57,83 +60,61 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
     return () => clearTimeout(t);
   }, [stage, kind, meme.react]);
   const endReaction = () => { stop.current?.(); stop.current = undefined; setStage('no'); endMoment(); };
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // His cheeks colour at once, so a quick tap shows them, then deepen for as long as he is held. They fade if they let go somewhere else.
-  const glow = useRef(new Animated.Value(0)).current;
-  const tint = (toValue: number, duration: number) => Animated.timing(glow, { toValue, duration, easing: settle, useNativeDriver: true, isInteraction: false });
-  const blush = (on: boolean) => { if (whole) (on ? Animated.sequence([tint(0.6, 130), tint(1, 1100)]) : tint(0, 420)).start(); };
+  // He gives a little under the finger, wide and low, and springs back.
+  const squish = useRef(new Animated.Value(0)).current;
+  const give = (on: boolean) => Animated.timing(squish, { toValue: on ? 1 : 0, duration: on ? 110 : 420, easing: on ? settle : spring, useNativeDriver: true, isInteraction: false }).start();
   // Held, he looks straight at whoever is holding him, which is also how he starts and ends in the menu.
   const [held, setHeld] = useState(false);
-  // Letting go comes just before the tap itself, or just after it when the tap was quick. Either way a tap keeps the pink, and it pours out.
-  const pouring = useRef(false);
-  const letGo = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(letGo.current), []);
   const under = useRef(new Animated.Value(1)).current;
-  const lock = useRef(false);
-  const active = useRef(true);
-  const identity = useRef(owner);
-  identity.current = owner;
-
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, [owner]);
-
-  function startRecord() {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    setError(null);
-    const now = new Date().toISOString();
-    const project = newUnscriptedProject(owner, randomUUID, now);
-    if (data) project.creatorContext = creatorContext(data, null, now);
-    void api
-      .save(project, true)
-      .then((saved) => {
-        if (active.current && identity.current === owner) {
-          setLeaving(true);
-          router.push({ pathname: '/studio/[project]', params: { project: saved.id } });
-        }
-      })
-      .catch((e) => {
-        if (active.current && identity.current === owner) {
-          setError(e instanceof Error ? e.message : 'The camera didn’t open. Try again.');
-        }
-      })
-      .finally(() => {
-        lock.current = false;
-        if (active.current && identity.current === owner) setBusy(false);
-      });
+  // Coming back to creative mode after a page they opened from it: it is simply there again.
+  const [again, setAgain] = useState(false);
+  const [mine, setMine] = useState<Project[]>([]);
+  function create(back = false) {
+    clearTimeout(coming.current); setAgain(back); endOpening(); setLeaving(false); setOpen(true);
+    void api.list().then(all => setMine(all.filter(p => !p.damaged).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)))).catch(() => {});
   }
+  useEffect(() => { const from = before.current; before.current = path; if (shown && takeAgain(from)) create(true); }, [path]);
+  const coming = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(coming.current), []);
+  useEffect(() => onCreative(back => {
+    if (back) { if (!open) create(true); return; }
+    if (open || !shown) return;
+    if (win) endReaction();
+    rise(); create();
+  }));
+  const press = () => { if (win) { endReaction(); return; } haptic('hit'); if (!tucked) { create(); return; }
+    // Up first, and the pink is made ready on the way so it comes as he lands.
+    rise(); clearTimeout(coming.current); coming.current = setTimeout(() => create(), 110); };
+  useEffect(() => { setCreative(open); return () => setCreative(false); }, [open]);
 
-  const go = (path: '/create' | '/inbox') => { if (leaving) return; setLeaving(true); router.push(path); };
+  const go = (path: Way) => { if (leaving) return; setLeaving(true); goThrough(router, path); };
+  const edits = mine.filter(editable), posts = mine.filter(postable), waiting = (n: number, what: string) => n ? `${n} ${what}` : null;
+  const seen = edits.slice(0, 2).map(p => { const shot = p.shots.find(s => selected(p, s)), take = shot && selected(p, shot); return <View key={p.id} style={{ width: 50, height: 76, borderWidth: 3, borderColor: desktop.text, backgroundColor: light, padding: 3 }}><View style={{ flex: 1 }}><TakeCover fill owner={owner} project={p.id} file={take?.file} start={shot?.trimStart} /></View></View>; });
+  // Scrolling down, the bar goes all the way off, its shadow too, and lynxr goes until his top peeks over the edge. His eyes go less far than he does, so they are still looking at you.
+  const down = (by: number) => ({ translateY: tuck.interpolate({ inputRange: [0, 1], outputRange: [0, by] }) });
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
       {win && shown && <BigMoment owner={owner} moment={win} close={endReaction} />}
       <Animated.View pointerEvents={shown ? 'box-none' : 'none'} accessibilityElementsHidden={!shown} importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'} style={{ opacity: show, height: 64 + floor }}>
-        {!open && !!error && <View style={{ position: 'absolute', left: 22, right: 22, bottom: 176, padding: 16, borderRadius: 24, backgroundColor: desktop.bg, boxShadow: desktop.shadowCard }}><FlowError message={error} /></View>}
-        <Emerge first style={{ position: 'absolute', left: 22, bottom: floor }}><View pointerEvents={win ? 'none' : 'auto'} accessibilityElementsHidden={!!win} style={{ opacity: win ? 0 : 1 }}>
+        <Animated.View style={{ position: 'absolute', left: 22, bottom: floor, transform: [down(floor + 64 + 24)] }}><Emerge first><View pointerEvents={win ? 'none' : 'auto'} accessibilityElementsHidden={!!win} style={{ opacity: win ? 0 : 1 }}>
           <Pill left={22}>{(name, on) => name === 'profile' ? <Avatar photo={avatar} size={42} /> : name === 'library' ? <Cards filled={on} /> : <Icon name={on ? 'house.fill' : 'house'} fallback="⌂" size={25} tint={light} />}</Pill>
-        </View></Emerge>
+        </View></Emerge></Animated.View>
+        <Tools on={ready && !tucked && stage === 'no' && !found && meme.at === null} press={press} />
         {/* Create: the guy, on a moving blob that grows out of the corner and fills it to both edges. */}
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', right: -blob / 2, bottom: -blob / 2, opacity: under, transform: [{ scale: blobIn }, { scale: meme.under }] }}><Blob size={blob} /></Animated.View>
-        <View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0 }}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{ size: guy, right, bottom: stand }} /></View>
-        {/* His cheeks answer the press, so he does not shrink as well: shrinking blurred his eyes for as long as he was held. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={win ? 'Close' : 'Create'} accessibilityHint={win ? undefined : 'Write a script, film or paste videos'} onPressIn={() => { setHeld(true); pouring.current = false; clearTimeout(letGo.current); if (!win) blush(true); }} onPressOut={() => { setHeld(false); clearTimeout(letGo.current); if (!pouring.current) letGo.current = setTimeout(() => blush(false), 90); }} onPress={() => { if (win) { endReaction(); return; } haptic('hit'); pouring.current = true; clearTimeout(letGo.current); if (whole) tint(1, 130).start(); endOpening(); setError(null); setLeaving(false); setOpen(true); }}
-          style={{ position: 'absolute', right: right - target / 2, bottom: stand - target / 2, width: target, height: target, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={{ opacity: under, transform: [{ scale: faceIn }] }}><LynxrGuy size={guy} melt={melt} glow={whole ? glow : undefined} alive parts={meme.parts} gaze={stage === 'numbers' ? [-0.9, -1] : held || open ? [0, 0] : null} /></Animated.View>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', right: -blob / 2, bottom: -blob / 2, opacity: under, transform: [down(sink), { scale: meme.under }, { scaleX: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }, { scaleY: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}><Blob size={blob} pour={blobIn} /></Animated.View>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, transform: [down(sink)] }}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{ size: guy, right, bottom: stand }} /></Animated.View>
+        <Pressable accessibilityRole="button" accessibilityLabel={win ? 'Close' : 'Creative mode'} accessibilityHint={win ? undefined : 'Script, record, edit or post'} onPressIn={() => { setHeld(true); give(true); }} onPressOut={() => { setHeld(false); give(false); }} onPress={press}
+          style={{ position: 'absolute', right: right - target / 2, bottom: tucked ? 0 : stand - target / 2, width: target, height: tucked ? stand : target }}>
+          <Animated.View style={{ position: 'absolute', left: (target - guy) / 2, bottom: (tucked ? stand : target / 2) - guy / 2, opacity: under, transform: [down(stand - stay), { scale: faceIn }, { translateY: squish.interpolate({ inputRange: [0, 1], outputRange: [0, 5] }) }] }}><LynxrGuy size={guy} melt={melt} alive parts={meme.parts} gaze={stage === 'numbers' ? [-0.9, -1] : held || open ? [0, 0] : null} /></Animated.View>
         </Pressable>
       </Animated.View>
-      {open && <Spill glow={glow} under={under} title="What are we making?" busy={busy} leaving={leaving} blob={blob} guy={guy} at={{ right, bottom: stand }} note={error ? <FlowError message={error} /> : null}
+      {open && <Spill again={again} under={under} busy={false} leaving={leaving} blob={blob} guy={guy} at={{ right, bottom: stand }}
         closed={() => { setOpen(false); setLeaving(false); }}
-        rows={[
-          { label: 'Write a script', detail: 'Paste a video you like and we write your version', icon: 'text.quote', onPress: () => go('/create') },
-          { label: busy ? 'Opening the camera…' : 'Just film', detail: 'No script, straight to the camera', icon: 'video', onPress: startRecord },
-          { label: 'Paste a few at once', detail: 'Save videos to use later', icon: 'link', onPress: () => go('/inbox') },
-          { label: 'Your projects', detail: 'Everything you’ve filmed', icon: 'film', onPress: () => { if (leaving) return; setLeaving(true); openPage(router, 'library', 'projects'); } },
+        layers={[
+          { label: 'Script', detail: 'Paste a link or your own', tone: 'coal', picture: 'script', onPress: () => go('/script') },
+          { label: 'Record', detail: 'With a script or without', tone: 'ice', picture: 'record', onPress: () => go('/record') },
+          { label: 'Editor', detail: waiting(edits.length, 'to edit') ?? 'Nothing filmed yet', tone: 'gold', picture: 'editor', show: seen, onPress: () => go('/editor') },
+          { label: 'Post', detail: waiting(posts.length, 'ready to go') ?? 'Nothing finished yet', tone: 'plum', picture: 'post', onPress: () => go('/post') },
         ]} />}
     </View>
   );

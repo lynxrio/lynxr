@@ -9,7 +9,8 @@ import { studioService } from './studio/service';
 import { Preview } from './studio/Preview';
 import { destinations, exportEligibility, outcomeText, publishingGate, type Destination, type HandoffResult } from './publishing';
 import { Choice, flowStyles } from './redesign/ui';
-import { Button, Disclosure, ErrorText, Field, LoadingCard, Moment, Screen, styles, Text, useReducedMotion } from './ui';
+import { InBlocks } from './blocks/blocks';
+import { Back, Button, Disclosure, ErrorText, Field, LoadingCard, Moment, Screen, styles, Text, useReducedMotion } from './ui';
 
 export function PublishSheet({ project, exportID, owner, close }: {
   project: Project; exportID: string; owner: string; close: () => void;
@@ -70,10 +71,9 @@ export function PublishSheet({ project, exportID, owner, close }: {
   }
   const handedOff = outcome === 'saved' || outcome === 'shared';
   return <Modal presentationStyle="pageSheet" animationType={reduced ? 'none' : 'slide'} onRequestClose={() => { if (!busy) finish(); }}>
-    <Screen scrollKey={outcome ?? ''} header={<View style={[styles.bar, { paddingLeft: 22, paddingRight: 8, paddingVertical: 8 }]}>
-      <Text accessibilityRole="header" style={styles.h2}>Post it</Text>
-      <Button quiet compact label="Done" disabled={busy} onPress={finish} />
-    </View>} footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 8 }}>
+    <InBlocks tone="plum"><Screen title="Post it" header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}>
+      <Back label="Done" disabled={busy} onPress={finish} />
+    </View>} scrollKey={outcome ?? ''} footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 8 }}>
       <Text style={[styles.dim, { textAlign: 'center' }]}>{destination === 'other' ? 'Pick an app next. You finish posting there.' : `You finish posting in ${destinationInfo.label}.`}</Text>
       <Button label={shareLabel} busy={busy} disabled={busy || !uri} onPress={share} />
       <Button quiet label={saved ? 'Saved to Photos' : 'Save to Photos'} disabled={busy || !uri || saved} onPress={() => void perform(async () => {
@@ -120,6 +120,6 @@ export function PublishSheet({ project, exportID, owner, close }: {
           <Text style={styles.mono}>{video?.duration?.toFixed(1)}s · {video?.width} × {video?.height}</Text>
         </View>
       </Disclosure>
-    </Screen>
+    </Screen></InBlocks>
   </Modal>;
 }

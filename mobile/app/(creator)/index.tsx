@@ -4,9 +4,9 @@ import {Settings} from './settings';
 import {Pager} from '../../src/redesign/Pager';
 import {arrive,Emerge} from '../../src/redesign/Arrive';
 import {Offline} from '../../src/redesign/Offline';
-import {PasteBox} from '../../src/redesign/PasteBox';
+import {StartBlocks} from '../../src/redesign/CreativeBlock';
 import {StreakGrid} from '../../src/redesign/StreakGrid';
-import {Suggested} from '../../src/redesign/Suggested';
+import {CreatorPath} from '../../src/redesign/CreatorPath';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import {Redirect,useFocusEffect,useRouter} from 'expo-router';
@@ -22,12 +22,12 @@ import {filmedVideos,homeModel,moments,postedVideos,postingWeek,type HomeVideo} 
 import {studioService} from '../../src/studio/service';
 import type {Project} from '../../src/studio/model';
 import {FlowButton,FlowError} from '../../src/redesign/ui';
-import {NavigationRow,Screen,Text,styles} from '../../src/ui';
+import {Screen,Text,styles} from '../../src/ui';
 const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
 /** Profile, library and home, side by side. */
 export default function Pages(){return <Pager>{{profile:<Settings/>,library:<Library/>,home:<CreatorHome/>}}</Pager>;}
 function CreatorHome(){
- const owner=useSession()!.user.id,router=useRouter(),{data,error,loading,refresh}=useLibrary();
+ const {user}=useSession()!,owner=user.id,router=useRouter(),{data,error,loading,refresh}=useLibrary();
  const api=useMemo(()=>socialApi(client!,owner,backendUrl,publishableKey),[owner]);
  const evidence=useConnectedEvidence(api);
  const alive=useRef(true),lock=useRef(false);
@@ -59,15 +59,15 @@ function CreatorHome(){
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
  const target=model?.target??null,seen=model?.observedThisWeek??null;
  const reload=()=>{void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}};
- return <Screen onRefresh={reload} refreshing={loading&&!!data} bar contentStyle={{gap:28}} header={<Emerge style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[styles.h1,{fontSize:34,lineHeight:42}]}>hey, <Text style={[styles.h1,{fontSize:34,lineHeight:42}]}>{model?.name??'you'}</Text></Text></Emerge>}>
+ return <Screen onRefresh={reload} refreshing={loading&&!!data} bar fade contentStyle={{gap:28,paddingTop:10}}>
+  <Emerge style={{marginBottom:-8}}><Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[styles.h1,{fontSize:34,lineHeight:42}]}>hey, <Text style={[styles.h1,{fontSize:34,lineHeight:42}]}>{model?.name??'you'}</Text></Text></Emerge>
   {!data&&(error||failed)?<Offline busy={loading} retry={reload}/>:<FlowError message={error||profileError||(picked?null:actionError)}/>}
   {data&&model&&<>
    <Emerge><StreakGrid owner={owner} verb={verb} marks={videos&&postingWeek(videos.map(v=>v.posted_at),now,offset)} count={seen} target={target} weeks={model.streakWeeks} videos={(videos??[]).filter(v=>v.posted_at).slice(0,8)} open={video=>setPicked({video})}
     note={videos===null?(metricsLoading||evidence.loading?'Counting this week’s posts…':'Posting progress is unavailable.'):!socialAvailable?'Counts the days you filmed on this iPhone.':model.capped?'From your latest 200 posts, so your streak is unavailable.':null}/></Emerge>
-   <Emerge><PasteBox/></Emerge>
-   {socialAvailable&&videos?.length===0&&<NavigationRow label="Connect TikTok or Instagram" detail="So your posts light up the streak" icon="person.crop.circle.badge.checkmark" onPress={()=>router.push('/connections')}/>}
+   <Emerge style={{zIndex:2}}><StartBlocks/></Emerge>
    {socialAvailable&&<FlowError message={metricsError||evidence.error}/>}
-   <Suggested data={data} projects={projects} sources={model.sources} pending={model.pending} open={reference=>setPicked({reference})}/>
+   {projectsSeen&&<Emerge><CreatorPath owner={owner} since={user.created_at} videos={socialAvailable?videos:null} projects={projects} weeks={socialAvailable?model.streakWeeks:null} linked={!socialAvailable?null:metricsLoading||evidence.loading?null:!!posts?.length||!!evidence.records?.length}/></Emerge>}
    {projectsError&&<Text style={styles.dim}>Your projects didn’t load. Open your projects to try again.</Text>}
   </>}
   {picked&&'video' in picked&&<Sheet own={!!picked.video.title} title={picked.video.title||'Your video'} close={()=>setPicked(null)}>

@@ -1,18 +1,21 @@
 import { RecoverWorkspace } from '../studio/RecoverWorkspace';
-import { Text } from '../ui';
-import { useCallback, useMemo, useState } from 'react';
+import { Text,Group} from '../ui';
+import { blank, editable, postable } from './waiting';
+import { EmptyTile } from './EmptyTab';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useSession } from '../auth';
 import { studioService } from '../studio/service';
+import { Sign, Slab, useBlocks } from '../blocks/blocks';
 import { selected } from '../studio/model';
 import { TakeCover } from '../studio/TakeCover';
 import type { Project } from '../studio/model';
 import { scriptDisplay } from '../script-display';
-import { Button, color, ErrorText, Icon, LoadingCard, Moment, Progress, styles } from '../ui';
+import { Button, color, ErrorText, Icon, LoadingCard, Progress, styles } from '../ui';
 /** Everything filmed on this phone, newest first. `attempt` goes up to look again. */
-export function ProjectList({attempt,again}:{attempt:number;again:()=>void}) {
-  const owner = useSession()!.user.id;
+export function ProjectList({attempt,again,only,empty,pick}:{/** Instead of opening it. A video that needs fixing still opens on its own. */pick?:(id:string)=>void;attempt:number;again:()=>void;/** Only what is ready for this. Picking one opens it there. */only?:'edit'|'post';/** What shows when there is none. */empty?:ReactNode}) {
+  const blocks = !!useBlocks(), owner = useSession()!.user.id;
   const focused = useIsFocused();
   const api = useMemo(() => studioService(owner), [owner]);
   const router = useRouter();
@@ -28,7 +31,7 @@ export function ProjectList({attempt,again}:{attempt:number;again:()=>void}) {
       void api
         .list()
         .then((p) => {
-          if (current) setProjects(p.sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')));
+          if (current) setProjects(p.filter(x => !only ? x.damaged || !blank(x) : (only === 'edit' ? x.damaged || editable(x) : !x.damaged && postable(x))).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')));
         })
         .catch((e) => {
           if (current) setError(e.message);
@@ -36,19 +39,19 @@ export function ProjectList({attempt,again}:{attempt:number;again:()=>void}) {
       return () => {
         current = false;
       };
-    }, [api,attempt]),
+    }, [api,attempt,only]),
   );
   return (
     <View style={{gap:18}}>
-      <Text style={styles.dim}>Recordings stay on this iPhone.</Text>
+      {projects.length>0 && <Text style={styles.dim}>Recordings stay on this iPhone.</Text>}
       <RecoverWorkspace onRecovered={()=>again()}/>
       <ErrorText message={error} />
       {loading && !projects.length && <LoadingCard label="Opening your projects…"/>}
       {!!error && <Button secondary label="Try again" onPress={()=>again()}/>}
       {!loading && !error && !projects.length && (
-        <Moment title="Room for your next idea." detail="Film something, bring in a video, or open a script you saved."/>
+        empty ?? <EmptyTile empty="No projects yet" label="Film a video" hint="Opens the camera" onPress={() => router.push('/record')}/>
       )}
-      <View>
+      {projects.length > 0 && <Group>
       {projects.map((p, projectIndex) => {
         const display = scriptDisplay(p.script?.snapshot, p.script.title);
         const complete = p.shots?.filter(s => selected(p, s)).length ?? 0;
@@ -62,24 +65,25 @@ export function ProjectList({attempt,again}:{attempt:number;again:()=>void}) {
           imported ? `${imported} imported` : '', display.example ? 'Example script' : '', p.takes.some(t=>t.kind==='synthetic_fixture')?'Example video':''].filter(Boolean).join(' · ');
         return <Pressable key={p.id} testID={`project-${p.script.id}`} accessibilityRole="button"
           accessibilityLabel={p.damaged ? 'This project needs fixing. Your recordings are safe.' : `${display.title}. ${detail}`}
-          style={({ pressed }) => ({ flexDirection:'row',gap:14,alignItems:'center',paddingVertical:14,borderBottomWidth:1,borderBottomColor:color.edge, opacity: pressed ? 0.55 : 1 })}
-          onPress={() =>
+          style={({ pressed }) => ({ flexDirection:'row',gap:14,alignItems:'center',paddingVertical:14,borderBottomWidth:blocks?0:1,borderBottomColor:color.edge, opacity: pressed ? 0.55 : 1, ...(blocks?{paddingHorizontal:14,paddingBottom:17,marginBottom:10}:{}) })}
+          onPress={() => pick && !p.damaged ? pick(p.id) :
             router.push({
               pathname: '/studio/[project]',
-              params: { project: p.id },
+              params: only === 'edit' ? { project: p.id, edit: '1' } : { project: p.id },
             })
           }
         >
+          {blocks && <Slab kind="plain"/>}
           {focused && projectIndex<4 && <TakeCover key={owner+p.id} owner={owner} project={p.id} file={firstTake?.file} start={firstShot?.trimStart}/>}
           <View style={{flex:1,gap:4}}>
             <Text own={!p.damaged} numberOfLines={2} style={[styles.body,{fontWeight:'600'}]}>{p.damaged ? 'this project needs fixing' : display.title}</Text>
             <Text style={styles.mono}>{detail}</Text>
             {!p.damaged && complete<all && complete>0 && <View style={{marginTop:6}}><Progress value={complete} total={all} label="Lines filmed"/></View>}
           </View>
-          <Icon name="chevron.right" fallback="›" size={13} tint={color.dim}/>
+          {blocks ? <Sign name="right"/> : <Icon name="chevron.right" fallback="›" size={13} tint={color.dim}/>}
         </Pressable>;
       })}
-      </View>
+      </Group>}
     </View>
   );
 }

@@ -2,20 +2,21 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { color, ErrorText } from '../ui';
+import { useBlocks } from '../blocks/blocks';
 import { desktop } from '../theme';
 import { studioService } from './service';
 
 /** Resolves only validated local project paths; account changes hide old media immediately. */
 export function LocalPreview({ owner, project, file, start = 0, end, height = 280, portrait = false }: { portrait?: boolean; owner: string; project: string; file: string; start?: number; end?: number; height?: number }) {
   const api = useMemo(() => studioService(owner), [owner]);
-  const key = `${owner}:${project}:${file}`;
+  const blocks = !!useBlocks(), key = `${owner}:${project}:${file}`;
   const [source, setSource] = useState<{ key: string; uri?: string; error?: string } | null>(null);
   useEffect(() => {
     let active = true;
     void api.uri(project, file).then(uri => { if (active) setSource({ key, uri }); }).catch(() => { if (active) setSource({ key, error: 'This won’t play right now. Your video is safe. Try opening it again.' }); });
     return () => { active = false; };
   }, [api, project, file, key]);
-  return <View style={{ minHeight: height, ...(portrait ? { width: height * 9 / 16, alignSelf: 'center' as const, boxShadow: desktop.shadowCard } : {}), backgroundColor: desktop.camera, borderRadius: 22, overflow: 'hidden', justifyContent: 'center' }}>
+  return <View style={{ minHeight: height, ...(portrait ? { width: height * 9 / 16, alignSelf: 'center' as const, boxShadow: blocks ? undefined : desktop.shadowCard } : {}), backgroundColor: desktop.camera, borderRadius: blocks ? 0 : 22, borderWidth: blocks ? 3 : 0, borderColor: desktop.text, overflow: 'hidden', justifyContent: 'center' }}>
     {source?.key === key && source.uri ? <Preview uri={source.uri} start={start} end={end} height={height}/> : source?.key === key && source.error ? <View style={{ padding: 16 }}><ErrorText message={source.error}/></View> : <ActivityIndicator color={color.dim}/>}
   </View>;
 }

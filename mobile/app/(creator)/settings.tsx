@@ -16,7 +16,7 @@ import { client, storage } from '../../src/native-client';
 import { PageLink } from '../../src/redesign/Pager';
 import { brand } from '../../src/branding';
 import { getHelp, openLink } from '../../src/help';
-import { Button, ErrorText, NavigationRow, Reveal, Screen, styles } from '../../src/ui';
+import { Button, ErrorText, Group, NavigationRow, Reveal, Screen, styles } from '../../src/ui';
 export default function ProfileLink() { return <PageLink page="profile"/>; }
 export function Settings() {
   const session=useSession()!;
@@ -69,12 +69,12 @@ export function Settings() {
       <Text own style={styles.dim}>{session.user.email}</Text></View>}>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
-    <View>
+    <Group>
       <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
       <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
       <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
-    </View>
-    <View>
+    </Group>
+    <Group>
       <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void getHelp()}/>
       <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void openLink(brand.privacy)}/>
       <NavigationRow label="About this app" icon="info.circle" onPress={()=>setInfo(!info)}/>
@@ -84,7 +84,7 @@ export function Settings() {
         <Text style={styles.dim}>Videos you film are kept on this phone.</Text>
       </View>}</Reveal>
       <Feedback key={session.user.id} owner={session.user.id}/>
-    </View>
+    </Group>
     <AnalyticsSettings />
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <View style={{gap:12,marginTop:12}}>

@@ -21,7 +21,7 @@ export function Suggested({data,projects,sources,pending,open}:{data:CreatorData
   <RecordScriptButton job={job} title={title} compact/>
  </View>);}
  for(const s of sources.filter(s=>!scripted.has(s.id)).slice(0,4-rows.length))rows.push(<NavigationRow key={s.id} own label={s.title} detail="Saved. Make it yours." icon="play.rectangle" onPress={()=>open(s)}/>);
- // The paste box above is the next step when there is nothing to suggest.
+ // The button above is the next step when there is nothing to suggest.
  if(!rows.length&&!pending)return null;
  return <View>
   <Emerge><Text accessibilityRole="header" style={styles.h2}>Suggested</Text></Emerge>

@@ -5,12 +5,12 @@ import { RecordScriptButton } from '../../src/studio/RecordScriptButton';
 import { scriptTitle, statusLabel, type Adaptation } from '../../src/contracts';
 import { useLibrary } from '../../src/library';
 import { PageLink } from '../../src/redesign/Pager';
-import { PasteBox } from '../../src/redesign/PasteBox';
+import { EmptyTab, EmptyTile } from '../../src/redesign/EmptyTab';
 import { answered, useAsked } from '../../src/redesign/pages';
 import { ProjectList } from '../../src/redesign/ProjectList';
 import { brandDisplay, scriptDisplay } from '../../src/script-display';
 import { workspace } from '../../src/workspace';
-import { Button, color, ErrorText, Field, LoadingCard, Moment, NavigationRow, Screen, styles, Text } from '../../src/ui';
+import { Button, color, ErrorText, Field, Group, LoadingCard, Moment, NavigationRow, Screen, styles, Text } from '../../src/ui';
 
 const parts = [['scripts', 'Scripts'], ['projects', 'Projects'], ['brands', 'Brands'], ['ideas', 'Ideas']] as const;
 type Part = (typeof parts)[number][0];
@@ -32,6 +32,7 @@ export function Library() {
       { id: 'just-you', title: 'Just you', mine: true, jobs: own.flatMap(g => g.jobs), ready: own.reduce((n, g) => n + g.ready, 0), writing: own.reduce((n, g) => n + g.writing, 0) }].filter(g => g.jobs.length);
   }, [data, query]);
   const waiting = !data && loading;
+  const addBrand = <Button secondary label="Add a brand" onPress={() => router.push({ pathname: '/brands', params: { edit: 'new' } })}/>;
   return <Screen bar scrollKey={part} onRefresh={() => { void refresh(); setAttempt(n => n + 1); }} refreshing={loading && !!data}
     header={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8 }}><Text accessibilityRole="header" style={[styles.h1, { fontSize: 34, lineHeight: 42 }]}>Library</Text></View>}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -22 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 22 }}>
@@ -46,13 +47,11 @@ export function Library() {
     {part === 'scripts' && data && <>
       {(!!query || groups.length > 0) && <Field accessibilityLabel="Search library" clearButtonMode="while-editing" placeholder="search" value={query} onChangeText={setQuery} returnKeyType="search"/>}
       {data.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your scripts and brands are here. Scripts being written right now aren’t showing.</Text>}
-      {!loading && !groups.length && !error && <>
-        <Moment title={query ? 'Nothing matches that.' : 'No scripts yet'} detail={query ? 'Try another title, brand or link.' : 'They show up here once lynxr writes one.'} mood={query ? 'curious' : 'happy'}/>
-        {!query && <PasteBox/>}
-      </>}
-      {groups.map(group => <View key={group.id} style={{ paddingTop: 8 }}>
+      {!loading && !groups.length && !error && (query ? <Moment title="Nothing matches that." detail="Try another title, brand or link." mood="curious"/>
+        : <EmptyTile empty="No scripts yet" label="Add a script" hint="Paste a video link or your own" onPress={() => router.push('/script')}/>)}
+      {groups.map(group => <View key={group.id} style={{ paddingTop: 8, gap: 12 }}>
         <View style={[styles.bar, { alignItems: 'baseline', paddingBottom: 2 }]}><Text own={!group.mine} style={[styles.h2, { flex: 1 }]}>{group.title}</Text><Text style={styles.mono}>{group.ready} ready{group.writing ? ` · ${group.writing} writing` : ''}</Text></View>
-        {group.jobs.map((job: Adaptation) => {
+        <Group>{group.jobs.map((job: Adaptation) => {
           const display = scriptDisplay(job, scriptTitle(job, data));
           return <View key={job.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: color.edge }}>
             <Pressable testID={`script-${job.id}`} accessibilityRole="button" accessibilityLabel={`${display.title}, ${display.example ? 'Example script' : statusLabel(job)}`} onPress={() => router.push({ pathname: '/scripts/[id]', params: { id: job.id, original: job.recordingVersion === 'original' ? '1' : undefined } })}
@@ -62,21 +61,21 @@ export function Library() {
             </Pressable>
             <RecordScriptButton job={job} title={display.title} compact/>
           </View>;
-        })}
+        })}</Group>
       </View>)}
     </>}
     {part === 'projects' && <ProjectList attempt={attempt} again={() => setAttempt(n => n + 1)}/>}
     {part === 'brands' && data && <>
-      {!brands.brands.length && <Text style={styles.dim}>No brands yet. Add one and your scripts can sound like them.</Text>}
-      <View>{brands.brands.map(b => {
+      {!brands.brands.length && <EmptyTab title="No brands yet">{addBrand}</EmptyTab>}
+      {brands.brands.length > 0 && <Group>{brands.brands.map(b => {
         const ready = brands.groups.find(g => g.id === b.id)?.ready ?? 0;
         return <NavigationRow key={b.id} own icon="tag" label={brandDisplay(b)} detail={ready ? `${ready} ${ready === 1 ? 'script' : 'scripts'} ready` : 'No scripts yet'} onPress={() => router.push({ pathname: '/brands', params: { edit: b.id } })}/>;
-      })}</View>
-      <Button secondary label="Add a brand" onPress={() => router.push({ pathname: '/brands', params: { edit: 'new' } })}/>
+      })}</Group>}
+      {brands.brands.length > 0 && addBrand}
     </>}
-    {part === 'ideas' && <View>
+    {part === 'ideas' && <Group>
       <NavigationRow icon="lightbulb" label="Briefs and ideas" detail="Paste a brand’s brief, get ideas to film" onPress={() => router.push('/discover')}/>
       <NavigationRow icon="rectangle.stack" label="Video formats" detail="Shapes for your next video" onPress={() => router.push('/formats')}/>
-    </View>}
+    </Group>}
   </Screen>;
 }
