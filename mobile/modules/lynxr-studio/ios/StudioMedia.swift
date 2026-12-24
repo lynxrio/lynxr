@@ -27,30 +27,72 @@ enum StudioMedia {
     return ["duration": duration, "width": Int(abs(rect.width).rounded()), "height": Int(abs(rect.height).rounded()), "hasAudio": !(try await asset.loadTracks(withMediaType: .audio)).isEmpty]
   }
 
-  private static func captionImage(_ text: String, upper: Bool = false, position: String = "bottom") throws -> CIImage {
+  private static func captionImage(_ text: String, upper: Bool = false, position: String = "bottom", style: String = "clean", activeWordIndex: Int? = nil) throws -> CIImage {
     guard let ctx = CGContext(data: nil, width: 940, height: 380, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw StudioError("Cannot prepare captions.") }
     // Bottom captions sit above the buttons and text TikTok and Instagram draw over a video.
     let y: CGFloat = upper || position == "top" ? 1390 : position == "middle" ? 770 : 270
     ctx.clear(CGRect(x: 0, y: 0, width: 940, height: 380))
+    let display = style == "bold_pop" ? text.uppercased() : text
+    if style == "pill_dark" {
+      let pill = UIBezierPath(roundedRect: CGRect(x: 24, y: 40, width: 892, height: 300), cornerRadius: 36)
+      ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.78))
+      ctx.addPath(pill.cgPath); ctx.fillPath()
+    }
     let center = NSMutableParagraphStyle(); center.alignment = .center
-    // Short lines are drawn large; long ones step down until they fit.
+    let baseColor = CGColor(red: 1, green: 0.992, blue: 0.984, alpha: 1)
+    let highlightColor: CGColor = style == "highlight_pink"
+      ? CGColor(red: 1.0, green: 0.431, blue: 0.659, alpha: 1)
+      : CGColor(red: 1.0, green: 0.847, blue: 0.231, alpha: 1)
+    let words = display.split(whereSeparator: { $0.isWhitespace }).map(String.init)
     var fitted: CTFrame?
-    for size in stride(from: CGFloat(84), through: 36, by: -8) {
-      let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size, weight: .heavy), .paragraphStyle: center, NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 1, green: 0.992, blue: 0.984, alpha: 1)]
-      let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
-      let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 20, y: 20, width: 900, height: 340), transform: nil), nil)
-      if CTFrameGetVisibleStringRange(frame).length == text.utf16.count { fitted = frame; break }
+    for size in stride(from: CGFloat(style == "bold_pop" ? 88 : 84), through: 36, by: -8) {
+      let attr = NSMutableAttributedString(string: display, attributes: [
+        .font: UIFont.systemFont(ofSize: size, weight: style == "bold_pop" ? .black : .heavy),
+        .paragraphStyle: center,
+        NSAttributedString.Key(kCTForegroundColorAttributeName as String): baseColor,
+      ])
+      if let activeIdx = activeWordIndex, activeIdx >= 0, activeIdx < words.count,
+         style == "highlight_yellow" || style == "highlight_pink" || style == "bold_pop" {
+        var searchFrom = display.startIndex
+        for (idx, word) in words.enumerated() {
+          if let range = display.range(of: word, range: searchFrom..<display.endIndex) {
+            if idx == activeIdx {
+              let nsRange = NSRange(range, in: display)
+              attr.addAttribute(NSAttributedString.Key(kCTForegroundColorAttributeName as String), value: highlightColor, range: nsRange)
+              break
+            }
+            searchFrom = range.upperBound
+          }
+        }
+      }
+      let framesetter = CTFramesetterCreateWithAttributedString(attr)
+      let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, display.utf16.count), CGPath(rect: CGRect(x: 32, y: 20, width: 876, height: 340), transform: nil), nil)
+      if CTFrameGetVisibleStringRange(frame).length == display.utf16.count { fitted = frame; break }
     }
     guard let frame = fitted else { throw StudioError("That caption is too long to fit. Shorten it and try again.") }
     // A dark outline behind the fill, then a soft shadow, keeps the words readable on any footage.
     ctx.setShadow(offset: CGSize(width: 0, height: -3), blur: 14, color: CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.75))
-    ctx.setLineJoin(.round); ctx.setLineWidth(10); ctx.setStrokeColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1))
+    ctx.setLineJoin(.round); ctx.setLineWidth(style == "bold_pop" ? 13 : 10); ctx.setStrokeColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1))
     ctx.setTextDrawingMode(.stroke); CTFrameDraw(frame, ctx)
     ctx.setShadow(offset: .zero, blur: 0, color: nil)
     ctx.setTextDrawingMode(.fill); CTFrameDraw(frame, ctx)
     guard let image = ctx.makeImage() else { throw StudioError("Cannot render captions.") }
     return CIImage(cgImage: image).transformed(by: CGAffineTransform(translationX: 70, y: y))
+  }
+
+  private static func captionFrames(_ text: String, start: Double, end: Double, position: String, style: String) throws -> [(Double, Double, CIImage)] {
+    let animated = style == "highlight_yellow" || style == "highlight_pink" || style == "bold_pop"
+    let words = text.split(whereSeparator: { $0.isWhitespace })
+    guard animated, words.count > 1, end > start else {
+      return [(start, end, try captionImage(text, position: position, style: style))]
+    }
+    let step = (end - start) / Double(words.count)
+    return try (0..<words.count).map { idx in
+      let a = start + Double(idx) * step
+      let b = idx == words.count - 1 ? end : start + Double(idx + 1) * step
+      return (a, b, try captionImage(text, position: position, style: style, activeWordIndex: idx))
+    }
   }
   private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil) async throws {
     guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Stopped. Your clips are safe.") }
@@ -155,13 +197,18 @@ enum StudioMedia {
           layer.setOpacityRamp(fromStartOpacity: 1, toEndOpacity: 0, timeRange: CMTimeRange(start: cursor + duration - CMTime(seconds: fade, preferredTimescale: 600), duration: CMTime(seconds: fade, preferredTimescale: 600)))
         }
         let instruction = AVMutableVideoCompositionInstruction(); instruction.backgroundColor = UIColor.black.cgColor; instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
+        let captionStyle = (effects["captionStyle"] as? String) ?? "clean"
         let caption = clip["caption"] as! String
         if !caption.isEmpty {
-          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption, position: effects["captionPosition"] as! String)))
+          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption, position: effects["captionPosition"] as! String, style: captionStyle)))
         }
         for cue in clip["speechCues"] as? [StudioJSON] ?? [] {
           let a = max(clip["start"] as! Double, cue["start"] as! Double), b = min(clip["end"] as! Double, cue["end"] as! Double)
-          if b > a { captions.append((cursor.seconds + a - (clip["start"] as! Double), cursor.seconds + b - (clip["start"] as! Double), try captionImage(cue["text"] as! String, position: effects["captionPosition"] as! String))) }
+          if b > a {
+            let winStart = cursor.seconds + a - (clip["start"] as! Double)
+            let winEnd = cursor.seconds + b - (clip["start"] as! Double)
+            captions.append(contentsOf: try captionFrames(cue["text"] as! String, start: winStart, end: winEnd, position: effects["captionPosition"] as! String, style: captionStyle))
+          }
         }
         let overlay = clip["overlayText"] as! String
         if !overlay.isEmpty {
