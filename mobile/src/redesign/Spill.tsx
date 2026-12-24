@@ -10,7 +10,7 @@ import {desktop} from '../theme';
 import {Press,color} from '../ui';
 import {lift} from './Arrive';
 import {Blob,reach} from './Blob';
-import {whole} from './look';
+import {melt,whole} from './look';
 // The same float he had in the corner, so he never jumps as this opens over him.
 const float={lift},you=[0,0] as const;
 /** One thing you can do, as a layer of its own ground. `show` is what is waiting there. */
@@ -26,6 +26,8 @@ export function Spill({layers,busy,leaving,note,blob,guy,at,under,again,closed}:
  const fill=value(0),ball=value(0),show=value(0),veil=value(0),[closing,setClosing]=useState(false);
  useEffect(()=>()=>under.setValue(1),[under]);
  const small=guy/(blob*reach*2),span=(a:number,b:number)=>({inputRange:[0,1],outputRange:[a,b]});
+ // In the corner he peeks in. Here he is a whole ball, so he comes clear of the edges.
+ const clear=[{translateX:ball.interpolate(span(0,-12))},{translateY:ball.interpolate(span(0,-12))}];
  const go=(v:Animated.Value,toValue:number,duration:number,easing=settle,delay=0)=>Animated.timing(v,{toValue,duration,delay,easing,useNativeDriver:true});
  useEffect(()=>{
   if(reduced||again){fill.setValue(1);ball.setValue(1);show.setValue(1);const a=go(veil,1,again?90:200);a.start(()=>{if(whole)under.setValue(0);});return()=>a.stop();}
@@ -76,10 +78,10 @@ export function Spill({layers,busy,leaving,note,blob,guy,at,under,again,closed}:
     </ScrollView>
    </View>
    {whole&&<Animated.View pointerEvents="none" style={{position:'absolute',right:at.right-blob/2,bottom:at.bottom-blob/2,width:blob,height:blob}}>
-    {/* His white, from the whole corner down to just him. It starts as the exact shape of the blob underneath. */}
-    <Animated.View style={{position:'absolute',transform:[{translateX:ball.interpolate(span(at.right,0))},{translateY:Animated.add(ball.interpolate(span(at.bottom,0)),Animated.multiply(floating(lift,guy),ball))},{scale:ball.interpolate(span(1,small))}]}}><Blob size={blob} loose={ball.interpolate({inputRange:[0,0.45,1],outputRange:[1,0,0]})}/></Animated.View>
+    {/* His white, from the whole blob down to just him. It starts as the exact shape of the blob underneath. */}
+    <Animated.View style={{position:'absolute',transform:[...clear,{translateY:Animated.multiply(floating(lift,guy),ball)},{scale:ball.interpolate(span(1,small))}]}}><Blob size={blob} loose={ball.interpolate({inputRange:[0,0.45,1],outputRange:[1,0,0]})}/></Animated.View>
    </Animated.View>}
-   <Animated.View style={{position:'absolute',right:at.right-guy/2,bottom:at.bottom-guy/2,width:guy,height:guy}}><Press accessibilityRole="button" accessibilityLabel="Close" disabled={off} onPress={close} style={{flex:1}}><LynxrGuy size={guy} melt={whole?{body:ball.interpolate({inputRange:[0,0.8,1],outputRange:[0,0,1]}),eyes:ball.interpolate(span(1.25,1))}:undefined} gaze={closing?you:null} alive parts={float}/></Press></Animated.View>
+   <Animated.View style={{position:'absolute',right:at.right-guy/2,bottom:at.bottom-guy/2,width:guy,height:guy,transform:clear}}><Press accessibilityRole="button" accessibilityLabel="Close" disabled={off} onPress={close} style={{flex:1}}><LynxrGuy size={guy} melt={whole?{body:ball.interpolate({inputRange:[0,0.8,1],outputRange:[0,0,1]}),eyes:ball.interpolate(span(melt!.eyes,1)),shift:ball.interpolate(span(melt!.shift,0))}:undefined} gaze={closing?you:null} alive parts={float}/></Press></Animated.View>
   </Animated.View>
  </Modal>;
 }

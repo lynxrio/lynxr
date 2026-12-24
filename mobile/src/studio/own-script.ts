@@ -23,3 +23,10 @@ export function ownProject(owner:string,text:string,uuid:()=>string,now:string):
 }
 /** Has words to say and nothing filmed yet. */
 export const readable=(p:Project)=>!p.takes.some(t=>t.state==='ready')&&p.shots.some(s=>spokenWords(s.spoken??'').length>0);
+/** Only words so far. It is a script, and turns into footage with its first take. */
+export const unfilmed=(p:Project)=>readable(p)&&!p.takes.length&&!p.recording;
+/** The scripts kept on this iPhone. One that was opened from a script lynxr wrote is left out, as that one is listed already. */
+export function savedScripts<P extends Project>(projects:P[],jobs:Pick<Adaptation,'id'>[]):P[]{
+ const listed=new Set(jobs.flatMap(j=>[j.id,'original:'+j.id]));
+ return projects.filter(p=>unfilmed(p)&&!listed.has(p.script.id));
+}

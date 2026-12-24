@@ -11,10 +11,10 @@ export default function CreatorLayout() {
   return <LibraryProvider key={session.user.id} userId={session.user.id}>
     <View style={{flex:1}}>
       <Stack screenLayout={({children,route})=><InBlocks tone={toneOf(route.name)}>{children}</InBlocks>} screenOptions={({route})=>({ headerShown:false,statusBarStyle:toneOf(route.name)?'light':'dark' })}>
-        {/* These only point at one of the three pages on index. */}
-        {['settings','library','projects'].map(name=><Stack.Screen key={name} name={name} options={{animation:'none'}}/>)}
+        {/* These only point at one of the pages on index. */}
+        {['settings','library','projects','post','editor'].map(name=><Stack.Screen key={name} name={name} options={{animation:'none'}}/>)}
         {/* From inside creative mode they are already there under it. From home they come in like any page. */}
-        {['script','record','editor','post'].map(name=><Stack.Screen key={name} name={name} options={({route})=>({animation:(route.params as {still?:string}|undefined)?.still?'none':'default'})}/>)}
+        {['script','record'].map(name=><Stack.Screen key={name} name={name} options={({route})=>({animation:(route.params as {still?:string}|undefined)?.still?'none':'default'})}/>)}
       </Stack>
       <BottomCreatorBar owner={session.user.id}/>
     </View>

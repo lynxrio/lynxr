@@ -1,8 +1,8 @@
 import {practiceScript} from './onboarding/practice';
-import type {CreatorData} from './contracts';
+import type {Adaptation,CreatorData} from './contracts';
 import {readProfile} from '../../shared/creator-profile';
 import {sourceState} from '../../shared/creator-sources';
-import {generationVideoUrl} from '../../shared/product';
+import {canRecordScript,generationVideoUrl} from '../../shared/product';
 import type {ObservedPost} from './social-api';
 import {videoIdentity} from '../../shared/creator-showcase';
 import type {AccountEvidence} from '../../shared/social-evidence';
@@ -93,4 +93,22 @@ export function momentLine(m:Moment){
  if(m.kind==='first')return 'your first one. i’m not crying';
  if(m.kind==='streak')return `${m.weeks} weeks straight. who’s stopping you`;
  return m.count===m.target?`${m.count} for ${m.target}. you actually did it`:`${m.count} this week. you actually did it`;
+}
+
+/** The one thing to do next, for the card on home. */
+export type Next={kind:'edit'|'post'|'film';project:Project}|{kind:'script';job:Adaptation}|{kind:'new'};
+/**
+ * The last video they touched that still has something left to do, then the newest script nobody has filmed yet. A video that is already posted
+ * is finished with, and the practice clip from sign-up is never something to pick up again. `projects` and `scripts` come newest first.
+ */
+export function nextUp(projects:Project[],scripts:Adaptation[]):Next{
+ for(const p of projects){
+  if(p.script.id===practiceScript.id)continue;
+  const done=p.exports.filter(e=>e.status==='done'),posted=new Set((p.publications??[]).map(r=>r.exportId));
+  if(done.length){if(done.some(e=>posted.has(e.id)))continue;return {kind:'post',project:p};}
+  return {kind:p.takes.some(t=>t.state==='ready')?'edit':'film',project:p};
+ }
+ const started=new Set(projects.map(p=>p.script.id));
+ const job=scripts.find(j=>canRecordScript(j)&&!started.has(j.id)&&!started.has('original:'+j.id));
+ return job?{kind:'script',job}:{kind:'new'};
 }

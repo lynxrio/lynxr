@@ -5,12 +5,15 @@ import {useVideoPlayer} from 'expo-video';
 import {File,Paths} from 'expo-file-system';
 import {importPickedAudio} from './import';
 import type {AudioMix,Project} from './model';
+import {useFront} from '../redesign/front';
 import {studioService} from './service';
 import {audioSettings} from './audio';
 import {Button,Disclosure,ErrorText,Field,Text,ToggleRow,color,styles} from '../ui';
 
 function AudioPlayback({uri,start,end,volume}:{uri:string;start:number;end:number;volume:number}){
  const player=useVideoPlayer({uri},p=>{p.loop=false;});
+ const front=useFront();
+ useEffect(()=>{if(!front)player.pause();},[front,player]);
  const [playing,setPlaying]=useState(false),[error,setError]=useState(false),[ready,setReady]=useState(false);
  useEffect(()=>{
   player.volume=volume;player.currentTime=start;player.timeUpdateEventInterval=0.1;

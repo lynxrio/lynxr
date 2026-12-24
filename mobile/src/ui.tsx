@@ -8,7 +8,9 @@ import { LynxrGuy } from './preview/LynxrGuy';
 import { haptic } from './haptics';
 import { settle, useReducedMotion } from './motion';
 import { useLoading } from './redesign/Arrive';
-import { scrolled, scrollEnd, scrollStart } from './redesign/tuck';
+import { scrolled, scrollEnd, scrollStart, tuck } from './redesign/tuck';
+import { usePathname } from 'expo-router';
+import { room, toolOf, useBarGone, useKeyboardUp, useNoBar } from './redesign/stay';
 import { Cracked, drop, labelOn, Ground, Pixels, Sign, Slab, Slot, Drawn, Stacking, Top, useBlocks, type Cut, type Picture } from './blocks/blocks';
 import { desktop, face, margin, radius, space, type } from './theme';
 export { useReducedMotion } from './motion';
@@ -105,10 +107,12 @@ export function Reveal({ on, children, style }: { on: boolean; children: ReactNo
   return <View ref={view} collapsable={false} style={style}>{children}</View>;
 }
 
-export function Screen({ title, children, header, footer, bar, fade, contentStyle, scrollKey, onRefresh, refreshing = false }: { /** What a creating page is called, in block letters next to the way back. */ title?: string; onRefresh?: () => void; refreshing?: boolean; children: ReactNode; header?: ReactNode; footer?: ReactNode; bar?: boolean; /** Nothing stays at the top, so what scrolls away fades out under the clock. */ fade?: boolean; contentStyle?: ViewStyle; scrollKey?: string }) {
+export function Screen({ title, children, header, footer, keeps = false, bar, fade, contentStyle, scrollKey, onRefresh, refreshing = false }: { /** What a creating page is called, in block letters next to the way back. */ title?: string; onRefresh?: () => void; refreshing?: boolean; children: ReactNode; header?: ReactNode; footer?: ReactNode; /** The shared bar stays under this page's own footer. Both make room as they scroll down, and the bar goes while they type. */ keeps?: boolean; bar?: boolean; /** Nothing stays at the top, so what scrolls away fades out under the clock. */ fade?: boolean; contentStyle?: ViewStyle; scrollKey?: string }) {
   const scroll = useRef<import('react').ComponentRef<typeof ScrollView>>(null);
   useEffect(() => { if (scrollKey !== undefined) scroll.current?.scrollTo({y:0,animated:false}); }, [scrollKey]);
-  const top = useSafeAreaInsets().top, tone = useBlocks(), at = useRef(0), reduced = useReducedMotion(), { height } = useWindowDimensions();
+  const top = useSafeAreaInsets().top, tone = useBlocks(), at = useRef(0), reduced = useReducedMotion(), { height } = useWindowDimensions(), inset = useSafeAreaInsets().bottom, typing = useKeyboardUp(), follows = bar || keeps, space = keeps && !typing ? room(inset) : 0;
+  const [foot, setFoot] = useState(0);
+  useNoBar(keeps && typing);
   const reveal = useCallback((opened: Box) => opened.measureInWindow((_x, y, _w, tall) => {
     // Up far enough to show the end of it, but never so far that its start leaves the top.
     const by = Math.min(y + tall - (height - (bar ? 116 : 40)), y - 180);
@@ -117,15 +121,16 @@ export function Screen({ title, children, header, footer, bar, fade, contentStyl
   // Only a pull shows the spinner. Refreshing by itself used to push the whole page down under their finger.
   const [pulled, setPulled] = useState(false);
   useEffect(() => { if (!refreshing) setPulled(false); }, [refreshing]);
+  const inside = (body: ReactNode) => keeps ? <View style={{ flex: 1 }}>{body}</View> : body;
   const page = <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     {tone && header ? <Top tone={tone} title={title} above={top}>{header}</Top> : header}
-    <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, tone && header ? { paddingTop: drop + 14 } : null, contentStyle, bar && { paddingBottom: 188 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={bar ? 16 : 32}
-      onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent; at.current = contentOffset.y; if (bar) scrolled(contentOffset.y, contentSize.height - layoutMeasurement.height); }}
-      onScrollBeginDrag={bar ? scrollStart : undefined} onScrollEndDrag={bar ? e => scrollEnd(e.nativeEvent.velocity?.y) : undefined} onMomentumScrollEnd={bar ? () => scrollEnd() : undefined}
+    {inside(<><ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.content, tone && header ? { paddingTop: drop + 14 } : null, contentStyle, bar && { paddingBottom: 188 }, keeps && { paddingBottom: Math.max(foot, space) + 24 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEventThrottle={follows ? 16 : 32}
+      onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent; at.current = contentOffset.y; if (follows) scrolled(contentOffset.y, contentSize.height - layoutMeasurement.height); }}
+      onScrollBeginDrag={follows ? scrollStart : undefined} onScrollEndDrag={follows ? e => scrollEnd(e.nativeEvent.velocity?.y) : undefined} onMomentumScrollEnd={follows ? () => scrollEnd() : undefined}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing && pulled} onRefresh={() => { setPulled(true); onRefresh(); }} tintColor={color.dim} /> : undefined}>
       <Reveals.Provider value={reveal}>{children}</Reveals.Provider>
     </ScrollView>
-    {footer}
+    {keeps && footer ? <Animated.View onLayout={e => setFoot(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: space, backgroundColor: color.bg, transform: [{ translateY: tuck.interpolate({ inputRange: [0, 1], outputRange: [0, space] }) }] }}>{footer}</Animated.View> : footer}</>)}
   </KeyboardAvoidingView>;
   // The three pages of the bottom bar share the one backdrop behind them (Pager).
   if (bar) return <View style={[styles.screen, { paddingTop: top }]}>{page}{fade && <TopFade top={top} />}</View>;
@@ -165,9 +170,9 @@ export function Back({ onPress, label = 'Back to home', disabled }: { onPress: (
 
 /** Waiting, empty, stuck and finished moments: the guy keeps people company. */
 export function Moment({ title, detail, mood, size = 104, making = false, children }: { /** Something is being made: on a creating page it is blocks that land. */ making?: boolean; title: string; detail?: string; mood?: 'happy' | 'sleep' | 'curious' | 'tired'; size?: number; children?: ReactNode }) {
-  const blocks = !!useBlocks() && making;
+  const blocks = !!useBlocks() && making, inBar = !!toolOf(usePathname()) && !useBarGone();
   return <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 10, paddingVertical: 28 }}>
-    {blocks ? <Stacking size={56}/> : <View style={{ marginBottom: 18 }}><LynxrGuy size={size} mood={mood} /></View>}
+    {blocks ? <Stacking size={56}/> : /* There is only one of him: on these pages he is in the bar while it shows. */ inBar ? null : <View style={{ marginBottom: 18 }}><LynxrGuy size={size} mood={mood} /></View>}
     <Text style={[styles.h2, { textAlign: 'center' }]}>{title}</Text>
     {detail && <Text style={[styles.dim, { textAlign: 'center', maxWidth: 300 }]}>{detail}</Text>}
     {children && <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 12 }}>{children}</View>}

@@ -2,6 +2,8 @@ import {createContext,useContext,useEffect,useRef,type ReactNode} from 'react';
 import {Animated,Easing,Image,Text as NativeText,View,type StyleProp,type TextProps,type TextStyle,type ViewStyle} from 'react-native';
 import {useReducedMotion} from '../motion';
 import {desktop} from '../theme';
+import {Icon} from '../ui';
+import {inBlocks} from './on';
 /**
  * Creating is made of blocks, and nothing else in the app is. Each page is one material. What people read, their footage and the camera stay plain.
  * All of it is drawn by us on a grid of square pixels, letters included. Nothing comes from a game.
@@ -18,9 +20,9 @@ export type Picture=keyof typeof pictures;
 export const shades:Record<Tone,string>={coal:'#7a2450',ice:'#153f69',gold:'#4a3002',plum:'#2a0a1b'};
 const under:Record<Tone,'gum'|'frost'|'sun'>={coal:'gum',ice:'frost',gold:'sun',plum:'gum'},line:Record<Tone,string>={coal:'#ff9ac6',ice:'#cfe6ff',gold:'#fbe88c',plum:'#ff9ac6'};
 const pages:Record<string,Tone>={create:'coal',script:'coal',inbox:'coal','scripts/[id]':'coal',record:'ice',editor:'gold','studio/[project]':'gold',post:'plum'};
-export const toneOf=(page:string):Tone|null=>pages[page]??null;
+export const toneOf=(page:string):Tone|null=>inBlocks?pages[page]??null:null;
 const Here=createContext<Tone|null>(null);
-export function InBlocks({tone,children}:{tone:Tone|null;children:ReactNode}){return <Here.Provider value={tone}>{children}</Here.Provider>;}
+export function InBlocks({tone,children}:{tone:Tone|null;children:ReactNode}){return <Here.Provider value={inBlocks?tone:null}>{children}</Here.Provider>;}
 /** What the page this is drawn on is made of. null: it is not one of the creating pages. */
 export const useBlocks=()=>useContext(Here);
 const all={position:'absolute',left:0,right:0,top:0,bottom:0} as const,quiet={pointerEvents:'none',accessibilityElementsHidden:true,importantForAccessibility:'no-hide-descendants'} as const;
@@ -29,16 +31,20 @@ export const drop=24;
 export function Ground({fill,shift=0}:{fill:Fill;shift?:number}){return <View {...quiet} style={[all,{overflow:'hidden'}]}><Image source={fills[fill]} fadeDuration={0} resizeMode="repeat" style={{position:'absolute',left:-shift,top:0,right:0,bottom:0,width:undefined,height:undefined}}/></View>;}
 /** What hangs down off the ground above. */
 export function Drip({of,style}:{of:keyof typeof drips;style?:StyleProp<ViewStyle>}){return <View {...quiet} style={[{position:'absolute',left:0,right:0,height:drop,overflow:'hidden'},style]}><Image source={drips[of]} fadeDuration={0} style={{width:552,height:drop}}/></View>;}
-export function Drawn({name,size=36,style}:{name:Picture;size?:number;style?:StyleProp<import('react-native').ImageStyle>}){return <Image accessible={false} source={pictures[name]} fadeDuration={0} style={[{width:size,height:size},style]}/>;}
+const plainPictures={script:['text.alignleft','≡'],record:['video.fill','●'],editor:['scissors','✂'],post:['paperplane.fill','➤'],back:['chevron.left','‹'],shut:['xmark','×'],trophy:['trophy.fill','★'],crack:['exclamationmark.circle','!']} as const;
+export function Drawn({name,size=36,style}:{name:Picture;size?:number;style?:StyleProp<import('react-native').ImageStyle>}){if(!inBlocks)return <Icon name={plainPictures[name][0]} fallback={plainPictures[name][1]} size={size*0.8} tint={desktop.bg}/>;return <Image accessible={false} source={pictures[name]} fadeDuration={0} style={[{width:size,height:size},style]}/>;}
 /** Our own square letters. One pixel is a tenth of the size, so keep to 20, 30, 40 and 50. */
 export function Pixels({size=30,tint=desktop.bg,shade,style,...props}:TextProps&{size?:number;tint?:string;shade?:string|null}){
+ if(!inBlocks){const real=size>60?size*0.8:size>=30?20:16;return <NativeText maxFontSizeMultiplier={1.3} numberOfLines={1} {...props} style={[{fontSize:real,lineHeight:real*1.25,fontWeight:size>60?'800':'600',letterSpacing:-real*0.02,color:tint,textTransform:'lowercase'},size>60&&{textShadowColor:'rgba(20,20,18,.5)',textShadowRadius:16},style]}/>;}
  const drop=size/10;
  return <NativeText maxFontSizeMultiplier={1} numberOfLines={1} {...props} style={[{fontFamily:'LynxrBlock',fontSize:size,lineHeight:size*1.2,color:tint,textTransform:'lowercase'} as TextStyle,shade?{textShadowColor:shade,textShadowOffset:{width:drop,height:drop},textShadowRadius:0}:null,style]}/>;
 }
 const cut={primary:{fill:'button',light:'#ff9ac6',dark:'#7d1a48'},secondary:{fill:'coal',light:'#4a4642',dark:'#0f0e0d'},off:{fill:'off',light:'#f1eee9',dark:'#c3beb6'},red:{fill:'red',light:'#ff8f78',dark:'#8d2412'},/** Something to press that isn't a button of its own: a row, a tab, a clip. */plain:{fill:null,light:'#ffffff',dark:'#d3cdc3'}} as const;
 export type Cut=keyof typeof cut;
+const soft:Record<Cut,string>={primary:desktop.gum,secondary:'rgba(20,20,18,.72)',off:desktop.disabled,red:desktop.ember,plain:desktop.surface2};
 /** Behind a control, filling it: pressed out of a block, light along the top, dark underneath. */
 export function Slab({kind,shift=0}:{kind:Cut;shift?:number}){
+ if(!inBlocks)return <View {...quiet} style={[all,{borderRadius:23,backgroundColor:soft[kind]}]}/>;
  const {fill,light,dark}=cut[kind],rim=3;
  return <View {...quiet} style={[all,{backgroundColor:kind==='off'?'#a5a098':desktop.text}]}><View style={{position:'absolute',left:rim,right:rim,top:rim,bottom:rim,overflow:'hidden'}}>
   {fill?<Ground fill={fill} shift={shift}/>:<View style={[all,{backgroundColor:desktop.bg}]}/>}
@@ -55,8 +61,10 @@ const signs={
  words:['.11.......','1..1......','1..1...11.','1111..1..1','1..1..1111','1..1..1..1','1..1..1..1'],
 } as const;
 export type SignName=keyof typeof signs;
+const symbols={right:['chevron.right','›'],left:['chevron.left','‹'],down:['chevron.down','⌄'],up:['chevron.up','⌃'],plus:['plus','+'],minus:['minus','−'],play:['play.fill','▶'],pause:['pause.fill','⏸'],flip:['arrow.triangle.2.circlepath','↻'],words:['textformat.size','Aa']} as const;
 /** Small signs in the same squares, for inside a control that has its own label. */
 export function Sign({name,px=3,tint=desktop.text}:{name:SignName;px?:number;tint?:string}){
+ if(!inBlocks)return <Icon name={symbols[name][0]} fallback={symbols[name][1]} size={name==='flip'||name==='words'?21:17} tint={tint}/>;
  const rows=signs[name];
  return <View {...quiet} style={{width:rows[0].length*px,height:rows.length*px}}>{rows.flatMap((row,y)=>[...row.matchAll(/1+/g)].map(run=><View key={y+'-'+run.index} style={{position:'absolute',left:run.index*px,top:y*px,width:run[0].length*px,height:px,backgroundColor:tint}}/>))}</View>;
 }

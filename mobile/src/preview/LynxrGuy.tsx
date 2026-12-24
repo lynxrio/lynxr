@@ -21,7 +21,7 @@ const quick = { useNativeDriver: true, isInteraction: false } as const;
 /** How far his float has carried him. */
 export const floating = (lift: Animated.Value, size: number) => lift.interpolate({ inputRange: [0, 1], outputRange: [size * 0.025, -size * 0.045] });
 /** A circle with ^^ eyes. `gaze` (-1 to 1 each way) points his eyes at something. Large (or `alive`) he blinks and looks around like he does on lynxr.io; small he is flat and still. */
-export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks = glances, gaze, parts, melt }: { size?: number; mood?: Mood; alive?: boolean; looks?: readonly Look[]; gaze?: Look | null; parts?: GuyParts; /** For when he is the blob: how much of his own ball is left, and how big his eyes are. */ melt?: { body: Animated.AnimatedInterpolation<number> | number; eyes: Animated.AnimatedInterpolation<number> | number } }) {
+export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks = glances, gaze, parts, melt }: { size?: number; mood?: Mood; alive?: boolean; looks?: readonly Look[]; gaze?: Look | null; parts?: GuyParts; /** For when he is the blob: how much of his own ball is left, how big his eyes are, and how far up and in they sit. */ melt?: { body: Animated.AnimatedInterpolation<number> | number; eyes: Animated.AnimatedInterpolation<number> | number; shift?: Animated.AnimatedInterpolation<number> | number } }) {
   const reduced = useReducedMotion(), large = size >= 72, watching = !!gaze, gazeX = gaze?.[0] ?? 0, gazeY = gaze?.[1] ?? 0;
   const rest = mood === 'sleep' ? 0 : mood === 'tired' ? 0.55 : 1;
   const own = useRef(new Animated.Value(0)).current, lift = parts?.lift ?? own, floated = !!parts, busy = parts?.busy;
@@ -62,21 +62,23 @@ export function LynxrGuy({ size = 100, mood = 'happy', alive = size >= 72, looks
     if (reduced || !watching || mood === 'sleep') return;
     Animated.timing(look, { toValue: { x: gazeX, y: gazeY }, duration: 180, easing: settle, ...quick }).start();
   }, [gazeX, gazeY, look, mood, reduced, watching]);
+  // Drawn bigger than they are shown, so they stay sharp when all of him is blown up.
+  const fine = melt ? 3 : 1, big = size * fine;
   return <Animated.View accessible={false} style={{
     height: size, width: size, alignSelf: 'center',
     transform: [{ translateY: floating(lift, size) }],
   }}>
     <Animated.View style={[{ position: 'absolute', inset: 0 }, melt && { opacity: melt.body }]}><Animated.View style={[{ position: 'absolute', inset: 0, borderRadius: size / 2, backgroundColor: desktop.guy }, large ? {
-      backgroundImage: `radial-gradient(circle at 36% 26%, #fffefb 0%, ${desktop.guy} 52%, #e2dcd7 100%)`,
-      boxShadow: `0px ${size * 0.14}px ${size * 0.3}px rgba(96, 62, 58, .13), 0px ${size * 0.04}px ${size * 0.72}px rgba(240, 86, 155, .16)`,
+      backgroundImage: `radial-gradient(circle at 36% 26%, #fffefb 0%, ${desktop.guy} 52%, #dfdcd8 100%)`,
+      boxShadow: `0px ${size * 0.14}px ${size * 0.3}px rgba(30, 27, 24, .18), 0px ${size * 0.03}px ${size * 0.08}px rgba(30, 27, 24, .08)`,
     } : { boxShadow: `0px 1px ${Math.max(3, size / 9)}px rgba(74, 48, 30, .24)` }, parts?.body]} /></Animated.View>
     <Animated.View style={[{ position: 'absolute', inset: 0 }, parts?.eyes]}>
-    <Animated.View style={{ position: 'absolute', inset: 0, transform: [{ scale: melt?.eyes ?? 1 }, { translateX: Animated.multiply(look.x, size * 0.1) }, { translateY: Animated.add(Animated.multiply(look.y, size * 0.073), mood === 'curious' ? -size * 0.07 : 0) }] }}>
+    <Animated.View style={{ position: 'absolute', left: (size - big) / 2, top: (size - big) / 2, width: big, height: big, transform: [{ translateX: melt?.shift ?? 0 }, { translateY: melt?.shift ?? 0 }, { scale: melt?.eyes ?? 1 }, { scale: 1 / fine }, { translateX: Animated.multiply(look.x, big * 0.1) }, { translateY: Animated.add(Animated.multiply(look.y, big * 0.073), mood === 'curious' ? -big * 0.07 : 0) }] }}>
       {eyes.flatMap(([x, side]) => [-1, 1].map(end => <Animated.View key={`${x}${end}`} style={{
-        position: 'absolute', left: (x - piece / 2) * size, top: (0.5 - stroke / 2) * size, width: piece * size, height: stroke * size,
-        borderRadius: size, backgroundColor: desktop.guyEye, transform: [
+        position: 'absolute', left: (x - piece / 2) * big, top: (0.5 - stroke / 2) * big, width: piece * big, height: stroke * big,
+        borderRadius: big, backgroundColor: desktop.guyEye, transform: [
           { rotate: open.interpolate({ inputRange: steps, outputRange: lean.map(a => `${side * a}rad`) }) },
-          { translateX: open.interpolate({ inputRange: steps, outputRange: slide.map(v => end * v * size) }) },
+          { translateX: open.interpolate({ inputRange: steps, outputRange: slide.map(v => end * v * big) }) },
           { scaleY: open.interpolate({ inputRange: [0, 1], outputRange: [shut, 1], extrapolate: 'clamp' }) },
         ],
       }} />))}

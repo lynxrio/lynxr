@@ -10,10 +10,11 @@ export function Offline({retry,busy=false}:{retry:()=>void;busy?:boolean}){
  const again=useRef(retry),[ours,setOurs]=useState(false);again.current=retry;
  useLoading();
  useEffect(()=>{
-  setMood('offline');let active=true;
+  // Once his eyes are down where he sits, if this is where the app opened.
+  let active=true;const upset=setTimeout(()=>setMood('offline'),2000);
   const check=()=>void online().then(yes=>{if(active)setOurs(yes);return yes;});check();
   const timer=setInterval(()=>{check();again.current();},5000),back=AppState.addEventListener('change',s=>{if(s==='active')again.current();});
-  return()=>{active=false;clearInterval(timer);back.remove();setMood(null);};
+  return()=>{active=false;clearTimeout(upset);clearInterval(timer);back.remove();setMood(null);};
  },[]);
  return <View accessibilityLiveRegion="polite" style={{gap:18,paddingTop:24,alignItems:'flex-start'}}>
   <View style={{gap:6}}><Text accessibilityRole="header" style={styles.h1}>{ours?'lynxr isn’t loading':'no internet'}</Text>

@@ -15,7 +15,7 @@ import {whole} from './look';
 import type {Page} from './pages';
 // The first is the one everyone meets on their first visit. The rest are the "yes!" memes picked for the landing page. Each is cut to a
 // `cut` point square for the corner, with the face where the blob is never too small to show it, for the whole loop.
-const cut=205;
+const cut=122;
 const memes=clips([
  ['meme-luffy',3600],
  ['meme-elf',3400],
@@ -37,6 +37,8 @@ const pageMemes:Record<Page,readonly {source:number;ms:number}[]>={
   ['page-profile-fallon',3200],
   ['page-profile-whatido',3450],
  ]),
+ // Filming and editing, he keeps still and himself.
+ teleprompter:[],editor:[],
  library:clips([
   ['page-library-spongebob',3200],
   ['page-library-snoopy',3000],
@@ -121,7 +123,7 @@ export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
   const leave=()=>{leaving=true;timers.splice(0).forEach(clearTimeout);run(comeBack(morph),()=>{still(morph);parts.busy.current=false;setAt(null);playing=leaving=false;});};
   const forPage=(p:Page)=>{let what:Showing,ms:number;
    if(p==='library'&&lost!==null&&isEmpty()){what='lost';ms=looking;}
-   else{const own=pageMemes[p];if(!own.length)return;const i=(turns.current[p]??-1)+1;turns.current[p]=i;what=`${p}:${i%own.length}`;ms=own[i%own.length]!.ms;}
+   else{const own=pageMemes[p];if(!own.length){if(playing&&!leaving)leave();return;}const i=(turns.current[p]??-1)+1;turns.current[p]=i;what=`${p}:${i%own.length}`;ms=own[i%own.length]!.ms;}
    searching.current=what==='lost';
    if(!playing){show(what,ms,true);return;}
    if(whole){after(what,ms);return;}
@@ -165,31 +167,35 @@ export function useMeme(owner:string|null,resting:boolean,mine=true,page?:Page){
  useEffect(()=>{turn.step();},[mood,turn]);
  // The pink draws in a little under the meme, so none of it shows around the edge.
  const under=useMemo(()=>whole?morph.photo.interpolate({inputRange:[0,0.6,1],outputRange:[1,1,0.985]}):morph.stretch.interpolate({inputRange:[0,0.7,1],outputRange:[1,1,0.92],extrapolate:'clamp'}),[morph]);
- return {at,morph,parts,react,under};
+ // Poked, he does the next one for the page he is on.
+ const poke=()=>{if(on.current)visit.current?.(on.current);};
+ return {at,morph,parts,react,under,poke};
 }
 /**
  * The shape he becomes: from his own circle to the blob's moving outline, or, when he is the blob, the meme coming up right through him. Put its bottom right on the corner of the screen.
  * `guy` is his size and where he stands. The timings above know nothing about the shape, so a different one only changes the mask here.
  */
-export function MemeBlob({at,morph,size,guy}:{at:Showing|null;morph:Morph;size:number;guy:{size:number;right:number;bottom:number}}){
+export function MemeBlob({at,morph,size,guy,out}:{at:Showing|null;morph:Morph;size:number;guy:{size:number;right:number;bottom:number};/** 0 in the corner, 1 out in the middle of a page, where all of him shows. */out?:Animated.AnimatedInterpolation<number>}){
  if(at===null||!ShapeMask)return null;
  // Room for the edge at its loosest, and for the stretch to overshoot.
- const box=Math.ceil(size*0.7),x=box-guy.right,y=box-guy.bottom,small=guy.size/(size*reach*2);
- return <View accessible={false} style={{width:box,height:box}}>
+ const past=out?Math.ceil(size*0.5-Math.min(guy.right,guy.bottom)):0,box=Math.ceil(guy.right+size*0.5)+past,x=box-past-guy.right,y=box-past-guy.bottom,small=guy.size/(size*reach*2);
+ // In the corner the picture ends where the screen does. Out of it, it runs to his own far edge, closer up, so the face is still in the middle.
+ const edge=(inset:number)=>size*reach-inset+3,far=(inset:number)=>out?out.interpolate({inputRange:[0,1],outputRange:[0,edge(inset)]}):0;
+ return <View accessible={false} style={{width:box,height:box,marginRight:-past,marginBottom:-past}}>
   <ShapeMask style={{width:box,height:box}}>
    <View collapsable={false} style={{position:'absolute',width:box,height:box}}>
-    {whole?<View style={{position:'absolute',left:box-size/2,top:box-size/2}}><Blob size={size} tint={white} lit={false}/></View>:
-    // Squished about his own middle, then on to the corner while the edge comes loose.
+    {whole?<View style={{position:'absolute',left:x-size/2,top:y-size/2}}><Blob size={size} tint={white} lit={false}/></View>:
+    // Squished about his own middle, then out to the blob while the edge comes loose.
     <Animated.View style={{position:'absolute',left:x-guy.size/2,top:y-guy.size/2,width:guy.size,height:guy.size,transform:[{translateY:Animated.multiply(floating(lift,guy.size),morph.stretch.interpolate({inputRange:[0,1],outputRange:[1,0]}))},...squished(morph)]}}>
      <View style={{position:'absolute',width:guy.size,height:guy.size,borderRadius:guy.size/2,backgroundColor:white}}/>
-     <Animated.View style={{position:'absolute',width:size,height:size,left:(guy.size-size)/2,top:(guy.size-size)/2,transform:[{translateX:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.right]})},{translateY:morph.stretch.interpolate({inputRange:[0,1],outputRange:[0,guy.bottom]})},{scale:morph.stretch.interpolate({inputRange:[0,1],outputRange:[small,1]})}]}}>
+     <Animated.View style={{position:'absolute',width:size,height:size,left:(guy.size-size)/2,top:(guy.size-size)/2,transform:[{scale:morph.stretch.interpolate({inputRange:[0,1],outputRange:[small,1]})}]}}>
       <Blob size={size} loose={morph.stretch} tint={white} lit={false}/>
      </Animated.View>
     </Animated.View>}
    </View>
    <View collapsable={false} style={{position:'absolute',width:box,height:box,backgroundColor:whole?undefined:white}}>
     {/* From the corner of the screen, so no gap opens beside it. */}
-    <Animated.View style={{position:'absolute',right:0,bottom:0,transformOrigin:'right bottom',opacity:morph.photo,transform:[{scale:morph.zoom.interpolate({inputRange:[0,1],outputRange:[0.9,1]})}]}}><Image key={String(at)} source={sourceOf(at)} accessible={false} resizeMode="cover" style={{width:cut,height:cut}}/></Animated.View>
+    <Animated.View style={{position:'absolute',right:past,bottom:past,transformOrigin:'right bottom',opacity:morph.photo,transform:[{translateX:far(guy.right)},{translateY:far(guy.bottom)},{scale:out?out.interpolate({inputRange:[0,1],outputRange:[1,1.4]}):1},{scale:morph.zoom.interpolate({inputRange:[0,1],outputRange:[0.9,1]})}]}}><Image key={String(at)} source={sourceOf(at)} accessible={false} resizeMode="cover" style={{width:cut,height:cut}}/></Animated.View>
    </View>
   </ShapeMask>
  </View>;

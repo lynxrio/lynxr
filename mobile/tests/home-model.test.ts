@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bigWins,filmedVideos,homeModel,momentLine,moments,postedVideos,postingWeek} from '../src/home-model';
+import {bigWins,filmedVideos,homeModel,nextUp,momentLine,moments,postedVideos,postingWeek} from '../src/home-model';
 import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
@@ -63,4 +63,21 @@ test('moments: a first video only while it is the only one, and goal and streak 
  const say=(over:object)=>momentLine(moments({...base,...over})[0]!);
  assert.equal(say({count:3,target:3,weeks:1}),'3 for 3. you actually did it');assert.equal(say({count:5,target:3,weeks:1}),'5 this week. you actually did it');assert.equal(say({count:3,target:3,weeks:4}),'4 weeks straight. who’s stopping you');
  assert.equal(moments({...base,count:3,target:3})[0]!.key,'goal:2026-12-21');
+});
+
+test('the card on home names one real thing to do next',()=>{
+ const video=(id:string,part:object={})=>({id,script:{id:'s-'+id},takes:[],exports:[],publications:[],...part}) as never;
+ const script=(id:string,hook='Hi')=>({id,status:'done',brandId:'b',adaptation:{hook,beats:[]}}) as never;
+ const take=[{state:'ready'}],done=[{id:'e',status:'done'}];
+ assert.deepEqual(nextUp([],[]),{kind:'new'});
+ // The last one touched wins, whatever is left to do on it.
+ assert.equal(nextUp([video('a',{takes:take}),video('b',{takes:take,exports:done})],[script('x')]).kind,'edit');
+ assert.equal(nextUp([video('a',{takes:take,exports:done})],[script('x')]).kind,'post');
+ assert.equal(nextUp([video('a',{takes:[{state:'interrupted'}]})],[script('x')]).kind,'film');
+ // Posted is finished with, and the practice clip is never something to go back to.
+ const posted=video('a',{takes:take,exports:done,publications:[{exportId:'e'}]}),practice=video('p',{script:{id:'onboarding-practice-v1'},takes:take});
+ const next=nextUp([posted,practice],[script('a-empty',''),script('x')]);
+ assert.ok(next.kind==='script'&&next.job.id==='x');
+ // A script that has been opened to film, as itself or as the original, is not new.
+ assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new'});
 });

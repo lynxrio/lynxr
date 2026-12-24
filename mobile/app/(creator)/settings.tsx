@@ -65,7 +65,7 @@ export function Settings() {
       if(error) throw new Error('We couldn’t sign you out. Check your connection and try again.');
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
-  return <Screen bar contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" style={[styles.h1,{fontSize:34,lineHeight:42}]}>Profile</Text>
+  return <Screen bar contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" style={[styles.h1,{fontSize:34,lineHeight:42}]}>You</Text>
       <Text own style={styles.dim}>{session.user.email}</Text></View>}>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>

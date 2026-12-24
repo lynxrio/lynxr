@@ -4,6 +4,7 @@ import { ActivityIndicator, AppState, View } from 'react-native';
 import { color, ErrorText } from '../ui';
 import { useBlocks } from '../blocks/blocks';
 import { desktop } from '../theme';
+import { useFront } from '../redesign/front';
 import { studioService } from './service';
 
 /** Resolves only validated local project paths; account changes hide old media immediately. */
@@ -24,6 +25,8 @@ export function Preview({ uri, start = 0, end, portrait = false, height = 340 }:
   const player = useVideoPlayer({ uri }, (p) => {
     p.loop = false;
   });
+  const front = useFront();
+  useEffect(() => { if (!front) player.pause(); }, [front, player]);
   const [status, setStatus] = useState(player.status);
   useEffect(() => {
     setStatus(player.status);

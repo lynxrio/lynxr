@@ -1,0 +1,192 @@
+{
+ "base": "180811acd24efa182da26a356e60949a4a864884",
+ "summary": "The app is plain white and soft, with a bar of five tabs that also swipe: home, library, film, editor and profile. Home shows what to do next, three folders, and lynxr, who is pulled towards script, record or editor. Library is arranged by brand. Scripts saved for later are listed, and film it opens the camera with that script.",
+ "mobileImpact": "Native iOS only. The web app, its CSS, shared contracts, cloud documents, database and production configuration are unchanged, and no native module or package changed. Which brand a script or video was moved to is kept on the iPhone, per account, and is not sent anywhere; the web app does not show it. The camera runs only while its page is in front, tabs cannot be swiped during a take, and leaving the editor saves the draft. Meme clips and real video covers are not in the repo; lynxr himself and drawn covers show instead.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with a local sample backend and a stand-in camera. Physical iPhone acceptance of the camera starting and stopping between tabs, the teleprompter, picking a file, haptics and VoiceOver is still required; no device result is claimed. Rights to covers and clips must be cleared before any are added.",
+ "features": [
+  "native.design",
+  "navigation.home",
+  "navigation.library",
+  "generation"
+ ],
+ "files": {
+  "mobile/app/(creator)/_layout.tsx": {
+   "sha256": "f5cb7492f6701e1f092e6fd1f7a2372c6746f32d55ace1f3633b5e3aae6a9923"
+  },
+  "mobile/app/(creator)/editor.tsx": {
+   "sha256": "e18531f8c4b6a1ebf1ee152e75a05c4cd66a6de4b907a7a7dceb6315cf6196fd"
+  },
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "0240e173060f9f09514102e0176c8e1632cf07b9d9fa2028d5464ca78d398a4d"
+  },
+  "mobile/app/(creator)/library.tsx": {
+   "sha256": "1942df09a4c7899bca9632a6538f58cba879a0f9fe76afff8264b49831275618"
+  },
+  "mobile/app/(creator)/post.tsx": {
+   "sha256": "18e63daf43e6807cf64e726cc64072474e8368446ded2c16fe0411c7fa99c6a8"
+  },
+  "mobile/app/(creator)/record.tsx": {
+   "sha256": "263d83793b4866ff0a98d2b0ceb7eff13359a081895ba78ea54a6c965ee97db3"
+  },
+  "mobile/app/(creator)/script.tsx": {
+   "sha256": "9a222009e4d82935894053f9a5355fc263b4dbe46e4efbf45295bfdbd60c0ac4"
+  },
+  "mobile/app/(creator)/scripts/[id].tsx": {
+   "sha256": "32ad72cc177434bd7263c0aeeace4c87191eadaad4bd86392c05ca009ee6530f"
+  },
+  "mobile/app/(creator)/settings.tsx": {
+   "sha256": "c0173349d100dc160d51156d916cb817f00a18f7e39bcffaff6dd0621bd16e45"
+  },
+  "mobile/app/(creator)/studio/[project].tsx": {
+   "sha256": "7616e09ed30c407d5fbf898a33d6deb4fc39b305d1ae5fb85766d0cb81760dbc"
+  },
+  "mobile/assets/home/folder-back@3x.png": {
+   "sha256": "1917053dca06bf48e81f4314e53993d2ec264672d0c59f62734c73d50abb1d64"
+  },
+  "mobile/assets/home/folder-front@3x.png": {
+   "sha256": "68eafaa9a3d643ad1c0499965e238348123918fec117f67c8134476d2f55e982"
+  },
+  "mobile/src/Backdrop.tsx": {
+   "sha256": "ca0035d0578e40c5529d0967865ba63977b204dc435a1821d81de0da4d7774d3"
+  },
+  "mobile/src/blocks/Win.tsx": {
+   "sha256": "e796831aa1684988fff7dfef1f303292839456fed2867e8e46107692d019ba90"
+  },
+  "mobile/src/blocks/blocks.tsx": {
+   "sha256": "3949813b2c9c2bf0b883dec3a32074937c6eb4684e7f74dad4c8e6ece7fa484c"
+  },
+  "mobile/src/blocks/on.ts": {
+   "sha256": "59276cd0a3b81e93e75427c908c188e125c6ec7ba7a03c808dcc74f486939d28"
+  },
+  "mobile/src/home-model.ts": {
+   "sha256": "3bbab3080e17b866a007720c5afbc71a511e0197de29696d9a529a9936db73da"
+  },
+  "mobile/src/preview/LynxrGuy.tsx": {
+   "sha256": "af00833f86d17f8c08c39b783bec1b620a837dee0e04be91bb8585819bd06fa8"
+  },
+  "mobile/src/redesign/Arrive.tsx": {
+   "sha256": "7260f397a18e204752ebcb3ec354c7865081e2af918ccb8131c767e4af4d4e5d"
+  },
+  "mobile/src/redesign/Blob.tsx": {
+   "sha256": "e9ba3f8c52314247506f2f8122cd59d7d6121894cb7b13446437d40f958d0a55"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "2f7490b3caa57ce238f2f3fee7a4f8e6609a25e8cfa5d39e1b2825b0b42e0c9c"
+  },
+  "mobile/src/redesign/Door.tsx": {
+   "sha256": "c7d301b2e5f637e353c89d118d0b2e2d9c0b47473b20e89c4d749db120cc924e"
+  },
+  "mobile/src/redesign/Drop.tsx": {
+   "sha256": "1d5ef3e3a3f2de2951ef6cf43691ab2157fb1610657088b1580b226b9cf723e1"
+  },
+  "mobile/src/redesign/Editor.tsx": {
+   "sha256": "eab4960dbe88bd4e742b4fd946cbb50b24fa7946d279c76b8216a5a795065347"
+  },
+  "mobile/src/redesign/Film.tsx": {
+   "sha256": "9ed61f3f45809e986a3131ad4332ab02064c0e3e0100428cbbbcc491a055475c"
+  },
+  "mobile/src/redesign/Folders.tsx": {
+   "sha256": "e763097d2c691ecceba46c583a6d6be78c7fcaa2425f2c357b6f7026a1ad0475"
+  },
+  "mobile/src/redesign/JustHim.tsx": {
+   "sha256": "8ffe3d79ceef7d8bbc776043877fbca8ea143435aa5fc1a1cf1fe3ff3ba67522"
+  },
+  "mobile/src/redesign/MemeBlob.tsx": {
+   "sha256": "aaa1b28caaab7f34ab99504cfb58ef1c241a4d58eb83f65c63aff6547ac4429b"
+  },
+  "mobile/src/redesign/MoveSheet.tsx": {
+   "sha256": "9c8836f3e89889f4cf52767db1882a4b9809ad635d9d85443c533c981b29851b"
+  },
+  "mobile/src/redesign/NavBar.tsx": {
+   "sha256": "d624a47eaaf29e80c42a82e98e1b3b8da47a4a14896e896991db17f09f2c24bd"
+  },
+  "mobile/src/redesign/NextCard.tsx": {
+   "sha256": "12bb5a137e3ab34ea51b70cc2d339e920238eb1b961fb6b096aeef64c6c09f43"
+  },
+  "mobile/src/redesign/Offline.tsx": {
+   "sha256": "5a4cf7fac8d42dbe5aadd00a590778607a1dbc0b3d6d4d9a876b2199218b13cf"
+  },
+  "mobile/src/redesign/Opening.tsx": {
+   "sha256": "1556a8d891236fce159d296cde65a6b52a217867259bfaaebd8f3b7fa106a46d"
+  },
+  "mobile/src/redesign/OwnScript.tsx": {
+   "sha256": "34e15089440fcdaaea536f67975954a319117bc2eedd2b66c1e87c9aeae865bc"
+  },
+  "mobile/src/redesign/Pager.tsx": {
+   "sha256": "d11d4eaba71574213f1abfff2c3cd04d101ba52da57c97dcc7fa30edde8b51de"
+  },
+  "mobile/src/redesign/Pill.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/ProjectList.tsx": {
+   "sha256": "c5351b41728e6f9cdadeba1087447c85d7b1d55bbb345bac8498feec241a8a79"
+  },
+  "mobile/src/redesign/Spill.tsx": {
+   "sha256": "0d700465b4c3018318eca6f667b56f11818cf87586cb0eba0b68216688f6a9e6"
+  },
+  "mobile/src/redesign/StreakGrid.tsx": {
+   "sha256": "9e81e3bd57188a6200a9c6d402c935e810e8d08b01db5469ab1e7384b5b0ffae"
+  },
+  "mobile/src/redesign/Tools.tsx": {
+   "sha256": "d8c44f2973fcc052489c99612f68ecce711c56061c67d3e1f1f59c1cfdbdf99d"
+  },
+  "mobile/src/redesign/brand-of.ts": {
+   "sha256": "ef7b782248b9bc83aae84039ab319b56f04c5a72b5a1c4df8f685b5b7241a270"
+  },
+  "mobile/src/redesign/creative.ts": {
+   "sha256": "e36375c6d4c9a25adf4589c08ea84ac1973c711e655b311583a82f0542c10e37"
+  },
+  "mobile/src/redesign/filing.ts": {
+   "sha256": "fa6e0a1d055d930a05d40ab10307d94544d1b4ec00a1067d67573116a561478f"
+  },
+  "mobile/src/redesign/front.tsx": {
+   "sha256": "7a56508e166661fcffeb1e24d811871186d1a78c874ef89e70251ba8965d6bc9"
+  },
+  "mobile/src/redesign/look.ts": {
+   "sha256": "c0b5927ce6cfbcd3e77b5f0ce828149efcdd2bcd4e5f27a1d1be19f978d2ed07"
+  },
+  "mobile/src/redesign/pages.ts": {
+   "sha256": "c162f18bc5a8b48c37a7a293060349195009e23ff43d4ec20d53c30378759672"
+  },
+  "mobile/src/redesign/stay.ts": {
+   "sha256": "f099af7bba1eb50eaa34c99f0514fc7220ba855f33d6d8fd8352799d0d54864f"
+  },
+  "mobile/src/redesign/ways.ts": {
+   "sha256": "37d0bd30045ec54adcb69804174200577e9f97df3e6ac39c761147c2e13377e3"
+  },
+  "mobile/src/studio/AudioEditor.tsx": {
+   "sha256": "a127a7bf884ea5bde3ab78bbd2eea12934f950aadc24d54c326f4e1172d247e9"
+  },
+  "mobile/src/studio/Preview.tsx": {
+   "sha256": "3b06fae96185ab60e834022f6ebf37a8c43424355a00edd983e60538f0cec05c"
+  },
+  "mobile/src/studio/RecordScriptButton.tsx": {
+   "sha256": "c30eb723f238ea13f115f680cc064bc690cc070421d172e7aa712e2371750d6e"
+  },
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "9a5c1c2ecbf9ff4c6bcac10fb0c88ac460909ee0402b39a05c5a8076970a0d0d"
+  },
+  "mobile/src/studio/WordsSheet.tsx": {
+   "sha256": "6599ef27e550fb0333ef65e5c21358ae5c201d3642b35799877c263c718cfe8d"
+  },
+  "mobile/src/studio/blank-project.ts": {
+   "sha256": "0d8d47a597d69fae6256026b7690ebace5ca70e89979462db11e3a4870c2a4b9"
+  },
+  "mobile/src/studio/own-script.ts": {
+   "sha256": "76c3ea9935b99a581da14f3e3ffc0bc1b3df24d697f8aa51fe8ce6a8852fc415"
+  },
+  "mobile/src/ui.tsx": {
+   "sha256": "4cb104cfd7697f659e9c5c02aa5781ab6a9b82cc625ec3f0fde87080d86550ac"
+  },
+  "mobile/tests/brand-of.test.ts": {
+   "sha256": "ec1f3358fd35762c5916431e8324c2aee341e7f4e18446d6af39c5bd2e755f78"
+  },
+  "mobile/tests/home-model.test.ts": {
+   "sha256": "b610cd43c8604eacc3722f53df87919b90d295958ce3d18553bd1907371b2c59"
+  },
+  "mobile/tests/own-script.test.ts": {
+   "sha256": "2dcb0debdc7d05b03cbe6c2628aef532df0f7decbfebd33816e759416d545ad8"
+  }
+ }
+}

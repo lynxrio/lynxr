@@ -11,30 +11,40 @@ import {longest,ownLines,ownProject,secondsToSay} from '../studio/own-script';
 import {studioService} from '../studio/service';
 import {Back,Button,ErrorText,Field,Screen,Text,styles} from '../ui';
 import {backFrom} from './creative';
+import {putWith} from './filing';
+import {openPage} from './pages';
 import {PasteButton} from './PasteButton';
 const place=(owner:string)=>`lynxr.own-script.${owner}`;
-const about=(s:number)=>s<55?`About ${Math.max(5,Math.round(s/5)*5)} seconds to say`:s<90?'About a minute to say':`About ${Math.round(s/60)} minutes to say`;
-/** A script they already have, pasted or typed, and straight into the teleprompter. */
-export function OwnScript({links=false}:{/** A video link goes on to be written from. */links?:boolean}){
- const owner=useSession()!.user.id,router=useRouter(),{data}=useLibrary(),api=useMemo(()=>studioService(owner),[owner]);
- const [text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),lock=useRef(false),alive=useRef(true),touched=useRef(false);
- useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+export const about=(s:number)=>s<55?`About ${Math.max(5,Math.round(s/5)*5)} seconds to say`:s<90?'About a minute to say':`About ${Math.round(s/60)} minutes to say`;
+/** The box for a script they already have. It is the same one on the script page and over the camera, so what they started in one is there in the other. */
+export function useOwnWords(owner:string,links:boolean){
+ const [text,setText]=useState(''),touched=useRef(false),saving=useRef(false);
  // Half a script is never lost by leaving.
- useEffect(()=>{void AsyncStorage.getItem(place(owner)).then(kept=>{if(alive.current&&kept&&!touched.current)setText(kept);}).catch(()=>{});},[owner]);
- useEffect(()=>{if(!touched.current||lock.current)return;const t=setTimeout(()=>void AsyncStorage.setItem(place(owner),text).catch(()=>{}),300);return()=>clearTimeout(t);},[text,owner]);
- const change=(next:string)=>{touched.current=true;setText(next);setError(null);};
- const ready=ownLines(text).length>0,seconds=secondsToSay(text);
+ useEffect(()=>{let on=true;void AsyncStorage.getItem(place(owner)).then(kept=>{if(on&&kept&&!touched.current)setText(kept);}).catch(()=>{});return()=>{on=false;};},[owner]);
+ useEffect(()=>{if(!touched.current||saving.current)return;const t=setTimeout(()=>void AsyncStorage.setItem(place(owner),text).catch(()=>{}),300);return()=>clearTimeout(t);},[text,owner]);
+ const change=(next:string)=>{touched.current=true;setText(next);};
  // A link on its own is a video to copy, not something to read out.
- const videoIn=(got:string)=>got.trim().split(/\s+/).length<4?pastedVideo(got):null,typed=links?videoIn(text):null;
- const write=(url:string)=>router.push({pathname:'/create',params:{url}});
+ const videoIn=(got:string)=>got.trim().split(/\s+/).length<4?pastedVideo(got):null;
+ /** Saved for good, so the box starts empty next time. */
+ const done=()=>AsyncStorage.removeItem(place(owner)).catch(()=>{});
+ return {text,change,videoIn,done,saving,typed:links?videoIn(text):null,ready:ownLines(text).length>0,seconds:secondsToSay(text)};
+}
+/** A script they already have, pasted or typed, and straight into the teleprompter. */
+export function OwnScript({links=false,brand}:{/** The brand they were in when they started it. */brand?:string;/** A video link goes on to be written from. */links?:boolean}){
+ const owner=useSession()!.user.id,router=useRouter(),{data}=useLibrary(),api=useMemo(()=>studioService(owner),[owner]);
+ const {text,change:put,videoIn,done,saving:lock,typed,ready,seconds}=useOwnWords(owner,links),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ const change=(next:string)=>{put(next);setError(null);};
+ const write=(url:string)=>router.push({pathname:'/create',params:{url,brand}});
  const take=(got:string)=>{const url=videoIn(got);if(url&&links){write(url);return true;}if(url||!ownLines(got).length)return false;change(got);return true;};
  async function save(read:boolean){
   if(lock.current)return;lock.current=true;setBusy(true);setError(null);
   try{
    const now=new Date().toISOString(),project=ownProject(owner,text,randomUUID,now);
    if(data)project.creatorContext=creatorContext(data,null,now);
-   const saved=await api.save(project,true);await AsyncStorage.removeItem(place(owner)).catch(()=>{});
-   if(alive.current)router.replace({pathname:'/studio/[project]',params:read?{project:saved.id,read:'1'}:{project:saved.id}});
+   const saved=await api.save(project,true);await done();if(brand)await putWith(owner,saved.id,brand).catch(()=>{});
+   // Saved for later, so they land where it is kept and see it there.
+   if(alive.current){if(read)router.replace({pathname:'/studio/[project]',params:{project:saved.id,read:'1'}});else openPage(router,'library','scripts#'+saved.id);}
   }catch(e){if(alive.current)setError(e instanceof Error?e.message:'That didn’t save. Try again.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }

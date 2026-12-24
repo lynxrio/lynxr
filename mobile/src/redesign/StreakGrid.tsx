@@ -12,9 +12,9 @@ export const compact=(n:number)=>n<1000?String(n):n<1e6?`${(n/1000).toFixed(n<1e
 const day=(at:string)=>new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
 export const tint={tiktok:'#dfeeff',instagram:'#fcdfea'} as const;
 /** The week as flames. Pressed, it opens to show the videos that lit them, and whatever is under it on the page moves down to make room. */
-export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note}:{owner:string;verb:'posted'|'filmed';marks:{days:boolean[];today:number}|null;count:number|null;target:number|null;weeks:number|null;videos:HomeVideo[];open:(v:HomeVideo)=>void;note?:string|null}){
+export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note,start=false,add}:{/** Already open. */start?:boolean;/** Make another one. */add?:()=>void;owner:string;verb:'posted'|'filmed';marks:{days:boolean[];today:number}|null;count:number|null;target:number|null;weeks:number|null;videos:HomeVideo[];open:(v:HomeVideo)=>void;note?:string|null}){
  const router=useRouter(),cells=Array.from({length:8},(_,i)=>videos[i]??null),lit=marks?.days.flatMap((on,i)=>on?[names[i]]:[])??[];
- const reduced=useReducedMotion(),home=usePage()==='home',[wide,setWide]=useState(false),[drawn,setDrawn]=useState(false),[tall,setTall]=useState(0),grow=useRef(new Animated.Value(0)).current;
+ const reduced=useReducedMotion(),home=usePage()==='home',[wide,setWide]=useState(start),[drawn,setDrawn]=useState(false),[tall,setTall]=useState(0),grow=useRef(new Animated.Value(0)).current;
  // Always small again by the time home is come back to.
  useEffect(()=>{if(!home)setWide(false);},[home]);
  // The videos are only there while there is something of them to see. How tall they are is measured first, then the card opens to it.
@@ -56,7 +56,7 @@ export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note
       {v.posted_at&&<Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{fontSize:13,fontWeight:'500',color:v.film?desktop.onCamera:color.text2}}>{day(v.posted_at)}</Text>}
      </View>
     </Press>
-    :row+i===videos.length?<Pressable key={'add'} accessibilityRole="button" accessibilityLabel="Make your next video" onPress={()=>router.push('/create')} style={({pressed})=>({flex:1,aspectRatio:0.7,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:desktop.surface2,opacity:pressed?0.55:1})}><Icon name="plus" fallback="+" size={20}/></Pressable>
+    :row+i===videos.length?<Pressable key={'add'} accessibilityRole="button" accessibilityLabel="Make your next video" onPress={add??(()=>router.push('/create'))} style={({pressed})=>({flex:1,aspectRatio:0.7,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:desktop.surface2,opacity:pressed?0.55:1})}><Icon name="plus" fallback="+" size={20}/></Pressable>
     :<View key={row+i} style={{flex:1,aspectRatio:0.7,borderRadius:14,backgroundColor:desktop.surface2,opacity:0.5}}/>)}
   </View>)}</View>
   </View></Animated.View>}

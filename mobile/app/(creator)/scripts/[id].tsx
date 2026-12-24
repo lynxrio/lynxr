@@ -76,6 +76,7 @@ export default function ScriptDetail() {
         {!!sections.length && <Button secondary compact label={copied ? 'Copied' : 'Copy script'} onPress={() => {
           void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
         }} />}
+        {job.brandId && original!=='1' && originalScript(owned!) && <Button secondary compact label="The original version" onPress={()=>router.push({pathname:'/scripts/[id]',params:{id:job.id,original:'1'}})}/>}
         {job.brandId && job.adaptation && job.mobile !== true && <Button secondary compact label="Edit script" onPress={()=>setEditing(true)}/>}
       </View>}
       <View style={{ gap: 10 }}>
