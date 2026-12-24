@@ -18,6 +18,8 @@ const smooth=(f:(angle:number)=>number)=>(angle:number)=>{let sum=0,all=0;for(le
 const freedom=smooth(angle=>along(angle,[[130,0.45],[165,0.5],[198,0.6],[232,0.95],[270,1],[320,0.9]]));
 /** Round (owner, 2026-12-24: "make it more circular"): the same distance from the corner all the way along. */
 const lean=(_angle:number)=>0.006;
+/** The shade goes all the way to that edge. Any less left a thin white ring around it. */
+const rim=reach+0.006;
 // One clock for every blob on screen, so the one that spills over the page starts as the exact shape of the one it covers.
 const times=waves.map(()=>new Animated.Value(0));
 let showing=0,running:Animated.CompositeAnimation[]=[];
@@ -55,6 +57,6 @@ export function Blob({size,spill,loose,pour,tint=blobTint,lit=whole}:{size:numbe
   {/* While it is still a circle, all of it shows, not just the quarter with an edge. The edge runs a little further round to meet it. */}
   {loose&&<Animated.View style={[disc(reach*2),{transform:[{scale:loose.interpolate({inputRange:[0,1],outputRange:[1,0.7],extrapolateLeft:'clamp'})}]}]}/>}
   {edge.current.out.map((out,i)=><Animated.View key={all[i]} style={{position:'absolute',width:size*finger,height:size*tip,left:size*(1-finger)/2,top:size*(1-tip)/2,borderRadius:size*tip/2,backgroundColor:tint,transform:[{rotate:`${all[i]}deg`},{translateX:out}]}}/>)}
-  {lit&&<Animated.View style={{...filled,opacity:spill?spill.interpolate({inputRange:[0,1],outputRange:[1,0.35]}):1,position:'absolute',width:size*reach*2,height:size*reach*2,left:size*(0.5-reach),top:size*(0.5-reach),borderRadius:size*reach,backgroundImage:'radial-gradient(circle at 34% 26%, rgba(222, 217, 212, 0) 46%, rgba(222, 217, 212, .28) 72%, rgba(214, 208, 203, .75) 100%)'} as never}/>}
+  {lit&&<Animated.View style={{...filled,opacity:spill?spill.interpolate({inputRange:[0,1],outputRange:[1,0.35]}):1,position:'absolute',width:size*rim*2,height:size*rim*2,left:size*(0.5-rim),top:size*(0.5-rim),borderRadius:size*rim,backgroundImage:'radial-gradient(circle at 34% 26%, rgba(222, 217, 212, 0) 46%, rgba(222, 217, 212, .28) 72%, rgba(214, 208, 203, .75) 100%)'} as never}/>}
  </View>;
 }

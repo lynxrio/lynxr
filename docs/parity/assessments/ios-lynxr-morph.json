@@ -1,0 +1,28 @@
+{
+ "base": "cb6ae534593c9f3821c153284c01ba012726b31e",
+ "summary": "lynxr turns into a meme the way he does on the landing page: he fades into a circle of it, framed on the face, which opens into the whole picture in its own shape, and closes the same way. No picture goes past a set boundary around him. His eyes and edge are drawn at the size they are shown, so they stay sharp when he is large.",
+ "mobileImpact": "Native iOS only, and only how lynxr is drawn. The web app, shared contracts, data, guards, native modules and packages are unchanged. Meme clips are not in the repo; without them he stays himself.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with a local sample backend. VoiceOver and Reduce Motion acceptance on a physical iPhone is still required. Rights to clips must be cleared before any are added.",
+ "features": [
+  "native.design",
+  "navigation.home"
+ ],
+ "files": {
+  "mobile/src/preview/LynxrGuy.tsx": {
+   "sha256": "75f058fb378826da0148928b34bddddb324152d470b7c3309a6bebc444766ae4"
+  },
+  "mobile/src/redesign/Blob.tsx": {
+   "sha256": "c7c883c77b85a2db050906d964b4eb2dec83c06fe9c32186e9e657e190354708"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "1eb23a3feb3e144dceecc8f35ac0712f920a63219547c1c2765887f024943d5f"
+  },
+  "mobile/src/redesign/MemeBlob.tsx": {
+   "sha256": "260fe07e9dfe19974e4d9838141b839c5d627e31ac116764e2ad00b66d8ae592"
+  },
+  "mobile/src/redesign/Opening.tsx": {
+   "sha256": "99a5cb339fa85981492029ded7894032e974db47aedbd174435f1334f27b3b81"
+  }
+ }
+}

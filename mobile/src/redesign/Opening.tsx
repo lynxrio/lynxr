@@ -7,7 +7,7 @@ import {LynxrGuy} from '../preview/LynxrGuy';
 import {centre,corner,endOpening,faceIn,leaveCorner,useOpening,useTurn,wide} from './Arrive';
 import {melt} from './look';
 import {MemeBlob,useMeme} from './MemeBlob';
-const ahead=[[0,0]] as const,out=new Animated.Value(1);
+const ahead=[[0,0]] as const;
 /** The loading screen: the whole screen is him, so it is white with his eyes in the middle, exactly where the bottom bar will have them. */
 export function Opening(){
  const turn=useTurn(),signingUp=(useSegments() as string[]).includes('onboarding');
@@ -21,7 +21,7 @@ function Eyes(){
  useEffect(()=>{if(!leaving)return;const a=Animated.timing(stay,{toValue:0,duration:260,easing:settle,useNativeDriver:true});a.start(({finished})=>{if(finished)endOpening();});return()=>a.stop();},[leaving,stay]);
  return <Animated.View pointerEvents="none" accessible={false} accessibilityElementsHidden style={[StyleSheet.absoluteFill,{opacity:stay}]}>
   <View style={{position:'absolute',right:0,bottom:0,width:box,height:tall,transformOrigin:[box-right,tall-bottom,0],transform:[{translateX:far},{translateY:up},{scale:wide}]}}>
-   <View style={{position:'absolute',right:0,bottom:0}}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{size:guy,right,bottom}} out={out}/></View>
+   <View style={{position:'absolute',right:0,bottom:0}}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{right,bottom}}/></View>
    <View style={{position:'absolute',right:right-guy/2,bottom:bottom-guy/2}}><Animated.View style={{transform:[{scale:faceIn}]}}><LynxrGuy size={guy} melt={melt&&{...melt,shift:0}} alive looks={ahead} parts={meme.parts}/></Animated.View></View>
   </View>
  </Animated.View>;

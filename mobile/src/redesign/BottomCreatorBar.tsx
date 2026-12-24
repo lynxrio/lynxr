@@ -24,7 +24,7 @@ import { aimOf, flood, lands, onSend, pulled, ways, type Aim } from './ways';
 const peeks = [[0.45, -0.5], [0, 0], [0.8, 0], [0, 0], [0.2, -0.9], [0, 0]] as const;
 const choices = [[-0.8, 0], [0, 0], [0, -0.9], [0, 0], [0.8, 0], [0, 0]] as const;
 const faces = { win: 'meme-luffy', first: 'meme-frozen', goal: 'meme-minions', streak: 'meme-elf' } as const;
-const native = { useNativeDriver: true, isInteraction: false } as const, full = new Animated.Value(1);
+const native = { useNativeDriver: true, isInteraction: false } as const;
 /** How far a finger goes before he is as far as he gets, and how far that is: he stays near the middle, so there is room for the word on the side he is going to. */
 const reachOut = 96, goes = { x: 35, y: 48 };
 /** From a tap to a page full of colour, slow enough to see which way he went. */
@@ -153,8 +153,8 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
           { translateY: Animated.multiply(tuck, Animated.multiply(low, 60)) },
           { translateX: spot(far, right - side.right, right - seat.right, right - width / 2) }, { translateY: spot(up, stand - side.bottom, stand - seat.bottom, stand + place.y - height) }, { scale: spot(wide, place.ball / ball, seat.ball / ball, place.ball / ball) },
         ] }}>
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: right - blob / 2, bottom: stand - blob / 2, opacity: closing.opacity, transform: [down(sink), { scale: closing.scale }, { scale: meme.under }, { scaleX: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }, { scaleY: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}><Blob size={blob} /></Animated.View>
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, transform: [down(sink)] }}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{ size: guy, right, bottom: stand }} out={full} /></Animated.View>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: right - blob / 2, bottom: stand - blob / 2, opacity: Animated.multiply(closing.opacity, meme.under), transform: [down(sink), { scale: closing.scale }, { scaleX: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }, { scaleY: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}><Blob size={blob} /></Animated.View>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, transform: [down(sink)] }}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{ right, bottom: stand }} /></Animated.View>
           <Pressable accessible={!!win} accessibilityRole="button" accessibilityLabel="Close" onPressIn={() => { setHeld(true); give(true); }} onPressOut={() => { setHeld(false); give(false); }} onPress={press}
             style={{ position: 'absolute', right: right - target / 2, bottom: stand - target / 2, width: target, height: target, borderRadius: target / 2 }}>
             <Animated.View style={{ position: 'absolute', left: (target - guy) / 2, bottom: (target - guy) / 2, transform: [down(14), { scale: faceIn }, { translateY: squish.interpolate({ inputRange: [0, 1], outputRange: [0, 5] }) }] }}><LynxrGuy size={guy} melt={melt && { ...melt, shift: 0 }} alive looks={page === 'home' && !using ? choices : peeks} parts={meme.parts} gaze={stage === 'numbers' ? [-0.9, -1] : aim ? [way.x * 0.9, way.y] : held ? [0, 0] : null} /></Animated.View>
