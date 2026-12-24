@@ -238,21 +238,23 @@ export function Recorder({ owner, project, shot, roll, close, saved, previous, n
         <View style={s.dragHandle} accessibilityRole="adjustable" accessibilityLabel="Drag to move teleprompter" {...moveResponder.panHandlers}>
           <View style={s.dragPill} />
         </View>
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{paddingTop:readingHeight*readingAt,paddingBottom:Math.max(0,readingHeight*(1-readingAt)-font),paddingHorizontal:12,gap:roll?font*0.7:0}} showsVerticalScrollIndicator={false}
-          onLayout={e => { viewport.current = e.nativeEvent.layout.height; setReadingHeight(viewport.current); }}
-          onContentSizeChange={(_, h) => { contentHeight.current = h; }}
-          onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
-          scrollEventThrottle={50} onScrollBeginDrag={() => { if (roll) holdUntil.current = Infinity; else setPlaying(false); }}
-          onScrollEndDrag={() => { if (roll) holdUntil.current = Date.now() + 2500; }}>
-          {roll ? roll.map((line, i) => <Text own key={line.id} accessibilityState={{ selected: i === currentLine }}
-            onLayout={e => { const { y, height: h } = e.nativeEvent.layout; lineBoxes.current[i] = { y, height: h }; }}
-            style={[s.words, { fontSize: font, lineHeight: font * 1.28, opacity: voiceState !== 'error' && i !== currentLine ? 0.45 : 1 }]}>{line.text}</Text>)
-            : <Text own={!!shot.spoken} onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }, !shot.spoken && { opacity: 0.8 }]}>
-              {shot.spoken || (shot.spoken === null ? 'No words here. Just film.' : 'No words in this one. Show, don’t tell.')}
-            </Text>}
-        </ScrollView>
+        <View style={{ flex: 1, overflow: 'hidden', width: '100%' }}>
+          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: Math.min(28, readingHeight * readingAt), paddingBottom: Math.max(24, readingHeight * 0.35), paddingHorizontal: 14, gap: roll ? font * 0.7 : 0 }} showsVerticalScrollIndicator={false}
+            onLayout={e => { viewport.current = e.nativeEvent.layout.height; setReadingHeight(viewport.current); }}
+            onContentSizeChange={(_, h) => { contentHeight.current = h; }}
+            onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
+            scrollEventThrottle={50} onScrollBeginDrag={() => { if (roll) holdUntil.current = Infinity; else setPlaying(false); }}
+            onScrollEndDrag={() => { if (roll) holdUntil.current = Date.now() + 2500; }}>
+            {roll ? roll.map((line, i) => <Text own key={line.id} accessibilityState={{ selected: i === currentLine }}
+              onLayout={e => { const { y, height: h } = e.nativeEvent.layout; lineBoxes.current[i] = { y, height: h }; }}
+              style={[s.words, { fontSize: font, lineHeight: font * 1.28, opacity: voiceState !== 'error' && i !== currentLine ? 0.45 : 1 }]}>{line.text}</Text>)
+              : <Text own={!!shot.spoken} onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }, !shot.spoken && { opacity: 0.8 }]}>
+                {shot.spoken || (shot.spoken === null ? 'No words here. Just film.' : 'No words in this one. Show, don’t tell.')}
+              </Text>}
+          </ScrollView>
+        </View>
         <View style={s.hintRow}>
-          <Text accessibilityLiveRegion="polite" style={s.hint}>{hint}</Text>
+          <Text accessibilityLiveRegion="polite" numberOfLines={1} style={s.hint}>{hint}</Text>
           {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
             <Icon name={playing?'pause.fill':'play.fill'} fallback={playing?'Ⅱ':'▷'} size={17} tint={onCamera}/>
           </Control>}
@@ -298,8 +300,8 @@ const s = StyleSheet.create({
   badge: { position: 'absolute', left: 60, right: 100, height: 52, paddingLeft: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   clock: { color: onCamera, fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: desktop.ember },
-  words: { color: onCamera, fontWeight: '700', letterSpacing: -0.4, textShadowColor: shade(0.6), textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  hintRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  words: { color: onCamera, fontWeight: '700', letterSpacing: -0.4, width: '100%', flexShrink: 1, textShadowColor: shade(0.6), textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  hintRow: { minHeight: 46, width: '100%', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   hint: { color: onCamera, fontSize: 15, fontWeight: '500', flexShrink: 1, textShadowColor: shade(0.8), textShadowRadius: 5 },
   settings: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', backgroundColor: shade(0.82), borderRadius: 24, padding: 4, marginBottom: 6 },
   label: { color: onCamera, fontSize: 15, fontWeight: '600' },
