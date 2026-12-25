@@ -2,13 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CAPTION_PRESETS,
+  COMBINED_EDITING_PRINCIPLES,
   DEFAULT_CAPTION_PRESET,
   DEFAULT_CREATOR_PREFERENCES,
   PLATFORM_SAFE_AREAS,
   clampCaptionYToSafeArea,
   detectEmphasisWords,
+  planBrollPlacements,
   proposeSilenceCuts,
   segmentCaptions,
+  staticShotZoomKeyframes,
   validateCreatorPreferences,
   type TimestampedWord,
 } from '../src/studio/cutline';
@@ -94,3 +97,30 @@ test('creator preferences validate bounds cleanly and default to TikTok Default 
   assert.equal(clamped.wordsPerCaption, 6);
   assert.equal(clamped.captionPreset, 'tiktok_default');
 });
+
+test('Reel 1 (zach.creates.ads): front-loads B-roll in the first half unless clip count covers full length', () => {
+  const three = planBrollPlacements(3, 30);
+  assert.equal(three.mode, 'front_loaded');
+  assert.equal(three.windowEnd, 15);
+  assert.equal(three.spacingSeconds, 5);
+  assert.deepEqual(three.timestamps, [0, 5, 10]);
+
+  const five = planBrollPlacements(5, 30);
+  assert.equal(five.mode, 'front_loaded');
+  assert.equal(five.windowEnd, 15);
+  assert.equal(five.spacingSeconds, 3);
+
+  const nine = planBrollPlacements(9, 30);
+  assert.equal(nine.mode, 'full_length');
+  assert.equal(nine.windowEnd, 30);
+  assert.equal(nine.timestamps.length, 9);
+});
+
+test('Reel 2 (jun_yuh): static-shot zoom keyframes and combined editing defaults', () => {
+  assert.deepEqual(staticShotZoomKeyframes('zoom_in', 1.08), { direction: 'zoom_in', startScale: 1, endScale: 1.08 });
+  assert.deepEqual(staticShotZoomKeyframes('zoom_out', 1.1), { direction: 'zoom_out', startScale: 1.1, endScale: 1 });
+  assert.equal(COMBINED_EDITING_PRINCIPLES.secondPassTrim, true);
+  assert.equal(COMBINED_EDITING_PRINCIPLES.frontLoadBrollWhenLimited, true);
+  assert.equal(COMBINED_EDITING_PRINCIPLES.captionsAlwaysOnForSoundOff, true);
+});
+

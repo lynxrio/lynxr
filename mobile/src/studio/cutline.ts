@@ -480,3 +480,73 @@ export function validateCreatorPreferences(raw: unknown): CreatorEditingPreferen
     transitions: typeof r.transitions === 'boolean' ? r.transitions : false,
   };
 }
+
+/**
+ * Reel 1 (zach.creates.ads): "Win the first half."
+ * - 3 B-rolls in a 30s ad -> front-load 0:00–0:15 (~5s spacing)
+ * - 4–6 B-rolls in a 30s ad -> front-load 0:00–0:15 (~2.5–4s spacing)
+ * - 8–10 B-rolls in a 30s ad -> full length 0:00–0:30 (~3–4s spacing)
+ * Full-length coverage is used only when there are enough clips (scaled proportionally to duration).
+ */
+export type BrollPlacementPlan = {
+  windowStart: number;
+  windowEnd: number;
+  spacingSeconds: number;
+  mode: 'front_loaded' | 'full_length';
+  timestamps: number[];
+};
+
+export function planBrollPlacements(clipCount: number, durationSeconds: number): BrollPlacementPlan {
+  const count = Math.max(0, Math.floor(clipCount));
+  const duration = Math.max(0, Number.isFinite(durationSeconds) ? durationSeconds : 0);
+  if (count === 0 || duration === 0) {
+    return { windowStart: 0, windowEnd: 0, spacingSeconds: 0, mode: 'front_loaded', timestamps: [] };
+  }
+  const scaledFor30 = duration > 0 ? (count * 30) / duration : count;
+  const fullLength = scaledFor30 >= 8;
+  const windowEnd = fullLength ? duration : duration * 0.5;
+  const spacingSeconds = Number((windowEnd / count).toFixed(2));
+  const timestamps = Array.from({ length: count }, (_, i) => Number((i * spacingSeconds).toFixed(2)));
+  return {
+    windowStart: 0,
+    windowEnd: Number(windowEnd.toFixed(2)),
+    spacingSeconds,
+    mode: fullLength ? 'full_length' : 'front_loaded',
+    timestamps,
+  };
+}
+
+/**
+ * Reel 2 (jun_yuh): Keep static shots moving using start/end scale keyframes.
+ * - zoom_in: enlarge end keyframe
+ * - zoom_out: enlarge start keyframe
+ */
+export type ZoomKeyframe = {
+  direction: 'zoom_in' | 'zoom_out';
+  startScale: number;
+  endScale: number;
+};
+
+export function staticShotZoomKeyframes(
+  direction: 'zoom_in' | 'zoom_out' = 'zoom_in',
+  intensity = 1.08,
+): ZoomKeyframe {
+  const peak = Math.min(1.25, Math.max(1.02, Number.isFinite(intensity) ? intensity : 1.08));
+  return direction === 'zoom_in'
+    ? { direction, startScale: 1, endScale: peak }
+    : { direction, startScale: peak, endScale: 1 };
+}
+
+/**
+ * Combined rule from both references:
+ * cut tight (second-pass trim), front-load B-roll when limited, add subtle zooms to static clips, and caption everything.
+ */
+export const COMBINED_EDITING_PRINCIPLES = {
+  secondPassTrim: true,
+  frontLoadBrollWhenLimited: true,
+  animateStaticShots: true,
+  captionsAlwaysOnForSoundOff: true,
+  wordByWordBounceReveal: true,
+  singleDefaultFontWithEmphasisAccent: true,
+} as const;
+
