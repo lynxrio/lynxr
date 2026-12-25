@@ -104,7 +104,7 @@ export function Gather({added,onAdd,onHold}:{added:readonly number[];onAdd:(i:nu
      {scale:Animated.multiply(lift.interpolate(one(1,1.14)),gone.interpolate(one(1,cw/w/1.14)))}]}}>
      <View style={{flex:1,borderRadius:16,overflow:'hidden',borderWidth:2.5,borderColor:desktop.bg,boxShadow:desktop.shadowCard}}>
       <Image source={video.picture} accessible={false} resizeMode="cover" style={{width:'100%',height:'100%'}}/>
-      <View style={{position:'absolute',left:5,bottom:5,borderRadius:8,paddingHorizontal:6,paddingVertical:2,backgroundColor:'rgba(20,20,18,.78)'}}><Text allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color:color.onFill}}>{video.from}</Text></View>
+      <View style={{position:'absolute',left:5,bottom:5,borderRadius:8,paddingHorizontal:6,paddingVertical:2,backgroundColor:'rgba(20,20,18,.78)'}}><Text allowFontScaling={false} style={{fontSize:11,fontWeight:'700',color:desktop.onCamera}}>{video.from}</Text></View>
      </View>
     </Animated.View>;})}
   </View>

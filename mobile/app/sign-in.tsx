@@ -8,7 +8,7 @@ import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice } from '../src/registration';
 import { mobileTransport } from '../src/client';
 import {Agree,FlowButton,More} from '../src/redesign/ui';
-import {color} from '../src/ui';
+import {paper} from '../src/ui';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { useNavigation } from 'expo-router';
 import { Keyboard, Linking, View, TextInput as NativeInput } from 'react-native';
@@ -100,14 +100,14 @@ export default function SignIn() {
     action={mode!=='confirm'?<PinkButton busy={sending||won} ready={ready} label={mode==='up'?(sending?'Creating account…':'Create account'):(sending||won?'Signing in…':'Sign in')} onPress={()=>void submit()}/>
       :<PinkButton busy={busy&&action==='resend'} ready={!busy} label="Send it again" onPress={()=>void alternate('resend')}/>}
     switcher={<FlowButton quiet label={mode==='in'?'New here? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>}
-    more={mode==='in'?<More label="Trouble signing in?" tint={color.ink}><View style={{gap:8}}>
+    more={mode==='in'?<More label="Trouble signing in?" tint={paper.ink}><View style={{gap:8}}>
       <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending the link…':'Reset my password'} disabled={busy} onPress={()=>void alternate('reset')}/>
       <FlowButton secondary busy={busy&&action==='resend'} label="Send the confirmation email again" disabled={busy} onPress={()=>void alternate('resend')}/>
     </View></More>:mode==='confirm'?<FlowButton quiet label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>:undefined}>
     <PinkField label="Email" value={email} onChangeText={v=>{setEmail(v);setError(null);}} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete={mode==='up'?'email':'username'} editable={!busy&&mode!=='confirm'} returnKeyType="next" submitBehavior="submit" onFocus={()=>setAt('email')} onBlur={()=>setAt(v=>v==='email'?null:v)} onSubmitEditing={()=>passwordInput.current?.focus()}/>
     {mode!=='confirm'&&<PinkField ref={passwordInput} label="Password" hint={mode==='up'?'at least 8 characters':undefined} met={password.length>=passwordMinLength} value={password} onChangeText={v=>{setPassword(v);setError(null);}} secureTextEntry={!shown} shown={shown} onShow={()=>setShown(!shown)} autoCapitalize="none" autoCorrect={false} autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onFocus={()=>setAt('password')} onBlur={()=>setAt(v=>v==='password'?null:v)} onSubmitEditing={()=>void submit()}/>}
     {mode==='up'&&<View>
-      <Agree label="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onChange={setAgreed} disabled={busy} tint={color.ink}>I am 18 or older and agree to the Terms and Privacy Policy.</Agree>
+      <Agree label="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onChange={setAgreed} disabled={busy} tint={paper.ink}>I am 18 or older and agree to the Terms and Privacy Policy.</Agree>
       <View style={{flexDirection:'row',gap:4,marginLeft:-16}}><FlowButton quiet compact label="Read terms" onPress={()=>void openPolicy('terms')}/><FlowButton quiet compact label="Read privacy policy" onPress={()=>void openPolicy('privacy')}/></View>
     </View>}
   </EmailPage>;

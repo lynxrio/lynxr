@@ -6,7 +6,7 @@ import {clip} from '../clips';
 import {haptic} from '../haptics';
 import {settle,spring,useReducedMotion} from '../motion';
 import {LynxrGuy} from '../preview/LynxrGuy';
-import {Icon,Press,Text,color,styles} from '../ui';
+import {Icon,Paper,Press,Text,paper as color,styles} from '../ui';
 import {Cut} from './Cuts';
 const side=22,gap=10,tallest=190,biggest=128,least=112;
 const native={useNativeDriver:true,isInteraction:false} as const;
@@ -16,7 +16,7 @@ export type Watching={kind:'email';typed:number}|{kind:'secret'}|{kind:'peek'}|n
 export function EmailPage({words,watching,ready,won,wrong,onBack,busy,says,action,children,more,switcher}:{words:[string,string];watching:Watching;ready:boolean;won:boolean;wrong:number;onBack:()=>void;busy:boolean;says:{text:string;bad:boolean}|null;action:ReactNode;children:ReactNode;more?:ReactNode;switcher?:ReactNode}){
  const [room,setRoom]=useState(0),[typing,setTyping]=useState(false),{width}=useWindowDimensions(),w=Math.min(width,650)-side*2;
  useEffect(()=>{const up=Keyboard.addListener('keyboardWillShow',()=>setTyping(true)),down=Keyboard.addListener('keyboardWillHide',()=>setTyping(false));return()=>{up.remove();down.remove();};},[]);
- return <View style={{flex:1,backgroundColor:color.accent}}><StatusBar style="dark"/><SafeAreaView style={{flex:1}}>
+ return <Paper><View style={{flex:1,backgroundColor:color.accent}}><StatusBar style="dark"/><SafeAreaView style={{flex:1}}>
   <Pressable accessibilityRole="button" accessibilityLabel="Back" accessibilityState={{disabled:busy}} disabled={busy} onPress={onBack} hitSlop={8} style={({pressed})=>({width:44,height:44,marginLeft:side-12,alignItems:'center',justifyContent:'center',opacity:pressed?0.5:1})}><Icon name="chevron.left" fallback="‹" size={20}/></Pressable>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow:1,paddingHorizontal:side,paddingBottom:12,gap:14,width:'100%',maxWidth:650,alignSelf:'center'}}>
@@ -25,13 +25,13 @@ export function EmailPage({words,watching,ready,won,wrong,onBack,busy,says,actio
     </View>
     {says&&<Bubble key={says.text} bad={says.bad}>
      <View style={{position:'absolute',right:44,top:-6,width:16,height:16,borderRadius:3,backgroundColor:color.bg,transform:[{rotate:'45deg'}]}}/>
-     <Text style={says.bad?styles.error:[styles.dim,{color:color.ink}]}>{says.text}</Text>
+     <Text style={says.bad?[styles.error,{color:color.bad}]:[styles.dim,{color:color.ink}]}>{says.text}</Text>
     </Bubble>}
     <View style={{gap:10}}>{children}</View>
     {more}
    </ScrollView>
    <View style={{paddingHorizontal:side,paddingTop:4,paddingBottom:typing?10:12,gap:4,width:'100%',maxWidth:650,alignSelf:'center'}}>{action}{!typing&&switcher}</View>
-  </KeyboardAvoidingView></SafeAreaView></View>;
+  </KeyboardAvoidingView></SafeAreaView></View></Paper>;
 }
 /** What he says. It waits for the big words to make room. */
 function Bubble({bad,children}:{bad:boolean;children:ReactNode}){

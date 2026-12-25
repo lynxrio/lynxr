@@ -19,7 +19,7 @@ export function NextCard({owner,next,title}:{owner:string;next:Next;title:string
   :['start here','write it','pencil',()=>router.push('/script')] as const;
  const tall=short?96:126;
  return <View style={{borderRadius:32,padding:short?12:16,flexDirection:'row',gap:16,alignItems:'center',backgroundColor:desktop.surface,boxShadow:desktop.shadowCard}}>
-  <Pressable accessible={false} disabled={busy} onPress={go} style={{width:tall*0.72,height:tall,borderRadius:20,overflow:'hidden',backgroundColor:'#efeeea',alignItems:'center',justifyContent:'center'}}>
+  <Pressable accessible={false} disabled={busy} onPress={go} style={{width:tall*0.72,height:tall,borderRadius:20,overflow:'hidden',backgroundColor:desktop.surface2,alignItems:'center',justifyContent:'center'}}>
    {p&&take?<TakeCover fill owner={owner} project={p.id} file={take.file} start={shot?.trimStart}/>:<Icon name={next.kind==='new'?'pencil.line':next.kind==='script'?'text.alignleft':'video'} fallback="✎" size={26} tint={desktop.muted}/>}
   </Pressable>
   <View style={{flex:1,gap:short?8:12}}>

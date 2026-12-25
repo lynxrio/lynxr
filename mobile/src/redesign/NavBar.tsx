@@ -24,12 +24,9 @@ export function NavBar() {
   const x = across.interpolate({ inputRange: pages.map((_, i) => width * i), outputRange: pages.map(p => each * spots.indexOf(p)), extrapolate: 'clamp' });
   // His door opens before he is out of the way, and shuts once he is nearly back in front of it.
   const open = Animated.multiply(across.interpolate({ inputRange: [0, width * 0.72, width * 0.96], outputRange: [1, 1, 0], extrapolate: 'clamp' }), tool.interpolate({ inputRange: [0, 0.72, 0.96], outputRange: [1, 1, 0], extrapolate: 'clamp' }));
-  // An open door with the light on already says home, so the bubble only comes in for the others.
-  const others = across.interpolate({ inputRange: [0, width * 0.6], outputRange: [0, 1], extrapolate: 'clamp' });
   // A script or a video open over the pages: the bubble is on what they are doing to it.
   const last = useRef<Tool>('editor'); if (using) last.current = using;
   const slide = Animated.add(Animated.multiply(x, pages_), Animated.multiply(tool, each * spots.indexOf(last.current)));
-  const seen = Animated.add(Animated.multiply(others, pages_), tool);
   const go = (to: Spot) => {
     rise();
     if (to === now && (!using || to === 'teleprompter')) { if (using) filmThis(); return; }
@@ -48,7 +45,7 @@ export function NavBar() {
     return avatar ? <Avatar photo={avatar} size={28} /> : <Icon name={on ? 'person.fill' : 'person'} fallback="○" size={26} tint={tint} />;
   };
   return <Emerge style={{ width: wide, height: tall, borderRadius: tall / 2, backgroundColor: desktop.surface, boxShadow: '0px 1px 2px rgba(30, 27, 24, .06), 0px 12px 32px rgba(30, 27, 24, .13)' }}>
-    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: edge + (each - bubble) / 2, top: 8, width: bubble, height: tall - 16, borderRadius: (tall - 16) / 2, backgroundColor: desktop.surface2, opacity: seen, transform: [{ translateX: slide }] }} />
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: edge + (each - bubble) / 2, top: 8, width: bubble, height: tall - 16, borderRadius: (tall - 16) / 2, backgroundColor: desktop.surface2, transform: [{ translateX: slide }] }} />
     <View accessibilityRole="tablist" style={{ flex: 1, flexDirection: 'row', paddingHorizontal: edge }}>
       {spots.map(name => <Pressable key={name} accessibilityRole="tab" accessibilityLabel={names[name]} accessibilityState={{ selected: name === now }} onPress={() => go(name)} style={({ pressed }) => ({ flex: 1, height: tall, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.55 : 1 })}>{picture(name, name === now)}</Pressable>)}
     </View>

@@ -8,16 +8,17 @@ import {levelNames} from '../level-names';
 import {bestOf,creatorPath,short,type Best,type Step} from '../levels';
 import {practiceScript} from '../onboarding/practice';
 import type {Project} from '../studio/model';
+import {desktop} from '../theme';
 import {Icon,Text,color,styles} from '../ui';
 import {openCreative} from './creative';
 // Read like a list of messages (owner, 2026-12-24): one column of circles, all one size, words lined up beside them.
 const size=52,edge=4,gap=14;
 type Paint={fill:string;edge:string;ink:string};
-const done:Paint={fill:'#f4d23c',edge:'#cfa916',ink:color.ink},now:Paint={fill:'#ff7a5c',edge:'#d24a2c',ink:color.ink},later:Paint={fill:'#e9e6df',edge:'#cfcac1',ink:'#8b867e'};
+const done:Paint={fill:'#f4d23c',edge:'#cfa916',ink:desktop.camera},now:Paint={fill:'#ff7a5c',edge:'#d24a2c',ink:desktop.camera},later:Paint={fill:'#e9e6df',edge:'#cfcac1',ink:'#8b867e'};
 const places:Record<string,{icon:SymbolViewProps['name'];paint?:Paint}>={
  account:{icon:'checkmark'},filmed:{icon:'video.fill'},posted:{icon:'paperplane.fill'},'1k':{icon:'eye.fill'},weeks:{icon:'flame.fill'},
- mogger:{icon:'bolt.fill',paint:{fill:'#cfe6ff',edge:'#9fc3e6',ink:color.ink}},
- micro:{icon:'star.fill',paint:{fill:'#a5d2ff',edge:'#6fa9e0',ink:color.ink}},
+ mogger:{icon:'bolt.fill',paint:{fill:'#cfe6ff',edge:'#9fc3e6',ink:desktop.camera}},
+ micro:{icon:'star.fill',paint:{fill:'#a5d2ff',edge:'#6fa9e0',ink:desktop.camera}},
  influencer:{icon:'trophy.fill',paint:now},
  mega:{icon:'sparkles',paint:{fill:'#2d2b28',edge:'#0f0e0d',ink:'#f4d23c'}},
  streamer:{icon:'flame.fill',paint:{fill:'#2d2b28',edge:'#0f0e0d',ink:'#ff7a5c'}},

@@ -52,17 +52,46 @@ enum StudioMedia {
     guard let image = ctx.makeImage() else { throw StudioError("Cannot render captions.") }
     return CIImage(cgImage: image).transformed(by: CGAffineTransform(translationX: 70, y: y))
   }
-  private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil) async throws {
+  /// iOS can, rarely, stop making progress without ever failing. Only the timeline export asks for this check.
+  final class Stuck: Error { var found = false }
+  static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil, length: CMTime? = nil, patience: Double? = nil) async throws {
     guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Stopped. Your clips are safe.") }
     guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw StudioError("We couldn’t make the video on this iPhone. Your clips are safe.") }
     session.audioMix = audioMix
+    if let length = length { session.timeRange = CMTimeRange(start: .zero, duration: length) }
     session.outputURL = destination; session.outputFileType = type; session.videoComposition = composition; session.shouldOptimizeForNetworkUse = true
     lock.withLock { sessions[id] = session }
+    let stuck = Stuck()
+    let watch = patience.map { patience in Task.detached {
+      var last: Float = -1, since = ProcessInfo.processInfo.systemUptime
+      while !Task.isCancelled {
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        let now = ProcessInfo.processInfo.systemUptime
+        if session.progress != last { last = session.progress; since = now }
+        else if now - since > patience, !Task.isCancelled { stuck.found = true; session.cancelExport(); return }
+      }
+    } }
+    defer { watch?.cancel() }
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
       session.exportAsynchronously {
         if session.status == .completed { continuation.resume() }
+        else if stuck.found { continuation.resume(throwing: stuck) }
         else { continuation.resume(throwing: StudioError(session.status == .cancelled ? "Export interrupted. Source clips and prior exports are retained." : "Export failed. Source clips and prior exports are retained.")) }
       }
+    }
+  }
+  static func exportEpoch() -> Int { lock.withLock { cancellationEpoch } }
+  static func exportEnded(_ id: String) { _ = lock.withLock { sessions.removeValue(forKey: id) } }
+  /// Marks an unfinished export, keeping everything that was there before it.
+  static func exportFailed(_ store: StudioStore, _ owner: String, _ projectID: String, _ exportID: String, _ epoch: Int) {
+    if var current = try? store.load(owner, projectID), var results = current["exports"] as? [StudioJSON], let index = results.firstIndex(where: { $0["id"] as? String == exportID }) {
+      let interrupted = lock.withLock { cancellationEpoch != epoch }
+      results[index]["status"] = interrupted ? "interrupted" : "failed"
+      results[index]["reason"] = interrupted
+        ? "Export interrupted. Source clips and prior exports are retained."
+        : "Export did not finish. Source clips and prior exports are retained."
+      current["exports"] = results
+      _ = try? store.save(owner, current, expected: current["revision"] as! Int)
     }
   }
   static func export(_ store: StudioStore, _ owner: String, _ projectID: String, includeText: Bool = true) async throws -> StudioJSON {
@@ -212,15 +241,7 @@ enum StudioMedia {
       results[index].merge(info) { _, new in new }; results[index]["status"] = "done"; results[index]["processingSeconds"] = ProcessInfo.processInfo.systemUptime - processingStarted; current["exports"] = results
       return try store.save(owner, current, expected: current["revision"] as! Int)
     } catch {
-      if var current = try? store.load(owner, projectID), var results = current["exports"] as? [StudioJSON], let index = results.firstIndex(where: { $0["id"] as? String == exportID }) {
-        let interrupted = lock.withLock { cancellationEpoch != epoch }
-        results[index]["status"] = interrupted ? "interrupted" : "failed"
-        results[index]["reason"] = interrupted
-          ? "Export interrupted. Source clips and prior exports are retained."
-          : "Export did not finish. Source clips and prior exports are retained."
-        current["exports"] = results
-        _ = try? store.save(owner, current, expected: current["revision"] as! Int)
-      }
+      exportFailed(store, owner, projectID, exportID, epoch)
       throw error
     }
   }

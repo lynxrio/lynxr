@@ -20,7 +20,7 @@ export function Folders({owner,width,all}:{owner:string;width:number;all:Folder[
    {holds==='pages'?!!count&&[0,1].slice(0,count).map(i=>poke(i,i,0.47,<Page/>)):holds.slice(0,2).map((c,i)=>poke(c.project+c.file,i,0.36,<TakeCover fill owner={owner} project={c.project} file={c.file} start={c.start}/>))}
    <Image accessible={false} source={front} style={sheet}/>
    <View style={{position:'absolute',left:w*0.095,right:w*0.06,top:h*0.24+8*k}}>
-    <Text maxFontSizeMultiplier={1.25} numberOfLines={1} adjustsFontSizeToFit style={{fontSize:16,lineHeight:21,fontWeight:'400',letterSpacing:-0.2,color:desktop.text}}>{label}</Text>
+    <Text maxFontSizeMultiplier={1.25} numberOfLines={1} adjustsFontSizeToFit style={{fontSize:16,lineHeight:21,fontWeight:'400',letterSpacing:-0.2,color:desktop.camera}}>{label}</Text>
     {count!==null&&<Text maxFontSizeMultiplier={1.25} style={{fontSize:15,lineHeight:20,fontWeight:'400',color:'#1d3f57',fontVariant:['tabular-nums']}}>{count}</Text>}
    </View>
    {on&&<View style={{position:'absolute',left:w/2-13,bottom:-13,width:26,height:4,borderRadius:2,backgroundColor:desktop.text}}/>}

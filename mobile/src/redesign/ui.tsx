@@ -1,8 +1,9 @@
 import {useBlocks} from '../blocks/blocks';
 import {useState,type ReactNode,type ComponentRef,type Ref} from 'react';
 import {Image,Pressable,StyleSheet,TextInput,View,type TextInputProps} from 'react-native';
-import {Back,Button,ErrorText,Field,Icon,Press,Screen,Text,Wordmark,color,styles} from '../ui';
+import {Back,Button,ErrorText,Field,Icon,Press,Screen,Text,Wordmark,color,styles,useShades} from '../ui';
 import {LynxrGuy} from '../preview/LynxrGuy';
+import {adapt} from '../adapt';
 import {desktop} from '../theme';
 // Second name for the shared components, kept so home, inbox and onboarding draw from one source.
 export const palette={bg:desktop.bg,text:desktop.text,ink:desktop.text,muted:desktop.muted,field:desktop.flat,chip:desktop.surface2,gum:desktop.gum,error:desktop.bad};
@@ -31,8 +32,9 @@ export function Choice({label,selected,onPress,disabled=false,own}:{label:string
 export function CreationButton({onPress}:{onPress:()=>void}){return <Button label="Create a video" onPress={onPress}/>;}
 /** Agreement wording stays exactly as written. */
 export function Agree({children,label,value,onChange,disabled,tint=color.text2}:{children:ReactNode;label:string;value:boolean;onChange:(v:boolean)=>void;disabled?:boolean;tint?:string}){
+ const here=useShades();
  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{checked:value,disabled}} disabled={disabled} onPress={()=>onChange(!value)} style={{minHeight:44,flexDirection:'row',gap:12,alignItems:'flex-start',paddingVertical:6}}>
-  <View style={{width:24,height:24,borderRadius:useBlocks()?0:8,marginTop:-1,alignItems:'center',justifyContent:'center',backgroundColor:value?color.fill:color.softInk,borderWidth:1.5,borderColor:value?color.fill:'rgba(20,20,18,.45)'}}>{value&&<Icon name="checkmark" fallback="✓" size={12} tint={color.onFill}/>}</View>
+  <View style={{width:24,height:24,borderRadius:useBlocks()?0:8,marginTop:-1,alignItems:'center',justifyContent:'center',backgroundColor:value?here.fill:here.softInk,borderWidth:1.5,borderColor:value?here.fill:adapt('rgba(20,20,18,.45)','rgba(255,253,251,.5)')}}>{value&&<Icon name="checkmark" fallback="✓" size={12} tint={here.onFill}/>}</View>
   <Text own style={[styles.dim,{flex:1,color:tint}]}>{children}</Text>
  </Pressable>;
 }

@@ -12,7 +12,8 @@ import { scrolled, scrollEnd, scrollStart, tuck } from './redesign/tuck';
 import { usePathname } from 'expo-router';
 import { room, toolOf, useBarGone, useKeyboardUp, useNoBar } from './redesign/stay';
 import { Cracked, drop, labelOn, Ground, Pixels, Sign, Slab, Slot, Drawn, Stacking, Top, useBlocks, type Cut, type Picture } from './blocks/blocks';
-import { desktop, face, margin, radius, space, type } from './theme';
+import { adapt } from './adapt';
+import { day, desktop, face, night, margin, radius, space, type } from './theme';
 export { useReducedMotion } from './motion';
 
 export const color = {
@@ -20,6 +21,17 @@ export const color = {
   edge: desktop.line, bad: desktop.bad, softInk: desktop.surface2, fill: desktop.fill,
   onFill: desktop.onFill, glass: desktop.glass, accent: desktop.accent,
 };
+/** The same names on the brand's own colors, where nothing changes at night. */
+export const paper: typeof color = {
+  ink: day.text, dim: day.muted, text2: day.text2, panel: day.flat, bg: day.bg,
+  edge: day.line, bad: day.bad, softInk: day.surface2, fill: day.fill,
+  onFill: day.onFill, glass: day.glass, accent: day.accent,
+};
+const Papered = createContext(color);
+/** The colors that are right here. */
+export const useShades = () => useContext(Papered);
+/** Around anything on pink or another bright color, so words and icons in it stay dark at night too. */
+export const Paper = ({ children }: { children: ReactNode }) => <Papered.Provider value={paper}>{children}</Papered.Provider>;
 
 export const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -59,7 +71,8 @@ function spaced(children: ReactNode, style: StyleProp<TextStyle>): ReactNode {
     ? child.split(/( +)/).map((part, i) => part.startsWith(' ') ? <NativeText key={i} style={{ letterSpacing: fontSize * 0.09 }}>{part}</NativeText> : part) : child);
 }
 export function Text({ style, own = false, children, ...props }: TextProps & { own?: boolean }) {
-  return <NativeText {...props} style={[{ color: color.ink, textTransform: own ? 'none' : 'lowercase' }, style]}>{spaced(children, style)}</NativeText>;
+  const { ink } = useContext(Papered);
+  return <NativeText {...props} style={[{ color: ink, textTransform: own ? 'none' : 'lowercase' }, style]}>{spaced(children, style)}</NativeText>;
 }
 
 /** Giant statement line: six words or fewer, one at a time. Sizes to its container. */
@@ -80,14 +93,14 @@ export function Press({ style, onPressIn, onPressOut, ...props }: Omit<Pressable
 export function Field({ style, onFocus, onBlur, ...props }: TextInputProps & { ref?: import('react').Ref<import('react').ComponentRef<typeof NativeInput>> }) {
   const [focused, setFocused] = useState(false), [typed, setTyped] = useState(props.defaultValue ?? ''), blocks = useBlocks();
   const watch = { onFocus: (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => { setFocused(true); onFocus?.(e); }, onBlur: (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => { setFocused(false); onBlur?.(e); } };
-  if (!blocks) return <NativeInput placeholderTextColor={color.dim} selectionColor={color.ink} keyboardAppearance="light" {...props} {...watch} style={[styles.input, style, focused && { borderColor: color.ink }]} />;
+  if (!blocks) return <NativeInput placeholderTextColor={color.dim} selectionColor={color.ink} keyboardAppearance="default" {...props} {...watch} style={[styles.input, style, focused && { borderColor: color.ink }]} />;
   // Pressed into the page like the space a block came out of. The hint is ours, so it is in block letters; what people write stays in the clean type.
   const { placeholder, onChangeText, accessibilityLabel, ...rest } = props, { flex, width, alignSelf, minHeight, height, ...own } = StyleSheet.flatten(style) ?? {}, empty = !(props.value ?? typed);
   return <View style={{ flex, width, alignSelf, borderWidth: 4, borderColor: focused ? desktop.gum : color.ink, backgroundColor: color.bg }}>
     <View pointerEvents="none" style={StyleSheet.absoluteFill}><Ground fill="paper"/>
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 4, backgroundColor: '#cfc8bd' }}/><View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: '#cfc8bd' }}/></View>
     {empty && !!placeholder && <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 18, right: 14, top: 4, bottom: 0, justifyContent: props.multiline ? 'flex-start' : 'center', paddingTop: props.multiline ? 12 : 0 }}><Pixels numberOfLines={props.multiline ? 3 : 1} adjustsFontSizeToFit={!props.multiline} size={20} tint={color.text2}>{placeholder}</Pixels></View>}
-    <NativeInput selectionColor={color.ink} keyboardAppearance="light" {...rest} accessibilityLabel={empty && placeholder ? [accessibilityLabel, placeholder].filter(Boolean).join(', ') : accessibilityLabel} onChangeText={v => { setTyped(v); onChangeText?.(v); }} {...watch}
+    <NativeInput selectionColor={color.ink} keyboardAppearance="default" {...rest} accessibilityLabel={empty && placeholder ? [accessibilityLabel, placeholder].filter(Boolean).join(', ') : accessibilityLabel} onChangeText={v => { setTyped(v); onChangeText?.(v); }} {...watch}
       style={[styles.input, { backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0, paddingLeft: 18 }, own, { minHeight: Number(minHeight ?? 52) - 4, ...(height === undefined ? {} : { height }) }]} />
   </View>;
 }
@@ -148,15 +161,15 @@ export function Button({ label, onPress, secondary, quiet, disabled, testID, com
   label: string; onPress: () => void; secondary?: boolean; quiet?: boolean; disabled?: boolean; testID?: string; compact?: boolean; busy?: boolean; accessibilityLabel?: string; own?: boolean;
 }) {
   const off = disabled || busy, soft = secondary || quiet, kind: 'primary' | 'secondary' | 'off' | null = quiet || !useBlocks() ? null : secondary ? 'secondary' : off ? 'off' : 'primary';
-  const plain = quiet && !!useBlocks();
+  const plain = quiet && !!useBlocks(), on = useContext(Papered), gone = on === paper ? day : desktop;
   return <Press testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled: off, busy }} disabled={off}
-    onPress={onPress} style={[styles.button, secondary && styles.secondary, compact && { minHeight: 44, paddingVertical: 9, paddingHorizontal: 16 },
-      off && !soft && { backgroundColor: desktop.disabled }, quiet && { backgroundColor: 'transparent' }, kind && { backgroundColor: 'transparent', borderRadius: 0, paddingVertical: 6 }, kind && secondary && off && { opacity: 0.45 }]}>
+    onPress={onPress} style={[styles.button, { backgroundColor: on.fill }, secondary && { backgroundColor: on.softInk }, compact && { minHeight: 44, paddingVertical: 9, paddingHorizontal: 16 },
+      off && !soft && { backgroundColor: gone.disabled }, quiet && { backgroundColor: 'transparent' }, kind && { backgroundColor: 'transparent', borderRadius: 0, paddingVertical: 6 }, kind && secondary && off && { opacity: 0.45 }]}>
     {kind && <Slab kind={kind} shift={label.length * 6}/>}
-    {busy && <ActivityIndicator accessible={false} color={desktop.onDisabled} />}
+    {busy && <ActivityIndicator accessible={false} color={gone.onDisabled} />}
     {kind ? <Pixels adjustsFontSizeToFit minimumFontScale={0.6} size={secondary || compact ? 20 : 30} tint={labelOn[kind].tint} shade={labelOn[kind].shade} style={{ flexShrink: 1 }}>{label}</Pixels>
       : plain ? <Pixels adjustsFontSizeToFit minimumFontScale={0.6} size={20} tint={off ? desktop.onDisabled : color.ink} style={{ flexShrink: 1 }}>{label}</Pixels>
-      : <Text own={own} style={[styles.buttonText, soft && { color: color.ink, fontWeight: '600' }, off && { color: desktop.onDisabled }, (compact || quiet) && { fontSize: 15 }]}>{label}</Text>}
+      : <Text own={own} style={[styles.buttonText, { color: soft ? on.ink : on.onFill }, soft && { fontWeight: '600' }, off && { color: gone.onDisabled }, (compact || quiet) && { fontSize: 15 }]}>{label}</Text>}
   </Press>;
 }
 
@@ -207,15 +220,17 @@ export function LoadingCard({label}:{label:string}) {
 export function ErrorText({ message }: { message: string | null }) {
   const blocks = !!useBlocks();
   if (message && blocks) return <View accessible accessibilityRole="alert" accessibilityLabel={message} accessibilityLiveRegion="polite"><Cracked message={message}/></View>;
-  return message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{message}</Text> : null;
+  const { bad } = useContext(Papered);
+  return message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: bad }]}>{message}</Text> : null;
 }
 
 /** Static symbols avoid decorative motion. Labels belong to their parent control. */
-export function Icon({ name, fallback, size = 20, tint = color.ink }: {
+export function Icon({ name, fallback, size = 20, tint }: {
   name: SymbolViewProps['name']; fallback: string; size?: number; tint?: string;
 }) {
-  return Platform.OS === 'ios' ? <SymbolView name={name} size={size} tintColor={tint} accessible={false} />
-    : <Text accessible={false} style={{ fontSize: size, color: tint }}>{fallback}</Text>;
+  const { ink } = useContext(Papered);
+  return Platform.OS === 'ios' ? <SymbolView name={name} size={size} tintColor={tint ?? ink} accessible={false} />
+    : <Text accessible={false} style={{ fontSize: size, color: tint ?? ink }}>{fallback}</Text>;
 }
 
 /** Rows sit on the page with a hairline between them, not in boxes. */
@@ -241,12 +256,12 @@ export function NavigationRow({ label, detail, icon, drawn, onPress, disabled = 
 export function ToggleRow({ label, detail, value, onValueChange, disabled = false }: {
   label: string; detail?: string; value: boolean; onValueChange: (value: boolean) => void; disabled?: boolean;
 }) {
-  const blocks = !!useBlocks();
+  const blocks = !!useBlocks(), on = useContext(Papered);
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 }}>
-    <View style={{ flex: 1, gap: 4 }}><Text style={styles.body}>{label}</Text>{detail && <Text style={styles.dim}>{detail}</Text>}</View>
+    <View style={{ flex: 1, gap: 4 }}><Text style={[styles.body, { color: on.ink }]}>{label}</Text>{detail && <Text style={[styles.dim, { color: on.dim }]}>{detail}</Text>}</View>
     {blocks ? <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value, disabled }} disabled={disabled} onPress={() => { haptic('tick'); onValueChange(!value); }} hitSlop={8} style={{ width: 66, height: 36, opacity: disabled ? 0.45 : 1 }}>
       <Slab kind={value ? 'primary' : 'off'}/><View style={{ position: 'absolute', top: 0, bottom: 0, width: 34, [value ? 'right' : 'left']: 0 }}><Slab kind="plain"/></View>
-    </Pressable> : <Switch accessibilityLabel={label} disabled={disabled} value={value} onValueChange={onValueChange} trackColor={{ true: desktop.action }} />}
+    </Pressable> : <Switch accessibilityLabel={label} disabled={disabled} value={value} onValueChange={onValueChange} trackColor={{ true: adapt(day.action, '#8f8a83') }} />}
   </View>;
 }
 

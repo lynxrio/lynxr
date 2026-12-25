@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, View, useWindowDimensions, useColorScheme } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { settle, spring, useReducedMotion } from '../motion';
@@ -40,7 +40,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
   const show = useRef(new Animated.Value(visible ? 1 : 0)).current;
   useCorner(shown);
   const under = bar(inset), target = 104, sink = 32, { blob, guy, right, bottom: stand } = corner(inset), place = middle(height), { far, up } = centre(width, height, inset), seat = seated(width, inset), side = perch(inset), ball = blob * 0.874;
-  const tucked = useTucked(), [aim, setAim] = useState<Aim | null>(null), [armed, setArmed] = useState(false);
+  const night = useColorScheme() === 'dark', tucked = useTucked(), [aim, setAim] = useState<Aim | null>(null), [armed, setArmed] = useState(false);
   const meme = useMeme(owner, !shown || tucked || !!aim, useTurn() === 'over', usePage());
   // Something worth reacting to: the facts first, he looks at them, then he reacts.
   const found = useMoment(owner), page = usePage(), ready = useTurn() === 'over' && shown && page === 'home' && !tucked && !aim;
@@ -153,7 +153,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
           { translateY: Animated.multiply(tuck, Animated.multiply(low, 60)) },
           { translateX: spot(far, right - side.right, right - seat.right, right - width / 2) }, { translateY: spot(up, stand - side.bottom, stand - seat.bottom, stand + place.y - height) }, { scale: spot(wide, place.ball / ball, seat.ball / ball, place.ball / ball) },
         ] }}>
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: right - blob / 2, bottom: stand - blob / 2, opacity: Animated.multiply(closing.opacity, meme.under), transform: [down(sink), { scale: closing.scale }, { scaleX: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }, { scaleY: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}><Blob size={blob} /></Animated.View>
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', right: right - blob / 2, bottom: stand - blob / 2, opacity: night ? meme.under : Animated.multiply(closing.opacity, meme.under), transform: [down(sink), { scale: night ? faceIn : closing.scale }, { scaleX: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }, { scaleY: squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}><Blob size={blob} /></Animated.View>
           <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, bottom: 0, transform: [down(sink)] }}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{ right, bottom: stand }} /></Animated.View>
           <Pressable accessible={!!win} accessibilityRole="button" accessibilityLabel="Close" onPressIn={() => { setHeld(true); give(true); }} onPressOut={() => { setHeld(false); give(false); }} onPress={press}
             style={{ position: 'absolute', right: right - target / 2, bottom: stand - target / 2, width: target, height: target, borderRadius: target / 2 }}>

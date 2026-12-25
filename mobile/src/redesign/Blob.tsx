@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react';
-import {Animated,Easing,View} from 'react-native';
+import {Animated,Easing,View,useColorScheme} from 'react-native';
 import {useReducedMotion} from '../motion';
 import {blobTint,whole} from './look';
 // Part of a true circle that breathes: slow swells of different widths travel along its edge at different speeds, some each way, a few
@@ -39,6 +39,8 @@ const empty=(ride+tip/2)+0.03;
  * `loose` runs 0 to 1 from a plain circle to its own loose edge, for something round turning into it.
  */
 export function Blob({size,spill,loose,pour,tint=blobTint,lit=whole}:{size:number;pour?:Animated.Value;spill?:Animated.Value;loose?:Animated.AnimatedInterpolation<number>;tint?:string;lit?:boolean}){
+ // A shadow is only colored in once, so unlike the rest it has to be told when the phone changes. At night it is a faint glow.
+ const night=useColorScheme()==='dark';
  const reduced=useReducedMotion(),edge=useRef<{size:number;out:ReturnType<typeof Animated.add>[]}|null>(null),all=loose?wider:angles;
  useEffect(()=>reduced?undefined:hold(),[reduced]);
  if(edge.current?.size!==size)edge.current={size,out:all.map(angle=>{
@@ -51,7 +53,7 @@ export function Blob({size,spill,loose,pour,tint=blobTint,lit=whole}:{size:numbe
  const filled=pour?{transform:[{scale:pour.interpolate({inputRange:steps,outputRange:steps.map(s=>Math.max(0.001,Math.min(1,flow(s,222)*1.02-0.02))),extrapolate:'clamp'})}]}:undefined;
  const disc=(share:number)=>({position:'absolute',width:size*share,height:size*share,left:size*(1-share)/2,top:size*(1-share)/2,borderRadius:size*share/2,backgroundColor:tint} as const);
  // White on a nearly white page: a shadow that follows the edge as it moves, and shade gathering low on his far side, like a ball.
- return <View pointerEvents="none" accessible={false} style={[{width:size,height:size},lit&&{shadowColor:'#1e1b18',shadowOpacity:0.3,shadowRadius:Math.min(26,size*0.13),shadowOffset:{width:0,height:8}}]}>
+ return <View pointerEvents="none" accessible={false} style={[{width:size,height:size},lit&&{shadowColor:night?'#d9cfc6':'#1e1b18',shadowOpacity:0.3,shadowRadius:Math.min(26,size*0.13),shadowOffset:{width:0,height:8}}]}>
   {/* Nearly all of him, just inside his edge at its lowest, so the side without fingers is round too. */}
   <Animated.View style={[disc(reach*2-0.04),filled]}/>
   {/* While it is still a circle, all of it shows, not just the quarter with an edge. The edge runs a little further round to meet it. */}

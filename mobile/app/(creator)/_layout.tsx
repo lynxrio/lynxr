@@ -10,7 +10,7 @@ export default function CreatorLayout() {
   if (!session) return null;
   return <LibraryProvider key={session.user.id} userId={session.user.id}>
     <View style={{flex:1}}>
-      <Stack screenLayout={({children,route})=><InBlocks tone={toneOf(route.name)}>{children}</InBlocks>} screenOptions={({route})=>({ headerShown:false,statusBarStyle:toneOf(route.name)?'light':'dark' })}>
+      <Stack screenLayout={({children,route})=><InBlocks tone={toneOf(route.name)}>{children}</InBlocks>} screenOptions={({route})=>({ headerShown:false,statusBarStyle:toneOf(route.name)?'light':'auto' })}>
         {/* These only point at one of the pages on index. */}
         {['settings','library','projects','post','editor'].map(name=><Stack.Screen key={name} name={name} options={{animation:'none'}}/>)}
         {/* From inside creative mode they are already there under it. From home they come in like any page. */}

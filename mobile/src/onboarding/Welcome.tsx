@@ -6,7 +6,7 @@ import {useVideoPlayer} from 'expo-video';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useReducedMotion} from '../motion';
-import {Button,ErrorText,Text,color,styles} from '../ui';
+import {Button,ErrorText,Paper,Text,paper as color,styles} from '../ui';
 import {haptic} from '../haptics';
 import {CutFrame,Ready,Song,Stack,bone,night} from './Cuts';
 import {scene} from './Scene';
@@ -53,7 +53,7 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
   {at===0?<Ready frame={frame} leaving={leaving}/>:<Song.Provider key={at} value={music}><CutFrame frame={frame}/></Song.Provider>}
  </Pressable>;
  const promise=frame.kind==='stack'?frame:story[last]!;
- return <View style={{flex:1,backgroundColor:color.accent,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
+ return <Paper><View style={{flex:1,backgroundColor:color.accent,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
   <View accessible accessibilityLabel={promise.words.replace(/\n/g,' ')} style={{flex:1,alignItems:'center',paddingHorizontal:16}} onLayout={e=>setRoom(e.nativeEvent.layout.height)}>{room>0&&<Song.Provider key={at} value={music}><Stack frame={promise} width={Math.min(width,650)-32} height={room-40}/></Song.Provider>}</View>
   <View style={{paddingHorizontal:22,gap:8,width:'100%',maxWidth:650,alignSelf:'center'}}>
    {!!error&&<View style={{borderRadius:20,padding:14,backgroundColor:color.bg}}><ErrorText message={error}/></View>}{notice&&<Text accessibilityLiveRegion="polite" style={[scene.quiet,{textAlign:'center',color:color.ink}]}>{notice}</Text>}
@@ -62,5 +62,5 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
    <Button quiet label="Use email" disabled={busy} onPress={()=>{remember();email();}}/>
    <View style={{flexDirection:'row',justifyContent:'center',gap:8}}>{(['terms','privacy'] as const).map(p=><Pressable key={p} accessibilityRole="link" onPress={()=>policy(p)} style={{minHeight:44,paddingHorizontal:10,justifyContent:'center'}}><Text style={[styles.dim,{color:color.ink}]}>{p==='terms'?'Terms':'Privacy policy'}</Text></Pressable>)}</View>
   </View>
- </View>;
+ </View></Paper>;
 }

@@ -43,3 +43,9 @@ type Gate=(go:()=>void)=>void;
 let gate:Gate|null=null;
 export function onLeave(f:Gate){gate=f;return()=>{if(gate===f)gate=null;};}
 export const leaveTool=(go:()=>void)=>gate?gate(go):go();
+/** For something that is swiped sideways itself: the pages stay put from the moment a finger lands on it, before either can start to move. */
+export function useOwnSwipe(){
+ const on=useRef(false),set=useRef((now:boolean)=>{if(on.current===now)return;on.current=now;holds+=now?1:-1;tell();}).current;
+ useEffect(()=>()=>set(false),[set]);
+ return {onTouchStart:()=>set(true),onTouchEnd:(e:{nativeEvent:{touches:readonly unknown[]}})=>{if(!e.nativeEvent.touches.length)set(false);},onTouchCancel:()=>set(false)};
+}

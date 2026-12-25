@@ -38,6 +38,9 @@ import { unfilmed } from '../../../src/studio/own-script';
 import { Clock, useFront } from '../../../src/redesign/front';
 import { onLeave, useFilming, useNoBar } from '../../../src/redesign/stay';
 import { desktop } from '../../../src/theme';
+import { engine } from '../../../src/editor/Stage';
+import { VideoEditor } from '../../../src/editor/VideoEditor';
+import { openEdit, plan } from '../../../src/studio/timeline';
 import { Win } from '../../../src/blocks/Win';
 import { Back, Button, color, Disclosure, ErrorText, LoadingCard, Moment, ToggleRow, Screen, styles } from '../../../src/ui';
 
@@ -210,7 +213,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   async function save(next: Project) {
     // Viewing a project must not churn its revision or overwrite a recording manifest.
     if (p && JSON.stringify(next) === JSON.stringify(p)) return p;
-    if (p && next.workflow?.stage === 'export' && JSON.stringify([next.shots, next.audioMix]) !== JSON.stringify([p.shots, p.audioMix])) next = changed(next);
+    if (p && next.workflow?.stage === 'export' && JSON.stringify([next.shots, next.audioMix, next.edit]) !== JSON.stringify([p.shots, p.audioMix, p.edit])) next = changed(next);
     const saved = await api.save(next);
     if (current()) setProject(saved);
     return saved;
@@ -262,7 +265,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   async function renderEditPreview(){
     await saveDraft();setExporting(true);setMode('export');setPreview(null);
     await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
-    try{const result=await api.export(id,true);if(current()){setProject(result);setIncludeExportText(true);const last=result.exports.at(-1)!;setPreview(await api.uri(id,last.file));setMode('export');}}
+    try{const result=await make(true);if(current()){setProject(result);setIncludeExportText(true);const last=result.exports.at(-1)!;setPreview(await api.uri(id,last.file));setMode('export');}}
     finally{if(current())setExporting(false);}
   }
   async function retainDraft() {
@@ -327,10 +330,12 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
       throw e;
     } finally { if (current()) setSorting(false); }
   }
+  /** What they cut in the editor is what gets made. Until they have cut anything, the lines go in as filmed. */
+  const make = (text: boolean) => p?.edit && engine() ? api.exportTimeline(id, plan(p, openEdit(p, randomUUID), text)) : api.export(id, text);
   async function render() {
     cancelledRender.current = false; setRenderPaused(false); setExporting(true);
     try {
-      const result = await api.export(id, true);
+      const result = await make(true);
       if (current()) { setProject(result); haptic('reward'); if (!p?.exports.some(e => e.status === 'done')) setWon(true); }
       analytics.capture(owner, { event: 'mobile_export_completed' });
     } catch (e) {
@@ -394,7 +399,9 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   // The bar is under this page too. Going somewhere from it saves what they changed, like the way back does, and it waits out a render.
   useNoBar(exporting || analyzing || sorting);
   const go = useRef<(to: () => void) => void>(() => {});
+  const leaving = useRef<(() => Promise<void>) | null>(null);
   go.current = to => {
+    if (leaving.current) { void leaving.current().then(to, () => setError('Your last change didn’t save. Your video is safe.')); return; }
     if (sorting) { to(); return; }
     void perform(async () => { if (p && shot && (!draftIssue || draftStatus === 'failed')) await saveDraft(); to(); });
   };
@@ -432,6 +439,9 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   }
   if (opening) return <View style={{ flex: 1, backgroundColor: desktop.camera }}><Clock light/></View>;
   if (view === 'flow') return flow();
+  // Edits left half done in the old editor still open there, so nothing typed is lost.
+  if (p && engine() && !draftIssue && !recoveredDraft) return <VideoEditor key={owner + id} owner={owner} first={p} arrow={arrow} corner={corner} leaving={leaving} changed={setProject}
+    away={away ?? (() => { if (edit === '1') { if (router.canGoBack()) router.back(); else openPage(router, 'library', 'projects#' + id); } else { setView('flow'); void perform(load); } })}/>;
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
     const leave = () => {
@@ -544,7 +554,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
         : <Button busy={exporting} label={exporting ? 'Putting it together' : 'Make my video'} disabled={busy || !ready} onPress={() => void perform(async () => {
           setPreview(null); setExporting(true); cancelledRender.current = false;
           try {
-            const result = await api.export(id, includeExportText);
+            const result = await make(includeExportText);
             if (!current()) return;
             setProject(result); haptic('reward'); setWon(true);
             analytics.capture(owner, { event: 'mobile_export_completed' });
@@ -576,7 +586,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
                 disabled={busy || mode === m}
                 style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', }}
                 onPress={() => void perform(async () => { await saveDraft(); setMode(m); setPreview(null); })}
-              ><Slab kind={mode === m ? 'secondary' : 'plain'}/><Text style={{ fontSize: 15, fontWeight: '600', color: mode === m ? color.bg : color.ink }}>{m === 'shots' ? 'Film' : m === 'edit' ? 'Edit' : 'Finish'}</Text></Pressable>
+              ><Slab kind={mode === m ? 'chosen' : 'plain'}/><Text style={{ fontSize: 15, fontWeight: '600', color: mode === m ? color.bg : color.ink }}>{m === 'shots' ? 'Film' : m === 'edit' ? 'Edit' : 'Finish'}</Text></Pressable>
             ))}
           </View>
           {(!!draftIssue||draftStatus==='failed')&&<View style={{gap:10}}><ErrorText message={draftIssue}/>
@@ -592,7 +602,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8,paddingVertical:4}}>
                   {timeline!.clips.map((clip,i)=>{const media=selected(p,p.shots[i]!),on=i===index;return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={`Clip ${i+1}: ${shotText(p.shots[i]!)||clip.label}, ${clip.duration===null?'not filmed yet':clip.duration.toFixed(1)+' seconds'}`} accessibilityState={{selected:on,disabled:busy||on}} disabled={busy||on}
                     onPress={()=>void perform(async()=>{await saveDraft();setIndex(i);setPreview(null);})}
-                    style={{width:128,minHeight:80,padding:12,gap:6}}><Slab kind={on?'secondary':'plain'}/>
+                    style={{width:128,minHeight:80,padding:12,gap:6}}><Slab kind={on?'chosen':'plain'}/>
                     <Text own numberOfLines={2} style={{fontSize:14,lineHeight:19,fontWeight:'600',color:on?color.onFill:color.ink}}>{shotText(p.shots[i]!)||(clip.label==='Untitled shot'?`clip ${i+1}`:clip.label)}</Text>
                     <Text style={{fontSize:14,fontVariant:['tabular-nums'],color:on?color.onFill:clip.duration===null?color.bad:color.dim}}>{clip.duration===null?'Not filmed yet':`${clip.duration.toFixed(1)}s${media?.kind==='imported'?' added':media?.kind==='synthetic_fixture'?' sample':''}`}</Text>
                   </Pressable>;})}
@@ -744,7 +754,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
                     detail={includeExportText?'The words you saved will be in the video.':'Your captions are kept for later.'}/>
                   {upToDate && <Button secondary label="Make it again" disabled={busy || !ready} onPress={() => void perform(async () => {
                     setPreview(null); setExporting(true); cancelledRender.current = false;
-                    try { const result = await api.export(id, includeExportText); if (current()) setProject(result); analytics.capture(owner, { event: 'mobile_export_completed' }); }
+                    try { const result = await make(includeExportText); if (current()) setProject(result); analytics.capture(owner, { event: 'mobile_export_completed' }); }
                     catch (e) { if (!cancelledRender.current) throw e; }
                     finally { if (current()) setExporting(false); }
                   })}/>}

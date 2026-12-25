@@ -4,6 +4,7 @@ import type { Project } from './model';
 import {voiceSnapshot} from '../voice-calibration';
 import type {VoiceSummary} from '../voice-calibration';
 import type { EditorDraft } from './editing';
+import type { Plan } from './timeline';
 let target: string | null = null;
 let initialized = false;
 let ready = Promise.resolve();
@@ -83,6 +84,17 @@ export function studioService(owner: string) {
     retainedEditorDrafts:(id:string)=>call<EditorDraft[]>(async()=>JSON.parse(await studioNative!.retainedEditorDrafts(owner,id))),
     export: (id: string, includeText = false) =>
       call(async () => decode(await studioNative!.exportMovieWithOptions(owner, id, includeText))),
+    // The editor's own video engine. Files are named as they are in the project.
+    filmstrip:(id:string,file:string,every:number,height:number)=>call(async()=>JSON.parse(await studioNative!.filmstrip(owner,id,file,every,height)) as {t:number;uri:string}[]),
+    filterFrames:(id:string,file:string,at:number)=>call(async()=>JSON.parse(await studioNative!.filterFrames(owner,id,file,at)) as Record<string,string>),
+    drawWords:(spec:object)=>call(async()=>JSON.parse(await studioNative!.drawWords(JSON.stringify(spec))) as {uri:string;width:number;height:number}),
+    importSound:(id:string,uri:string)=>call(async()=>JSON.parse(await studioNative!.importSound(owner,id,uri)) as {file:string;duration:number;waveform:number[]}),
+    startVoice:(id:string)=>call(async()=>JSON.parse(await studioNative!.startVoice(owner,id)) as {file:string}),
+    stopVoice:(id:string)=>call(async()=>JSON.parse(await studioNative!.stopVoice(owner,id)) as {file:string;duration:number;waveform:number[]}),
+    cancelVoice:()=>studioNative?.cancelVoice?.(),
+    reverseClip:(id:string,file:string,start:number,end:number)=>call(async()=>JSON.parse(await studioNative!.reverseClip(owner,id,file,start,end)) as {file:string;duration:number}),
+    pickVideos:(limit:number)=>call(async()=>JSON.parse(await studioNative!.pickVideos(owner,limit)) as string[]),
+    exportTimeline:(id:string,plan:Plan)=>call(async()=>decode(await studioNative!.exportTimeline(owner,id,JSON.stringify(plan)))),
     share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),
     saveVideo: (id: string, exportID: string) => call(() => handoff(() => studioNative!.saveVideo(owner, id, exportID))),
     cancel: () => studioNative?.cancelExport(),

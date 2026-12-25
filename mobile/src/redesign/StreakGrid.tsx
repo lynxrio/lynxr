@@ -4,13 +4,14 @@ import {useRouter} from 'expo-router';
 import type {HomeVideo} from '../home-model';
 import {settle,useReducedMotion} from '../motion';
 import {TakeCover} from '../studio/TakeCover';
+import {adapt} from '../adapt';
 import {desktop} from '../theme';
 import {usePage} from './pages';
 import {Icon,Press,Text,color,styles} from '../ui';
 const names=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 export const compact=(n:number)=>n<1000?String(n):n<1e6?`${(n/1000).toFixed(n<1e4?1:0).replace(/\.0$/,'')}k`:`${(n/1e6).toFixed(1).replace(/\.0$/,'')}m`;
 const day=(at:string)=>new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-export const tint={tiktok:'#dfeeff',instagram:'#fcdfea'} as const;
+export const tint={tiktok:adapt('#dfeeff','#24384c'),instagram:adapt('#fcdfea','#4a2a37')};
 /** The week as flames. Pressed, it opens to show the videos that lit them, and whatever is under it on the page moves down to make room. */
 export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note,start=false,add}:{/** Already open. */start?:boolean;/** Make another one. */add?:()=>void;owner:string;verb:'posted'|'filmed';marks:{days:boolean[];today:number}|null;count:number|null;target:number|null;weeks:number|null;videos:HomeVideo[];open:(v:HomeVideo)=>void;note?:string|null}){
  const router=useRouter(),cells=Array.from({length:8},(_,i)=>videos[i]??null),lit=marks?.days.flatMap((on,i)=>on?[names[i]]:[])??[];
@@ -37,7 +38,7 @@ export function StreakGrid({owner,verb,marks,count,target,weeks,videos,open,note
   {marks&&<View style={{flexDirection:'row'}}>
    {marks.days.map((on,i)=><View key={i} style={{flex:1,alignItems:'center',gap:4}}>
     <View style={{width:36,height:36,borderRadius:18,alignItems:'center',justifyContent:'center',backgroundColor:i===marks.today?desktop.surface2:'transparent'}}>
-     {on?<Icon name="flame.fill" fallback="▲" size={27} tint={desktop.ember}/>:<View style={{width:8,height:8,borderRadius:4,backgroundColor:i>marks.today?'rgba(20,20,18,.14)':'rgba(20,20,18,.3)'}}/>}
+     {on?<Icon name="flame.fill" fallback="▲" size={27} tint={desktop.ember}/>:<View style={{width:8,height:8,borderRadius:4,backgroundColor:i>marks.today?adapt('rgba(20,20,18,.14)','rgba(255,253,251,.18)'):adapt('rgba(20,20,18,.3)','rgba(255,253,251,.4)')}}/>}
     </View>
     <Text maxFontSizeMultiplier={1.3} style={{fontSize:13,fontWeight:i===marks.today?'700':'500',color:i===marks.today?color.ink:color.dim}}>{names[i]![0]}</Text>
    </View>)}

@@ -66,7 +66,7 @@ export function Ready({frame,leaving}:{frame:Frame;leaving:boolean}){
   <View style={{...middle,flexDirection:'row',gap:8,paddingHorizontal:16}}>{words.map((w,i)=>{const own=i===last,shown=step>i&&!fades(i);
    return <View key={i} style={own?{minWidth:114,alignItems:'center',justifyContent:'center',marginLeft:4}:{zIndex:1}}>{own&&<Glitch width={156} on={shown}/>}<Say size={30} tint={own?bone:leaving?blaze:desktop.text} style={{opacity:shown?1:0}}>{w}</Say></View>;})}</View>
   <View style={{position:'absolute',left:0,right:0,bottom:bottom+44,alignItems:'center',opacity:step>words.length&&!leaving?1:0}}>
-   <View style={{minHeight:50,borderRadius:25,paddingHorizontal:26,justifyContent:'center',backgroundColor:'#efeeea'}}><NativeText maxFontSizeMultiplier={1.4} style={{color:desktop.text,fontSize:16,fontWeight:'600'}}>tap to continue</NativeText></View>
+   <View style={{minHeight:50,borderRadius:25,paddingHorizontal:26,justifyContent:'center',backgroundColor:'#efeeea'}}><NativeText maxFontSizeMultiplier={1.4} style={{color:desktop.camera,fontSize:16,fontWeight:'600'}}>tap to continue</NativeText></View>
   </View>
   {leaving&&<><Animated.View pointerEvents="none" style={{position:'absolute',left:(width-big)/2,top:(height-big)/2,width:big,height:big,transform:[{scale:at(ring,6,1)}],backgroundImage:`radial-gradient(circle at 50% 50%, rgba(207,234,255,0) 0%, rgba(207,234,255,0) 8%, #cfeaff 13%, #58a8f0 18%, #2a2bd8 26%, ${night} 40%, ${night} 100%)`}}/>
    <Animated.View pointerEvents="none" style={{...fill,backgroundColor:night,opacity:ring.interpolate({inputRange:[0,0.72,1],outputRange:[0,0,1]})}}/></>}

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type ReactNode,type ComponentRef,type Ref} fro
 import {Animated,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,TextInput,View,type TextInputProps} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
+import {adapt} from '../adapt';
 import {Backdrop} from '../Backdrop';
 import {settle,useReducedMotion} from '../motion';
 import {Button,Field,Icon,Text,color,styles} from '../ui';
@@ -18,14 +19,14 @@ function Progress({at,of}:{at:number;of:number}){
  useEffect(()=>{if(reduced){done.setValue(at);return;}const a=Animated.timing(done,{toValue:at,duration:480,easing:settle,useNativeDriver:true,isInteraction:false});a.start();return()=>a.stop();},[at,reduced,done]);
  const pod=(width-between*(of-1))/of;
  return <View accessible accessibilityLabel={`Step ${at} of ${of}`} onLayout={e=>setWidth(e.nativeEvent.layout.width)} style={{height:thick,borderRadius:thick/2,overflow:'hidden',flexDirection:'row',gap:between}}>
-  {Array.from({length:of},(_,i)=><View key={i} style={{flex:1,borderRadius:thick/2,backgroundColor:'rgba(20,20,18,.14)'}}/>)}
+  {Array.from({length:of},(_,i)=><View key={i} style={{flex:1,borderRadius:thick/2,backgroundColor:adapt('rgba(20,20,18,.14)','rgba(255,253,251,.2)')}}/>)}
   {width>0&&<Animated.View style={{position:'absolute',left:0,top:0,width,height:thick,borderRadius:thick/2,backgroundColor:color.ink,transform:[{translateX:done.interpolate({inputRange:[0,1,of],outputRange:[-width,pod-width,0]})}]}}/>}
  </View>;
 }
 /** One question per screen: back and progress on top, the action in the thumb zone. */
 /** `holding` is for a page with something to drag: it only scrolls when it has to, and never while a finger has hold of it. */
 export function Scene({children,footer,back,onBack,progress,holding}:{holding?:boolean;children:ReactNode;footer?:ReactNode;back?:boolean;onBack?:()=>void;progress?:{at:number;of:number}}){
- return <View style={{flex:1}}><Backdrop/><StatusBar style="dark"/><SafeAreaView style={{flex:1}}>
+ return <View style={{flex:1}}><Backdrop/><StatusBar style="auto"/><SafeAreaView style={{flex:1}}>
  {/* Both rows keep their room when they are empty, so nothing below them moves from page to page. */}
  <View style={{paddingHorizontal:22,paddingTop:12,width:'100%',maxWidth:650,alignSelf:'center'}}>
   <View style={{height:thick}}>{progress&&<Progress {...progress}/>}</View>

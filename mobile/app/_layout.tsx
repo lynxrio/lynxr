@@ -34,8 +34,8 @@ function Routes() {
   useEffect(() => {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
-  // Every normal screen is light; the recorder sets its own light text over the camera.
-  return <><StatusBar style="dark"/><Stack screenOptions={{ headerShown: false, statusBarStyle:'dark', contentStyle: { backgroundColor: color.bg } }}>
+  // Every normal screen follows the phone; the recorder sets its own light text over the camera.
+  return <><StatusBar style="auto"/><Stack screenOptions={{ headerShown: false, statusBarStyle:'auto', contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!inside}>
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
@@ -63,7 +63,7 @@ function Product() {
     Anton: require('../assets/fonts/Anton.ttf'),
     LynxrBlock: require('../assets/fonts/LynxrBlock.ttf'),
   });
-  if (!fonts) return <><StatusBar style="dark" />{fontError
+  if (!fonts) return <><StatusBar style="auto" />{fontError
     ? <Screen><Text style={styles.error}>That didn’t load. Close lynxr and open it again.</Text></Screen>
     : <Loading label="Opening lynxr…" />}</>;
   return <>

@@ -9,11 +9,12 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("setOwner") { (owner: String?) in
       StudioMedia.cancelAll()
       try StudioStore.shared.setOwner(owner)
-      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); StudioVoice.shared.cancel(); StudioPicker.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": owner ?? ""]) }
     }
     AsyncFunction("deleteOwnerData") { (owner: String) in
       try StudioStore.shared.deleteOwnerData(owner)
-      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": ""]) }
+      StudioStrips.forget(owner); StudioCopies.forget(owner); StudioWords.forget()
+      DispatchQueue.main.async { StudioHandoff.shared.accountChanged(); CreatorAvatar.shared.accountChanged(); VoiceCalibration.shared.cancel(); StudioVoice.shared.cancel(); StudioPicker.shared.accountChanged(); NotificationCenter.default.post(name: Notification.Name("LynxrStudioAccountChanged"), object: nil, userInfo: ["owner": ""]) }
     }
     AsyncFunction("voiceSnapshot") { (owner: String) async throws -> String in try self.json(await VoiceCalibration.shared.snapshot(owner)) }
     AsyncFunction("voiceStart") { (owner: String, slot: Int, consent: Bool) async throws -> String in try self.json(await VoiceCalibration.shared.start(owner, slot: slot, consent: consent)) }
@@ -65,6 +66,23 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("retainedEditorDrafts") { (owner: String, id: String) in try self.json(StudioStore.shared.retainedEditorDrafts(owner, id)) }
     AsyncFunction("exportMovieWithOptions") { (owner: String, id: String, includeText: Bool) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id, includeText: includeText)) }
     AsyncFunction("exportMovie") { (owner: String, id: String) async throws -> String in try self.json(await StudioMedia.export(StudioStore.shared, owner, id)) }
+    AsyncFunction("exportTimeline") { (owner: String, id: String, plan: String) async throws -> String in try self.json(await StudioMedia.exportTimeline(StudioStore.shared, owner, id, plan)) }
+    AsyncFunction("filmstrip") { (owner: String, project: String, file: String, every: Double, height: Int) async throws -> String in
+      try self.json(await StudioStrips.strip(StudioStore.shared, owner, project, file, every: every, height: height))
+    }
+    AsyncFunction("filterFrames") { (owner: String, project: String, file: String, at: Double) async throws -> String in try self.json(await StudioStrips.filters(StudioStore.shared, owner, project, file, at: at)) }
+    AsyncFunction("drawWords") { (spec: String) in try self.json(StudioWords.draw(spec)) }
+    AsyncFunction("importSound") { (owner: String, project: String, uri: String) async throws -> String in
+      guard let source = URL(string: uri), source.isFileURL else { throw StudioError("Choose a local audio file.") }
+      return try self.json(await StudioClips.importSound(StudioStore.shared, owner, project, source: source))
+    }
+    AsyncFunction("startVoice") { (owner: String, project: String) async throws -> String in try self.json(await StudioVoice.shared.start(owner, project)) }
+    AsyncFunction("stopVoice") { (owner: String, project: String) async throws -> String in try self.json(await StudioVoice.shared.stop(owner, project)) }
+    AsyncFunction("cancelVoice") { () async in await MainActor.run { StudioVoice.shared.cancel() } }
+    AsyncFunction("reverseClip") { (owner: String, project: String, file: String, start: Double, end: Double) async throws -> String in
+      try self.json(await StudioClips.reverse(StudioStore.shared, owner, project, file, start, end))
+    }
+    AsyncFunction("pickVideos") { (owner: String, limit: Int) async throws -> String in try self.json(await StudioPicker.shared.choose(owner, limit: limit)) }
     AsyncFunction("shareVideo") { (owner: String, id: String, exportID: String) async throws -> String in
       try await StudioHandoff.shared.share(owner, id, exportID)
     }
@@ -105,8 +123,7 @@ public final class LynxrStudioModule: Module {
       } catch { StudioStore.shared.setCaptureLive(record["takeId"] as! String, false); throw error }
     }
     #endif
-    View(ShapeMaskView.self) {}
-    View(DarkGlassView.self) {}
+    // The camera stays first: a view asked for without a name is the first one here.
     View(StudioCameraView.self) {
       Events("onState", "onVoice")
       Prop("ownerId") { (view, value: String) in view.ownerId = value }
@@ -117,6 +134,17 @@ public final class LynxrStudioModule: Module {
       Prop("voiceFollow") { (view, value: Bool) in view.voiceFollow = value }
       // Just under ten minutes, so the last frames never tip a full recording past the 600 second limits.
       Prop("maxSeconds") { (view, value: Double?) in view.maxSeconds = min(599.5, max(1, value ?? 180)) }
+    }
+    View(ShapeMaskView.self) {}
+    View(DarkGlassView.self) {}
+    View(StudioPlayerView.self) {
+      Events("onState", "onTime", "onEnd")
+      Prop("ownerId") { (view, value: String) in view.ownerId = value }
+      Prop("projectId") { (view, value: String) in view.projectId = value }
+      Prop("plan") { (view, value: String) in view.plan = value }
+      Prop("playing") { (view, value: Bool) in view.playing = value }
+      OnViewDidUpdateProps { view in view.apply() }
+      AsyncFunction("seek") { (view: StudioPlayerView, time: Double, exact: Bool) in view.seek(time, exact) }
     }
   }
   private func json(_ value: Any) throws -> String { String(data: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), encoding: .utf8)! }
