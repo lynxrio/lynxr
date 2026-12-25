@@ -139,11 +139,12 @@ final class StudioStore {
     }
     let limits = ["spoken": 20000, "visual": 20000, "onScreen": 20000, "target": 32, "start": 32, "end": 32, "caption": 280, "overlayText": 140]
     let required = Set(limits.keys).union(["captionEnabled"])
-    let optional: Set<String> = ["speechCues", "speechTakeId", "speechEnabled", "removePauses"]
+    let optional: Set<String> = ["speechCues", "speechTakeId", "speechEnabled", "removePauses", "captionStyle", "autoZoom", "voiceEnhance"]
     guard required.isSubset(of: Set(fields.keys)), Set(fields.keys).isSubset(of: required.union(optional)) else { throw StudioError("Saved editing draft fields are incompatible. Existing data retained.") }
     if let cues = fields["speechCues"] { guard let text = cues as? String, text.utf16.count <= 100000 else { throw StudioError("Speech draft is too large. Existing edits retained.") } }
     if let take = fields["speechTakeId"] { guard let id = take as? String else { throw StudioError("Speech take identity is invalid.") }; try validID(id) }
-    for name in ["speechEnabled", "removePauses"] { if let value = fields[name], !(value is Bool) { throw StudioError("Speech preference is invalid.") } }
+    for name in ["speechEnabled", "removePauses", "autoZoom", "voiceEnhance"] { if let value = fields[name], !(value is Bool) { throw StudioError("Editing preference is invalid.") } }
+    if let style = fields["captionStyle"] { guard let s = style as? String, s.utf16.count <= 32 else { throw StudioError("Caption style preference is invalid.") } }
     for (name, limit) in limits {
       guard let value = fields[name] as? String, value.utf16.count <= limit else { throw StudioError("Shorten the editing field before saving this draft.") }
     }

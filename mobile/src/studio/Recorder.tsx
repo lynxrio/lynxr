@@ -217,7 +217,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
         </ScrollView>
         <View style={s.hintRow}>
           <Text accessibilityLiveRegion="polite" style={s.hint}>{hint}</Text>
-          {roll && words && !busy && <Control label="Change the script" onPress={words}><Pixels size={20} tint={onCamera}>Change</Pixels></Control>}
+          {!!words && !busy && <Control label={roll ? 'Change the script' : 'Edit script'} onPress={words}><Pixels size={20} tint={onCamera}>{roll ? 'Change' : 'Type'}</Pixels></Control>}
           {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
             <Sign name={playing?'pause':'play'} tint={onCamera}/>
           </Control>}
