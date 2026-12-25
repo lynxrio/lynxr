@@ -1405,7 +1405,7 @@ are kept for what they explain, not for their status. The one thing NOT live is 
   then free / pro / max glass cards with "your plan" marked; a buy button only when `BILLING_LIVE` and that plan's
   `for_sale` are both true; paid states (renews / trial / cancelling "ending" / past-due); `takeBillingReturn()`
   reads `?billing=done|cancelled`, strips it, opens Plan, and polls the ledger up to 10× over ~20s after a purchase.
-  Prices ($24.99 / $74.99) are typed in the code because the ledger deliberately holds no prices.
+  Prices ($29.99 / $74.99) are typed in the code because the ledger deliberately holds no prices.
 - **Landing `#pricing` section** (`index.html` ~552) — free / pro / max cards, "plus tax where applicable", max
   "coming soon", Stripe named as merchant of record, links to `/pricing/`. Buttons open sign-up; nothing is buyable
   signed-out.
