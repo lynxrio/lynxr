@@ -12,6 +12,7 @@ import { Text, Field as TextInput } from '../../../src/ui';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, AppState, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFromFolder } from '../../../src/redesign/from-folder';
 import { PublishSheet } from '../../../src/PublishSheet';
 import * as DocumentPicker from 'expo-document-picker';
 import {File,Paths} from 'expo-file-system';
@@ -89,6 +90,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   const [openLine, setOpenLine] = useState<string | null>(null);
   const cancelledRender = useRef(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const fromFolder = useFromFolder(), toLibrary = () => fromFolder() ? router.back() : openPage(router,'library',(p&&unfilmed(p)?'scripts':'projects')+(p?'#'+p.id:''));
   const [playbackRequest, setPlaybackRequest] = useState(0);
   const [publishing, setPublishing] = useState<string | null>(null);
   const [free, setFree] = useState<number | null>(null);
@@ -445,7 +447,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
     const leave = () => {
-      const out = away ?? (() => openPage(router,'library',(p&&unfilmed(p)?'scripts':'projects')+(p?'#'+p.id:'')));
+      const out = away ?? toLibrary;
       if (sorting) { out(); return; }
       void perform(async () => { if (p && shot && editing) await saveDraft(); out(); });
     };
@@ -540,7 +542,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
           void perform(async () => {
             if (p&&(!draftIssue||draftStatus==='failed')) await saveDraft();
             if (away) { away(); return; }
-            if (draftIssue || !p) { openPage(router,'library',(p&&unfilmed(p)?'scripts':'projects')+(p?'#'+p.id:'')); return; }
+            if (draftIssue || !p) { toLibrary(); return; }
             setPreview(null); setRenderPaused(false); setView('flow');
           });
         }}

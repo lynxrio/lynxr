@@ -1,3 +1,4 @@
+import {useFromFolder} from './from-folder';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,7 +32,7 @@ export function useOwnWords(owner:string,links:boolean){
 }
 /** A script they already have, pasted or typed, and straight into the teleprompter. */
 export function OwnScript({links=false,brand}:{/** The brand they were in when they started it. */brand?:string;/** A video link goes on to be written from. */links?:boolean}){
- const owner=useSession()!.user.id,router=useRouter(),{data}=useLibrary(),api=useMemo(()=>studioService(owner),[owner]);
+ const fromFolder=useFromFolder(),owner=useSession()!.user.id,router=useRouter(),{data}=useLibrary(),api=useMemo(()=>studioService(owner),[owner]);
  const {text,change:put,videoIn,done,saving:lock,typed,ready,seconds}=useOwnWords(owner,links),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),alive=useRef(true);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const change=(next:string)=>{put(next);setError(null);};
@@ -48,7 +49,7 @@ export function OwnScript({links=false,brand}:{/** The brand they were in when t
   }catch(e){if(alive.current)setError(e instanceof Error?e.message:'That didn’t save. Try again.');}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
- return <Screen title="Script" header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back" disabled={busy} onPress={()=>backFrom(router)}/></View>}
+ return <Screen title="Script" header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back" disabled={busy} onPress={()=>fromFolder()?router.back():backFrom(router)}/></View>}
   footer={typed?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6}}><Button label="Write my version" onPress={()=>{change('');write(typed);}}/></View>:ready?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6,gap:4}}>
    <Text style={[styles.dim,{textAlign:'center',paddingBottom:6}]}>{seconds>longest?'That’s over 10 minutes, the most you can film in one go.':about(seconds)}</Text>
    <Button label="Read it" busy={busy} disabled={busy} onPress={()=>void save(true)}/><Button quiet label="Save it for later" disabled={busy} onPress={()=>void save(false)}/>

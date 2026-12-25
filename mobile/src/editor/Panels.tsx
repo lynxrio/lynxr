@@ -2,7 +2,10 @@ import {useEffect,useRef,useState,type ComponentRef,type ReactNode} from 'react'
 import {Image,Keyboard,ScrollView,TextInput,View} from 'react-native';
 import {haptic} from '../haptics';
 import {day} from '../theme';
-import {adjustments,captionLines,clipLength,effects,filters,fonts,setClip,setLayer,setLine,speedClip,transitions,type Clip,type Edit,type Font,type Style} from '../studio/timeline';
+import {adjustments,captionLines,clipLength,effects,filters,fonts,setClip,setLayer,setLine,speedClip,transitions,type Clip,type Edit,type Font,type Sound,type Style} from '../studio/timeline';
+import type {Project,Take} from '../studio/model';
+import {shelfTakes} from '../studio/shelf-project';
+import {Still} from '../redesign/ClipGrid';
 import {Button,ErrorText,Icon,Press,Text,ToggleRow} from '../ui';
 import {Chip,Fill,Ruler,dim,ink,pink,tile,type Glyph} from './kit';
 type Change=(e:Edit,key?:string)=>void;
@@ -91,9 +94,16 @@ export function Captions({edit,change,making,more,error,make,seek,onTyping,typin
    <TextInput accessibilityLabel="Caption" value={l.text} maxLength={280} onFocus={()=>{onTyping(true);seek(l.start+0.02);}} onBlur={()=>onTyping(false)} onChangeText={t=>change(setLine(edit,l,t||' '),'line'+l.key)} selectionColor={pink} style={{flex:1,minHeight:46,color:ink,fontSize:16,paddingRight:14}}/></View>)}</Pad>}
  </View>;
 }
-export function Sounds({busy,error,agreed,onAgree,files,voice}:{busy:boolean;error:string|null;agreed:boolean;onAgree:(v:boolean)=>void;files:()=>void;voice:()=>void}){
+/** B-roll from their folder, next to the way to their photos. */
+export function OnTop({owner,shelf,busy,error,photos,choose}:{owner:string;shelf:Project;busy:boolean;error:string|null;photos:()=>void;choose:(t:Take)=>void}){
+ const box={width:74,height:106,borderRadius:12,overflow:'hidden'} as const;
+ return <Pad gap={12}><ErrorText message={error}/><Row><Press accessibilityRole="button" accessibilityLabel="From your photos" disabled={busy} onPress={photos} style={{...box,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:6}}><Icon name="photo.on.rectangle" fallback="+" size={20} tint={ink}/><Text maxFontSizeMultiplier={1.15} style={{fontSize:12,fontWeight:'500'}}>Photos</Text></Press>
+  {shelfTakes(shelf).map((t,i)=><Press key={t.id} accessibilityRole="button" accessibilityLabel={`B-roll ${i+1}`} disabled={busy} onPress={()=>choose(t)} style={{...box,opacity:busy?0.5:1}}><Still owner={owner} project={shelf.id} file={t.file} length={t.duration??0}/></Press>)}</Row></Pad>;
+}
+export function Sounds({shelf,choose,busy,error,agreed,onAgree,files,voice}:{shelf:Sound[];choose:(s:Sound)=>void;busy:boolean;error:string|null;agreed:boolean;onAgree:(v:boolean)=>void;files:()=>void;voice:()=>void}){
  return <Pad gap={12}><ErrorText message={error}/><Button secondary label="Record your voice" disabled={busy} onPress={voice}/>
   <ToggleRow label="I’m allowed to use this music in my video" value={agreed} onValueChange={onAgree} disabled={busy}/>
+  {shelf.length>0&&<Row>{shelf.map(s=><Press key={s.id} accessibilityRole="button" accessibilityLabel={`Add ${s.name}`} accessibilityState={{disabled:busy||!agreed}} disabled={busy||!agreed} onPress={()=>choose(s)} style={{minHeight:44,maxWidth:200,paddingHorizontal:14,borderRadius:22,flexDirection:'row',alignItems:'center',gap:7,backgroundColor:tile,opacity:busy||!agreed?0.45:1}}><Icon name="music.note" fallback="♪" size={14} tint={ink}/><Text own numberOfLines={1} style={{fontSize:14,fontWeight:'500',flexShrink:1}}>{s.name}</Text></Press>)}</Row>}
   <Button label={busy?'Adding it':'Add a sound from Files'} busy={busy} disabled={busy||!agreed} onPress={files}/></Pad>;
 }
 export function Voice({on,busy,seconds,error,press}:{on:boolean;busy:boolean;seconds:number;error:string|null;press:()=>void}){

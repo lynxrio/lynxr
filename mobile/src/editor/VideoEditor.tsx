@@ -13,15 +13,17 @@ import {room,useHold,useKeyboard,useNoBar,useOwnSwipe} from '../redesign/stay';
 import {importPickedAudio,importPickedVideo} from '../studio/import';
 import {addRecordingSlot,type Project} from '../studio/model';
 import {studioService} from '../studio/service';
+import {useShelf} from '../studio/shelf';
+import {shelfSounds,shelfTakes} from '../studio/shelf-project';
 import type {SpeechCue} from '../studio/speech';
 import {addTake,begin,clipAt,clock,copyClip,fileOf,openEdit,place,plain,plan as planOf,redo,removeClip,removeLayer,replaceClip,reverseClip,setClip,setLayer,sourceLength,span,splitClip,step,total,undo,type Edit,type History,type Words} from '../studio/timeline';
 import {Button,ErrorText,Icon,Press,Text} from '../ui';
 import {Panel,Playhead,Round,Tool,black,dim,ground,ink,pink,sheet,tile,useAt,useLater} from './kit';
-import {Adjusting,Captions,Crop,Effects,Fades,Filters,ForAll,Level,Sounds,Speed,Stickers,Transitions,Voice,Words as Typing} from './Panels';
+import {Adjusting,Captions,Crop,Effects,Fades,Filters,ForAll,Level,OnTop,Sounds,Speed,Stickers,Transitions,Voice,Words as Typing} from './Panels';
 import {Stage,type StageHandle} from './Stage';
 import {Track,type Pick,type Strip,type TrackHandle} from './Track';
-type Open='speed'|'volume'|'opacity'|'crop'|'filters'|'adjust'|'transition'|'effects'|'stickers'|'words'|'sound'|'voice'|'captions'|'fades';
-const titles:Record<Open,string>={speed:'Speed',volume:'Volume',opacity:'Opacity',crop:'Crop',filters:'Filters',adjust:'Adjust',transition:'Transition',effects:'Effects',stickers:'Stickers',words:'Text',sound:'Sound',voice:'Your voice',captions:'Captions',fades:'Fade'};
+type Open='speed'|'volume'|'opacity'|'crop'|'filters'|'adjust'|'transition'|'effects'|'stickers'|'words'|'sound'|'voice'|'captions'|'fades'|'ontop';
+const titles:Record<Open,string>={speed:'Speed',volume:'Volume',opacity:'Opacity',crop:'Crop',filters:'Filters',adjust:'Adjust',transition:'Transition',effects:'Effects',stickers:'Stickers',words:'Text',sound:'Sound',voice:'Your voice',captions:'Captions',fades:'Fade',ontop:'Overlay'};
 const controls=46,tools=70;
 const said=(e:unknown,or:string)=>e instanceof Error&&e.message?e.message:or;
 /** Heard words as short lines, a few words each, broken where they paused. */
@@ -31,7 +33,7 @@ function group(words:{text:string;start:number;end:number}[]):SpeechCue[]{
 const Clocks=({head,all}:{head:Playhead;all:number})=>{const now=useAt(head,t=>clock(t));return <Text accessibilityLabel={`${now} of ${clock(all)}`} maxFontSizeMultiplier={1.2} style={{fontSize:13,fontWeight:'600',fontVariant:['tabular-nums'],color:ink}}>{now}<Text style={{color:dim,fontWeight:'500'}}>/{clock(all)}</Text></Text>;};
 /** Laid out like the editors people already know: the video, the timeline with the playhead in the middle, and the tools for whatever is picked. */
 export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{owner:string;first:Project;away:()=>void;arrow:boolean;/** The way to their other videos, when it is a page of its own. */corner?:ReactNode;/** Saves what is left to save, before they go. */leaving:MutableRefObject<(()=>Promise<void>)|null>;changed:(p:Project)=>void}){
- const api=useMemo(()=>studioService(owner),[owner]),{width:screen,height:tall}=useWindowDimensions(),inset=useSafeAreaInsets(),keyboard=useKeyboard(),front=useFront();
+ const api=useMemo(()=>studioService(owner),[owner]),{width:screen,height:tall}=useWindowDimensions(),inset=useSafeAreaInsets(),keyboard=useKeyboard(),front=useFront(),shelf=useShelf(owner);
  const [project,setProject]=useState(first),pRef=useRef(first),[h,setH]=useState<History>(()=>begin(openEdit(first,randomUUID))),hRef=useRef(h),saved=useRef(h.now);
  const edit=h.now,all=total(edit),head=useRef<Playhead>(null as never);head.current??=new Playhead();
  const [pick,setPick]=useState<Pick>(null),[open,setOpen]=useState<Open|null>(null),[playing,setPlaying]=useState(false),[full,setFull]=useState(false),[held,setHeld]=useState(false),[dragging,setDragging]=useState(false);
@@ -94,22 +96,24 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
   try{await run();}catch(e){if(alive.current&&!stopped.current)setError(said(e,or));}finally{lock.current=false;stopped.current=false;if(alive.current)setBusy(null);}
  }
  /** Copies videos from their photos into this one, and hands back what each became. */
- async function bring(limit:number,use:(e:Edit,take:Project['takes'][number],shot:string,n:number)=>Edit){
-  const picked=await api.pickVideos(limit);let n=0;
+ async function bring(limit:number,use:(e:Edit,take:Project['takes'][number],shot:string,n:number)=>Edit,/** One from their shelf, copied from there. */ready?:string){
+  const picked=ready?[ready]:await api.pickVideos(limit);let n=0;
   for(const uri of picked){
-   const {value}=await importPickedVideo(uri,Paths.cache.uri,{saveDraft:async()=>{await save();},removeTemporary:async u=>{const f=new File(u);if(f.exists)f.delete();},importMedia:source=>write(async()=>{
+   const copy=(source:string)=>write(async()=>{
     // An empty line of theirs is used up first; otherwise it gets a place of its own.
     let p=pRef.current,shot=p.takes.length?undefined:p.shots[0];
     if(!shot){p=await api.save(addRecordingSlot(p,randomUUID));keep(p);shot=p.shots.at(-1)!;}
     const had=new Set(p.takes.map(t=>t.id)),next=keep(await api.importMedia(p.id,shot.id,source));
     return {take:next.takes.find(t=>!had.has(t.id))!,shot:shot.id};
-   })});
+   });
+   if(ready)await save();
+   const value=ready?await copy(uri):(await importPickedVideo(uri,Paths.cache.uri,{saveDraft:async()=>{await save();},removeTemporary:async u=>{const f=new File(u);if(f.exists)f.delete();},importMedia:copy})).value;
    if(!alive.current)return;change(use(hRef.current.now,value.take,value.shot,n++));
   }
  }
  const add=()=>void task('add',async()=>{let after=pick?.kind==='clip'?pick.id:clipAt(edit,head.current.time)?.clip.id??null;await bring(10,(e,take,shot)=>{const next=addTake(e,take,shot,after,randomUUID),i=after?e.clips.findIndex(c=>c.id===after)+1:e.clips.length;after=next.clips[i]?.id??null;return next;});setPick(null);},'That video didn’t open. Try another one.');
  const swap=(id:string)=>void task('add',()=>bring(1,(e,take,shot)=>({...replaceClip(e,id,take),from:{...e.from,[shot]:take.id}})),'That video didn’t open. Try another one.');
- const layer=()=>void task('add',()=>bring(1,(e,take,shot)=>{const id=randomUUID(),[at]=span(e,head.current.time);setPick({kind:'overlays',id});return {...e,from:{...e.from,[shot]:take.id},overlays:[...e.overlays,{id,takeId:take.id,at,start:0,end:Math.min(take.duration!,Math.max(0.5,total(e)-at)),volume:0,x:0.5,y:0.35,scale:0.5,rotation:0,opacity:1}]};}),'That video didn’t open. Try another one.');
+ const layer=(mine?:string)=>void task('add',async()=>bring(1,(e,take,shot)=>{const id=randomUUID(),[at]=span(e,head.current.time);setPick({kind:'overlays',id});return {...e,from:{...e.from,[shot]:take.id},overlays:[...e.overlays,{id,...mine&&{shelf:mine},takeId:take.id,at,start:0,end:Math.min(take.duration!,Math.max(0.5,total(e)-at)),volume:0,x:0.5,y:0.35,scale:0.5,rotation:0,opacity:1}]};},mine&&shelf?await api.uri(shelf.id,shelfTakes(shelf).find(t=>t.id===mine)!.file):undefined).then(()=>{if(mine&&alive.current)setOpen(null);}),'That video didn’t open. Try another one.');
  const split=()=>{
   const t=head.current.time;
   if(sound){const at=t-sound.at;if(at<0.1||at>sound.end-sound.start-0.1){setError('Move the line inside the sound first.');return;}const id=randomUUID();change({...edit,sounds:edit.sounds.flatMap(s=>s.id===sound.id?[{...s,end:s.start+at,fadeOut:0},{...s,id,at:t,start:s.start+at,fadeIn:0}]:[s])});haptic('hit');return;}
@@ -125,6 +129,10 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
   if(!alive.current)return;const id=randomUUID(),e=hRef.current.now,at=e.sounds.length?span(e,head.current.time)[0]:0;
   change({...e,sounds:[...e.sounds,{id,kind:'imported',name:file.name.replace(/\.[^.]+$/,'').slice(0,60),...value,at,start:0,end:value.duration,volume:0.5,fadeIn:0,fadeOut:0}]});setAgreed(false);setPick({kind:'sounds',id});setOpen(null);
  },'That file didn’t work. Your sound hasn’t changed.');
+ const sfx=(s:Edit['sounds'][number])=>void task('sound',async()=>{
+  const made=await api.importSound(first.id,await api.uri(shelf!.id,s.file));if(!alive.current)return;const id=randomUUID(),e=hRef.current.now,at=span(e,head.current.time)[0];
+  change({...e,sounds:[...e.sounds,{id,shelf:s.id,kind:'imported',name:s.name,...made,at,start:0,end:made.duration,volume:0.5,fadeIn:0,fadeOut:0}]});setAgreed(false);setPick({kind:'sounds',id});setOpen(null);
+ },'That sound didn’t work. Your video hasn’t changed.');
  const talk=()=>void (async()=>{
   if(talking===null){await task('voice',async()=>{await api.startVoice(first.id);const t=head.current.time>=all-0.3?0:head.current.time;seek(t);setSeconds(0);setTalking(t);},'The microphone didn’t start. Try again.');if(alive.current&&hRef.current)setPlaying(true);return;}
   const at=talking;setPlaying(false);
@@ -166,7 +174,7 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
   if(over)return row(<><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="circle.lefthalf.filled" label="Opacity" onPress={()=>show_('opacity')}/>{del}</>);
   if(effect)return row(<><Tool icon="sparkles" label="Change" onPress={()=>show_('effects')}/>{del}</>);
   if(pick?.kind==='captions')return row(<><Tool icon="pencil" label="Edit" onPress={()=>show_('captions')}/>{del}</>);
-  return row(<><Tool icon="scissors" label="Edit" disabled={empty} onPress={()=>onClip(()=>{})}/><Tool icon="music.note" label="Sound" disabled={empty} onPress={()=>show_('sound')}/><Tool icon="textformat" label="Text" disabled={empty} onPress={()=>{show_('words');setTyping(true);write_('text','');}}/><Tool icon="sparkles" label="Effects" disabled={empty} onPress={()=>show_('effects')}/><Tool icon="captions.bubble" label="Captions" disabled={empty} onPress={()=>{if(edit.captions.on)setPick({kind:'captions',id:'captions'});else if(edit.clips.some(c=>edit.captions.cues[c.takeId]?.length)){change({...edit,captions:{...edit.captions,on:true}});setPick({kind:'captions',id:'captions'});}show_('captions');}}/><Tool icon="square.on.square" label="Overlay" disabled={empty||!!busy} onPress={layer}/><Tool icon="face.smiling" label="Stickers" disabled={empty} onPress={()=>show_('stickers')}/><Tool icon="camera.filters" label="Filters" disabled={empty} onPress={()=>onClip(()=>show_('filters'))}/><Tool icon="slider.horizontal.3" label="Adjust" disabled={empty} onPress={()=>onClip(()=>show_('adjust'))}/></>);
+  return row(<><Tool icon="scissors" label="Edit" disabled={empty} onPress={()=>onClip(()=>{})}/><Tool icon="music.note" label="Sound" disabled={empty} onPress={()=>show_('sound')}/><Tool icon="textformat" label="Text" disabled={empty} onPress={()=>{show_('words');setTyping(true);write_('text','');}}/><Tool icon="sparkles" label="Effects" disabled={empty} onPress={()=>show_('effects')}/><Tool icon="captions.bubble" label="Captions" disabled={empty} onPress={()=>{if(edit.captions.on)setPick({kind:'captions',id:'captions'});else if(edit.clips.some(c=>edit.captions.cues[c.takeId]?.length)){change({...edit,captions:{...edit.captions,on:true}});setPick({kind:'captions',id:'captions'});}show_('captions');}}/><Tool icon="square.on.square" label="Overlay" disabled={empty||!!busy} onPress={()=>{if(shelfTakes(shelf).length)show_('ontop');else layer();}}/><Tool icon="face.smiling" label="Stickers" disabled={empty} onPress={()=>show_('stickers')}/><Tool icon="camera.filters" label="Filters" disabled={empty} onPress={()=>onClip(()=>show_('filters'))}/><Tool icon="slider.horizontal.3" label="Adjust" disabled={empty} onPress={()=>onClip(()=>show_('adjust'))}/></>);
  };
  const forAll=(patch:(c:typeof edit.clips[number])=>Partial<typeof edit.clips[number]>)=><ForAll onPress={()=>change({...edit,clips:edit.clips.map(c=>({...c,...patch(c)}))})}/>;
  const replay=()=>{const at=place(edit).find(p=>p.clip.id===pick?.id);if(at){seek(Math.max(0,at.at+at.length-0.9));setPlaying(true);setTimeout(()=>{if(alive.current)setPlaying(false);},1800);}};
@@ -184,7 +192,8 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
    case 'effects':return <Effects on={effect?.kind??null} choose={kind=>{if(effect){change(setLayer(edit,'effects',effect.id,{kind}));return;}const id=randomUUID(),[start,end]=span(edit,head.current.time,2);change({...edit,effects:[...edit.effects,{id,kind,start,end}]});setPick({kind:'effects',id});seek(start);setPlaying(true);}}/>;
    case 'stickers':return <Stickers choose={f=>{write_('sticker',f);close();}}/>;
    case 'words':return word&&<Typing edit={edit} id={word.id} change={change} typing={typing} onTyping={setTyping}/>;
-   case 'sound':return <Sounds busy={busy==='sound'} error={error} agreed={agreed} onAgree={setAgreed} files={music} voice={()=>show_('voice')}/>;
+   case 'sound':return <Sounds shelf={shelfSounds(shelf)} choose={sfx} busy={busy==='sound'} error={error} agreed={agreed} onAgree={setAgreed} files={music} voice={()=>show_('voice')}/>;
+   case 'ontop':return shelf&&<OnTop owner={owner} shelf={shelf} busy={busy==='add'} error={error} photos={()=>{setOpen(null);layer();}} choose={t=>layer(t.id)}/>;
    case 'voice':return <Voice on={talking!==null} busy={busy==='voice'} seconds={seconds} error={error} press={talk}/>;
    case 'captions':return <Captions edit={edit} change={change} making={busy==='captions'} more={edit.clips.some(c=>{const t=project.takes.find(x=>x.id===c.takeId);return !!t?.hasAudio&&!t.attempt&&!edit.captions.cues[c.takeId]?.length;})} error={error} make={listen} seek={t=>seek(t)} typing={typing} onTyping={setTyping}/>;
   }

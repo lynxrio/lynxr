@@ -40,7 +40,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
   const show = useRef(new Animated.Value(visible ? 1 : 0)).current;
   useCorner(shown);
   const under = bar(inset), target = 104, sink = 32, { blob, guy, right, bottom: stand } = corner(inset), place = middle(height), { far, up } = centre(width, height, inset), seat = seated(width, inset), side = perch(inset), ball = blob * 0.874;
-  const night = useColorScheme() === 'dark', tucked = useTucked(), [aim, setAim] = useState<Aim | null>(null), [armed, setArmed] = useState(false);
+  const night = useColorScheme() === 'dark', tucked = useTucked(), [aim, setAim] = useState<Aim | null>(null);
   const meme = useMeme(owner, !shown || tucked || !!aim, useTurn() === 'over', usePage());
   // Something worth reacting to: the facts first, he looks at them, then he reacts.
   const found = useMoment(owner), page = usePage(), ready = useTurn() === 'over' && shown && page === 'home' && !tucked && !aim;
@@ -76,7 +76,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
   // How much of the colour is there. Gone once a page has opened, and back only for the next pull, so none of it is left to flash.
   const veil = useRef(new Animated.Value(1)).current;
   const point = (next: Aim | null) => { if (next !== state.aim) { if (next) veil.setValue(1); state.aim = next; setAim(next); } };
-  const arm = (on: boolean) => { if (on !== state.armed) { state.armed = on; setArmed(on); if (on) haptic('tap'); } };
+  const arm = (on: boolean) => { if (on !== state.armed) { state.armed = on; if (on) haptic('tap'); } };
   const reset = () => { state.going = false; arm(false); point(null); flood.setValue(0); pulled.setValue({ x: 0, y: 0 }); };
   useEffect(() => () => { state.timers.forEach(clearTimeout); }, [state]);
   useEffect(() => { if (using) freshPage(); }, [path]);
@@ -142,7 +142,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
   const box = Math.ceil(right + blob / 2), tall = Math.ceil(stand + blob / 2);
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
-      {aim && <Drop aim={aim} armed={armed} veil={veil} />}
+      {aim && <Drop aim={aim} veil={veil} />}
       {win && shown && <BigMoment owner={owner} moment={win} close={endReaction} />}
       <Animated.View pointerEvents={visible ? 'box-none' : 'none'} accessibilityElementsHidden={!visible} importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', inset: 0, opacity: show }}>
         {/* Behind him, and gone while there is a card to read or a colour filling the page. */}

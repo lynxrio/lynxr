@@ -8,15 +8,19 @@ import {Emerge,arrive} from '../../src/redesign/Arrive';
 import {Offline} from '../../src/redesign/Offline';
 import {JustHim} from '../../src/redesign/JustHim';
 import {NextCard} from '../../src/redesign/NextCard';
-import {Folders,type Cover} from '../../src/redesign/Folders';
+import {peek,type Folder} from '../../src/redesign/Folders';
+import {HomeFolders} from '../../src/redesign/HomeFolders';
+import {brandIn,brandPick,choose,howMany,inside,isKind,kindName,picksNow,type Choice} from '../../src/redesign/folder-choice';
+import {setHeld,setPicks,usePicks} from '../../src/redesign/folder-picks';
+import {useFiling} from '../../src/redesign/filing';
 import {slideTo} from '../../src/redesign/pages';
-import {blank,postable} from '../../src/redesign/waiting';
+import {blank} from '../../src/redesign/waiting';
 import {workspace} from '../../src/workspace';
 import {entries,scriptTitle} from '../../src/contracts';
-import {scriptDisplay} from '../../src/script-display';
+import {brandDisplay,scriptDisplay} from '../../src/script-display';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {View,useWindowDimensions} from 'react-native';
-import {Redirect} from 'expo-router';
+import {Redirect,useRouter} from 'expo-router';
 import {useSession} from '../../src/auth';
 import {useLibrary} from '../../src/library';
 import {backendUrl,client,publishableKey} from '../../src/native-client';
@@ -26,7 +30,8 @@ import {offerMoments} from '../../src/redesign/moments';
 import {filmedVideos,homeModel,moments,nextUp,postedVideos,type HomeVideo} from '../../src/home-model';
 import {studioService} from '../../src/studio/service';
 import type {Project} from '../../src/studio/model';
-import {savedScripts,unfilmed} from '../../src/studio/own-script';
+import {useShelf} from '../../src/studio/shelf';
+import {useSaved} from '../../src/redesign/use-saved';
 import {FlowError} from '../../src/redesign/ui';
 import {Text,styles} from '../../src/ui';
 const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
@@ -61,9 +66,20 @@ function CreatorHome(){
  useShown(useCallback(()=>{if(Date.now()-fresh.current>60000)again.current();},[]));
  // Newest first, the ones still being written too, so the number is what they find inside.
  const scripts=useMemo(()=>data?workspace(data,'all',null).groups.flatMap(g=>g.jobs):null,[data]);
- const filmed=useMemo(()=>projects.filter(p=>!blank(p)),[projects]),footage=filmed.filter(p=>!unfilmed(p)),finished=projects.filter(postable);
- const kept=useMemo(()=>savedScripts(projects,entries(data)).length,[projects,data]);
- const covers=(from:Project[]):Cover[]=>from.slice(0,2).map(p=>{const take=p.takes.find(t=>t.state==='ready');return {project:p.id,file:take?.file??'',start:0};}).filter(c=>c.file);
+ const filmed=useMemo(()=>projects.filter(p=>!blank(p)),[projects]);
+ // The three folders are whatever they picked. Library lists exactly what is counted here.
+ const router=useRouter(),filing=useFiling(owner),shelf=useShelf(owner),{refs}=useSaved(owner),choices=usePicks(owner),picked=choices?.picks??null;
+ const brands=useMemo(()=>workspace(data,'brand',null).brands.map(b=>({id:b.id,name:brandDisplay(b)})),[data]),known=useMemo(()=>new Set(brands.map(b=>b.id)),[brands]);
+ const picks=useMemo(()=>picksNow(picked,known),[picked,known]);
+ const folder=(c:Choice):Folder=>{
+  const id=brandIn(c),brand=brands.find(b=>b.id===id),got=scripts&&filing&&projectsSeen&&!projectsError?inside(c,{refs,projects,shelf:shelf??null,jobs:scripts,entries:entries(data),filing,known}):null;
+  return {label:isKind(c)?kindName[c]:brand?.name??'general',own:!!brand,count:got&&howMany(got),holds:got?peek(got):[],open:()=>isKind(c)?router.push({pathname:'/folder',params:{kind:c}}):slideTo('library',c)};
+ };
+ // A brand made from here goes into the folder it was made for.
+ const making=useRef<{known:ReadonlySet<string>;at:number}|null>(null);
+ // Back without one: a brand made some other day has nothing to do with that folder.
+ useShown(useCallback(()=>{const t=setTimeout(()=>{making.current=null;},1500);return()=>clearTimeout(t);},[]));
+ useEffect(()=>{const m=making.current,fresh=m&&brands.find(b=>!m.known.has(b.id));if(!m||!fresh)return;making.current=null;setPicks(owner,choose(picks,m.at,brandPick(fresh.id)));},[brands]);
  const next=useMemo(()=>nextUp(filmed,scripts??[]),[filmed,scripts]);
  const title=next.kind==='script'?scriptDisplay(next.job,scriptTitle(next.job,data)).title:'';
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
@@ -72,11 +88,8 @@ function CreatorHome(){
    {!data?<Emerge><Offline busy={loading} retry={reload}/></Emerge>:<>
     <FlowError message={error||profileError}/>
     {projectsError?<Text style={styles.dim}>Your videos didn’t load. Your recordings are safe. Come back to this page to try again.</Text>:<Emerge><NextCard owner={owner} next={next} title={title}/></Emerge>}
-    <Emerge style={{marginTop:height<700?10:22}}><Folders owner={owner} width={width-36} all={[
-     {label:'scripts',count:scripts&&projectsSeen&&!projectsError?scripts.length+kept:null,holds:'pages',open:()=>slideTo('library','scripts')},
-     {label:'footage',count:projectsError?null:footage.length,holds:covers(footage),open:()=>slideTo('library','projects')},
-     {label:'finished',count:projectsError?null:finished.length,holds:covers(finished),open:()=>slideTo('library','finished')},
-    ]}/></Emerge>
+    <Emerge style={{marginTop:height<700?10:22}}><HomeFolders owner={owner} width={width-36} now={picks} look={folder} brands={brands} pick={next=>setPicks(owner,next)} held={()=>setHeld(owner)} add={at=>{making.current={known,at};router.push({pathname:'/brands',params:{edit:'new'}});}}/>
+     {choices?.seen===false&&height>=700&&<Text style={[styles.dim,{textAlign:'center',marginTop:12}]}>hold a folder to change it</Text>}</Emerge>
    </>}
   </JustHim>}
  </View>;

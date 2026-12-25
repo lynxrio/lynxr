@@ -30,7 +30,7 @@ function Frame({ uri, start }: { uri: string; start: number }) {
     return () => sub.remove();
   }, [player]);
   return <>
-    <VideoView player={player} nativeControls={false} contentFit="cover" style={{ position:'absolute', width:'100%', height:'100%', opacity:ready?1:0 }}/>
+    <VideoView allowsVideoFrameAnalysis={false} player={player} nativeControls={false} contentFit="cover" style={{ position:'absolute', width:'100%', height:'100%', opacity:ready?1:0 }}/>
     {!ready && <Icon name="video" fallback="▷" tint={color.dim}/>}
   </>;
 }

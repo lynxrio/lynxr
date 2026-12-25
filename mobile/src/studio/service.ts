@@ -1,6 +1,7 @@
 import { studioNative } from '../../modules/lynxr-studio';
 import { handoffSession } from '../publishing';
 import type { Project } from './model';
+import { isShelf } from './shelf-project';
 import {voiceSnapshot} from '../voice-calibration';
 import type {VoiceSummary} from '../voice-calibration';
 import type { EditorDraft } from './editing';
@@ -34,6 +35,7 @@ export function studioService(owner: string) {
     return value;
   }
   const decode = (raw: string) => JSON.parse(raw) as Project;
+  const every = () => call(async () => JSON.parse(await studioNative!.list(owner)) as (Project & { damaged?: boolean })[]);
   return {
     voiceSnapshot:()=>call(async()=>voiceSnapshot(await studioNative!.voiceSnapshot(owner))),
     voiceStart:(slot:number,consent:boolean)=>call(async()=>voiceSnapshot(await studioNative!.voiceStart(owner,slot,consent))),
@@ -44,13 +46,9 @@ export function studioService(owner: string) {
     voiceSaveSummary:(summary:VoiceSummary,recordingIDs:string[])=>call(async()=>voiceSnapshot(await studioNative!.voiceSaveSummary(owner,JSON.stringify(summary),recordingIDs))),
     voiceDeleteAll:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteAll(owner))),
     chooseAvatar:()=>call<string|null>(()=>studioNative!.chooseAvatar(owner)),
-    list: () =>
-      call(
-        async () =>
-          JSON.parse(await studioNative!.list(owner)) as (Project & {
-            damaged?: boolean;
-          })[],
-      ),
+    list: async () => (await every()).filter(p => !isShelf(p)),
+    /** Where their B-roll and sounds are kept, which is not one of their videos. */
+    shelf: async (): Promise<Project | null> => (await every()).find(p => isShelf(p) && !p.damaged) ?? null,
     load: (id: string) =>
       call(async () => decode(await studioNative!.load(owner, id))),
     save: (p: Project, create = false) =>

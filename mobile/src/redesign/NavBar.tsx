@@ -9,7 +9,7 @@ import { Icon } from '../ui';
 import { Avatar } from './Avatar';
 import { bar, Emerge, slots } from './Arrive';
 import { Door } from './Door';
-import { across, openPage, pages, slideTo, usePage, type Page } from './pages';
+import { across, ask, openPage, pages, slideTo, usePage, type Page } from './pages';
 import { leaveTool, pages_, tool, filmThis, useTool, type Tool } from './stay';
 import { rise } from './tuck';
 
@@ -29,7 +29,7 @@ export function NavBar() {
   const slide = Animated.add(Animated.multiply(x, pages_), Animated.multiply(tool, each * spots.indexOf(last.current)));
   const go = (to: Spot) => {
     rise();
-    if (to === now && (!using || to === 'teleprompter')) { if (using) filmThis(); return; }
+    if (to === now && (!using || to === 'teleprompter')) { if (using) filmThis(); else if (to === 'library') ask('all'); return; }
     // Two quick taps leave once.
     if (using && Date.now() - opened.current < 800) return;
     haptic('tick');

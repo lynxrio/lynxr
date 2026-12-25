@@ -31,6 +31,8 @@ export function setPage(next:Page){
  page=next;freshPage();tell();
 }
 export function onMove(f:typeof mover){mover=f;return()=>{if(mover===f)mover=null;};}
+/** Asks library for something while they are already on it. */
+export function ask(part:string){show=part;tell();}
 export function slideTo(to:Page,part?:string){if(part){show=part;tell();}if(mover)mover(to,true);else setPage(to);}
 /** Already there, with nothing seen of the way. */
 export function jumpTo(to:Page){if(mover)mover(to,false);else setPage(to);}

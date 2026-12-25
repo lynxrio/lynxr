@@ -16,8 +16,8 @@ export type Clip={id:string;takeId:string;start:number;end:number;speed:number;v
 export type Style={font:Font;color:string;box:string|null;outline:boolean;align:'left'|'center'|'right'};
 export type Words=Style&{id:string;kind:'text'|'sticker';text:string;start:number;end:number;x:number;y:number;scale:number;rotation:number;opacity:number;in:(typeof entrances)[number]};
 /** A video on top of the main ones. */
-export type Overlay={id:string;takeId:string;at:number;start:number;end:number;volume:number;x:number;y:number;scale:number;rotation:number;opacity:number};
-export type Sound={id:string;kind:'imported'|'voice';name:string;file:string;duration:number;waveform:number[];at:number;start:number;end:number;volume:number;fadeIn:number;fadeOut:number};
+export type Overlay={id:string;/** Which one on their shelf it was copied from. */shelf?:string;takeId:string;at:number;start:number;end:number;volume:number;x:number;y:number;scale:number;rotation:number;opacity:number};
+export type Sound={id:string;shelf?:string;kind:'imported'|'voice';name:string;file:string;duration:number;waveform:number[];at:number;start:number;end:number;volume:number;fadeIn:number;fadeOut:number};
 export type Effect={id:string;kind:string;start:number;end:number};
 export type Captions=Style&{on:boolean;y:number;scale:number;cues:Record<string,SpeechCue[]>};
 export type Edit={version:1;clips:Clip[];words:Words[];sounds:Sound[];effects:Effect[];overlays:Overlay[];captions:Captions;/** Which take of each line is already in the cut, so a line filmed again finds its place. */from:Record<string,string>};
