@@ -1,0 +1,34 @@
+{
+ "base": "050731de59252ab3a8dfc4967c46cf686e7b18e8",
+ "summary": "The camera can be pinched to zoom and double tapped to turn it around, also while the words are on screen. The words to read sit in a dark rounded box right under the top of the phone, sized to the text and three lines tall at most, with back, turn around and text size in a row below. The words tap to film, the number of lines and the row about messing up are gone; changing the script is inside the text size panel.",
+ "mobileImpact": "Native iOS only. The camera takes one new optional setting, zoom, so this needs a new native build. Recording, voice following, saving and the permission messages are unchanged. The web app, shared contracts, database, packages and production configuration are unchanged.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with a stand-in camera, and the native build compiles for iPhone. Zoom, turning the camera around and the gestures on a physical iPhone camera still need acceptance, and Android was not run; no device result is claimed.",
+ "features": [
+  "native.design",
+  "studio"
+ ],
+ "files": {
+  "mobile/modules/lynxr-studio/index.ts": {
+   "sha256": "d419df6d23e97ab297121b7a6395f4725018e36396444a9fa25652db5808e8e8"
+  },
+  "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+   "sha256": "63a9a28d9e1a57b6f9ef9679a1c4227ebda7e8877186a22939d40ca34654226f"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+   "sha256": "5aa558d1343da5b4f15b08020a4b7fd1ffaff7b8bb67855844f13d26b5caeb42"
+  },
+  "mobile/src/studio/CameraLens.tsx": {
+   "sha256": "42d32053b18e000c9b89a2259e2c55484bd615ab132972fbaf0c12a65c1d498f"
+  },
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "31e328cecbb1260c22228c52199c9551fa74a964d2c2bd65144854fbbd3b7775"
+  },
+  "mobile/src/studio/lens.ts": {
+   "sha256": "9934b620d0b9f662d40f3d270130dcebb681484afee5722883fb0d19e75bf33c"
+  },
+  "mobile/tests/lens.test.ts": {
+   "sha256": "53f38e577e14cd8209b623cc6b878697d54d006a2bc90c9671c252129fc8f0c5"
+  }
+ }
+}

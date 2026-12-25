@@ -148,6 +148,14 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   var projectId = "" { didSet { scheduleConfigure(force: false) } }
   var shotId = "" { didSet { scheduleConfigure(force: false) } }
   var facing = "front" { didSet { if oldValue != facing { scheduleConfigure(force: true); setNeedsLayout() } } }
+  /// How close the picture is: 1 is the lens as it is. It can change while filming.
+  var zoom = 1.0 {
+    didSet {
+      guard oldValue != zoom else { return }
+      let wanted = zoom
+      queue.async { [weak self] in self?.zoomed = wanted; self?.applyZoom() }
+    }
+  }
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
   var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
   /// 180 seconds for one shot; up to 600 for a continuous recording.
@@ -168,6 +176,8 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private var recordProject = ""
   private var interrupted = false
   private var configuredFacing: String?
+  /// Read and written on `queue` only.
+  private var zoomed = 1.0
   private var startedAt: Double = 0
   private var healthChecked = false
   private var healthAvailable = false
@@ -316,6 +326,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       }
       monitor.reset()
       session.commitConfiguration(); committed = true
+      applyZoom()
       if !session.isRunning { session.startRunning() }
       if session.isRunning && !session.isInterrupted {
         configuredFacing = facing
@@ -335,6 +346,13 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       if !committed { session.commitConfiguration() }
       emit("error", error.localizedDescription)
     }
+  }
+  private func applyZoom() {
+    guard let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first(where: { $0.hasMediaType(.video) }),
+          (try? device.lockForConfiguration()) != nil else { return }
+    let most = min(device.maxAvailableVideoZoomFactor, 8)
+    device.videoZoomFactor = max(device.minAvailableVideoZoomFactor, min(most, CGFloat(zoomed)))
+    device.unlockForConfiguration()
   }
   private func scheduleHealthWatchdog(facing: String, generation: Double) {
     guard healthAvailable else { return }

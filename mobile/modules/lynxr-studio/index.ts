@@ -11,6 +11,8 @@ export const StudioCamera: ComponentType<
     projectId: string;
     shotId: string;
     facing: string;
+    /** 1 is the lens as it is; the phone stops it where its camera does. */
+    zoom?: number;
     recording: boolean;
     voiceFollow: boolean;
     /** Longest recording in seconds; 180 unless this is a continuous roll (600). */

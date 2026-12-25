@@ -1,10 +1,10 @@
 import { analytics } from '../analytics';
 import { Button, Icon, Press, Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, AppState, Linking, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, Linking, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../haptics';
-import { StudioCamera } from '../../modules/lynxr-studio';
+import { Lens, ownTouch, useCameraTouch, useZoom, ZoomLabel } from './CameraLens';
 import { desktop } from '../theme';
 import { Drawn, Ground, Pixels, Sign, Slab } from '../blocks/blocks';
 import { inBlocks } from '../blocks/on';
@@ -23,7 +23,7 @@ const onCamera = desktop.onCamera, shade = (alpha: number) => `rgba(20, 20, 18, 
 function Control({ label, children, onPress, disabled = false, selected = false }: {
   label: string; children: ReactNode; onPress: () => void; disabled?: boolean; selected?: boolean;
 }) {
-  return <Press accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
+  return <Press {...ownTouch} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
     style={[s.control, disabled && s.dimmed]}><Slab kind={selected ? 'primary' : 'secondary'}/>{children}</Press>;
 }
 export type RollScript = { id: string; text: string }[];
@@ -62,10 +62,18 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
   const [settings, setSettings] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'error'>('idle');
-  const [readingHeight, setReadingHeight] = useState(0);
   const [matchedWords, setMatchedWords] = useState(0);
-  const { height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  // The words hang right under the island, or at the very top on a phone without one, so eyes stay by the lens.
+  const top = Platform.OS === 'ios' && insets.top >= 59 ? insets.top - 6 : insets.top + 4;
+  // Short words get a pill their own size. Longer ones stop at three lines and move along.
+  const [wordsTall, setWordsTall] = useState(0), [wordsWide, setWordsWide] = useState<number[]>([]);
+  const step = font * (roll ? 1.28 : 1.3), most = step * 3 + font * 0.7, fits = wordsTall <= most;
+  const measured = (i: number) => (e: { nativeEvent: { lines: { width: number }[] } }) => {
+    const wide = Math.ceil(Math.max(0, ...e.nativeEvent.lines.map(l => l.width)));
+    setWordsWide(was => was[i] === wide ? was : Object.assign([...was], { [i]: wide }));
+  };
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0), contentHeight = useRef(0), viewport = useRef(0);
   const script = useRef<string[]>([]), follow = useRef(followStart()), targetOffset = useRef(0);
@@ -146,6 +154,10 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
   const live = useLanded() && on;
   useEffect(() => { if (live) return; setState('loading'); setMessage(''); setCountdown(null); setPlaying(false); setRecording(false); }, [live]);
   const ready = state === 'ready' || state === 'saved';
+  const zoom = useZoom();
+  // Not while it films: switching cameras would end the take.
+  const flip = () => { if (busy || !live) return; haptic('tap'); zoom.set(1); setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); };
+  const { touches, pinching } = useCameraTouch(zoom, flip);
   const recordLabel = recording ? (roll ? 'Done' : 'Stop recording') : countdown !== null ? 'Cancel countdown' : roll ? 'Film it' : 'Record take';
   const time = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
   function toggleRecording() {
@@ -153,13 +165,14 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
     else if (countdown !== null) setCountdown(null);
     else { resetPrompt(); setElapsed(0); setMessage(''); if (useCountdown) setCountdown(3); else setRecording(true); }
   }
+  // The button says the rest. Its room stays, so the button never moves.
+  const label = recording ? (roll ? 'Keep rolling. We keep the best take.' : 'Tap to stop') : countdown !== null ? 'Tap to cancel' : state === 'error' ? 'The camera isn’t available' : '';
   const listening = voiceState === 'listening';
   const currentLine = roll ? lineAt(matchedWords) : 0;
   const hint = voiceState === 'error' ? 'We can’t hear you right now. Drag to scroll, it’s still recording.'
-    : roll ? 'Mess up? Say the line again.'
-      : listening ? (playing ? (matchedWords ? 'Following your voice' : 'Listening') : 'Paused. Tap play to follow your voice.') : 'Only you see these words.';
-  return <View style={s.screen}>
-    {live && <StudioCamera style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id} maxSeconds={roll ? 600 : 180}
+    : listening ? (playing ? (matchedWords ? 'Following your voice' : 'Listening') : 'Paused. Tap play to follow your voice.') : 'Only you see these words.';
+  return <View style={s.screen} {...touches}>
+    {live && <Lens zoom={zoom} style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id} maxSeconds={roll ? 600 : 180}
       facing={facing} recording={recording} voiceFollow={state === 'recording' && prompt} onState={(e) => {
         const { state: value, message: detail } = e.nativeEvent;
         setState(value); setMessage(detail || '');
@@ -175,55 +188,56 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
         targetOffset.current = roll ? rollTarget(follow.current.at)
           : Math.max(targetOffset.current, followTarget(follow.current.at, script.current.length, contentHeight.current, viewport.current, true));
       }} />}
-    {!bare && <View pointerEvents="none" style={[s.shade, { height: height * (roll ? 0.62 : 0.55) }]} />}
-    <View pointerEvents="box-none" style={[s.overlay, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + room(insets.bottom) }]}>
+    <View pointerEvents="box-none" style={[s.overlay, { paddingTop: top, paddingBottom: insets.bottom + room(insets.bottom) }]}>
+      {bare && <View {...(busy ? { pointerEvents: 'none' as const, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const } : {})} style={{ alignItems: 'center', opacity: busy ? 0 : 1 }}><View {...ownTouch}><Button secondary compact label="Add a script" onPress={words}/></View></View>}
+      {prompt && <View>
+        <View style={{ height: Math.min(wordsTall || step, most) + 20, opacity: wordsTall ? 1 : 0 }}>
+        <View style={[s.pill, { width: Math.min(width - 24, Math.max(120, ...wordsWide.slice(0, roll?.length ?? 1)) + 44) }]}/>
+        <ScrollView ref={scroll} scrollEnabled={!pinching && !fits} style={s.scroll} showsVerticalScrollIndicator={false}
+          onLayout={e => { viewport.current = e.nativeEvent.layout.height; }}
+          onContentSizeChange={(_, h) => { contentHeight.current = h; }}
+          onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
+          scrollEventThrottle={50} onScrollBeginDrag={() => { if (roll) holdUntil.current = Infinity; else setPlaying(false); }}
+          onScrollEndDrag={() => { if (roll) holdUntil.current = Date.now() + 2500; }}>
+          <View style={{ gap: roll ? font * 0.35 : 0 }} onLayout={e => setWordsTall(e.nativeEvent.layout.height)}>{roll ? roll.map((line, i) => <Text own key={line.id} onTextLayout={measured(i)} accessibilityState={{ selected: i === currentLine }}
+            onLayout={e => { const { y, height: h } = e.nativeEvent.layout; lineBoxes.current[i] = { y, height: h }; }}
+            style={[s.words, { fontSize: font, lineHeight: font * 1.28, opacity: voiceState !== 'error' && i !== currentLine ? 0.55 : 1 }]}>{line.text}</Text>)
+            : <Text own={!!shot.spoken} onTextLayout={measured(0)} onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }, !shot.spoken && { opacity: 0.8 }]}>
+              {shot.spoken || (shot.spoken === null ? 'No words here. Just film.' : 'No words in this one. Show, don’t tell.')}
+            </Text>}</View>
+        </ScrollView>
+        </View>
+        {(!roll || voiceState === 'error') && <View style={s.hintRow}>
+          <View style={s.notice}><Text accessibilityLiveRegion="polite" style={s.message}>{hint}</Text></View>
+          {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
+            <Sign name={playing?'pause':'play'} tint={onCamera}/>
+          </Control>}
+        </View>}
+      </View>}
       <View style={s.header}>
         {close ? <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control> : <View/>}
         <View style={s.badge} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${bare ? 'Camera' : roll ? 'Your script' : `Shot ${position} of ${total}`}, ${state === 'recording' ? `recording, ${time}` : state === 'error' ? 'camera unavailable' : state}`}>
           {state === 'recording' && <View style={s.dot} />}
-          <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : bare ? '' : roll ? (roll.length === 1 ? 'One line' : `${roll.length} lines`) : `${position} of ${total}`}</Text>
+          <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : roll || bare ? '' : `${position} of ${total}`}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Control label={facing === 'front' ? 'Use rear camera' : 'Use front camera'} disabled={busy}
-            onPress={() => { setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); }}>
+          <Control label={facing === 'front' ? 'Use rear camera' : 'Use front camera'} disabled={busy} onPress={flip}>
             <Sign name="flip" tint={onCamera}/>
           </Control>
-          <Control label="Prompter settings" selected={settings} onPress={() => setSettings(!settings)}>
+          <Control label="Prompter settings" disabled={busy} selected={settings && !busy} onPress={() => setSettings(!settings)}>
             <Sign name="words" tint={onCamera}/>
           </Control>
         </View>
       </View>
       {settings && !busy && <View style={s.settings}>
+        {!!roll && words && <Control label="Change the script" onPress={() => { setSettings(false); words(); }}><Pixels size={20} tint={onCamera}>Change script</Pixels></Control>}
         {!bare && <Control label={`Text ${font}`} onPress={() => setFont(font >= 42 ? 24 : font + 6)}><Pixels size={20} tint={onCamera}>Text size {font}</Pixels></Control>}
         <Control label={useCountdown ? 'Countdown on' : 'Countdown off'} disabled={busy} onPress={() => setUseCountdown(!useCountdown)}><Pixels size={20} tint={onCamera}>{useCountdown ? '3 second timer' : 'No timer'}</Pixels></Control>
         {!bare && <Control label={prompt ? 'Hide prompter' : 'Show prompter'} disabled={!!roll && busy} onPress={() => { setPrompt(!prompt); setPlaying(false); }}><Pixels size={20} tint={onCamera}>{prompt ? 'Hide words' : 'Show words'}</Pixels></Control>}
         {!roll && !bare && <Control label={`Speed ${speed}`} onPress={() => {setUsePace(false);setSpeed(speed >= 60 ? 12 : speed + 12);}}><Pixels size={20} tint={onCamera}>Speed {speed}</Pixels></Control>}
         {!roll && !bare && pace && <Control label={`Use my pace, ${pace.suggestedWpm} words a minute`} selected={usePace} onPress={()=>setUsePace(!usePace)}><Pixels size={20} tint={onCamera}>My pace</Pixels></Control>}
       </View>}
-      {bare && !busy && <View style={{ alignItems: 'center', marginTop: 10 }}><Button secondary compact label="Add a script" onPress={words}/></View>}
-      {prompt && <View style={{ height: height * (roll ? 0.42 : 0.31) }}>
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{paddingTop:readingHeight*readingAt,paddingBottom:Math.max(0,readingHeight*(1-readingAt)-font),gap:roll?font*0.7:0}} showsVerticalScrollIndicator={false}
-          onLayout={e => { viewport.current = e.nativeEvent.layout.height; setReadingHeight(viewport.current); }}
-          onContentSizeChange={(_, h) => { contentHeight.current = h; }}
-          onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
-          scrollEventThrottle={50} onScrollBeginDrag={() => { if (roll) holdUntil.current = Infinity; else setPlaying(false); }}
-          onScrollEndDrag={() => { if (roll) holdUntil.current = Date.now() + 2500; }}>
-          {roll ? roll.map((line, i) => <Text own key={line.id} accessibilityState={{ selected: i === currentLine }}
-            onLayout={e => { const { y, height: h } = e.nativeEvent.layout; lineBoxes.current[i] = { y, height: h }; }}
-            style={[s.words, { fontSize: font, lineHeight: font * 1.28, opacity: voiceState !== 'error' && i !== currentLine ? 0.45 : 1 }]}>{line.text}</Text>)
-            : <Text own={!!shot.spoken} onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }, !shot.spoken && { opacity: 0.8 }]}>
-              {shot.spoken || (shot.spoken === null ? 'No words here. Just film.' : 'No words in this one. Show, don’t tell.')}
-            </Text>}
-        </ScrollView>
-        <View style={s.hintRow}>
-          <Text accessibilityLiveRegion="polite" style={s.hint}>{hint}</Text>
-          {roll && words && !busy && <Control label="Change the script" onPress={words}><Pixels size={20} tint={onCamera}>Change</Pixels></Control>}
-          {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
-            <Sign name={playing?'pause':'play'} tint={onCamera}/>
-          </Control>}
-        </View>
-      </View>}
-      <View style={{ flex: 1 }} pointerEvents="none" />
+      <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="none"><ZoomLabel zoom={zoom}/></View>
       {countdown !== null && <View pointerEvents="none" style={s.countdown}>
         <Pixels accessibilityLiveRegion="polite" size={150} shade={desktop.text}>{countdown}</Pixels>
       </View>}
@@ -237,7 +251,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
         {!busy && !roll && !!shot.visual && <View style={s.notice}><Text own numberOfLines={3} style={s.message}>{shot.visual}</Text></View>}
         <View style={s.captureRow}>
           {!roll && total > 1 && !busy && <Control label="Previous beat" disabled={!previous} onPress={() => previous?.()}><Sign name="left" tint={onCamera}/></Control>}
-          <Press accessibilityRole="button" accessibilityLabel={recordLabel}
+          <Press {...ownTouch} accessibilityRole="button" accessibilityLabel={recordLabel}
             accessibilityHint={recording ? 'Stops and keeps this recording.' : 'Starts recording video and sound.'}
             accessibilityState={{ disabled: state === 'finishing' || (!ready && !busy) }}
             disabled={state === 'finishing' || (!ready && !busy)} onPress={toggleRecording}
@@ -246,24 +260,24 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
           </Press>
           {!roll && total > 1 && !busy && <Control label="Next beat" disabled={!next} onPress={() => next?.()}><Sign name="right" tint={onCamera}/></Control>}
         </View>
-        <Text style={s.captureLabel}>{recording ? (roll ? 'Keep rolling. We keep the best take.' : 'Tap to stop') : countdown !== null ? 'Tap to cancel' : state === 'finishing' ? ' ' : state === 'error' ? 'The camera isn’t available' : 'Tap to film'}</Text>
+        <View style={{ minHeight: 18 }}>{!!label && <Text style={s.captureLabel}>{label}</Text>}</View>
       </View>
     </View>
   </View>;
 }
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: desktop.camera },
-  shade: { position: 'absolute', top: 0, left: 0, right: 0, backgroundImage: `linear-gradient(180deg, ${shade(0.8)} 0%, ${shade(0.62)} 45%, ${shade(0.3)} 78%, ${shade(0)} 100%)` },
   overlay: { flex: 1, paddingHorizontal: 20 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52 },
+  pill: { position: 'absolute', alignSelf: 'center', top: 0, bottom: 0, borderRadius: inBlocks ? 0 : 29, backgroundColor: shade(0.88) },
+  scroll: { flex: 1, marginVertical: 10, marginHorizontal: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52, marginTop: 8 },
   control: { minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 11, paddingBottom: inBlocks ? 3 : 0, flexDirection: 'row' },
   dimmed: { opacity: 0.35 },
-  badge: { position: 'absolute', left: 60, right: 100, height: 52, paddingLeft: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  clock: { color: onCamera, fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  badge: { position: 'absolute', left: 100, right: 100, height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  clock: { color: onCamera, fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'], textShadowColor: shade(0.8), textShadowRadius: 5 },
   dot: { width: 10, height: 10, borderRadius: inBlocks ? 0 : 5, backgroundColor: desktop.ember },
-  words: { color: onCamera, fontWeight: '700', letterSpacing: -0.4, textShadowColor: shade(0.6), textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  hintRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  hint: { color: onCamera, fontSize: 15, fontWeight: '500', flexShrink: 1, textShadowColor: shade(0.8), textShadowRadius: 5 },
+  words: { color: onCamera, fontWeight: '700', letterSpacing: -0.4, textAlign: 'center' },
+  hintRow: { minHeight: 46, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   settings: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 6 },
   bottom: { gap: 10, alignItems: 'center', paddingTop: 22 },
   ice: { position: 'absolute', top: 0, left: -20, right: -20, overflow: 'hidden' },
