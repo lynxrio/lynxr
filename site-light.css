@@ -1,7 +1,7 @@
 /* THE PUBLIC PAGES IN THE HOME PAGE'S LOOK (owner, 2026-12-23: "this also has to match our new vibe", about the privacy
    page). Every page with body.night (privacy, terms, faq, about, pricing, the blog and its articles, the guides, 404,
    waitlist, join) loads this after app.css. It hands the night's tokens back to the light theme on <html> (inherit), paints
-   the home page's ground (#FFFDFB, a soft orange glow top-left (owner, 2026-12-23), a soft raspberry glow bottom-right, no stars), makes the bar
+   the home page's ground (plain #FFFDFB, no glows or stars; lynxr gets a shadow instead (owner, 2026-12-24)), makes the bar
    and footer light, and turns every button into the home page's soft-black pill. app.css and its token hash are untouched;
    selectors repeat .night to outrank the night blocks. Brand pink is raspberry #F0569B (owner, 2026-12-23), used only as
    a quiet accent here (link underlines, selection) so long text stays easy to read. */
@@ -27,16 +27,14 @@ html:not([data-look="v1"]) body.night.night.night.night {
 html:not([data-look="v1"]) body.night.night.night.night::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: none;
   background-color: #FFFDFB; background-size: auto;
-  background-image:
-    radial-gradient(circle 70vmax at 0% 0%, #FFECD9, rgba(255,236,217,.74) 19%, rgba(255,236,217,.54) 34%, rgba(255,236,217,.38) 47%, rgba(255,236,217,.24) 59%, rgba(255,236,217,.13) 71%, rgba(255,236,217,.05) 84%, rgba(255,236,217,0) 100%),
-    radial-gradient(circle 70vmax at 100% 100%, #FDE7EF, rgba(253,231,239,.74) 19%, rgba(253,231,239,.54) 34%, rgba(253,231,239,.38) 47%, rgba(253,231,239,.24) 59%, rgba(253,231,239,.13) 71%, rgba(253,231,239,.05) 84%, rgba(253,231,239,0) 100%);
+  background-image: none;
 }
 html:not([data-look="v1"]) body.night.night.night.night ::selection { background: rgba(240,86,155,.22); }
 /* the bar: see-through over the cream ground, soft-black words, no hairline, a light frost once scrolled */
 html:not([data-look="v1"]) body.night.night.night.night .lp-bar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; box-shadow: none; color: #141412; }
 html:not([data-look="v1"]) body.night.night.night.night .lp-bar-in { background: transparent; border-color: transparent; box-shadow: none; }
 html:not([data-look="v1"]) body.night.night.night.night .lp-bar .wordmark { color: #141412; font-weight: 700; }
-html:not([data-look="v1"]) body.night.night.night.night .lp-bar .wordmark .mark { filter: drop-shadow(0 4px 10px rgba(60,20,50,.18)); }
+html:not([data-look="v1"]) body.night.night.night.night .lp-bar .wordmark .mark { filter: drop-shadow(0 3px 7px rgba(20,20,18,.28)); }
 html:not([data-look="v1"]) body.night.night.night.night .lp-nav a:not(.btn), html:not([data-look="v1"]) body.night.night.night.night .lp-menu > a:not(.btn) { color: #55534d; }
 html:not([data-look="v1"]) body.night.night.night.night .lp-nav a:not(.btn):hover { color: #141412; }
 html:not([data-look="v1"]) body.night.night.night.night .lp-menu { background: #FFFDFB; }
@@ -65,7 +63,7 @@ html:not([data-look="v1"]) body.night.night.night.night .btn { background: #1414
 html:not([data-look="v1"]) body.night.night.night.night .btn:hover:not(:disabled) { background: #2b2a27; }
 html:not([data-look="v1"]) body.night.night.night.night .btn:active:not(:disabled) { box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
 html:not([data-look="v1"]) body.night.night.night.night .btn:focus-visible { outline: 2px solid #141412; outline-offset: 3px; }
-/* the bar's own glass layer (app.css paints it with ::before): none at the top so the glow runs under the bar, a light
+/* the bar's own glass layer (app.css paints it with ::before): none at the top so the page runs under the bar, a light
    frost with no hairline once the page scrolls */
 html:not([data-look="v1"]) body.night.night.night.night .lp-bar::before { background: transparent; border-bottom: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .3s ease; }
 /* SCROLLING UNDER THE BAR (owner, 2026-12-23: "when i scroll down, have it be like a fade similar to the main landing page

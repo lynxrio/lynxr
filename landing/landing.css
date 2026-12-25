@@ -56,9 +56,6 @@ a{color:inherit}
 
 /* eased mesh (tip 6) */
 .mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#FFFDFB}
-.mesh::before,.mesh::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%}
-.mesh::before{left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#FFECD9,rgba(255,236,217,.74) 19%,rgba(255,236,217,.54) 34%,rgba(255,236,217,.38) 47%,rgba(255,236,217,.24) 59%,rgba(255,236,217,.13) 71%,rgba(255,236,217,.05) 84%,rgba(255,236,217,0))}
-.mesh::after{right:-25vmax;bottom:-35vmax;background:radial-gradient(closest-side,#FDE7EF,rgba(253,231,239,.74) 19%,rgba(253,231,239,.54) 34%,rgba(253,231,239,.38) 47%,rgba(253,231,239,.24) 59%,rgba(253,231,239,.13) 71%,rgba(253,231,239,.05) 84%,rgba(253,231,239,0))}
 
 /* tip 3: transform/opacity only */
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -166,13 +163,11 @@ body.scrolled .edit-tag{background:var(--ink)}
 }
 @media(prefers-reduced-motion:reduce){.ln{filter:none!important;text-shadow:none!important;opacity:1!important}}
 
-/* the guy feels alive: blinks (sometimes twice) and glances around */
-.gguy .blink,.gguy .look{transform-box:fill-box;transform-origin:50% 60%}
-.gguy .blink{animation:blink 5.2s infinite}
+/* the guy feels alive: he glances around here, and fun.js blinks him the way the app does */
+.gguy .look{transform-box:fill-box;transform-origin:50% 60%}
 .gguy .look{animation:look 11s var(--ease) infinite}
-@keyframes blink{0%,88%,100%{transform:scaleY(1)}90%{transform:scaleY(.1)}92%{transform:scaleY(1)}95%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}98%{transform:scaleY(1)}}
 @keyframes look{0%,22%{transform:translate(0,0)}27%,44%{transform:translate(-7px,2px)}50%,58%{transform:translate(0,-2px)}63%,80%{transform:translate(7px,1px)}86%,100%{transform:translate(0,0)}}
-@media(prefers-reduced-motion:reduce){.gguy .blink,.gguy .look{animation:none}}
+@media(prefers-reduced-motion:reduce){.gguy .look{animation:none}}
 
 
 body.fz.light .ln{text-shadow:calc(var(--d) * -7px) 0 rgba(240,86,155,.35),calc(var(--d) * 7px) 0 rgba(80,170,255,.35)}
@@ -232,7 +227,7 @@ body.tracking .gguy .look,body.tracking .geyes .look{animation:none;transition:t
 .guyhit{border-radius:50%;pointer-events:auto;cursor:pointer;z-index:2}
 /* his white body: sits exactly on the ball, then squishes and stretches into the gif's shape */
 .gifball{border-radius:50%;overflow:hidden;background:#FFFDFB;pointer-events:none;opacity:0;
- box-shadow:0 30px 50px -14px rgba(60,20,50,.42),inset 0 -14px 28px rgba(120,90,110,.12);
+ box-shadow:0 30px 50px -14px rgba(20,20,18,.34),inset 0 -14px 28px rgba(60,58,54,.1);
  transition:width .45s cubic-bezier(.34,1.3,.64,1),height .45s cubic-bezier(.34,1.3,.64,1),border-radius .4s var(--ease),opacity 0s linear .46s}
 body.gifmode .gifball{opacity:1;width:var(--gw,92%);height:var(--gh,92%);border-radius:0;animation:squish .38s cubic-bezier(.3,1.4,.6,1);
  transition:width .55s cubic-bezier(.34,1.45,.64,1) .14s,height .55s cubic-bezier(.34,1.45,.64,1) .14s,border-radius .45s var(--ease) .14s,opacity 0s}
@@ -310,10 +305,6 @@ body.lite .ln>.so{position:absolute;left:0;right:0;top:7vh;opacity:calc(var(--d)
  text-shadow:-7px 0 rgba(240,86,155,.35),7px 0 rgba(80,170,255,.35)}
 @media (hover:none) and (pointer:coarse){.grain{display:none}.fly.emo{filter:none}.fly{backface-visibility:hidden}}
 @media(prefers-reduced-motion:reduce){body.lite .ln>.so{display:none}body.lite .ln>.sh{opacity:1}}
-/* phones: a blink on cue between gif morphs (fun.js adds body.blinknow) */
-body.blinknow .gguy .blink{animation:blinkonce .26s ease-in-out}
-@keyframes blinkonce{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.1)}}
-@media(prefers-reduced-motion:reduce){body.blinknow .gguy .blink{animation:none}}
 /* no pole under the stop sign (owner, 2026-12-22: "remove the gray poll") */
 .ln .stopsign::after{display:none}
 /* emojis: the device's own (Apple Color Emoji on iPhone/Mac), drawn big and scaled down by fun.js so they stay sharp */
@@ -336,3 +327,7 @@ body.blinknow .gguy .blink{animation:blinkonce .26s ease-in-out}
  transition:opacity .45s var(--ease),transform .7s var(--ease);animation:markfocus 1.3s cubic-bezier(.22,1,.36,1) backwards .35s}
 body.scrolled .tagline{opacity:0;transform:translate(-50%,-10px)}
 @media (prefers-reduced-motion:reduce){.tagline{animation:none}}
+
+/* plain white, and lynxr gets a shadow instead of the pink glow */
+body.fz.light .vig,body.fz.light .center .halo{display:none}
+body.fz.light .center .gguy{filter:drop-shadow(0 26px 34px rgba(20,20,18,.2)) drop-shadow(0 4px 10px rgba(20,20,18,.1))}

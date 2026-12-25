@@ -34,7 +34,19 @@
   function Guy(el) {
     var body = el.querySelector('.lx-body'), eyes = el.querySelector('.lx-eyes');
     if (!body) return;
-    var wake = 0, target = 0, raf = 0, last = 0, hover = false, focus = false, press = false, tapTimer = 0;
+    var wake = 0, target = 0, raf = 0, last = 0, hover = false, focus = false, press = false, tapTimer = 0, blinkTimer = 0;
+    // lynxr patch 5 (owner, 2026-12-24: "apply this app blinking to the website"): the app's rhythm. app.css draws the blink itself.
+    function blinks(on) {
+      clearTimeout(blinkTimer);
+      if (!on || mq.matches) return;
+      blinkTimer = setTimeout(function again() {
+        if (!el.isConnected) return;
+        var c = Math.random() < 0.3 ? 'is-blink-twice' : 'is-blink', ms = c === 'is-blink' ? 190 : 450;
+        el.classList.add(c);
+        setTimeout(function () { el.classList.remove(c); }, ms + 20);
+        blinkTimer = setTimeout(again, ms + 1500 + Math.random() * 2000);
+      }, 600);   // the first one soon after he wakes, so a passing hover sees it
+    }
 
     function sync() {
       target = (hover || focus || press || el.classList.contains('is-active')) ? 1 : 0;
@@ -48,16 +60,16 @@
       if (wake === 0 && target === 0) {
         raf = 0; body.setAttribute('d', REST_D);
         if (eyes) eyes.setAttribute('transform', 'translate(0 0)');
-        el.classList.remove('is-awake'); return;
+        el.classList.remove('is-awake'); blinks(false); return;
       }
       var w = wake * wake * (3 - 2 * wake);
       // lynxr patch 4 (owner, 2026-11-30: "make the logo not become a blob, just have it be a circle"): the outline
-      // never leaves the circle and never breathes. Awake only lifts the eyes a touch and lets them blink (.is-awake,
-      // app.css lx-guy-blink). Patch 3 (a negative t before T0) is moot now that no blob frame is computed; loopPts,
+      // never leaves the circle and never breathes. Awake only lifts the eyes a touch and lets them blink (blinks()
+      // above, app.css lx-guy-blink). Patch 3 (a negative t before T0) is moot now that no blob frame is computed; loopPts,
       // toPath and S stay unused so the kit's data is still here if the owner ever wants the morph back.
       body.setAttribute('d', REST_D);
       if (eyes) eyes.setAttribute('transform', 'translate(0 ' + (-6 * w).toFixed(2) + ')');
-      el.classList.toggle('is-awake', wake > 0.25);
+      if (el.classList.contains('is-awake') !== wake > 0.25) blinks(el.classList.toggle('is-awake', wake > 0.25));
       if (wake === target) { raf = 0; return; }   // settled: nothing moves until sync() changes the target
       raf = requestAnimationFrame(frame);
     }

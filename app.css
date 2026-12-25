@@ -14611,15 +14611,22 @@
   .lx-guy .lx-blink { transform-box: view-box; transform-origin: 200px 205px; }
   /* EYE WEIGHT (deviation from the kit, found 2026-11-23): the kit's eye polylines carry vector-effect="non-scaling-stroke",
      which keeps the stroke a constant 22.5 SCREEN px at every size, so a 36 px guy painted a white blob and no ^^. The
-     effect stays (it keeps the eyes a visible "--" when the blink scales them to scaleY(.06)), but the stroke is now
+     effect stays (it keeps the eyes a full "--" when the blink lays them flat), but the stroke is now
      proportional to the guy's rendered width: 22.5/300 = .075 of it (kit v3; the v2 dome was 20/290). --gw is that width in px, set next to each size rule
      (the guy is as wide as its square box); 36px is the header's. No inline style: app.css owns every value. */
   .lx-guy .lx-blink { stroke-width: calc(var(--gw, 36px) * .075); }
-  .lx-guy.is-awake .lx-blink { animation: lx-guy-blink 7s infinite; }
-  /* the first blink ~0.6 s after waking, then a single and a double blink every 7 s */
-  @keyframes lx-guy-blink { 0%, 7% { transform: scaleY(1); } 8.5% { transform: scaleY(.06); } 10%, 48% { transform: scaleY(1); } 49.5% { transform: scaleY(.06); } 51% { transform: scaleY(1); } 52.5% { transform: scaleY(.06); } 54%, 100% { transform: scaleY(1); } }
+  /* THE APP'S BLINK (owner, 2026-12-24: "apply this app blinking to the website. the width of the -- and ^^"). The ^^ lies flat into
+     a -- that keeps each eye's full width and only slims to .8: 70 ms down, 50 shut, 70 up. lynxr-guy.js picks the moments, like the
+     app: every 1.5-3.5 s while he is awake, 3 in 10 of them twice. scaleY never reaches 0, which would drop the line altogether. */
+  .lx-guy.is-blink .lx-blink { animation: lx-guy-blink .19s linear; }
+  .lx-guy.is-blink-twice .lx-blink { animation: lx-guy-blink-twice .45s linear; }
+  @keyframes lx-guy-blink { 36.84%, 63.16% { transform: scaleY(.01); stroke-width: calc(var(--gw, 36px) * .06); } }
+  @keyframes lx-guy-blink-twice {
+    15.56%, 26.67%, 73.33%, 84.44% { transform: scaleY(.01); stroke-width: calc(var(--gw, 36px) * .06); }
+    42.22%, 57.78% { transform: scaleY(1); stroke-width: calc(var(--gw, 36px) * .075); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .lx-guy.is-awake .lx-blink { animation: none; }
+    .lx-guy:is(.is-blink, .is-blink-twice) .lx-blink { animation: none; }
     .lx-guy .lx-squish { transition: none; }
   }
   /* HEADER SIZE (LOGO-HANDOFF.md 3.2: "~36-48 px in the header"; it was 28-34): 36 px wide and tall (the
@@ -14905,14 +14912,6 @@ html body.home .lpf-11 { left: 90.6vw; top: 88vh; width: 6.2vw; }
   html body.home .lpf-11 { left: 40vw; top: 92vh; width: 8vw; }
   html body.home :is(.lpf-v, .lpf-h)::after { border-width: 6px 0 6px 10px; }
 }
-/* THE BLINK EVERY 3 SECONDS (owner, 2026-11-25: "make the blinking every 3 seconds"), on every awake guy: one quick blink
-   per 3 s cycle (the 7 s single-then-double pattern above is superseded). Still off under reduced motion. */
-/* MORE HUMAN (owner, same day: "have the blinking feel more human like not just a 3 second timer ... sometimes do double
-   blinks"): an irregular 17 s pattern of six moments, singles and two doubles, about one every 3 s on average. */
-.lx-guy.is-awake .lx-blink { animation: lx-guy-blink-human 17s infinite; }
-@keyframes lx-guy-blink-human { 0% { transform: scaleY(1); } 14.12% { transform: scaleY(1); } 14.53% { transform: scaleY(.06); } 15.06% { transform: scaleY(1); } 31.18% { transform: scaleY(1); } 31.59% { transform: scaleY(.06); } 32.12% { transform: scaleY(1); } 33.06% { transform: scaleY(1); } 33.47% { transform: scaleY(.06); } 34.00% { transform: scaleY(1); } 50.59% { transform: scaleY(1); } 51.00% { transform: scaleY(.06); } 51.53% { transform: scaleY(1); } 65.29% { transform: scaleY(1); } 65.71% { transform: scaleY(.06); } 66.24% { transform: scaleY(1); } 78.82% { transform: scaleY(1); } 79.24% { transform: scaleY(.06); } 79.76% { transform: scaleY(1); } 80.71% { transform: scaleY(1); } 81.12% { transform: scaleY(.06); } 81.65% { transform: scaleY(1); } 94.71% { transform: scaleY(1); } 95.12% { transform: scaleY(.06); } 95.65% { transform: scaleY(1); } 100% { transform: scaleY(1); } }
-@keyframes lx-guy-blink3 { 0%, 88% { transform: scaleY(1); } 91% { transform: scaleY(.06); } 94%, 100% { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .lx-guy.is-awake .lx-blink { animation: none; } }
 /* the pixel camcorder takes the top-left circle's spot (owner, 2026-11-25), a little wider than the circle and centred on
    where it was. A picture, not a placeholder: no disc behind it. */
 html body.home .lpf-img { position: absolute; z-index: 1; display: block; height: auto; pointer-events: none; }

@@ -37,6 +37,31 @@
     imgs = [...ball.querySelectorAll('img')];
     }
     const looks = () => wrap.querySelectorAll('.look');
+
+    // ---- blinking, the app's own (mobile LynxrGuy): ^^ lies flat into --. each eye keeps its width and only slims to .8, so it is
+    // never squashed skinny. 70ms down, 50 shut, 70 up; every 1.5-3.5s, 3 in 10 of them twice; never while he is a gif ----
+    const eyes = [...wrap.querySelectorAll('.blink')].map(g => [g.querySelector('[stroke-width]'), [...g.querySelectorAll('polyline')].map(p => [p, p.getAttribute('points').split(' ').map(q => q.split(',').map(Number))])]);
+    const open = o => eyes.forEach(([g, lines]) => {
+      g.setAttribute('stroke-width', 22.5 * (.8 + .2 * o));
+      lines.forEach(([p, pts]) => p.setAttribute('points', pts.map(([x, y]) => `${x},${(205 + (y - 205) * o).toFixed(2)}`).join(' ')));
+    });
+    let blinkT, blinking = false;
+    const busy = () => /\bgif(mode|leave)\b/.test(b.className) || document.hidden;
+    const wait = () => { clearTimeout(blinkT); blinkT = setTimeout(() => busy() ? wait() : blink(Math.random() < .3), 1500 + Math.random() * 2000); };
+    const blink = again => {
+      if (calm || blinking) return;
+      blinking = true; clearTimeout(blinkT);
+      const from = performance.now();
+      const step = now => {
+        const t = Math.max(0, now - from);
+        open(t < 70 ? 1 - t / 70 : t < 120 ? 0 : Math.min(1, (t - 120) / 70));
+        if (t < 190) return requestAnimationFrame(step);
+        blinking = false;
+        if (again) setTimeout(() => blink(false), 70); else wait();
+      };
+      requestAnimationFrame(step);
+    };
+    if (!calm) wait();
     const atTop = () => scrollY < 12;
 
     // ---- eyes follow the mouse ----
@@ -270,7 +295,6 @@
     if (GIFS.length && !fine && !calm) {
       let k = 0;
       const pick = () => ready.length ? ready[k++ % ready.length] : small(GIFS[k++ % GIFS.length]); // loaded ones first
-      const blink = () => { b.classList.remove('blinknow'); void b.offsetWidth; b.classList.add('blinknow'); setTimeout(() => b.classList.remove('blinknow'), 300); }; // remove it again, or his normal blinking stays off
       const load = () => new Promise(ok => {
         const im = imgs[1 - front];
         im.onload = () => { fit(im); im.classList.add('on'); imgs[front].classList.remove('on'); front = 1 - front; ok(true); };
@@ -285,8 +309,8 @@
         later(() => {
           close();
           const rest = rnd(1600, 3800);
-          later(blink, 650);                           // a blink once he's back
-          if (rest > 2700) later(blink, rest - 700);   // and a second one on the longer rests
+          later(() => blink(false), 650);                           // a blink once he's back
+          if (rest > 2700) later(() => blink(false), rest - 700);   // and a second one on the longer rests
           later(cycle, rest);
         }, 2000);
       };

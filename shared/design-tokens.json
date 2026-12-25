@@ -1,6 +1,6 @@
 {
   "source": "app.css: signed-in creator body.lp:not(.home) shares the application token selector with body.agency",
-  "webCSSSHA256": "840413b3daae4c55432aac9aa680e3ce2e87299af799eb8a27cd256e166c328a",
+  "webCSSSHA256": "9f8c82c24efbc88e08f9f36fbafabab69e844b2ca85d5f8394086013a28207ae",
   "renderedEvidence": {
     "date": "2026-12-12",
     "context": "Local actual agency entry body.agency, same CSS application token selector; source matches deployed main. Not an authenticated creator screenshot.",

@@ -2,8 +2,8 @@
    for the main landing page ... the light background with some slight gradient"). Loaded only by agencyonly/ and lmg/,
    after app.css (selectors repeat .agency to outrank the night blocks, whose :is() counts as 0,3,0), so app.css (and its token review hash) is untouched.
    app.css puts the agency app on the night (#141414 + stars, "THE NIGHT IN BOTH APPS TOO"). This file hands every token that
-   block overrides back to the light theme on <html> (inherit), then paints the home page's ground: #FFFDFB with a soft orange
-   glow top-left and a soft pink glow bottom-right (the same two gradients as landing.css .mesh). No emojis or gifs here. */
+   block overrides back to the light theme on <html> (inherit), then paints the home page's ground: plain #FFFDFB, no glows
+   (owner, 2026-12-24: "instead of the gradient, what if we just do white and the lynxr gets a shadow"). No emojis or gifs here. */
 html:not([data-look="v1"]) body.agency.agency.agency.agency {
   color-scheme: light; background: #FFFDFB; color: var(--text);
   --bg: inherit; --surface: inherit; --surface-flat: inherit; --surface-2: inherit; --glass: inherit; --glass-solid: inherit;
@@ -26,12 +26,10 @@ html:not([data-look="v1"]) body.agency.agency.agency.agency {
 html:not([data-look="v1"]) body.agency.agency.agency.agency::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; animation: none;
   background-color: #FFFDFB; background-size: auto;
-  background-image:
-    radial-gradient(circle 70vmax at 0% 0%, #FFECD9, rgba(255,236,217,.74) 19%, rgba(255,236,217,.54) 34%, rgba(255,236,217,.38) 47%, rgba(255,236,217,.24) 59%, rgba(255,236,217,.13) 71%, rgba(255,236,217,.05) 84%, rgba(255,236,217,0) 100%),
-    radial-gradient(circle 70vmax at 100% 100%, #FDE7EF, rgba(253,231,239,.74) 19%, rgba(253,231,239,.54) 34%, rgba(253,231,239,.38) 47%, rgba(253,231,239,.24) 59%, rgba(253,231,239,.13) 71%, rgba(253,231,239,.05) 84%, rgba(253,231,239,0) 100%);
+  background-image: none;
 }
 /* cards are near-white on a near-white page: give them the home page's soft lift so they still read as islands */
-html:not([data-look="v1"]) body.agency.agency.agency.agency .gate-card { background: #FFFDFB; border: 1px solid rgba(20,20,18,.08); box-shadow: 0 22px 50px -24px rgba(60,20,50,.28); }
+html:not([data-look="v1"]) body.agency.agency.agency.agency .gate-card { background: #FFFDFB; border: 1px solid rgba(20,20,18,.08); box-shadow: 0 22px 50px -24px rgba(20,20,18,.28); }
 /* BUTTONS (owner, 2026-12-22: "make the buttons in the /lmg the pick that we decided on in the main landing page"):
    the home page's "get the app" pill. Soft-black #141412, warm off-white words, bold, fully round. Was the orange. */
 html:not([data-look="v1"]) body.agency.agency.agency.agency .btn {
@@ -41,3 +39,5 @@ html:not([data-look="v1"]) body.agency.agency.agency.agency .btn {
 html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:hover:not(:disabled) { background: #2b2a27; }
 html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:active:not(:disabled) { box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
 html:not([data-look="v1"]) body.agency.agency.agency.agency .btn:focus-visible { outline: 2px solid #141412; outline-offset: 3px; }
+/* lynxr on plain white: the same small shadow he has in the text pages' bar (owner, 2026-12-24) */
+html:not([data-look="v1"]) body.agency.agency.agency.agency :is(.gate-card, #app > header) .mark { filter: drop-shadow(0 3px 7px rgba(20,20,18,.28)); }
