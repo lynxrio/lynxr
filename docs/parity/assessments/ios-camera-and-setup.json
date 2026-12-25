@@ -1,6 +1,6 @@
 {
  "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, so it is three steps. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed.",
@@ -14,7 +14,7 @@
    "sha256": "1c50271b7666102ad2f233635585c2a831ffe6d296b41371c435a051eb55b63f"
   },
   "mobile/app/(creator)/onboarding.tsx": {
-   "sha256": "dc24c4313e144263dfed4666265f2790df1e036f3bd08c914abd5b4eb0af1c4e"
+   "sha256": "f07ff831c78a5d56fc3fcadee80ff70b11f396b10fd79acba68f60472a68e7c5"
   },
   "mobile/app/(creator)/settings.tsx": {
    "sha256": "a35f77f996b35c0daffb8a0b3795713d07c5e7ee6844961ed5c530705e280295"
@@ -22,6 +22,9 @@
   "mobile/app/(creator)/studio/[project].tsx": {
    "sha256": "72aec098ddd14dc7b2495374f254744c60cb5853e8380b7e4d57ba31b8f9bfd2"
   },
+  "mobile/assets/samples/desk.jpg": "deleted",
+  "mobile/assets/samples/glow.jpg": "deleted",
+  "mobile/assets/samples/matcha.jpg": "deleted",
   "mobile/modules/lynxr-studio/index.ts": {
    "sha256": "562a74bc7981b09a5f83338a4324c4970dcb9af92ccf4a420c9c453e99c935ff"
   },
@@ -37,7 +40,11 @@
   "mobile/src/home-model.ts": {
    "sha256": "788c701063b59f93ae4b0ad6859fcad98234f59fc0f4dbd9bd703162d473f225"
   },
+  "mobile/src/onboarding/Gather.tsx": "deleted",
   "mobile/src/onboarding/Goal.tsx": "deleted",
+  "mobile/src/onboarding/Scene.tsx": {
+   "sha256": "a0a113b1fcf9c1ba754fbce162cfb8f4e79fa208ae03654b63afa862bd7c6562"
+  },
   "mobile/src/redesign/Avatar.tsx": "deleted",
   "mobile/src/redesign/BigMoment.tsx": {
    "sha256": "76603d320724cd6c964a0aa42dbcfbc2b79110fce4527da3dffa787b6a8f8a66"
