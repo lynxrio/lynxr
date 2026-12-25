@@ -4,6 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {adapt} from '../adapt';
 import {Backdrop} from '../Backdrop';
+import {useClock} from '../clock';
 import {settle,useReducedMotion} from '../motion';
 import {Button,Field,Icon,Text,color,styles} from '../ui';
 export {LynxrGuy} from '../preview/LynxrGuy';
@@ -26,7 +27,8 @@ function Progress({at,of}:{at:number;of:number}){
 /** One question per screen: back and progress on top, the action in the thumb zone. */
 /** `holding` is for a page with something to drag: it only scrolls when it has to, and never while a finger has hold of it. */
 export function Scene({children,footer,back,onBack,progress,holding}:{holding?:boolean;children:ReactNode;footer?:ReactNode;back?:boolean;onBack?:()=>void;progress?:{at:number;of:number}}){
- return <View style={{flex:1}}><Backdrop/><StatusBar style="auto"/><SafeAreaView style={{flex:1}}>
+ const clock=useClock();
+ return <View style={{flex:1}}><Backdrop/><StatusBar style={clock}/><SafeAreaView style={{flex:1}}>
  {/* Both rows keep their room when they are empty, so nothing below them moves from page to page. */}
  <View style={{paddingHorizontal:22,paddingTop:12,width:'100%',maxWidth:650,alignSelf:'center'}}>
   <View style={{height:thick}}>{progress&&<Progress {...progress}/>}</View>

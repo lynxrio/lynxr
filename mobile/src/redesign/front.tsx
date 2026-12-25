@@ -1,5 +1,6 @@
 import {createContext,useContext,useEffect,useRef,useState,type EffectCallback} from 'react';
 import {Stack,useIsFocused} from 'expo-router';
+import {useClock} from '../clock';
 // The pages sit side by side and stay alive while another one is in front. Each is told whether it is the one they are on. Anything opened over the pages always is.
 const Here=createContext<boolean|null>(null);
 export const InPage=Here.Provider;
@@ -19,7 +20,7 @@ export function useLanded(){
 }
 /** The clock at the top: light over the camera, dark everywhere else. Only the page in front has a say. */
 export function Clock({light=false,still=false}:{light?:boolean;/** No swiping back out of it. */still?:boolean}){
- const paged=useContext(Here)!==null,front=useFront();
+ const paged=useContext(Here)!==null,front=useFront(),clock=useClock();
  if(paged&&!front)return null;
- return <Stack.Screen options={{statusBarStyle:light?'light':'auto',orientation:'portrait',...(still&&!paged?{gestureEnabled:false}:{})}}/>;
+ return <Stack.Screen options={{statusBarStyle:light?'light':clock,orientation:'portrait',...(still&&!paged?{gestureEnabled:false}:{})}}/>;
 }

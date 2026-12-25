@@ -1,0 +1,40 @@
+{
+ "base": "59fb6ace88ffd43e2f2f60b28667d823d3c5f2ef",
+ "summary": "The profile page has a light or dark choice: match phone, light or dark. It starts on match phone, is kept on the phone, and is read before the first picture so the app opens in the right look. The clock at the top follows the chosen look as well.",
+ "mobileImpact": "Native iOS only, in JavaScript; no new native code. The choice stays on the phone and is not sent anywhere. Builds must be made with a freshly generated native project, because an old one can still lock the app to a single look. The web app, shared contracts, database, packages and production configuration are unchanged.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with the phone on light and dark, across a restart, and on a copy locked to dark. The current TestFlight build was not inspected; no device result is claimed.",
+ "features": [
+  "native.design",
+  "settings"
+ ],
+ "files": {
+  "mobile/app/(creator)/_layout.tsx": {
+   "sha256": "9047ceaef68454e148a571ca33cc503e7296dab9eec069ed5c7a9a23aa3c7945"
+  },
+  "mobile/app/(creator)/settings.tsx": {
+   "sha256": "a25d5d996f7557fb21218239849802ccf5049d4f0b031f09b5af42869b23ae1d"
+  },
+  "mobile/app/_layout.tsx": {
+   "sha256": "93d261b4f028787d108f5ea1625cd44e1fc07d395060fdc3361da3607717add7"
+  },
+  "mobile/src/LookSetting.tsx": {
+   "sha256": "39644b8f63211c20eb03481e31ea015abbf45b5050ad2be6daa9b9843a3fae11"
+  },
+  "mobile/src/clock.ts": {
+   "sha256": "3430da0cb7f8b0d106b4f050d0ac5ae4661399c9581be0d92fcb8ef9c51516b4"
+  },
+  "mobile/src/look-choice.ts": {
+   "sha256": "cd4c969b46584ca606c91bbadf1517a3e2930f6a054f263247ce00b0b402164f"
+  },
+  "mobile/src/onboarding/Scene.tsx": {
+   "sha256": "addb006cfe9079c4e6f398ea107f919801aa6c4216b61305417e91c3ff3ca186"
+  },
+  "mobile/src/redesign/front.tsx": {
+   "sha256": "4850532a3d32d6181db68231d5944aa41ebd7b4afd388f01557a3f2cb3092473"
+  },
+  "mobile/tests/look-choice.test.ts": {
+   "sha256": "85c41ea86b9018b65744cb4b0f68192b05d98e40314351c98daf0eafcc64e1df"
+  }
+ }
+}
