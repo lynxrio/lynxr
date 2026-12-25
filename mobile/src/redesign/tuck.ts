@@ -34,3 +34,5 @@ export function scrolled(y:number,most:number){
 export function scrollEnd(speed=0){if(Math.abs(speed)>0.05)return;held=false;if(at>0&&at<1)glide(at>0.5&&last>top?1:0);}
 /** A page came to the front somewhere else in its own scroll. */
 export function freshPage(){last=0;held=false;rise();}
+/** The pages were just made, after signing in or finishing sign-up. Signing out can cut `rise` off half way, so this puts the bar straight up instead of moving it there. */
+export function newBar(){clearTimeout(timer);last=at=0;held=false;tuck.stopAnimation();tuck.setValue(0);mark();}
