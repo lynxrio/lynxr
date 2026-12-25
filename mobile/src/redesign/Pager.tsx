@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ComponentRef,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type ComponentRef,type ReactNode} from 'react';
 import {Animated,View,useWindowDimensions,type ScrollView} from 'react-native';
 import {useIsFocused,useRouter} from 'expo-router';
 import {analytics} from '../analytics';
@@ -10,10 +10,11 @@ import {whenArrived} from './Arrive';
 import {headTo} from './heading';
 import {Clock,InPage} from './front';
 import {useHeld} from './stay';
-import {across,felt,onMove,openPage,pages,setPage,usePage,type Page} from './pages';
+import {across,felt,onMove,openPage,pages,setPage,startPages,usePage,type Page} from './pages';
 /** The pages, side by side. A swipe drags them along and they settle on the nearest one. The page colour behind them stays still. */
 export function Pager({children}:{children:Record<Page,ReactNode>}){
  const {width}=useWindowDimensions(),reduced=useReducedMotion(),page=usePage(),owner=useSession()?.user.id,view=useRef<ComponentRef<typeof ScrollView>>(null),first=useRef(page).current;
+ useLayoutEffect(()=>startPages(width),[]);
  // Home opens on its own first. The others are made ready once it has arrived, or straight away if they are asked for.
  const [rest,setRest]=useState(first!=='home');
  useEffect(()=>whenArrived(()=>setRest(true)),[]);
