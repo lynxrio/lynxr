@@ -10,11 +10,15 @@ import { Opening } from '../src/redesign/Opening';
 import { skipIntro } from '../src/onboarding/Welcome';
 import { cheer } from '../src/cheer';
 import { setPage } from '../src/redesign/pages';
+import { useClock } from '../src/clock';
+import { startLook } from '../src/LookSetting';
 
 import { useFonts } from 'expo-font';
 import { AuthProvider, useSession } from '../src/auth';
 import { client } from '../src/native-client';
 import { color, Loading, Screen, styles } from '../src/ui';
+
+startLook();
 
 function Routes() {
   const session = useSession();
@@ -34,8 +38,10 @@ function Routes() {
   useEffect(() => {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
-  // Every normal screen follows the phone; the recorder sets its own light text over the camera.
-  return <><StatusBar style="auto"/><Stack screenOptions={{ headerShown: false, statusBarStyle:'auto', contentStyle: { backgroundColor: color.bg } }}>
+  // Every normal screen follows the phone, or the look picked in settings, which the phone's own bar knows nothing about.
+  // The recorder sets its own light text over the camera.
+  const top = useClock();
+  return <><StatusBar style={top}/><Stack screenOptions={{ headerShown: false, statusBarStyle: top, contentStyle: { backgroundColor: color.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!inside}>
       <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
