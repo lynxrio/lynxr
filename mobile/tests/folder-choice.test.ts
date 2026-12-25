@@ -51,7 +51,7 @@ test('in library a brand has only its own, general the rest, and together they a
  for(const kind of ['scripts','videos','finished'] as const)assert.equal(sum(kind),howMany(inside(kind,from)));
  assert.deepEqual(within(inside('scripts',from),'glow',from).written.map(j=>j.id),['j1']);
  assert.equal(shelves(none).length,11);assert.equal(shelves('glow').length,3);
- assert.equal(howMany(inside('pack',from)),43);
+ assert.equal(howMany(inside('pack',from)),42);
 });
 test('a sound cut into pieces is one sound',()=>{
  const s=(file:string)=>({id:file+Math.random(),kind:'voice',name:'your voice',file,duration:3}),p=made({edit:{sounds:[s('v1'),s('v1'),s('v2')]} as unknown as Project['edit']});

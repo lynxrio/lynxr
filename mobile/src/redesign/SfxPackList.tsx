@@ -17,7 +17,7 @@ function Playing({ source, over, failed }: { source: number; over: () => void; f
   return null;
 }
 
-/** Playable list of the 43 bundled SFX clips in the 4th folder. */
+/** Playable list of the 42 bundled SFX clips in the 4th folder. */
 export function SfxPackList() {
   const [active, setActive] = useState<BundledSfx | null>(null);
   const [badId, setBadId] = useState<string | null>(null);

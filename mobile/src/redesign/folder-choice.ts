@@ -11,11 +11,11 @@ import {blank,editable,postable} from './waiting';
 export const steps=['film','edit','post'] as const,files=['saved','videos','broll','sfx','pack','voice','scripts','finished'] as const;
 export type Kind=(typeof steps)[number]|(typeof files)[number];
 export type Choice=Kind|`brand:${string}`;
-export const SFX_PACK_COUNT=43;
+export const SFX_PACK_COUNT=42;
 export const kindName:Record<Kind,string>={film:'to film',edit:'to edit',post:'to post',saved:'inspo videos',videos:'my videos',broll:'b-roll',sfx:'sfx',pack:'sfx pack',voice:'voiceovers',scripts:'scripts',finished:'finished'};
 export const isKind=(v:string):v is Kind=>v in kindName;
 export const brandPick=(id:string):Choice=>`brand:${id}`,brandIn=(p:Choice)=>isKind(p)?null:p.slice(6);
-/** Until they choose: inspo videos, b-roll, sfx, and the bundled 43-sound sfx pack as the 4th folder. */
+/** Until they choose: inspo videos, b-roll, sfx, and the bundled 42-sound sfx pack as the 4th folder. */
 export const usual:readonly Choice[]=['saved','broll','sfx','pack'];
 export function readPicks(raw:string|null):Choice[]|null{
  try{const v=JSON.parse(raw??'null') as unknown;return Array.isArray(v)&&(v.length===3||v.length===4)&&v.every(x=>typeof x==='string'&&(isKind(x)||x.startsWith('brand:')))&&new Set(v).size===v.length?v as Choice[]:null;}catch{return null;}

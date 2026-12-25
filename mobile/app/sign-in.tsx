@@ -47,17 +47,21 @@ export default function SignIn() {
           const {error}=await client!.auth.setSession(tokens);if(error||storage.hasIssue())throw Error('Session unavailable');
         }});
         setPassword('');setAgreed(false);
-        if(result==='confirm'){cheer.on=false;setMode('confirm');setNotice(confirmationNotice);setResendAfter(Date.now()+60000);}
+        if(result==='confirm'){cheer.on=false;askForCode();setNotice(confirmationNotice);setResendAfter(Date.now()+60000);}
         return;
       }
       const result = await client.auth.signInWithPassword({ email: email.trim(), password });
-      if (result.error) {
+      if (result.error?.code === 'email_not_confirmed') {
+        // They left before typing the code. The one they had may have run out, so a new one goes out with the screen that takes it.
+        cheer.on=false;askForCode();
+        if(Date.now()<resendAfter)setNotice('Enter the 6-digit code from your email.');
+        else try{setNotice(await resendConfirmation({origin:backendUrl,key:publishableKey,email,request:mobileTransport(backendUrl,fetch)}));setResendAfter(Date.now()+60000);}
+        catch(e){setError(e instanceof Error?e.message:'Couldn’t send a new code. Try again.');}
+      } else if (result.error) {
         failed=true;
         setError(result.error.code === 'invalid_credentials'
           ? 'Check your email and password and try again.'
-          : result.error.code === 'email_not_confirmed'
-            ? 'Open the confirmation link in your email, then return here to sign in.'
-            : 'Couldn’t sign in right now. Check your connection and try again.');
+          : 'Couldn’t sign in right now. Check your connection and try again.');
       } else setPassword('');
     } catch(e) {
       failed=true;
@@ -69,15 +73,18 @@ export default function SignIn() {
     }
   }
 
+  /** The code screen, however they got there. */
+  function askForCode(){setMode('confirm');setCode('');setPassword('');setShown(false);}
+
   async function alternate(kind:'google'|'apple'|'reset'|'resend') {
     if(lock.current)return;
     if(kind!=='google'&&kind!=='apple'&&!emailValid(email.trim())){setError('Enter a valid email address first.');return;}
-    if(kind==='resend'&&Date.now()<resendAfter){setError('Wait a minute before requesting another confirmation email.');return;}
+    if(kind==='resend'&&Date.now()<resendAfter){setError('Wait a minute before asking for another code.');return;}
     lock.current=true;Keyboard.dismiss();setBusy(true);setAction(kind);setError(null);setNotice(null);
     try {
       if(kind==='apple'){const signedIn=await appleSignIn();if(!signedIn)setNotice('Apple sign-in cancelled.');}
       else if(kind==='google'){const signedIn=await googleSignIn();if(!signedIn)setNotice('Google sign-in cancelled.');}
-      else if(kind==='resend'){setResendAfter(Date.now()+60000);setNotice(await resendConfirmation({origin:backendUrl,key:publishableKey,email,request:mobileTransport(backendUrl,fetch)}));}
+      else if(kind==='resend'){setNotice(await resendConfirmation({origin:backendUrl,key:publishableKey,email,request:mobileTransport(backendUrl,fetch)}));setResendAfter(Date.now()+60000);askForCode();}
       else {setNotice(await sendPasswordReset(email.trim()));setPassword('');}
     }catch(e){setError(e instanceof Error?e.message:'Couldn’t complete this request. Try again.');}
     finally{lock.current=false;setBusy(false);setAction(null);}
