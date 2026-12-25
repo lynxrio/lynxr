@@ -1,132 +1,96 @@
-import {RecordScriptButton} from '../../src/studio/RecordScriptButton';
-import { useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { scriptTitle, statusLabel } from '../../src/contracts';
-import { useLibrary } from '../../src/library';
-import { brandDisplay, scriptDisplay } from '../../src/script-display';
-import { workspace, type LibraryMode } from '../../src/workspace';
-import { desktop } from '../../src/theme';
-import { videoUrl } from '../../src/video-url';
-import { Button, color, ErrorText, Field, Icon, LoadingCard, useReducedMotion, Screen, styles, Text, Wordmark } from '../../src/ui';
-
-export default function Home() {
-  const router = useRouter();
-  const reducedMotion = useReducedMotion();
-  const insets = useSafeAreaInsets();
-  const { data, error, loading, refresh } = useLibrary();
-  const [mode, setMode] = useState<LibraryMode | null>(null);
-  const [brandId, setBrandId] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
-  const afterDismiss = useRef<(() => void) | null>(null);
-  const [query, setQuery] = useState('');
-  const [url, setUrl] = useState('');
-  const [urlError, setUrlError] = useState<string | null>(null);
-  const view = useMemo(() => workspace(data, mode, brandId, query), [data, mode, brandId, query]);
-  const selected = view.brands.find(b => b.id === brandId);
-  function closeMenu(action?: () => void) {
-    // iOS must destroy the modal window before the route freezes this screen.
-    // Otherwise its modal accessibility state can obscure Library on return.
-    if (Platform.OS === 'ios' && menu) { afterDismiss.current = action || null; setMenu(false); }
-    else { setMenu(false); action?.(); }
-  }
-  function navigate(path: '/discover' | '/create' | '/projects' | '/formats' | '/settings' | '/brands' | '/plan') { closeMenu(() => router.push(path)); }
-  function review() {
-    try { const canonical = videoUrl(url); setUrlError(null); router.push({ pathname: '/create', params: { url: canonical, brand: selected?.id || '' } }); }
-    catch (e) { setUrlError((e as Error).message); }
-  }
-  function nav(label: string, action: () => void, active = false) {
-    return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} onPress={action}
-      style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 999,
-        backgroundColor: active || pressed ? color.softInk : 'transparent', borderWidth: 1, borderColor: active ? color.edge : 'transparent', flexDirection:'row',alignItems:'center',gap:12 })}>
-      <Icon name={label==='New script'?'square.and.pencil':label==='Library'?'books.vertical':label==='Creator projects'?'video':label==='Campaigns & ideas'?'lightbulb':label==='Settings'?'gearshape':label==='Plan and usage'?'chart.bar':label==='Format Library'?'rectangle.stack':'tag'} fallback="›" size={18} tint={color.dim}/>
-      <Text style={{ flex:1,fontSize:16,color:active?color.ink:color.text2 }}>{label}</Text>
-    </Pressable>;
-  }
-  return <>
-    <Screen header={<View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Menu" accessibilityState={{ expanded: menu }} onPress={() => setMenu(true)} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="line.3.horizontal" fallback="≡" tint={color.text2}/></Pressable>
-      <View style={{ flex: 1 }}><Wordmark/></View>
-      <Pressable accessibilityRole="button" accessibilityLabel={loading ? 'Refreshing…' : 'Refresh library'} disabled={loading} onPress={() => void refresh()} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="arrow.clockwise" fallback="↻" tint={color.dim} /></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={() => router.push('/settings')} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="person.crop.circle" fallback="○" size={24} tint={color.text2}/></Pressable>
-    </View>}
-    footer={<View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, backgroundColor: color.bg, gap: 6 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Choose brand" onPress={() => setMenu(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text style={styles.dim}>for <Text style={{ color: color.ink }}>{selected ? brandDisplay(selected) : 'an original script'}</Text> ⌄</Text>
-      </Pressable>
-      <ErrorText message={urlError} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: color.panel, borderRadius: 16, borderWidth: 1, borderColor: desktop.line2, padding: 4, gap: 4 }}>
-        <Field accessibilityLabel="Paste a video link" clearButtonMode="while-editing" placeholder="Paste a video link…" value={url} onChangeText={v => { setUrl(v); setUrlError(null); }} autoCapitalize="none" autoCorrect={false} keyboardType="url" returnKeyType="go" onSubmitEditing={review}
-          style={{ flex: 1, minWidth: 0, borderRadius: 12, borderColor: 'transparent', minHeight: 48, paddingHorizontal: 12 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Review video link" testID="create-script" accessibilityState={{ disabled: !url.trim() }} disabled={!url.trim()} onPress={review}
-          style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: desktop.action, opacity: !url.trim() ? 0.5 : pressed ? 0.8 : 1 })}><Icon name="arrow.up" fallback="↑" tint={desktop.onAction} /></Pressable>
-      </View>
-      <Text style={[styles.dim, { fontSize: 11, textAlign: 'center' }]}>Instagram or TikTok · review before generating</Text>
-    </View>}>
-      <View style={styles.bar}>
-        <View style={{ flex: 1, minWidth: 120, gap: 4 }}><Text accessibilityRole="header" style={styles.h1}>{selected ? brandDisplay(selected) : 'Library'}</Text><Text style={styles.dim}>Your next video starts here.</Text></View>
-        <Button compact label="New script" onPress={() => router.push('/create')}/>
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Creator projects" onPress={() => router.push('/projects')} style={({pressed})=>({ flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingVertical:8,opacity:pressed?0.6:1 })}>
-        <Icon name="video" fallback="▷" tint={color.text2}/><Text style={[styles.body,{flex:1}]}>Continue in Studio</Text><Icon name="arrow.right" fallback="→" size={16} tint={color.dim}/>
-      </Pressable>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, height: 48, backgroundColor: color.softInk, borderRadius: 999 }} contentContainerStyle={{ gap: 0, padding: 2 }}>
-        {([['brand', 'By brand'], ['all', 'All videos'], ['original', 'Original scripts']] as const).map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: view.mode === id }} onPress={() => { setMode(id); if (id === 'original') setBrandId(null); }}
-          style={{ minHeight: 44, paddingHorizontal: 13, justifyContent: 'center', borderRadius: 999, backgroundColor: view.mode === id ? color.fill : 'transparent', borderWidth: 1, borderColor: view.mode === id ? color.edge : 'transparent' }}><Text style={{ color: view.mode === id ? color.onFill : color.text2, fontSize: 13, textTransform: 'lowercase' }}>{id === 'original' ? 'Originals' : label}</Text></Pressable>)}
-      </ScrollView>
-      <Pressable accessibilityRole="button" accessibilityLabel="New brand" onPress={() => router.push({ pathname: '/create', params: { addBrand: '1' } })} style={{ width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Icon name="plus" fallback="+" tint={color.text2}/></Pressable>
-      </View>
-      <Field accessibilityLabel="Search library" clearButtonMode="while-editing" placeholder="Search scripts, brands, formats…" value={query} onChangeText={setQuery} returnKeyType="search" />
-      <ErrorText message={error} />
-      {data?.mobileUnavailable === true && <Text accessibilityLiveRegion="polite" style={styles.dim}>Your web scripts and brands loaded. Additional mobile jobs are unavailable.</Text>}
-      {!data&&loading&&<LoadingCard label="Loading your brands and scripts…"/>}
-      {!loading && !view.groups.length && !error && <View style={[styles.card, { paddingVertical: 28 }]}><Text style={styles.h2}>{!data ? 'Opening your library…' : query ? 'No matching scripts' : 'No scripts yet'}</Text><Text style={styles.dim}>{query ? 'Try another title, brand or source link.' : 'Paste a video link below to get started.'}</Text></View>}
-      {view.groups.map(group => <View key={group.id} style={{ gap: 10, paddingTop: 4, paddingBottom: 12 }}>
-        <View style={[styles.bar, { paddingHorizontal: 6 }]}><Text style={[styles.h2, { flex: 1, fontSize: 16, fontWeight: '700' }]}>{view.mode === 'brand' ? brandDisplay({ id: group.id, name: group.title }) : scriptDisplay(group.jobs[0], group.title).title}</Text><Text style={styles.mono}>{group.ready} ready{group.writing ? ` · ${group.writing} writing` : ''}</Text></View>
-        {!group.jobs.length && <View style={[styles.card, { borderRadius: desktop.scriptRadius }]}><Text style={styles.dim}>No scripts for this brand yet.</Text></View>}
-        {group.jobs.map(job => {
-          const display = scriptDisplay(job, scriptTitle(job, data));
-          return <View key={job.id} style={{gap:8}}>
-            <View style={{flexDirection:'row',alignItems:'center',gap:8,paddingVertical:12,borderBottomWidth:1,borderBottomColor:color.edge}}>
-              <Pressable testID={`script-${job.id}`} accessibilityRole="button" accessibilityLabel={`${display.title}, ${display.example ? 'Example script' : statusLabel(job)}`} onPress={() => router.push({ pathname: '/scripts/[id]', params: { id: job.id, original: job.recordingVersion==='original'?'1':undefined } })}
-                style={({pressed})=>({flex:1,minHeight:72,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed?0.6:1})}>
-                <View accessible={false} style={{width:48,height:64,borderRadius:10,backgroundColor:color.panel,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:color.edge}}><Icon name={job.noteKind==='campaign_template'?'text.alignleft':job.brandId?'doc.text':'play.rectangle'} fallback="▤" tint={desktop.action} size={22}/></View>
-                <View style={{flex:1,gap:6}}><Text numberOfLines={2} style={[styles.body,{fontWeight:'600',fontSize:16,lineHeight:22}]}>{view.mode === 'brand' ? display.title : job.brandId ? brandDisplay({ id: job.brandId, name: job.brandName || view.brands.find(b => b.id === job.brandId)?.name || 'Brand script' }) : 'Original script'}</Text>
-                  <Text style={[styles.pillText,{color:job.status==='error'?color.bad:color.dim}]}>{statusLabel(job)}{display.example ? ' · Example' : ''}</Text>
-                </View>
-              </Pressable>
-              <RecordScriptButton job={job} title={display.title} compact/>
-            </View>
-          </View>;
-
-        })}
-      </View>)}
-    </Screen>
-    <Modal visible={menu} transparent animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => closeMenu()}
-      onDismiss={() => { const action = afterDismiss.current; afterDismiss.current = null; action?.(); }}>
-      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: desktop.scrim, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10, paddingHorizontal: 10 }}>
-        {/* Keep dark system status icons legible; the modal inherits iOS bar style. */}
-        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: color.bg }} />
-        <View accessibilityViewIsModal style={{ width: '84%', maxWidth: 300, backgroundColor: desktop.surface, borderRadius: desktop.cardRadius, borderWidth: 1, borderColor: desktop.line, boxShadow: desktop.shadowCard, overflow: 'hidden' }}>
-          <View style={[styles.bar, { paddingHorizontal: 18, paddingTop: 6 }]}><Pressable accessibilityRole="button" accessibilityLabel="Lynxr — New script" onPress={() => navigate('/create')} style={{ minHeight: 44, justifyContent: 'center' }}><Wordmark /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => setMenu(false)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: color.edge, alignItems: 'center', justifyContent: 'center' }}><Icon name="xmark" fallback="×" size={16} tint={color.text2}/></View></Pressable></View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 6 }}>
-            {nav('New script', () => navigate('/create'))}
-            {nav('Library', () => { setBrandId(null); setMode(null); setQuery(''); setMenu(false); }, !brandId)}
-            <Text style={[styles.kicker, { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 6 }]}>Brands</Text>
-            {view.brands.map(b => nav(brandDisplay(b), () => { setBrandId(b.id); setMode('brand'); setQuery(''); setMenu(false); }, brandId === b.id))}
-            {nav('Brands', () => navigate('/brands'))}
-            {nav('Plan and usage', () => navigate('/plan'))}
-            <View style={[styles.divider, { marginVertical: 14 }]} />
-            {nav('Campaigns & ideas', () => navigate('/discover'))}
-            {nav('Format Library', () => navigate('/formats'))}
-            {nav('Creator projects', () => navigate('/projects'))}
-          </ScrollView>
-          <View style={{ padding: 12, borderTopWidth: 1, borderColor: color.edge }}>{nav('Settings', () => navigate('/settings'))}</View>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close drawer" onPress={() => setMenu(false)} style={{ flex: 1 }} />
-      </View>
-    </Modal>
-  </>;
+import {Library} from './library';
+import {Settings} from './settings';
+import {Pager} from '../../src/redesign/Pager';
+import {Film} from '../../src/redesign/Film';
+import {Editor} from '../../src/redesign/Editor';
+import {useShown} from '../../src/redesign/front';
+import {Emerge,arrive} from '../../src/redesign/Arrive';
+import {Offline} from '../../src/redesign/Offline';
+import {JustHim} from '../../src/redesign/JustHim';
+import {NextCard} from '../../src/redesign/NextCard';
+import {peek,type Folder} from '../../src/redesign/Folders';
+import {HomeFolders} from '../../src/redesign/HomeFolders';
+import {brandIn,brandPick,choose,howMany,inside,isKind,kindName,picksNow,type Choice} from '../../src/redesign/folder-choice';
+import {setHeld,setPicks,usePicks} from '../../src/redesign/folder-picks';
+import {useFiling} from '../../src/redesign/filing';
+import {slideTo} from '../../src/redesign/pages';
+import {blank} from '../../src/redesign/waiting';
+import {workspace} from '../../src/workspace';
+import {entries,scriptTitle} from '../../src/contracts';
+import {brandDisplay,scriptDisplay} from '../../src/script-display';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {View,useWindowDimensions} from 'react-native';
+import {Redirect,useRouter} from 'expo-router';
+import {useSession} from '../../src/auth';
+import {useLibrary} from '../../src/library';
+import {backendUrl,client,publishableKey} from '../../src/native-client';
+import {socialApi,type ObservedPost} from '../../src/social-api';
+import {useConnectedEvidence} from '../../src/connected-evidence';
+import {offerMoments} from '../../src/redesign/moments';
+import {filmedVideos,homeModel,moments,nextUp,postedVideos,type HomeVideo} from '../../src/home-model';
+import {studioService} from '../../src/studio/service';
+import type {Project} from '../../src/studio/model';
+import {useShelf} from '../../src/studio/shelf';
+import {useSaved} from '../../src/redesign/use-saved';
+import {FlowError} from '../../src/redesign/ui';
+import {Text,styles} from '../../src/ui';
+const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
+/** Home, library, the camera, the editor and profile, side by side. */
+export default function Pages(){return <Pager>{{home:<CreatorHome/>,library:<Library/>,teleprompter:<Film/>,editor:<Editor/>,profile:<Settings/>}}</Pager>;}
+function CreatorHome(){
+ const {user}=useSession()!,owner=user.id,{width,height}=useWindowDimensions(),{data,error,loading,refresh}=useLibrary();
+ const api=useMemo(()=>socialApi(client!,owner,backendUrl,publishableKey),[owner]);
+ const evidence=useConnectedEvidence(api);
+ const alive=useRef(true);
+ const [posts,setPosts]=useState<ObservedPost[]|null>(null);
+ // Only for the moments he celebrates, so when it does not load there is simply nothing to celebrate.
+ async function loadMetrics(){if(!socialAvailable)return;try{const rows=await api.posts();if(alive.current)setPosts(rows);}catch{}}
+ useEffect(()=>{alive.current=true;void loadMetrics();return()=>{alive.current=false;};},[api]);
+ const studio=useMemo(()=>studioService(owner),[owner]),[projects,setProjects]=useState<Project[]>([]),[projectsError,setProjectsError]=useState(false),[projectsSeen,setProjectsSeen]=useState(false);
+ useShown(useCallback(()=>{let active=true;void studio.list().then(all=>{if(active){setProjects(all.filter(p=>!p.damaged).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));setProjectsError(false);}}).catch(()=>{if(active)setProjectsError(true);}).finally(()=>{if(active)setProjectsSeen(true);});return()=>{active=false;};},[studio]));
+ const videos=useMemo(()=>socialAvailable?(posts||evidence.records?postedVideos(evidence.records,posts,projects):null):filmedVideos(projects),[posts,evidence.records,projects]);
+ const now=new Date(),offset=now.getTimezoneOffset();
+ let model:ReturnType<typeof homeModel<HomeVideo>>|null=null,profileError:string|null=null;
+ try{if(data)model=homeModel(data,videos,now,offset);}catch(e){profileError=e instanceof Error?e.message:'Your profile didn’t load.';}
+ // The first load failed. It stays that way while it is being tried again.
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{if(!data){if(error)setFailed(true);return;}if(!failed)return;setFailed(false);if(socialAvailable){void loadMetrics();void evidence.refresh();}},[data,error]);
+ const settled=!!data&&!!model?.profile.completedAt&&projectsSeen||!data&&!!error||!!profileError;
+ useEffect(()=>{if(settled)arrive();},[settled]);
+ // Only from what really happened, and only once every place it comes from has answered.
+ const counted=settled&&!!model&&projectsSeen&&!projectsError&&(!socialAvailable||posts!==null&&!evidence.loading);
+ useEffect(()=>{if(counted&&model)void offerMoments(owner,moments({videos,projects,count:model.observedThisWeek,target:model.target,weeks:model.streakWeeks,weekStart:model.weekStart}));},[counted,videos,projects,model?.target,owner]);
+ // Nothing to pull on here, so it catches up by itself when they come back to it.
+ const fresh=useRef(Date.now());
+ const reload=()=>{fresh.current=Date.now();void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}},again=useRef(reload);again.current=reload;
+ useShown(useCallback(()=>{if(Date.now()-fresh.current>60000)again.current();},[]));
+ // Newest first, the ones still being written too, so the number is what they find inside.
+ const scripts=useMemo(()=>data?workspace(data,'all',null).groups.flatMap(g=>g.jobs):null,[data]);
+ const filmed=useMemo(()=>projects.filter(p=>!blank(p)),[projects]);
+ // The three folders are whatever they picked. Library lists exactly what is counted here.
+ const router=useRouter(),filing=useFiling(owner),shelf=useShelf(owner),{refs}=useSaved(owner),choices=usePicks(owner),picked=choices?.picks??null;
+ const brands=useMemo(()=>workspace(data,'brand',null).brands.map(b=>({id:b.id,name:brandDisplay(b)})),[data]),known=useMemo(()=>new Set(brands.map(b=>b.id)),[brands]);
+ const picks=useMemo(()=>picksNow(picked,known),[picked,known]);
+ const folder=(c:Choice):Folder=>{
+  const id=brandIn(c),brand=brands.find(b=>b.id===id),got=scripts&&filing&&projectsSeen&&!projectsError?inside(c,{refs,projects,shelf:shelf??null,jobs:scripts,entries:entries(data),filing,known}):null;
+  return {label:isKind(c)?kindName[c]:brand?.name??'general',own:!!brand,count:got&&howMany(got),holds:got?peek(got):[],open:()=>isKind(c)?router.push({pathname:'/folder',params:{kind:c}}):slideTo('library',c)};
+ };
+ // A brand made from here goes into the folder it was made for.
+ const making=useRef<{known:ReadonlySet<string>;at:number}|null>(null);
+ // Back without one: a brand made some other day has nothing to do with that folder.
+ useShown(useCallback(()=>{const t=setTimeout(()=>{making.current=null;},1500);return()=>clearTimeout(t);},[]));
+ useEffect(()=>{const m=making.current,fresh=m&&brands.find(b=>!m.known.has(b.id));if(!m||!fresh)return;making.current=null;setPicks(owner,choose(picks,m.at,brandPick(fresh.id)));},[brands]);
+ const next=useMemo(()=>nextUp(filmed,scripts??[]),[filmed,scripts]);
+ const title=next.kind==='script'?scriptDisplay(next.job,scriptTitle(next.job,data)).title:'';
+ if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
+ return <View style={{flex:1}}>
+  {settled&&<JustHim name={data&&model?model.name??'you':null}>
+   {!data?<Emerge><Offline busy={loading} retry={reload}/></Emerge>:<>
+    <FlowError message={error||profileError}/>
+    {projectsError?<Text style={styles.dim}>Your videos didn’t load. Your recordings are safe. Come back to this page to try again.</Text>:<Emerge><NextCard owner={owner} next={next} title={title}/></Emerge>}
+    <Emerge style={{marginTop:height<700?10:22}}><HomeFolders owner={owner} width={width-36} now={picks} look={folder} brands={brands} pick={next=>setPicks(owner,next)} held={()=>setHeld(owner)} add={at=>{making.current={known,at};router.push({pathname:'/brands',params:{edit:'new'}});}}/>
+     {choices?.seen===false&&height>=700&&<Text style={[styles.dim,{textAlign:'center',marginTop:12}]}>hold a folder to change it</Text>}</Emerge>
+   </>}
+  </JustHim>}
+ </View>;
 }

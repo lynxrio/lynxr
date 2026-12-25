@@ -11,6 +11,7 @@ enum StudioMedia {
   private static var cancellationEpoch = 0
   static func cancelAll() {
     StudioSpeech.cancelAll()
+    StudioAnalysis.cancelAll()
     let active = lock.withLock { cancellationEpoch += 1; return Array(sessions.values) }
     for session in active { session.cancelExport() }
   }
@@ -18,7 +19,7 @@ enum StudioMedia {
     let asset = AVURLAsset(url: url)
     let duration = try await asset.load(.duration).seconds
     let videos = try await asset.loadTracks(withMediaType: .video)
-    guard let video = videos.first, duration.isFinite, duration > 0 else { throw StudioError("Media is missing or damaged.") }
+    guard let video = videos.first, duration.isFinite, duration > 0 else { throw StudioError("We can’t find that clip, or it’s damaged.") }
     let size = try await video.load(.naturalSize); let transform = try await video.load(.preferredTransform)
     let rect = CGRect(origin: .zero, size: size).applying(transform)
     let playable = try await asset.load(.isPlayable)
@@ -26,30 +27,71 @@ enum StudioMedia {
     return ["duration": duration, "width": Int(abs(rect.width).rounded()), "height": Int(abs(rect.height).rounded()), "hasAudio": !(try await asset.loadTracks(withMediaType: .audio)).isEmpty]
   }
 
-  private static func captionImage(_ text: String, upper: Bool = false) throws -> CIImage {
+  private static func captionImage(_ text: String, upper: Bool = false, position: String = "bottom") throws -> CIImage {
     guard let ctx = CGContext(data: nil, width: 940, height: 380, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw StudioError("Cannot prepare captions.") }
-    let y: CGFloat = upper ? 1390 : 150
+    // Bottom captions sit above the buttons and text TikTok and Instagram draw over a video.
+    let y: CGFloat = upper || position == "top" ? 1390 : position == "middle" ? 770 : 270
     ctx.clear(CGRect(x: 0, y: 0, width: 940, height: 380))
-    let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica-Bold" as CFString, 44, nil), NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0.99, green: 0.97, blue: 1, alpha: 1), NSAttributedString.Key(kCTStrokeColorAttributeName as String): UIColor.black.cgColor, NSAttributedString.Key(kCTStrokeWidthAttributeName as String): -3.0]
-    let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
-    let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 20, y: 20, width: 900, height: 340), transform: nil), nil)
-    let visible = CTFrameGetVisibleStringRange(frame)
-    guard visible.length == text.utf16.count else { throw StudioError("Caption does not fit. Shorten this shot's text before exporting.") }
-    CTFrameDraw(frame, ctx)
+    let center = NSMutableParagraphStyle(); center.alignment = .center
+    // Short lines are drawn large; long ones step down until they fit.
+    var fitted: CTFrame?
+    for size in stride(from: CGFloat(84), through: 36, by: -8) {
+      let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size, weight: .heavy), .paragraphStyle: center, NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 1, green: 0.992, blue: 0.984, alpha: 1)]
+      let framesetter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
+      let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, text.utf16.count), CGPath(rect: CGRect(x: 20, y: 20, width: 900, height: 340), transform: nil), nil)
+      if CTFrameGetVisibleStringRange(frame).length == text.utf16.count { fitted = frame; break }
+    }
+    guard let frame = fitted else { throw StudioError("That caption is too long to fit. Shorten it and try again.") }
+    // A dark outline behind the fill, then a soft shadow, keeps the words readable on any footage.
+    ctx.setShadow(offset: CGSize(width: 0, height: -3), blur: 14, color: CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 0.75))
+    ctx.setLineJoin(.round); ctx.setLineWidth(10); ctx.setStrokeColor(CGColor(red: 0.08, green: 0.08, blue: 0.07, alpha: 1))
+    ctx.setTextDrawingMode(.stroke); CTFrameDraw(frame, ctx)
+    ctx.setShadow(offset: .zero, blur: 0, color: nil)
+    ctx.setTextDrawingMode(.fill); CTFrameDraw(frame, ctx)
     guard let image = ctx.makeImage() else { throw StudioError("Cannot render captions.") }
     return CIImage(cgImage: image).transformed(by: CGAffineTransform(translationX: 70, y: y))
   }
-  private static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int) async throws {
-    guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Export cancelled. Source clips and prior exports are retained.") }
-    guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw StudioError("This device cannot initialize MP4 export.") }
+  /// iOS can, rarely, stop making progress without ever failing. Only the timeline export asks for this check.
+  final class Stuck: Error { var found = false }
+  static func render(_ asset: AVAsset, _ composition: AVVideoComposition, _ destination: URL, _ type: AVFileType, _ id: String, _ epoch: Int, audioMix: AVAudioMix? = nil, length: CMTime? = nil, patience: Double? = nil) async throws {
+    guard lock.withLock({ cancellationEpoch == epoch }) else { throw StudioError("Stopped. Your clips are safe.") }
+    guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw StudioError("We couldn’t make the video on this iPhone. Your clips are safe.") }
+    session.audioMix = audioMix
+    if let length = length { session.timeRange = CMTimeRange(start: .zero, duration: length) }
     session.outputURL = destination; session.outputFileType = type; session.videoComposition = composition; session.shouldOptimizeForNetworkUse = true
     lock.withLock { sessions[id] = session }
+    let stuck = Stuck()
+    let watch = patience.map { patience in Task.detached {
+      var last: Float = -1, since = ProcessInfo.processInfo.systemUptime
+      while !Task.isCancelled {
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        let now = ProcessInfo.processInfo.systemUptime
+        if session.progress != last { last = session.progress; since = now }
+        else if now - since > patience, !Task.isCancelled { stuck.found = true; session.cancelExport(); return }
+      }
+    } }
+    defer { watch?.cancel() }
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
       session.exportAsynchronously {
         if session.status == .completed { continuation.resume() }
+        else if stuck.found { continuation.resume(throwing: stuck) }
         else { continuation.resume(throwing: StudioError(session.status == .cancelled ? "Export interrupted. Source clips and prior exports are retained." : "Export failed. Source clips and prior exports are retained.")) }
       }
+    }
+  }
+  static func exportEpoch() -> Int { lock.withLock { cancellationEpoch } }
+  static func exportEnded(_ id: String) { _ = lock.withLock { sessions.removeValue(forKey: id) } }
+  /// Marks an unfinished export, keeping everything that was there before it.
+  static func exportFailed(_ store: StudioStore, _ owner: String, _ projectID: String, _ exportID: String, _ epoch: Int) {
+    if var current = try? store.load(owner, projectID), var results = current["exports"] as? [StudioJSON], let index = results.firstIndex(where: { $0["id"] as? String == exportID }) {
+      let interrupted = lock.withLock { cancellationEpoch != epoch }
+      results[index]["status"] = interrupted ? "interrupted" : "failed"
+      results[index]["reason"] = interrupted
+        ? "Export interrupted. Source clips and prior exports are retained."
+        : "Export did not finish. Source clips and prior exports are retained."
+      current["exports"] = results
+      _ = try? store.save(owner, current, expected: current["revision"] as! Int)
     }
   }
   static func export(_ store: StudioStore, _ owner: String, _ projectID: String, includeText: Bool = true) async throws -> StudioJSON {
@@ -57,11 +99,12 @@ enum StudioMedia {
     let epoch = lock.withLock { cancellationEpoch }
     var p = try await store.recover(owner, projectID)
     guard p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Stop recording before exporting.") }
+    let audioSettings = try StudioAudio.validate(p["audioMix"], store: store, owner: owner, project: projectID)
     let shots = p["shots"] as! [StudioJSON]; let takes = p["takes"] as! [StudioJSON]
     var clips: [StudioJSON] = []
     for shot in shots {
       guard let selected = shot["selectedTakeId"] as? String, let take = takes.first(where: { $0["id"] as? String == selected && $0["shotId"] as? String == shot["id"] as? String && $0["state"] as? String == "ready" }),
-            let file = take["file"] as? String else { throw StudioError("Each shot needs a selected, playable take before export.") }
+            let file = take["file"] as? String else { throw StudioError("Every line needs a take first.") }
       let url = try store.mediaURL(owner, projectID, file); let info = try await inspect(url)
       let start = (shot["trimStart"] as? NSNumber)?.doubleValue ?? 0
       let end = (shot["trimEnd"] as? NSNumber)?.doubleValue ?? (info["duration"] as! Double)
@@ -76,51 +119,78 @@ enum StudioMedia {
       if timed && speech?["takeId"] as? String != selected { throw StudioError("Speech edits belong to another take. Review the selected recording first.") }
       let cues = timed ? try StudioSpeech.cues(speech?["cues"], duration: info["duration"] as! Double) : []
       if timed && cues.isEmpty { throw StudioError("Recognize speech before enabling timed captions or pause removal.") }
-      for (a, b) in try StudioSpeech.ranges(start, end, cues, remove: speech?["removePauses"] as? Bool == true) {
-        clips.append(["overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": captionsEnabled ? "" : caption, "speechCues": captionsEnabled ? cues : [], "kind": take["kind"] ?? "camera"])
+      let effects = try StudioAnalysis.renderSettings((shot["renderEdits"] as? StudioJSON)?[selected])
+      let kept = try StudioAnalysis.keep(start, end, effects["removedRanges"] as! [[Double]])
+      for interval in kept {
+      for (a, b) in try StudioSpeech.ranges(interval.0, interval.1, cues, remove: speech?["removePauses"] as? Bool == true) {
+        clips.append(["effects": effects, "overlayText": overlay, "shotId": shot["id"]!, "takeId": selected, "file": file, "start": a, "end": b, "caption": captionsEnabled ? "" : caption, "speechCues": captionsEnabled ? cues : [], "kind": take["kind"] ?? "camera"])
       }
     }
+    }
     let total = clips.reduce(0) { $0 + ($1["end"] as! Double) - ($1["start"] as! Double) }
-    guard total > 0, total <= 600 else { throw StudioError("Export must be between 0 and 600 seconds.") }
+    guard total > 0, total <= 600 else { throw StudioError("Videos can be up to 10 minutes long.") }
     try store.space(Int64(total * 4_000_000) + 64 * 1024 * 1024)
     let exportID = UUID().uuidString
     let relative = "exports/\(exportID).mp4"; let destination = try store.mediaURL(owner, projectID, relative)
     try store.prepare(destination.deletingLastPathComponent())
-    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "clips": clips, "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
+    let recipe: StudioJSON = ["includeText": includeText, "version": 1, "id": exportID, "ownerId": owner, "projectId": projectID, "scriptId": (p["script"] as! StudioJSON)["id"]!, "projectRevision": p["revision"]!, "audioMix": audioSettings, "clips": clips, "editingDecisions": p["editHistory"] ?? [], "captionTiming": "source-relative reviewed speech cues when enabled; otherwise manual whole-shot", "overlayTiming": "manual whole-shot upper overlay; filming directions are not rendered", "render": ["width": 1080, "height": 1920, "fps": 30]]
     try JSONSerialization.data(withJSONObject: recipe, options: [.sortedKeys]).write(to: try store.mediaURL(owner, projectID, "exports/\(exportID).json"), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     var exports = p["exports"] as? [StudioJSON] ?? []
     exports.append(["id": exportID, "file": relative, "status": "running", "recipeRevision": p["revision"]!]); p["exports"] = exports
+    p["workflow"] = ["version": 1, "stage": "export", "updatedAt": ISO8601DateFormatter().string(from: Date())]
     p = try store.save(owner, p, expected: p["revision"] as! Int)
     store.setExportLive(exportID, true)
     defer { store.setExportLive(exportID, false); _ = lock.withLock { sessions.removeValue(forKey: exportID) } }
     do {
       let composition = AVMutableComposition()
       guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid), let audio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw StudioError("Cannot initialize video composition.") }
+      var hasSourceAudio = false
       var cursor = CMTime.zero; var instructions: [AVMutableVideoCompositionInstruction] = []
       var captions: [(Double, Double, CIImage)] = []
+      var processedAudio: [String: URL] = [:]
       for clip in clips {
         try store.check(owner)
         let asset = AVURLAsset(url: try store.mediaURL(owner, projectID, clip["file"] as! String))
-        guard let sourceVideo = try await asset.loadTracks(withMediaType: .video).first, let sourceAudio = try await asset.loadTracks(withMediaType: .audio).first else { throw StudioError("A selected clip has no audio/video track. Choose another take.") }
+        guard let sourceVideo = try await asset.loadTracks(withMediaType: .video).first else { throw StudioError("A selected clip has no video track. Choose another take.") }
+        let effects = clip["effects"] as! StudioJSON
+        var audioAsset = asset
+        let gain = effects["gain"] as! Double, gate = effects["noiseGateDB"] as? Double
+        if gain != 1 || gate != nil, !(try await asset.loadTracks(withMediaType: .audio)).isEmpty {
+          // Lines picked from one recording share a file; process it once per setting.
+          let key = "\(clip["file"] as! String)|\(gain)|\(gate ?? 0)"
+          if processedAudio[key] == nil {
+            let url = try store.mediaURL(owner, projectID, "exports/\(UUID().uuidString).wav")
+            processedAudio[key] = try await StudioAudioRender.process(try store.mediaURL(owner, projectID, clip["file"] as! String), destination: url, gain: gain, gateDB: gate, store: store, owner: owner)
+          }
+          audioAsset = AVURLAsset(url: processedAudio[key]!)
+        }
         let start = CMTime(seconds: clip["start"] as! Double, preferredTimescale: 600)
         let duration = CMTime(seconds: (clip["end"] as! Double) - (clip["start"] as! Double), preferredTimescale: 600)
         let range = CMTimeRange(start: start, duration: duration)
         try video.insertTimeRange(range, of: sourceVideo, at: cursor)
-        let audioRange = CMTimeRangeGetIntersection(range, otherRange: try await sourceAudio.load(.timeRange))
-        if audioRange.duration > .zero { try audio.insertTimeRange(audioRange, of: sourceAudio, at: cursor + audioRange.start - start) }
+        if let sourceAudio = try await audioAsset.loadTracks(withMediaType: .audio).first {
+          hasSourceAudio = true
+          let audioRange = CMTimeRangeGetIntersection(range, otherRange: try await sourceAudio.load(.timeRange))
+          if audioRange.duration > .zero { try audio.insertTimeRange(audioRange, of: sourceAudio, at: cursor + audioRange.start - start) }
+        }
         let size = try await sourceVideo.load(.naturalSize); let preferred = try await sourceVideo.load(.preferredTransform)
         let bounds = CGRect(origin: .zero, size: size).applying(preferred)
-        let scale = max(1080 / abs(bounds.width), 1920 / abs(bounds.height))
+        let scale = (effects["framing"] as? String == "fit" ? min(1080 / abs(bounds.width), 1920 / abs(bounds.height)) : max(1080 / abs(bounds.width), 1920 / abs(bounds.height))) * (effects["zoom"] as! Double)
         let transform = preferred.concatenating(CGAffineTransform(translationX: -bounds.minX, y: -bounds.minY)).concatenating(CGAffineTransform(scaleX: scale, y: scale)).concatenating(CGAffineTransform(translationX: (1080 - abs(bounds.width) * scale) / 2, y: (1920 - abs(bounds.height) * scale) / 2))
         let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video); layer.setTransform(transform, at: cursor)
-        let instruction = AVMutableVideoCompositionInstruction(); instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
+        let fade = min(effects["fadeSeconds"] as! Double, duration.seconds / 4)
+        if fade > 0 {
+          layer.setOpacityRamp(fromStartOpacity: 0, toEndOpacity: 1, timeRange: CMTimeRange(start: cursor, duration: CMTime(seconds: fade, preferredTimescale: 600)))
+          layer.setOpacityRamp(fromStartOpacity: 1, toEndOpacity: 0, timeRange: CMTimeRange(start: cursor + duration - CMTime(seconds: fade, preferredTimescale: 600), duration: CMTime(seconds: fade, preferredTimescale: 600)))
+        }
+        let instruction = AVMutableVideoCompositionInstruction(); instruction.backgroundColor = UIColor.black.cgColor; instruction.timeRange = CMTimeRange(start: cursor, duration: duration); instruction.layerInstructions = [layer]; instructions.append(instruction)
         let caption = clip["caption"] as! String
         if !caption.isEmpty {
-          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption)))
+          captions.append((cursor.seconds, cursor.seconds + duration.seconds, try captionImage(caption, position: effects["captionPosition"] as! String)))
         }
         for cue in clip["speechCues"] as? [StudioJSON] ?? [] {
           let a = max(clip["start"] as! Double, cue["start"] as! Double), b = min(clip["end"] as! Double, cue["end"] as! Double)
-          if b > a { captions.append((cursor.seconds + a - (clip["start"] as! Double), cursor.seconds + b - (clip["start"] as! Double), try captionImage(cue["text"] as! String))) }
+          if b > a { captions.append((cursor.seconds + a - (clip["start"] as! Double), cursor.seconds + b - (clip["start"] as! Double), try captionImage(cue["text"] as! String, position: effects["captionPosition"] as! String))) }
         }
         let overlay = clip["overlayText"] as! String
         if !overlay.isEmpty {
@@ -128,12 +198,30 @@ enum StudioMedia {
         }
         cursor = cursor + duration
       }
+      let mix = AVMutableAudioMix()
+      let originalParameters = AVMutableAudioMixInputParameters(track: audio)
+      originalParameters.setVolume((audioSettings["originalVolume"] as? NSNumber)?.floatValue ?? 1, at: .zero)
+      var audioParameters = [originalParameters]
+      if let soundtrack = audioSettings["track"] as? StudioJSON {
+        let source = AVURLAsset(url: try store.mediaURL(owner, projectID, soundtrack["file"] as! String))
+        guard let sourceTrack = try await source.loadTracks(withMediaType: .audio).first,
+              let music = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw StudioError("Imported audio is unavailable. Remove it or choose another file.") }
+        let start = soundtrack["trimStart"] as! Double
+        let length = min(total, (soundtrack["trimEnd"] as! Double) - start)
+        let actualDuration = try await source.load(.duration).seconds
+        guard actualDuration.isFinite, start + length <= actualDuration + 0.001 else { throw StudioError("Audio trim is outside the source file.") }
+        try music.insertTimeRange(CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600), duration: CMTime(seconds: length, preferredTimescale: 600)), of: sourceTrack, at: .zero)
+        let parameters = AVMutableAudioMixInputParameters(track: music)
+        parameters.setVolume(Float(soundtrack["volume"] as! Double), at: .zero)
+        audioParameters.append(parameters)
+      }
+      mix.inputParameters = audioParameters
       let videoComposition = AVMutableVideoComposition(); videoComposition.instructions = instructions; videoComposition.renderSize = CGSize(width: 1080, height: 1920); videoComposition.frameDuration = CMTime(value: 1, timescale: 30)
 
       // Normalize first; apply rasterized text through Core Image, avoiding the
       // Core Animation export renderer (which crashed in the headless simulator).
       let normalized = captions.isEmpty ? destination : try store.mediaURL(owner, projectID, "exports/\(exportID).mov")
-      try await render(composition, videoComposition, normalized, captions.isEmpty ? .mp4 : .mov, exportID, epoch)
+      try await render(composition, videoComposition, normalized, captions.isEmpty ? .mp4 : .mov, exportID, epoch, audioMix: p["audioMix"] == nil ? nil : mix)
       if !captions.isEmpty {
         try store.check(owner)
         let asset = AVURLAsset(url: normalized)
@@ -147,21 +235,13 @@ enum StudioMedia {
         try await render(asset, overlay, destination, .mp4, exportID, epoch)
       }
       let info = try await inspect(destination)
-      guard abs((info["duration"] as! Double) - total) <= 0.2, info["width"] as? Int == 1080, info["height"] as? Int == 1920, info["hasAudio"] as? Bool == true else { throw StudioError("Export verification failed. Source clips are retained.") }
+      guard abs((info["duration"] as! Double) - total) <= 0.2, info["width"] as? Int == 1080, info["height"] as? Int == 1920, (info["hasAudio"] as? Bool == true || !hasSourceAudio && (audioSettings["track"] == nil || audioSettings["track"] is NSNull)) else { throw StudioError("That video didn’t come out right. Try again. Your clips are safe.") }
       var current = try store.load(owner, projectID); var results = current["exports"] as! [StudioJSON]
       let index = results.firstIndex { $0["id"] as? String == exportID }!
       results[index].merge(info) { _, new in new }; results[index]["status"] = "done"; results[index]["processingSeconds"] = ProcessInfo.processInfo.systemUptime - processingStarted; current["exports"] = results
       return try store.save(owner, current, expected: current["revision"] as! Int)
     } catch {
-      if var current = try? store.load(owner, projectID), var results = current["exports"] as? [StudioJSON], let index = results.firstIndex(where: { $0["id"] as? String == exportID }) {
-        let interrupted = lock.withLock { cancellationEpoch != epoch }
-        results[index]["status"] = interrupted ? "interrupted" : "failed"
-        results[index]["reason"] = interrupted
-          ? "Export interrupted. Source clips and prior exports are retained."
-          : "Export did not finish. Source clips and prior exports are retained."
-        current["exports"] = results
-        _ = try? store.save(owner, current, expected: current["revision"] as! Int)
-      }
+      exportFailed(store, owner, projectID, exportID, epoch)
       throw error
     }
   }
@@ -207,6 +287,20 @@ enum StudioSpeech {
     let url = try store.mediaURL(owner, id, file), info = try await StudioMedia.inspect(url)
     let duration = info["duration"] as! Double
     guard duration <= 60.1, info["hasAudio"] as? Bool == true else { throw StudioError("On-device transcription currently accepts clips up to 60 seconds with audio. The original is retained.") }
+    let result = try await recognize(store, owner, url: url, duration: duration)
+    var next = project, updated = takes
+    let index = updated.firstIndex { $0["id"] as? String == takeID }!
+    updated[index]["speech"] = ["engine": "apple_on_device", "locale": "en-US", "cues": result, "createdAt": ISO8601DateFormatter().string(from: Date())]
+    next["takes"] = updated
+    return try store.save(owner, next, expected: project["revision"] as! Int)
+  }
+  static func snapshot() -> Int { lock.withLock { epoch } }
+  static func checkpoint(_ store: StudioStore, _ owner: String, _ started: Int) throws {
+    try store.check(owner)
+    guard lock.withLock({ epoch == started }) else { throw StudioError("Stopped. Your recording is safe.") }
+  }
+  /// Asks for permission if needed and returns an on-device recognizer.
+  static func readyRecognizer(_ store: StudioStore, _ owner: String) async throws -> SFSpeechRecognizer {
     let auth = await withCheckedContinuation { (c: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
     try store.check(owner)
     // The system permission sheet briefly makes the app inactive. Wait for its
@@ -215,64 +309,145 @@ enum StudioSpeech {
       if await MainActor.run(body: { UIApplication.shared.applicationState == .active }) { break }
       try await Task.sleep(nanoseconds: 100_000_000)
     }
-    guard await MainActor.run(body: { UIApplication.shared.applicationState == .active }) else { throw StudioError("Reopen Lynxr and start transcription again. Your clip is retained.") }
-    guard auth == .authorized else { throw StudioError("Allow Speech Recognition in Settings to transcribe. Existing clips and manual captions remain available.") }
-    guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { throw StudioError("On-device English speech recognition is unavailable. Check the device language resources; no recording was uploaded.") }
-    let started = lock.withLock { epoch }
-    let result: [StudioJSON] = try await withCheckedThrowingContinuation { continuation in
-      let operation = Recognition(recognizer, duration, continuation)
+    guard await MainActor.run(body: { UIApplication.shared.applicationState == .active }) else { throw StudioError("Open lynxr again and retry. Your clip is safe.") }
+    guard auth == .authorized else { throw StudioError("Allow Speech Recognition in Settings so lynxr can hear your lines. Your clip is safe.") }
+    guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { throw StudioError("On-device English speech recognition is unavailable on this iPhone. Your clip is safe and was not uploaded.") }
+    return recognizer
+  }
+  static func recognize(_ store: StudioStore, _ owner: String, url: URL, duration: Double) async throws -> [StudioJSON] {
+    guard duration.isFinite, duration > 0, duration <= 60.1 else { throw StudioError("Record a clip up to 60 seconds for on-device recognition.") }
+    let recognizer = try await readyRecognizer(store, owner)
+    let words: [(String, Double, Double)]
+    do { words = try await run(SFSpeechURLRecognitionRequest(url: url), recognizer: recognizer, timeout: 120, started: snapshot()) }
+    catch is NoSpeech { throw StudioError("No speech was recognized. Existing captions are retained.") }
+    try store.check(owner)
+    let cues = StudioCaptionWords.group(words.map { StudioCaptionWords.Word(start: $0.1, end: $0.1 + $0.2, text: $0.0) }, duration: duration)
+    guard !cues.isEmpty else { throw StudioError("No speech was recognized. Existing captions are retained.") }
+    return try StudioSpeech.cues(cues, duration: duration)
+  }
+  struct NoSpeech: Error {}
+  /// One recognition request: each word with its start and length in seconds.
+  static func run(_ request: SFSpeechRecognitionRequest, recognizer: SFSpeechRecognizer, timeout: Double, started: Int) async throws -> [(String, Double, Double)] {
+    try await withCheckedThrowingContinuation { continuation in
+      let operation = Recognition(recognizer, continuation)
       let active = lock.withLock { () -> Bool in
         guard epoch == started else { return false }
         operations[operation.id] = operation; return true
       }
-      if active { operation.start(url) }
-      else { operation.finish(.failure(StudioError("Transcription interrupted. Reopen Lynxr to try again."))) }
+      if active { operation.start(request, timeout: timeout) }
+      else { operation.finish(.failure(StudioError("That got cut off. Open lynxr again to retry."))) }
     }
-    try store.check(owner)
-    var next = project, updated = takes
-    let index = updated.firstIndex { $0["id"] as? String == takeID }!
-    updated[index]["speech"] = ["engine": "apple_on_device", "locale": "en-US", "cues": result, "createdAt": ISO8601DateFormatter().string(from: Date())]
-    next["takes"] = updated
-    return try store.save(owner, next, expected: project["revision"] as! Int)
   }
   private final class Recognition {
-    let id = UUID(), recognizer: SFSpeechRecognizer, duration: Double
+    let id = UUID(), recognizer: SFSpeechRecognizer
     let lock = NSLock()
-    var continuation: CheckedContinuation<[StudioJSON], Error>?
+    var continuation: CheckedContinuation<[(String, Double, Double)], Error>?
     var task: SFSpeechRecognitionTask?
     var timeout: DispatchWorkItem?
-    init(_ recognizer: SFSpeechRecognizer, _ duration: Double, _ continuation: CheckedContinuation<[StudioJSON], Error>) {
-      self.recognizer = recognizer; self.duration = duration; self.continuation = continuation
+    init(_ recognizer: SFSpeechRecognizer, _ continuation: CheckedContinuation<[(String, Double, Double)], Error>) {
+      self.recognizer = recognizer; self.continuation = continuation
     }
-    func start(_ url: URL) {
-      let request = SFSpeechURLRecognitionRequest(url: url)
+    func start(_ request: SFSpeechRecognitionRequest, timeout seconds: Double) {
       request.requiresOnDeviceRecognition = true; request.shouldReportPartialResults = false; request.taskHint = .dictation
       let deadline = DispatchWorkItem { self.finish(.failure(StudioError("Transcription timed out. Your clip and previous captions are retained."))) }
-      timeout = deadline; DispatchQueue.global().asyncAfter(deadline: .now() + 120, execute: deadline)
+      timeout = deadline; DispatchQueue.global().asyncAfter(deadline: .now() + seconds, execute: deadline)
       task = recognizer.recognitionTask(with: request) { result, error in
         if let result = result, result.isFinal {
-          var cues: [StudioJSON] = []
-          for word in result.bestTranscription.segments {
-            let a = max(0, word.timestamp), b = min(self.duration, word.timestamp + word.duration)
-            guard a.isFinite, b.isFinite, b > a else { continue }
-            if let last = cues.last, let start = last["start"] as? Double, let end = last["end"] as? Double, let text = last["text"] as? String,
-               a >= end, a - end < 0.5, b - start <= 2.5, text.split(separator: " ").count < 6, (text + " " + word.substring).utf16.count <= 180 {
-              cues[cues.count - 1]["text"] = text + " " + word.substring; cues[cues.count - 1]["end"] = b
-            } else if a >= (cues.last?["end"] as? Double ?? 0) { cues.append(["start": a, "end": b, "text": word.substring]) }
-          }
-          do { guard !cues.isEmpty else { throw StudioError("No speech was recognized. Existing captions are retained.") }; self.finish(.success(try StudioSpeech.cues(cues, duration: self.duration))) }
-          catch { self.finish(.failure(error)) }
-        } else if error != nil { self.finish(.failure(StudioError("On-device transcription failed. Your clip and previous captions are retained; try again or use manual captions."))) }
+          self.finish(.success(result.bestTranscription.segments.map { ($0.substring, $0.timestamp, $0.duration) }))
+        } else if let error = error as NSError? {
+          // 1110 is Apple's "no speech detected".
+          self.finish(.failure(error.code == 1110 ? NoSpeech() : StudioError("On-device transcription failed. Your clip and previous captions are retained; try again or use manual captions.")))
+        }
       }
       // Cancellation can race initial task creation.
       if lock.withLock({ continuation == nil }) { task?.cancel() }
     }
-    func finish(_ result: Result<[StudioJSON], Error>) {
+    func finish(_ result: Result<[(String, Double, Double)], Error>) {
       let callback = lock.withLock { let value = continuation; continuation = nil; return value }
       guard let callback = callback else { return }
       timeout?.cancel(); timeout = nil; task?.cancel(); task = nil
       _ = StudioSpeech.lock.withLock { StudioSpeech.operations.removeValue(forKey: id) }
       callback.resume(with: result)
+    }
+  }
+}
+
+// Optional local soundtrack; separate from platform-licensed music discovery.
+enum StudioAudio {
+  static func validate(_ raw: Any?, store: StudioStore, owner: String, project: String) throws -> StudioJSON {
+    guard let raw = raw, !(raw is NSNull) else { return ["originalVolume": 1.0] }
+    guard let mix = raw as? StudioJSON, let original = mix["originalVolume"] as? NSNumber,
+          original.doubleValue.isFinite, (0...1).contains(original.doubleValue) else { throw StudioError("Original audio volume must be between 0 and 100 percent.") }
+    if let item = mix["track"], !(item is NSNull) {
+      guard let track = item as? StudioJSON, track["kind"] as? String == "imported",
+            let file = track["file"] as? String, file.hasPrefix("media/"),
+            let duration = track["duration"] as? Double, duration.isFinite, duration > 0, duration <= 600,
+            let start = track["trimStart"] as? Double, let end = track["trimEnd"] as? Double,
+            start.isFinite, end.isFinite, start >= 0, end <= duration, end - start >= 0.1,
+            let volume = track["volume"] as? Double, volume.isFinite, (0...1).contains(volume),
+            let waveform = track["waveform"] as? [Double], waveform.count == 64,
+            waveform.allSatisfy({ $0.isFinite && (0...1).contains($0) }),
+            let acknowledgement = track["usageAcknowledgedAt"] as? String,
+            ISO8601DateFormatter().date(from: acknowledgement) != nil else { throw StudioError("Audio settings are invalid. The original file is retained.") }
+      _ = try store.mediaURL(owner, project, file)
+    }
+    return mix
+  }
+  static func inspect(_ source: URL, store: StudioStore, owner: String) async throws -> (Double, [Double]) {
+    let asset = AVURLAsset(url: source)
+    let duration = try await asset.load(.duration).seconds
+    guard duration.isFinite, duration >= 0.1, duration <= 600,
+          let track = try await asset.loadTracks(withMediaType: .audio).first else { throw StudioError("Choose playable audio between 0.1 seconds and 10 minutes.") }
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: track, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false, AVSampleRateKey: 8000, AVNumberOfChannelsKey: 1])
+    guard reader.canAdd(output) else { throw StudioError("This audio format cannot be decoded on this device.") }
+    reader.add(output); defer { reader.cancelReading() }
+    guard reader.startReading() else { throw StudioError("This audio could not be opened.") }
+    var peaks = [Double](repeating: 0, count: 64)
+    while let sample = output.copyNextSampleBuffer() {
+      try store.check(owner)
+      guard let block = CMSampleBufferGetDataBuffer(sample) else { continue }
+      var length = 0; var pointer: UnsafeMutablePointer<Int8>?
+      guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &length, dataPointerOut: &pointer) == kCMBlockBufferNoErr, let pointer = pointer else { throw StudioError("Audio samples could not be read.") }
+      let start = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+      guard start.isFinite, start >= -1, start <= duration + 1 else { throw StudioError("Audio sample timing is invalid.") }
+      let values = UnsafeRawPointer(pointer).assumingMemoryBound(to: Float.self)
+      for i in 0..<(length / MemoryLayout<Float>.size) {
+        let position = max(0, min(63, Int((start + Double(i) / 8000) / duration * 64)))
+        let amplitude = Double(abs(values[i]))
+        if amplitude.isFinite { peaks[position] = max(peaks[position], min(1, amplitude)) }
+      }
+    }
+    guard reader.status == .completed else { throw StudioError("Audio decoding did not finish. Choose another file.") }
+    try store.check(owner)
+    return (duration, peaks)
+  }
+  static func importTrack(_ store: StudioStore, _ owner: String, _ project: String, source: URL, expected: Int, agreed: Bool) async throws -> StudioJSON {
+    guard agreed else { throw StudioError("Confirm permission to use this audio first.") }
+    var p = try store.load(owner, project)
+    guard p["revision"] as? Int == expected else { throw StudioError("Project changed. Reload before importing audio.") }
+    guard p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Stop recording before importing audio.") }
+    let ext = source.pathExtension.lowercased()
+    guard source.isFileURL, ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains(ext) else { throw StudioError("Choose a supported audio file: MP3, M4A, WAV, AAC, AIFF or FLAC.") }
+    let access = source.startAccessingSecurityScopedResource(); defer { if access { source.stopAccessingSecurityScopedResource() } }
+    let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
+    guard attributes[.type] as? FileAttributeType == .typeRegular, let size = attributes[.size] as? NSNumber, size.int64Value > 0, size.int64Value <= 64 * 1024 * 1024 else { throw StudioError("Choose an audio file smaller than 64 MB.") }
+    try store.space(size.int64Value + 64 * 1024 * 1024)
+    let file = "media/\(UUID().uuidString).\(ext)"
+    let destination = try store.mediaURL(owner, project, file)
+    try store.prepare(destination.deletingLastPathComponent())
+    try FileManager.default.copyItem(at: source, to: destination)
+    do {
+      try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: destination.path)
+      let (duration, waveform) = try await inspect(destination, store: store, owner: owner)
+      var mix = try validate(p["audioMix"], store: store, owner: owner, project: project)
+      mix["track"] = ["kind": "imported", "file": file, "duration": duration, "trimStart": 0.0, "trimEnd": duration, "volume": 0.5, "waveform": waveform, "usageAcknowledgedAt": ISO8601DateFormatter().string(from: Date())] as StudioJSON
+      p["audioMix"] = mix
+      return try store.save(owner, p, expected: expected)
+    } catch {
+      // Only a newly allocated, uncommitted import can be removed on failure.
+      try? FileManager.default.removeItem(at: destination)
+      throw error
     }
   }
 }

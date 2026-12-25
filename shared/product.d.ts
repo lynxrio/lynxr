@@ -33,6 +33,7 @@ export type LibraryItem = {
 
 export type CreatorData = {
   name?: string;
+  creatorProfile?:import('./creator-profile').CreatorProfile;
   adaptations?: Adaptation[];
   library?: LibraryItem[];
   [key: string]: unknown;
@@ -77,5 +78,5 @@ export type SocialCapability={readonly enabled:false;readonly label:string;reado
 export const socialCapabilities:Readonly<Record<'tiktokInbox'|'tiktokDirect'|'instagramPublish',SocialCapability>>;
 export function socialAvailability(destination:string):SocialCapability[];
 
-export type FeedbackInput = {consent:boolean; category:'rating'|'correction'|'bug'|'request'; message:string; rating?:number; includeContext?:boolean; context?:{stage?:string;platform?:string;appVersion?:string;build?:string;generationId?:string;modelVersion?:string}};
+export type FeedbackInput = {consent:boolean; category:'rating'|'correction'|'bug'|'request'|'general'|'billing'|'account'; message:string; rating?:number; includeContext?:boolean; context?:{stage?:string;platform?:string;appVersion?:string;build?:string;generationId?:string;modelVersion?:string}};
 export function feedbackEnvelope(input:FeedbackInput): {version:1;category:FeedbackInput['category'];message:string;consent:true;rating?:number;context?:Record<string,string>};

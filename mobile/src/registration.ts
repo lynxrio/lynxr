@@ -1,0 +1,44 @@
+import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/auth';
+
+// Existing web consent versions; these are acknowledgements, never authorization.
+export const registrationPolicy={privacy:'2026-12-08',terms:'2026-11-20'} as const;
+export const confirmationNotice='Check your email for a confirmation link. Open it to confirm, then return here and sign in. If you already have an account, sign in instead.';
+export function registrationError(status:number,code:string,message:string){
+ const text=code+' '+message;
+ if(status===429||/rate|too many|for security purposes/i.test(text))return 'Too many attempts. Wait a minute before trying again.';
+ if(/error sending .*e-?mail|email_send|smtp/i.test(text))return 'We couldn’t send the confirmation email. Try again later or contact support@lynxr.io.';
+ if(/weak_password|password.*(?:short|least|weak|characters)/i.test(text))return 'Choose a stronger password with at least 8 characters.';
+ if(/email_address_invalid|valid email|invalid.*email/i.test(text))return 'Enter a valid email address.';
+ if(/signup_disabled|signups? (?:are closed|not allowed)|seats are taken|no invite|invite code|database error saving new user/i.test(text))return 'Account creation is unavailable for this address right now. Contact support@lynxr.io for help.';
+ return 'Couldn’t complete account creation. Check your connection and try again.';
+}
+type Options={origin:string;key:string;email:string;request:typeof fetch};
+async function send(options:Options,path:'signup'|'resend',body:object){
+ const endpoint=new URL('/auth/v1/'+path,options.origin);
+ endpoint.searchParams.set('redirect_to',webRecoveryRedirect);
+ let response:Response;
+ try {response=await options.request(endpoint.href,{method:'POST',redirect:'error',headers:{apikey:options.key,'Content-Type':'application/json'},body:JSON.stringify(body)});}
+ catch {throw Error(registrationError(0,'',''));}
+ const value=await response.json().catch(()=>null);
+ if(!response.ok)throw Error(registrationError(response.status,value?.error_code??value?.code??'',value?.msg??value?.message??''));
+ if(!value||typeof value!=='object')throw Error(registrationError(0,'',''));
+ return value;
+}
+export async function registerAccount(options:Options&{password:string;agreed:boolean;adopt:(tokens:{access_token:string;refresh_token:string})=>Promise<void>}){
+ if(!emailValid(options.email.trim()))throw Error('Enter a valid email address.');
+ if(options.password.length<passwordMinLength)throw Error('Use at least 8 characters for your password.');
+ if(!options.agreed)throw Error('Agree to the Terms and Privacy Policy to create your account.');
+ const value=await send(options,'signup',{email:options.email.trim(),password:options.password,data:{consent:{...registrationPolicy,at:new Date().toISOString(),via:'password'}}});
+ if(typeof value.access_token==='string'&&value.access_token&&typeof value.refresh_token==='string'&&value.refresh_token){
+  try {await options.adopt({access_token:value.access_token,refresh_token:value.refresh_token});}
+  catch {throw Error('Your account request succeeded, but we couldn’t save your session. Sign in to continue.');}
+  return 'signed-in' as const;
+ }
+ // Includes Supabase's duplicate-account decoy; never inspect identities.
+ return 'confirm' as const;
+}
+export async function resendConfirmation(options:Options){
+ if(!emailValid(options.email.trim()))throw Error('Enter a valid email address.');
+ await send(options,'resend',{type:'signup',email:options.email.trim()});
+ return confirmationNotice;
+}

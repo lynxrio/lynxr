@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { analytics } from './index';
-import { color, ErrorText, styles, Text } from '../ui';
+import { ErrorText, ToggleRow } from '../ui';
 
 export function AnalyticsSettings() {
   const state = useSyncExternalStore(analytics.subscribe, analytics.getState, analytics.getState);
@@ -10,17 +10,12 @@ export function AnalyticsSettings() {
     setPending(true);
     try { await analytics.setConsent(value); } finally { setPending(false); }
   }
-  const disabled = !state.configured || !state.ready || pending;
-  return <View style={styles.card}>
-    <View style={styles.bar}>
-      <Text accessibilityRole="header" style={styles.h2}>Usage analytics</Text>
-      <Switch accessibilityLabel="Share usage analytics" value={state.enabled}
-        accessibilityState={{ disabled, checked: state.enabled }}
-        trackColor={{ true: color.fill }} disabled={disabled}
-        onValueChange={value => void toggle(value)} />
-    </View>
-    <Text style={styles.dim}>Share basic usage statistics to improve Lynxr. Scripts, captions, links and recordings aren’t sent to analytics. You can turn this off at any time.</Text>
-    {!state.configured && <Text style={styles.dim}>Usage analytics isn’t available in this build yet.</Text>}
+  // Not set up in this build: nothing is collected, so there is nothing to switch.
+  if (!state.configured) return null;
+  const disabled = !state.ready || pending;
+  return <View style={{ gap: 6 }}>
+    <ToggleRow label="Share usage analytics" detail="Basic stats that help us make lynxr better. Your scripts, captions, links and recordings aren’t sent. Turn it off any time."
+      value={state.enabled} disabled={disabled} onValueChange={value => void toggle(value)} />
     <ErrorText message={state.error} />
   </View>;
 }

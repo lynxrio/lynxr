@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { creatorApi } from './creator-api';
@@ -8,6 +8,7 @@ import type { LibraryState } from './library-store';
 import { mobileApi } from './jobs';
 import { libraryReader } from './library-read';
 import { client } from './native-client';
+import { haptic } from './haptics';
 
 type Library = LibraryState & { refresh: () => Promise<void> };
 const LibraryContext = createContext<Library | null>(null);
@@ -29,6 +30,13 @@ export function LibraryProvider({ userId, children }: { userId: string; children
   }, [store]);
   useEffect(() => { if (foreground) void store.refresh(); }, [foreground, store]);
   const active = entries(state.data).some(hasWork);
+  // A script that finishes while the person is here is a win they can feel.
+  const waiting = useRef(new Set<string>());
+  useEffect(() => {
+    const jobs = entries(state.data);
+    if (foreground && jobs.some(job => job.status === 'done' && waiting.current.has(job.id))) haptic('reward');
+    waiting.current = new Set(jobs.filter(hasWork).map(job => job.id));
+  }, [foreground, state.data]);
   useEffect(() => {
     if (!foreground) return;
     const timer = setInterval(() => {

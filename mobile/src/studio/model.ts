@@ -1,6 +1,9 @@
 import type {SpeechCue,SpeechEdit} from './speech';
 import type { Adaptation } from '../contracts';
+export type RenderEdit={removedRanges:[number,number][];zoom:number;captionPosition:'bottom'|'middle'|'top';framing:'fill'|'fit';fadeSeconds:number;gain:number;noiseGateDB:number|null};
+export type MediaAnalysis={version:1;engine:'apple_local_signal_v1';measuredAt:string;processingSeconds:number;inferenceCostUSD:0;duration:number;faceAnalysis?:'complete'|'unavailable';audio:{rmsDB:number;peak:number;clippedFraction:number;windows:{start:number;end:number;rmsDB:number}[]}|null;faces:{time:number;x:number;y:number;width:number;height:number}[]};
 export type Shot = {
+  renderEdits?:Record<string,RenderEdit>;
   id: string;
   label: string;
   sourceRefs: string[];
@@ -18,7 +21,15 @@ export type Shot = {
   trimStart: number;
   trimEnd: number | null;
 };
+/** Timed words heard on device in one continuous recording. Seconds are from the start of the file. */
+export type RollWord={text:string;start:number;end:number};
+/** One try at one line. Several attempts share the roll's file; the take's shotId is the line it belongs to. */
+export type Attempt={rollId:string;start:number;end:number;text:string;score:number;complete:boolean};
+/** A continuous recording across several lines. Written before capture so an interrupted roll is found on reopen. */
+export type Roll={version:1;id:string;startedAt:string;shotIds:string[];state:'recording'|'sorted'};
 export type Take = {
+  attempt?:Attempt;
+  rollWords?:{version:1;engine:string;locale:string;words:RollWord[]};
   id: string;
   shotId: string;
   file: string;
@@ -27,6 +38,7 @@ export type Take = {
   height: number;
   hasAudio: boolean;
   kind: 'camera' | 'imported' | 'synthetic_fixture';
+  analysis?:MediaAnalysis;
   speech?: {engine:string;locale:string;cues:SpeechCue[]};
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
@@ -44,7 +56,22 @@ export type Export = {
   reason?: string;
   processingSeconds?: number;
 };
+export type AudioMix = {
+  originalVolume:number;
+  track?:{kind:'imported';file:string;duration:number;trimStart:number;trimEnd:number;volume:number;waveform:number[];usageAcknowledgedAt:string};
+};
 export type Project = {
+  roll?:Roll;
+  publicationDrafts?:Record<string,{destination:'instagram'|'tiktok'|'other';caption:string}>;
+  creatorContext?:import('./intelligence').CreatorContext;
+  publications?:import('./intelligence').PublicationReport[];
+  workflow?:{version:1;stage:'film'|'edit'|'export';updatedAt:string};
+  editPlan?:import('./recommendations').EditPlan;
+  editPlanHistory?:import('./recommendations').EditPlan[];
+  editHistory?:import('./recommendations').EditDecision[];
+  audioMix?:AudioMix;
+  /** The cut made in the editor. Once there is one, it is what gets made into the video. */
+  edit?:import('./timeline').Edit;
   version: 1;
   id: string;
   ownerId: string;
@@ -253,6 +280,11 @@ export function newProject(
     recording: null,
   };
 }
+export function addRecordingSlot(project:Project,uuid:()=>string):Project{
+ if(project.recording)throw Error('Stop recording before adding a clip.');
+ const template=scriptShots({id:'local-authored-slot',status:'done'},uuid)[0]!;
+ return {...project,shots:[...project.shots,{...template,label:`Clip ${project.shots.length+1}`} ]};
+}
 export function selected(project: Project, shot: Shot) {
   return project.takes.find(
     (t) =>
@@ -301,4 +333,11 @@ export function move(p: Project, id: string, delta: number): Project {
   if (at < 0 || to < 0 || to >= shots.length) return p;
   [shots[at], shots[to]] = [shots[to]!, shots[at]!];
   return { ...p, shots };
+}
+
+/** An authored capture workspace. No generated content or synthetic media. */
+export function newUnscriptedProject(ownerId:string,uuid:()=>string,now:string):Project{
+ const id=uuid();
+ const snapshot={id,status:'done',title:'Unscripted video'} as Adaptation;
+ return newProject(ownerId,snapshot,'Unscripted video',uuid,now);
 }

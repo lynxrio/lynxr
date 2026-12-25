@@ -1,10 +1,109 @@
 import XCTest
 import AVFoundation
 import UIKit
+import ImageIO
+import UniformTypeIdentifiers
 
 final class StudioNativeTests: XCTestCase {
   let owner = "10000000-0000-4000-8000-000000000001"
   let other = "10000000-0000-4000-8000-000000000002"
+  @MainActor func testAvatarThumbnailStripsMetadataAndBoundsSelectedImage() throws {
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 800)).image { context in
+      UIColor.blue.setFill(); context.fill(CGRect(x: 0, y: 0, width: 1200, height: 800))
+    }
+    let input = NSMutableData()
+    let destination = CGImageDestinationCreateWithData(input, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, image.cgImage!, [kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 37.5, kCGImagePropertyGPSLongitude: -122.4], kCGImagePropertyExifDictionary: [kCGImagePropertyExifUserComment: "PRIVATE FIXTURE METADATA"]] as CFDictionary)
+    XCTAssertTrue(CGImageDestinationFinalize(destination))
+    let uri = try CreatorAvatar.thumbnail(input as Data)
+    let output = Data(base64Encoded: String(uri.dropFirst("data:image/jpeg;base64,".count)))!
+    XCTAssertLessThanOrEqual(output.count, 48 * 1024)
+    let source = CGImageSourceCreateWithData(output as CFData, nil)!
+    let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)! as NSDictionary
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 400)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 488)
+    XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
+    XCTAssertNil((properties[kCGImagePropertyExifDictionary] as? NSDictionary)?[kCGImagePropertyExifUserComment])
+    XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data("not an image".utf8)))
+    XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data(repeating: 0, count: 16 * 1024 * 1024 + 1)))
+  }
+  @MainActor func testCalibrationSummaryDeletionAndOwnerIsolationWithoutMicrophone() throws {
+    let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    defer { try? FileManager.default.removeItem(at: store.root) }
+    try store.setOwner(owner)
+    let calibration = VoiceCalibration(store: store)
+    let dir = store.root.appendingPathComponent(owner).appendingPathComponent("VoiceCalibration")
+    try store.prepare(dir)
+    let ids = (0..<3).map { _ in UUID().uuidString }
+    let rows: [StudioJSON] = try ids.enumerated().map { slot, id in
+      let file = UUID().uuidString + ".m4a"
+      try Data("SYNTHETIC STORAGE FIXTURE; NOT AUDIO".utf8).write(to: dir.appendingPathComponent(file))
+      return ["id": id, "slot": slot, "file": file, "duration": 4.0, "recordedAt": "2026-12-21T01:00:00Z", "speech": ["engine": "apple_on_device", "locale": "en-US", "cues": [["text": "Synthetic timing fixture only", "start": 0.1, "end": 3.0]]]]
+    }
+    try JSONSerialization.data(withJSONObject: ["version": 1, "recordings": rows]).write(to: dir.appendingPathComponent("calibration.json"))
+    let summary: StudioJSON = ["version": 1, "kind": "on_device_timing_estimate", "measuredAt": "2026-12-21T01:05:00.123Z", "hooks": 3, "recognizedWords": 12, "durationSeconds": 12.0, "speechSeconds": 8.7, "pauseSeconds": 3.3, "suggestedWpm": 60, "deliveryPreference": "", "pronunciationPreference": ""]
+    let raw = String(data: try JSONSerialization.data(withJSONObject: summary), encoding: .utf8)!
+    XCTAssertThrowsError(try calibration.saveSummary(owner, json: raw, recordingIDs: Array(ids.dropLast()) + [UUID().uuidString]))
+    var snapshot = try calibration.saveSummary(owner, json: raw, recordingIDs: ids)
+    XCTAssertEqual((snapshot["summary"] as? StudioJSON)?["suggestedWpm"] as? Int, 60)
+    XCTAssertNil((snapshot["recordings"] as! [StudioJSON])[0]["file"])
+    try store.setOwner(other)
+    XCTAssertThrowsError(try calibration.snapshot(owner))
+    XCTAssertThrowsError(try calibration.deleteAll(owner))
+    try store.setOwner(owner)
+    snapshot = try calibration.deleteRecordings(owner)
+    XCTAssertTrue((snapshot["recordings"] as! [StudioJSON]).isEmpty)
+    XCTAssertNotNil(snapshot["summary"])
+    XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: dir.path).contains { $0.hasSuffix(".m4a") })
+    snapshot = try calibration.deleteAll(owner)
+    XCTAssertNil(snapshot["summary"])
+    var invalid = summary; invalid["rawTranscript"] = "MUST NEVER BE SAVED"
+    XCTAssertThrowsError(try VoiceCalibration.validateSummary(invalid))
+  }
+  func testRecognizedFillersRemainIsolatedWithExactWordTiming() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: 0.1, end: 0.3, text: "I"), .init(start: 0.31, end: 0.5, text: "think"),
+      .init(start: 0.52, end: 0.7, text: "Um,"), .init(start: 0.72, end: 0.9, text: "this"),
+      .init(start: 0.91, end: 1.1, text: "works"), .init(start: 1.12, end: 1.3, text: "uh"),
+      .init(start: 1.31, end: 1.5, text: "erm"), .init(start: 1.6, end: 1.8, text: "today.")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["I think", "Um,", "this works", "uh", "erm", "today."])
+    XCTAssertEqual(cues[1]["start"] as? Double, 0.52)
+    XCTAssertEqual(cues[1]["end"] as? Double, 0.7)
+    XCTAssertEqual(cues[3]["start"] as? Double, 1.12)
+    XCTAssertEqual(cues[4]["end"] as? Double, 1.5)
+  }
+  func testCaptionGroupingNeverInventsOmittedFillersOrCutsPartsOfWords() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: 0.1, end: 0.3, text: "human"), .init(start: 0.4, end: 0.6, text: "umbrella"),
+      .init(start: 0.7, end: 0.9, text: "like"), .init(start: 1.0, end: 1.2, text: "um I")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["human umbrella like um I"])
+    XCTAssertFalse(cues.contains { StudioCaptionWords.filler($0["text"] as! String) })
+    XCTAssertTrue(StudioCaptionWords.group([], duration: 2).isEmpty)
+    for text in ["UM!", "uh?", "erm.", "hmm"] { XCTAssertTrue(StudioCaptionWords.filler(text)) }
+    for text in ["ummm", "hmm yes", "uh-huh", "uh oh", "like"] { XCTAssertFalse(StudioCaptionWords.filler(text)) }
+  }
+  func testCaptionGroupingRetainsBoundsAndExistingCaptionSizeLimits() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: -.infinity, end: 0.2, text: "invalid"),
+      .init(start: -0.1, end: 0.2, text: "First"),
+      .init(start: 0.1, end: 0.3, text: "overlap"),
+      .init(start: 0.4, end: 0.6, text: "word"),
+      .init(start: 1.5, end: 2.2, text: "Last"),
+      .init(start: 2.3, end: 2.5, text: "outside")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["First word", "Last"])
+    XCTAssertEqual(cues.first?["start"] as? Double, 0)
+    XCTAssertEqual(cues.last?["end"] as? Double, 2)
+    let many = (0..<8).map { StudioCaptionWords.Word(start: Double($0)/4, end: Double($0)/4+0.1, text: "word") }
+    let grouped = try StudioSpeech.cues(StudioCaptionWords.group(many, duration: 3), duration: 3)
+    XCTAssertEqual(grouped.count, 2)
+    XCTAssertEqual((grouped[0]["text"] as! String).split(separator: " ").count, 6)
+  }
   func setupProject(shotCount: Int = 3) throws -> (StudioStore, StudioJSON) {
     let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     try store.setOwner(owner)
@@ -17,6 +116,89 @@ final class StudioNativeTests: XCTestCase {
     guard let source = Bundle(for: Self.self).url(forResource: color, withExtension: "mp4") else { throw StudioError("Generate native test fixtures first.") }
     try FileManager.default.copyItem(at: source, to: store.mediaURL(owner, id, record["file"] as! String))
     return try await store.finishCapture(owner, id, record, kind: "synthetic_fixture", interrupted: false)
+  }
+  func audioFixture() async throws -> URL {
+    let source = Bundle(for: Self.self).url(forResource: "green", withExtension: "mp4")!
+    let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
+    let session = AVAssetExportSession(asset: AVURLAsset(url: source), presetName: AVAssetExportPresetAppleM4A)!
+    session.outputURL = path; session.outputFileType = .m4a
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+      session.exportAsynchronously { if session.status == .completed { continuation.resume() } else { continuation.resume(throwing: StudioError("Audio fixture failed")) } }
+    }
+    return path
+  }
+  func testAudioImportConsentOwnerCASWaveformAndRemovalPreserveBytes() async throws {
+    let (store, p) = try setupProject(shotCount: 1); let id = p["id"] as! String
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) }
+    let original = try Data(contentsOf: source)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: false); XCTFail("Consent required") } catch {}
+    let imported = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: true)
+    let mix = imported["audioMix"] as! StudioJSON; let track = mix["track"] as! StudioJSON
+    let wave = track["waveform"] as! [Double]
+    XCTAssertEqual(wave.count, 64); XCTAssertGreaterThan(wave.max()!, 0.02)
+    let copied = try store.mediaURL(owner, id, track["file"] as! String)
+    XCTAssertEqual(try Data(contentsOf: copied), original)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 0, agreed: true); XCTFail("Stale revision required") } catch {}
+    var bad = imported; var badMix = mix; var badTrack = track
+    badTrack["trimEnd"] = 900.0; badMix["track"] = badTrack; bad["audioMix"] = badMix
+    XCTAssertThrowsError(try store.save(owner, bad, expected: imported["revision"] as! Int))
+    var removed = imported; removed["audioMix"] = ["originalVolume": 1.0]
+    _ = try store.save(owner, removed, expected: imported["revision"] as! Int)
+    XCTAssertEqual(try Data(contentsOf: copied), original, "Removal retains original imported bytes")
+    try store.setOwner(other)
+    do { _ = try await StudioAudio.importTrack(store, owner, id, source: source, expected: 2, agreed: true); XCTFail("Foreign owner") } catch {}
+    XCTAssertEqual(try Data(contentsOf: source), original)
+  }
+  func testCorruptAudioManifestFallsBackAndRetainsImportedBytes() async throws {
+    let (store, initial) = try setupProject(shotCount: 1); let id = initial["id"] as! String
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) }
+    let original = try Data(contentsOf: source)
+    var p = try await StudioAudio.importTrack(store, owner, id, source: source, expected: initial["revision"] as! Int, agreed: true)
+    var mix = p["audioMix"] as! StudioJSON; var track = mix["track"] as! StudioJSON
+    let copy = try store.mediaURL(owner, id, track["file"] as! String)
+    track["waveform"] = "corrupt waveform"; mix["track"] = track; p["audioMix"] = mix
+    try JSONSerialization.data(withJSONObject: p).write(to: store.folder(owner, id).appendingPathComponent("manifest.json"))
+    let recovered = try store.load(owner, id)
+    XCTAssertEqual(recovered["revision"] as? Int, initial["revision"] as? Int)
+    XCTAssertNil(recovered["audioMix"])
+    XCTAssertEqual(try Data(contentsOf: copy), original)
+  }
+  func testSoundtrackActuallyReplacesMutedOriginalInRenderedExport() async throws {
+    let (store, initial) = try setupProject(shotCount: 1); let id = initial["id"] as! String
+    let shot = (initial["shots"] as! [StudioJSON])[0]["id"] as! String
+    var p = try await take(store, initial, shot, "red") // Original tone440 Hz.
+    let source = try await audioFixture(); defer { try? FileManager.default.removeItem(at: source) } // Track660 Hz.
+    p = try await StudioAudio.importTrack(store, owner, id, source: source, expected: p["revision"] as! Int, agreed: true)
+    var mix = p["audioMix"] as! StudioJSON; mix["originalVolume"] = 0.0
+    var track = mix["track"] as! StudioJSON; track["trimStart"] = 0.25; track["trimEnd"] = 2.0; track["volume"] = 0.5
+    mix["track"] = track; p["audioMix"] = mix; p = try store.save(owner, p, expected: p["revision"] as! Int)
+    p = try await StudioMedia.export(store, owner, id, includeText: false)
+    let result = (p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(result["status"] as? String, "done"); XCTAssertEqual(result["duration"] as! Double, 3, accuracy: 0.2)
+    let url = try store.mediaURL(owner, id, result["file"] as! String)
+    let asset = AVURLAsset(url: url); let stream = try await asset.loadTracks(withMediaType: .audio).first!
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: stream, outputSettings: [AVFormatIDKey:kAudioFormatLinearPCM, AVLinearPCMBitDepthKey:32, AVLinearPCMIsFloatKey:true, AVLinearPCMIsNonInterleaved:false, AVSampleRateKey:8000, AVNumberOfChannelsKey:1])
+    reader.add(output); XCTAssertTrue(reader.startReading())
+    var samples = [Double]()
+    while let sample = output.copyNextSampleBuffer() {
+      if let block = CMSampleBufferGetDataBuffer(sample) {
+        var length=0; var pointer:UnsafeMutablePointer<Int8>?
+        XCTAssertEqual(CMBlockBufferGetDataPointer(block, atOffset:0, lengthAtOffsetOut:nil, totalLengthOut:&length, dataPointerOut:&pointer), 0)
+        let values=UnsafeRawPointer(pointer!).assumingMemoryBound(to:Float.self)
+        for i in 0..<(length/4) { samples.append(Double(values[i])) }
+      }
+    }
+    XCTAssertEqual(reader.status, .completed)
+    func energy(_ frequency:Double) -> Double {
+      var a=0.0,b=0.0
+      for i in 800..<min(8000,samples.count) { let phase=2*Double.pi*frequency*Double(i)/8000;a += samples[i]*cos(phase);b += samples[i]*sin(phase) }
+      return a*a+b*b
+    }
+    XCTAssertGreaterThan(energy(660), energy(440)*100, "Rendered audio must contain selected soundtrack, not muted source tone")
+    let tail=samples.suffix(4000).map { abs($0) }.reduce(0,+)/4000
+    XCTAssertLessThan(tail,0.002,"Short soundtrack ends naturally without looping")
+    let attachment=XCTAttachment(contentsOfFile:url);attachment.name="SYNTHETIC-soundtrack-trim-mix.mp4";attachment.lifetime = .keepAlways;add(attachment)
   }
   func testAccountDeletionRefusesForeignOwnerLiveWorkAndPreservesOtherFolder() throws {
     let (store, p) = try setupProject()
@@ -244,6 +426,7 @@ final class StudioNativeTests: XCTestCase {
   func testRecoveryCopiesAllBytesAndPreservesOriginalWorkspace() throws {
     let (store, p) = try setupProject(); let id = p["id"] as! String
     let source = try store.folder(owner, id)
+    XCTAssertEqual(source.standardizedFileURL.path, source.resolvingSymlinksInPath().path, "System path aliases normalize without admitting linked workspace content")
     let media = source.appendingPathComponent("media")
     try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
     let fixture = Data("synthetic immutable recording".utf8)
@@ -374,6 +557,70 @@ final class StudioNativeTests: XCTestCase {
     _=try store.save(owner,invalid,expected:p["revision"] as! Int)
     do {_=try await StudioMedia.export(store,owner,id);XCTFail("Oversized overlay accepted")}catch{}
     XCTAssertTrue(FileManager.default.fileExists(atPath:try store.mediaURL(owner,id,result["file"] as! String).path))
+  }
+
+  func testMeasuredAnalysisAndReversibleEffectsRenderActualMP4() async throws {
+    let (store,initial)=try setupProject(shotCount:1); var p=initial; let id=p["id"] as! String
+    p=try await take(store,p,(p["shots"] as! [StudioJSON])[0]["id"] as! String,"red")
+    let original=(p["takes"] as! [StudioJSON])[0], takeID=original["id"] as! String
+    let source=try store.mediaURL(owner,id,original["file"] as! String), bytes=try Data(contentsOf:source)
+    p=try await StudioAnalysis.analyze(store,owner,id,takeID)
+    let analysis=((p["takes"] as! [StudioJSON])[0]["analysis"] as! StudioJSON), audio=analysis["audio"] as! StudioJSON
+    XCTAssertGreaterThan(audio["peak"] as! Double,0.05);XCTAssertLessThan(audio["peak"] as! Double,0.3)
+    XCTAssertGreaterThan((audio["windows"] as! [StudioJSON]).count,20);XCTAssertEqual(analysis["inferenceCostUSD"] as? Int,0)
+    var shots=p["shots"] as! [StudioJSON]
+    shots[0]["renderEdits"]=[takeID:["removedRanges":[[0.8,1.3]],"zoom":1.08,"captionPosition":"top","framing":"fill","fadeSeconds":0.12,"gain":2.0,"noiseGateDB":-60.0]]
+    p["shots"]=shots;p=try store.save(owner,p,expected:p["revision"] as! Int)
+    p=try await StudioMedia.export(store,owner,id);let edited=(p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(edited["status"] as? String,"done");XCTAssertEqual(edited["duration"] as! Double,2.5,accuracy:0.2)
+    XCTAssertEqual(try Data(contentsOf:source),bytes)
+    let recipe=try JSONSerialization.jsonObject(with:Data(contentsOf:store.mediaURL(owner,id,"exports/\(edited["id"] as! String).json"))) as! StudioJSON
+    XCTAssertEqual((recipe["clips"] as! [StudioJSON]).count,2)
+    let url=try store.mediaURL(owner,id,edited["file"] as! String)
+    let generator=AVAssetImageGenerator(asset:AVURLAsset(url:url));generator.appliesPreferredTrackTransform=true
+    let image=try generator.copyCGImage(at:CMTime(seconds:0.5,preferredTimescale:600),actualTime:nil)
+    var pixels=[UInt8](repeating:0,count:1080*1920*4)
+    CGContext(data:&pixels,width:1080,height:1920,bitsPerComponent:8,bytesPerRow:1080*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!.draw(image,in:CGRect(x:0,y:0,width:1080,height:1920))
+    var topGlyphs=0,bottomGlyphs=0
+    for y in 150..<1770 {for x in 90..<990 {let i=(y*1080+x)*4;if pixels[i]>190 && pixels[i+1]>190 && pixels[i+2]>190 {if y<530{topGlyphs+=1};if y>=1390{bottomGlyphs+=1}}}}
+    XCTAssertGreaterThan(topGlyphs,100);XCTAssertEqual(bottomGlyphs,0)
+    let attachment=XCTAttachment(contentsOfFile:url);attachment.name="SYNTHETIC-Build27-reviewed-edits.mp4";attachment.lifetime = .keepAlways;add(attachment)
+    // Undo through a later revision, retaining the source and edited export.
+    shots=p["shots"] as! [StudioJSON];shots[0].removeValue(forKey:"renderEdits");p["shots"]=shots;p=try store.save(owner,p,expected:p["revision"] as! Int)
+    p=try await StudioMedia.export(store,owner,id,includeText:false);let undone=(p["exports"] as! [StudioJSON]).last!
+    XCTAssertEqual(undone["duration"] as! Double,3,accuracy:0.2);XCTAssertEqual(try Data(contentsOf:source),bytes);XCTAssertTrue(FileManager.default.fileExists(atPath:url.path))
+    let measurement:StudioJSON=["environment":"iOS Simulator; synthetic signal fixture, not creator-quality or physical acceptance","analysisSeconds":analysis["processingSeconds"]!,"editedExportSeconds":edited["processingSeconds"]!,"undoExportSeconds":undone["processingSeconds"]!,"externalInferenceUSD":0,"originalBytesRetained":true,"outputDurationSeconds":edited["duration"]!]
+    let receipt=XCTAttachment(data:try JSONSerialization.data(withJSONObject:measurement,options:.sortedKeys),uniformTypeIdentifier:"public.json");receipt.name="Build27-measured-editing-benchmark.json";receipt.lifetime = .keepAlways;add(receipt)
+  }
+  func testEditingInstructionValidationAndForeignOwnerAnalysis() async throws {
+    XCTAssertEqual(try StudioAnalysis.keep(0,10,[[2,3],[5,6]]).map{[$0.0,$0.1]},[[0,2],[3,5],[6,10]])
+    XCTAssertThrowsError(try StudioAnalysis.keep(0,10,[[0,10]]))
+    XCTAssertThrowsError(try StudioAnalysis.renderSettings(["zoom":99]))
+    let (store,p)=try setupProject(shotCount:1);try store.setOwner(other)
+    do{_=try await StudioAnalysis.analyze(store,owner,p["id"] as! String,UUID().uuidString);XCTFail("Foreign owner analyzed")}catch{}
+  }
+
+  func testMeasuredQuietWindowsAndExportOnlyNoiseGate() async throws {
+    let (store,initial)=try setupProject(shotCount:1);var p=initial;let id=p["id"] as! String
+    p=try await take(store,p,(p["shots"] as! [StudioJSON])[0]["id"] as! String,"pause")
+    let take=(p["takes"] as! [StudioJSON])[0],file=try store.mediaURL(owner,id,take["file"] as! String),bytes=try Data(contentsOf:file)
+    p=try await StudioAnalysis.analyze(store,owner,id,take["id"] as! String)
+    let audio=((p["takes"] as! [StudioJSON])[0]["analysis"] as! StudioJSON)["audio"] as! StudioJSON
+    let windows=audio["windows"] as! [StudioJSON]
+    let quiet=windows.filter{($0["start"] as! Double)>2.4 && ($0["end"] as! Double)<3.6}
+    XCTAssertFalse(quiet.isEmpty);XCTAssertTrue(quiet.allSatisfy{($0["rmsDB"] as! Double)<(-50)})
+    let voice=windows.filter{($0["start"] as! Double)>1.2 && ($0["end"] as! Double)<1.8}
+    XCTAssertTrue(voice.allSatisfy{($0["rmsDB"] as! Double)>(-25)})
+    let dest=try store.mediaURL(owner,id,"exports/\(UUID().uuidString).wav")
+    try store.prepare(dest.deletingLastPathComponent())
+    _=try await StudioAudioRender.process(file,destination:dest,gain:2,gateDB:-45,store:store,owner:owner)
+    let pcm=try AVAudioFile(forReading:dest),buffer=AVAudioPCMBuffer(pcmFormat:pcm.processingFormat,frameCapacity:AVAudioFrameCount(pcm.length))!
+    try pcm.read(into:buffer);let values=buffer.floatChannelData![0],rate=pcm.processingFormat.sampleRate
+    func rms(_ start:Double,_ end:Double)->Double{let a=Int(start*rate),b=min(Int(end*rate),Int(buffer.frameLength));var sum=0.0;for i in a..<b{sum+=Double(values[i]*values[i])};return sqrt(sum/Double(b-a))}
+    XCTAssertLessThan(rms(2.5,3.5),0.0005,"Quiet signal attenuated after release")
+    XCTAssertGreaterThan(rms(1.2,1.8),0.25,"Loud signal preserved and normalized")
+    let peak=(0..<Int(buffer.frameLength)).map{abs(values[$0])}.max()!;XCTAssertLessThanOrEqual(peak,0.891)
+    XCTAssertEqual(try Data(contentsOf:file),bytes)
   }
 
 }

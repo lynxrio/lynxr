@@ -255,233 +255,233 @@
   },
   "nativeScreens": {
     "mobile/app/sign-in.tsx": {
-      "sha256": "8994057456b93d82d412d2dd7332722bb9b6f60349c4f69bba72598f2a59304e",
+      "sha256": "0d189faf7805527e7b4148762ddbf411277303569cc6433775be527e97548028",
       "states": {
         "loading": {
-          "anchor": "Opening Google…",
-          "reason": "One action lock and busy controls cover password, system browser and reset requests. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "anchor": "Creating account…",
+          "reason": "One action lock and busy controls cover password sign-in, account creation, resend confirmation, system browser OAuth and reset requests. Build 22 review: native email/password registration uses web signup/resend contract with explicit policy agreement and disabled inputs during request. Functional redesign reuses those handlers with native white/gradient inputs and actual confirmation; no preview OTP or simulated session. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Dark mode review: colors only."
         },
         "error": {
-          "anchor": "<ErrorText",
-          "reason": "Provider, password, secure storage and reset errors are shown without raw provider payloads. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "anchor": "error?{text:error,bad:true}",
+          "reason": "Provider, password, unconfirmed sign-in, duplicate-safe sanitized registration/resend, policy link and secure storage errors are shown without raw server payloads. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: The error line is now drawn by EmailPage above its button, announced to VoiceOver. Dark mode review: colors only."
         },
         "empty": {
           "anchor": "Enter a valid email address first.",
-          "reason": "Empty credentials disable password submission; reset requires a valid email first. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "reason": "Empty or invalid email, sub-8-char password or unagreed policy switch keeps submission disabled and guides correction before sending. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Dark mode review: colors only."
         },
         "unavailable": {
           "anchor": "!client",
-          "reason": "Unconfigured password client refuses requests; native-auth supplies explicit unavailable errors. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal."
+          "reason": "Apple renders only when native support and public backend settings confirm availability; credential exchange checks state and nonce, handles cancellation and secure-storage errors. Google keeps its existing PKCE implementation. Physical provider acceptance remains required. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Dark mode review: colors only."
         }
       }
     },
     "mobile/app/(creator)/settings.tsx": {
-      "sha256": "f378435f0c310c4477a8138bd5c57a15463ac0c462533e19a8493c655d347b5f",
+      "sha256": "c0173349d100dc160d51156d916cb817f00a18f7e39bcffaff6dd0621bd16e45",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "notApplicable": true
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
-          "anchor": "not connected"
+          "anchor": "!studioNative",
+          "reason": "Cloud deletion failures preserve local files; missing native cleanup is explicit. Account status is read on its dedicated route, not hardcoded as disconnected. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed."
         }
       }
     },
     "mobile/app/(creator)/projects.tsx": {
-      "sha256": "4c3a1388891aa84acb01b9306eebe112b71c49b36baae1e6c24a7ef26c5ce84c",
+      "sha256": "5a04d7aaeeb5f9f96f174115a5becfee476639b7084ae9cc755ba140b2bc4e16",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Loading local recording projects…"
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: This route now opens library; ProjectList.tsx holds this state unchanged.",
+          "anchor": "part=\"projects\""
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "<ErrorText"
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: This route now opens library; ProjectList.tsx holds this state unchanged.",
+          "anchor": "part=\"projects\""
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Room for your next idea."
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: This route now opens library; ProjectList.tsx holds this state unchanged.",
+          "anchor": "part=\"projects\""
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/index.tsx": {
-      "sha256": "6c5078750f50cd23cda86b9568c6361bec7f7ff8ffa7554bf8152a0cffd9afea",
+      "sha256": "bb383fca3eb19c0381239c2ff6d7c1ae3d264567c55d847cc810a4ec183a1e22",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Opening your library…"
+          "anchor": "arrive()",
+          "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles render a declarative onboarding redirect after owner data loads; no sample account is shown. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: The opening screen in Opening.tsx stays until home calls arrive(); a failed first load shows Offline.tsx with a retry. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "<ErrorText"
+          "anchor": "<FlowError",
+          "reason": "Workspace/profile, observation and source mutation errors are visible separately; saved forms and media remain untouched. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "No scripts yet"
+          "anchor": "nextUp(filmed",
+          "reason": "With nothing filmed or written the card on home offers a first step and the folders count zero from what was really read; no sample work is shown. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "notApplicable": true
+          "anchor": "projectsSeen&&!projectsError?inside(",
+          "reason": "Without the social service the videos on this iPhone are used, and a folder shows no count until they were really read. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         }
       }
     },
     "mobile/app/(creator)/create.tsx": {
-      "sha256": "254eb3abc57df8c155cfac4b1f68e68e89ae30bbe2b3ea74585b61a6ed6c075a",
+      "sha256": "97c5c8af71fb4b3e8b2115f493a00a9d3fa402333eeae49b2b091744f8a6c4a7",
       "states": {
         "loading": {
           "anchor": "<LoadingCard",
-          "reason": "The cloud library request and submission show explicit loading/busy states; duplicate submits are locked. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "reason": "The cloud library request and submission show explicit loading/busy states; duplicate submits are locked. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md.",
-          "anchor": "Original script (no brand)"
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed.",
+          "anchor": "Just me"
         },
         "unavailable": {
-          "anchor": "awaiting release verification",
-          "reason": "Shared queue production release remains gated; a legacy durable submission is retained and blocked from crossing queues. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "anchor": "Script writing isn’t on in this version yet.",
+          "reason": "Shared queue production release remains gated; a legacy durable submission is retained and blocked from crossing queues. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
         }
       }
     },
     "mobile/app/(creator)/formats.tsx": {
-      "sha256": "9d468ab676b50707668a5051018627ffcf6e228d08b679cfa6eaf176496ddc7a",
+      "sha256": "f80c050d97c2cb9ded2d84e720570bed081c010003b9af3bc45fabfbfc90a27a",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "busy"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "No cleared research"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "isn’t connected yet"
         }
       }
     },
     "mobile/app/(creator)/studio/[project].tsx": {
-      "sha256": "dbcb14f0606d38c6dd53259a212f16ce77f02e2110d82141b10fb069ad7a7324",
+      "sha256": "518624bec7745db1b475b3728957bfa41cf5c797a8bf4b34d61eb8b2a27b1261",
       "states": {
         "loading": {
-          "anchor": "Saving local draft",
-          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "anchor": "Saving your changes",
+          "reason": "Project preparation, per-keystroke journal status and serialized operation busy states are visible and owner fenced. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending. Local audio candidate: explicit import rights, original/imported volume and saved audio trim; native owner/revision validation and preserved media. No physical acceptance claim. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Timeline editor review: same project, guards and saving; a project with a cut list opens the new editor. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "error": {
-          "anchor": "Copy retained edits",
-          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "anchor": "Copy my changes",
+          "reason": "Failed draft writes remain in memory and copyable. Damaged or stale journals block replacement; valid stale edits can be retained separately. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending. Local audio candidate: explicit import rights, original/imported volume and saved audio trim; native owner/revision validation and preserved media. No physical acceptance claim. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Timeline editor review: same project, guards and saving; a project with a cut list opens the new editor. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "empty": {
-          "anchor": "take required",
-          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "anchor": "Not filmed yet",
+          "reason": "Clip overview explicitly identifies missing selected takes and unknown total duration; export requires playable media. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending. Local audio candidate: explicit import rights, original/imported volume and saved audio trim; native owner/revision validation and preserved media. No physical acceptance claim. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Timeline editor review: same project, guards and saving; a project with a cut list opens the new editor. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         },
         "unavailable": {
-          "anchor": "No automatic",
-          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload."
+          "anchor": "We never delete",
+          "reason": "No automatic transcription, alignment or media deletion is offered. Simulator capture remains explicitly unavailable. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. On-device speech availability, permission and failed recognition are explicit retained-source errors; manual captions remain available. Text export review: defaults off per owner/project; saved caption/overlay edits and old exports retained, explicit opt-in only, busy/error states preserved. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Expansion: accessible export waiting text and fixed-quality disclosure; media engine unchanged. Physical visual acceptance pending. Local audio candidate: explicit import rights, original/imported volume and saved audio trim; native owner/revision validation and preserved media. No physical acceptance claim. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. Continuous takes: timed captions now start on for lines picked from one continuous recording and stay off elsewhere. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Timeline editor review: same project, guards and saving; a project with a cut list opens the new editor. Folders review: same data, owner boundaries and guards; layout, motion and wording changed."
         }
       }
     },
     "mobile/app/(creator)/scripts/[id].tsx": {
-      "sha256": "be2cf66c7c09003cf0cd7f51188445e00f56ee15168ca8b03db194d8d563ef4d",
+      "sha256": "32ad72cc177434bd7263c0aeeace4c87191eadaad4bd86392c05ca009ee6530f",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
-          "anchor": "Loading script…"
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
+          "anchor": "Getting your script"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "anchor": "This script isn’t"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/brands.tsx": {
-      "sha256": "61f1002de7f3edb3e0429f22799632e6c2ffe95606dbdaf85c1f2b28c4f6889b",
+      "sha256": "fffb06f9d1ece9d52215dd03d376a54dc93e297edc2b17bed742e2d2528cd621",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "Loading your brands…"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed.",
           "anchor": "No brands yet"
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
           "notApplicable": true
         }
       }
     },
     "mobile/app/(creator)/plan.tsx": {
-      "sha256": "b10e046db93fda604c6134dffaee9647bcbfbca26d65c158d92d0fcd8bd3d20d",
+      "sha256": "634a60627e2e9fe7309ebdfe9e88888778ea1f5808fa311d75f12d1bf9763bac",
       "states": {
         "loading": {
-          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
-          "anchor": "Loading your server-reported plan…"
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Subscription review: offering, buying and restoring a plan fail closed until the store key is set, and the reason is shown.",
+          "anchor": "Getting your plan…"
         },
         "error": {
-          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Subscription review: offering, buying and restoring a plan fail closed until the store key is set, and the reason is shown.",
           "anchor": "<ErrorText"
         },
         "empty": {
-          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Subscription review: offering, buying and restoring a plan fail closed until the store key is set, and the reason is shown.",
           "anchor": "No plan information is available."
         },
         "unavailable": {
-          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal.",
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Subscription review: offering, buying and restoring a plan fail closed until the store key is set, and the reason is shown.",
           "anchor": "Plan information is temporarily unavailable."
         }
       }
     },
     "mobile/app/auth/callback.tsx": {
-      "sha256": "34eab9df5e7c5034a548aa47f8b682d7aa1e5b39a210068f6277f47f8b6ba75d",
+      "sha256": "674be820313f534ac1b6bcebc1a1443ab0f40277fa08bcb0dcd081e61579f556",
       "states": {
         "loading": {
-          "anchor": "Completing secure sign-in…",
-          "reason": "Cold browser callback displays progress while the same PKCE exchange completes."
+          "anchor": "Signing you in…",
+          "reason": "Cold browser callback displays progress while the same PKCE exchange completes. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
           "anchor": "<ErrorText",
-          "reason": "Invalid, expired and rejected callbacks show a safe error with return action."
+          "reason": "Invalid, expired and rejected callbacks show a safe error with return action. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "empty": {
           "notApplicable": true,
-          "reason": "A one-use Auth callback has no collection or empty content state; a missing link is an error."
+          "reason": "A one-use Auth callback has no collection or empty content state; a missing link is an error. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "unavailable": {
-          "anchor": "This sign-in link is unavailable.",
-          "reason": "Missing configuration or callback fails closed and offers return to sign-in."
+          "anchor": "That sign-in link didn’t work.",
+          "reason": "Missing configuration or callback fails closed and offers return to sign-in. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         }
       }
     },
@@ -507,23 +507,212 @@
       }
     },
     "mobile/app/(creator)/discover.tsx": {
-      "sha256": "8eedc3355a9cbfce19d3ee0dc77ea87b83076445d2b04104b488df5d0bc98fba",
+      "sha256": "42b17e9d746e6df0223c97fc3475c8faefb4f0a03e71419193f0eb7381f6ddd3",
       "states": {
         "loading": {
-          "anchor": "Loading workspace brands",
-          "reason": "Workspace loading and each local/remote operation have visible progress; actions lock against duplicate submission. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "anchor": "Getting your saved briefs",
+          "reason": "Workspace loading and each local/remote operation have visible progress; actions lock against duplicate submission. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed."
         },
         "error": {
           "anchor": "<ErrorText",
-          "reason": "Extraction, import, owner/revision conflict and save failures preserve the current form; incompatible stored records remain unchanged and disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "reason": "Extraction, import, owner/revision conflict and save failures preserve the current form; incompatible stored records remain unchanged and disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed."
         },
         "empty": {
-          "anchor": "No reviewed campaigns yet",
-          "reason": "Missing brands, missing fields, unclassified messages and an empty reviewed-campaign list are explicit. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "anchor": "No briefs yet",
+          "reason": "Missing brands, missing fields, unclassified messages and an empty reviewed-campaign list are explicit. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed."
         },
         "unavailable": {
-          "anchor": "No permitted live",
-          "reason": "No feed or Gmail access is represented as working. Production cloud writes remain gated; unsupported binary document parsing is disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md."
+          "anchor": "no live trend feed here yet",
+          "reason": "No feed or Gmail access is represented as working. Production cloud writes remain gated; unsupported binary document parsing is disclosed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed."
+        }
+      }
+    },
+    "mobile/app/(creator)/library.tsx": {
+      "sha256": "870c0394e5cfe549b8b7b96440d0af4e9e69c963da3d06cd485c327fc7fb7b78",
+      "states": {
+        "loading": {
+          "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Folders review: same data, owner boundaries and guards; layout, motion and wording changed.",
+          "anchor": "Opening your library…"
+        },
+        "error": {
+          "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Folders review: same data, owner boundaries and guards; layout, motion and wording changed.",
+          "anchor": "<ErrorText"
+        },
+        "empty": {
+          "reason": "Every folder is there with nothing in it and says zero, counted from what was really read. Opening one says what goes in it and how to add it. Folders review: same data, owner boundaries and guards; layout, motion and wording changed.",
+          "anchor": "count: howMany(box)"
+        },
+        "unavailable": {
+          "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed. Tabs review: same data and guards; layout, motion and wording changed. Folders review: same data, owner boundaries and guards; layout, motion and wording changed.",
+          "notApplicable": true
+        }
+      }
+    },
+    "mobile/app/(creator)/onboarding.tsx": {
+      "sha256": "1fded79506f9ea20ca52d3eaf347bb7ec1fa20640ffb0a61d038ae5e4ba4a3ff",
+      "states": {
+        "loading": {
+          "anchor": "Getting your answers…",
+          "reason": "Read existing owner profile before rendering editable fields; retry retains owner boundary. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "error": {
+          "anchor": "<FlowError",
+          "reason": "Failed saves retain the draft. A CAS conflict requires explicit reload; brand and profile use one owner CAS. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "empty": {
+          "anchor": "what should we call you?",
+          "reason": "Unfinished accounts enter preview-designed setup with real name, age, niche and weekly goal validation; existing data is retained. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "unavailable": {
+          "anchor": "canLink",
+          "reason": "The camera practice step left sign-up, so no camera or storage is needed here. Account linking is the only step that depends on a service, and it is left out when that service is off."
+        }
+      }
+    },
+    "mobile/app/(creator)/connections.tsx": {
+      "sha256": "81838aebee0ebf0f5ff35cb75bf9a34a8086a89f8f01be3df3e78c29d53ece80",
+      "states": {
+        "loading": {
+          "anchor": "useAccounts(",
+          "reason": "Read current owner account status before exposing actions; app foreground refreshes after browser authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: Accounts.tsx, shared with sign-up, now holds this state, with a retry when the list does not load."
+        },
+        "error": {
+          "anchor": "useAccounts(",
+          "reason": "Provider/network and validation failures are sanitized; previous state does not authorize actions while an error is present. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: Accounts.tsx, shared with sign-up, now holds this state, with a retry when the list does not load."
+        },
+        "empty": {
+          "anchor": "useAccounts(",
+          "reason": "Empty owner profile list offers the real server bio verification form with explicit account-tracking authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: Accounts.tsx, shared with sign-up, now holds this state, with a retry when the list does not load."
+        },
+        "unavailable": {
+          "anchor": "unavailable in this version.",
+          "reason": "Distribution disables unapproved provider integration, background analysis, avatar and calibration setup. Optional steps remain skippable; development retains the original functional flows. Kevin owns activation after privacy and physical acceptance. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed."
+        }
+      }
+    },
+    "mobile/app/(creator)/inbox.tsx": {
+      "sha256": "c30c6e69613e5e27222e14fe3a9b399af19b4f79b08df1c17e0590219b25e330",
+      "states": {
+        "loading": {
+          "anchor": "Getting the links you shared…",
+          "reason": "Initial and foreground reads bind App Group storage to active owner; loading and mutation locks prevent duplicate batch actions. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "error": {
+          "anchor": "<FlowError",
+          "reason": "Cloud failures retain unacknowledged local captures; retry deduplicates the owner library without starting AI processing. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "empty": {
+          "anchor": "No links waiting.",
+          "reason": "An empty queue offers direct multiline batch paste and explains the TikTok/Instagram Share -> Lynxr -> Analyze in Lynxr workflow. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        },
+        "unavailable": {
+          "anchor": "Sharing straight from tiktok or instagram isn’t on in this version.",
+          "reason": "Native configuration is checked; missing App Group does not pretend sharing is supported. Manual paste remains available. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed. One bar review: same data, handlers and guards; layout, motion and wording changed. Paste and creative mode review: same data, handlers and guards; pasting is one button that reads the clipboard only when tapped, and layout, motion and wording changed. Blocks review: same data, handlers and guards; layout, motion and wording changed."
+        }
+      }
+    },
+    "mobile/app/(creator)/editor.tsx": {
+      "sha256": "e18531f8c4b6a1ebf1ee152e75a05c4cd66a6de4b907a7a7dceb6315cf6196fd",
+      "states": {
+        "loading": {
+          "anchor": "<PageLink page=\"editor\"/>",
+          "reason": "Opens the editor page. Editor.tsx shows a loading card while the last video is found in owner-scoped local storage."
+        },
+        "error": {
+          "anchor": "<PageLink page=\"editor\"/>",
+          "reason": "Editor.tsx explains a failed read or import in plain words; the picked file and every saved project are left alone."
+        },
+        "empty": {
+          "anchor": "<PageLink page=\"editor\"/>",
+          "reason": "With nothing filmed Editor.tsx opens on an empty local project; the same empty one is reused, never piled up."
+        },
+        "unavailable": {
+          "anchor": "<PageLink page=\"editor\"/>",
+          "reason": "Editor.tsx refuses a file iPhone cannot read, with the reason, and saves nothing from it."
+        }
+      }
+    },
+    "mobile/app/(creator)/record.tsx": {
+      "sha256": "263d83793b4866ff0a98d2b0ceb7eff13359a081895ba78ea54a6c965ee97db3",
+      "states": {
+        "loading": {
+          "anchor": "<Film leave={()=>router.back()}/>",
+          "reason": "Film.tsx keeps the page dark while permissions and the local project are prepared. The camera starts only once the page is landed on."
+        },
+        "error": {
+          "anchor": "<Film leave={()=>router.back()}/>",
+          "reason": "Film.tsx explains a camera or storage failure with a retry; no take is claimed."
+        },
+        "empty": {
+          "anchor": "<Film leave={()=>router.back()}/>",
+          "reason": "Without a script Film.tsx opens the camera on its own, and words can be added from inside it."
+        },
+        "unavailable": {
+          "anchor": "<Film leave={()=>router.back()}/>",
+          "reason": "A refused camera or microphone still opens the camera page, which says how to allow it. Speech access is asked for only once a script is used."
+        }
+      }
+    },
+    "mobile/app/(creator)/post.tsx": {
+      "sha256": "18e63daf43e6807cf64e726cc64072474e8368446ded2c16fe0411c7fa99c6a8",
+      "states": {
+        "loading": {
+          "anchor": "<PageLink page=\"library\" part=\"finished\"/>",
+          "reason": "Opens the finished folder in library, which shows a loading card while owner-scoped local projects are read."
+        },
+        "error": {
+          "anchor": "<PageLink page=\"library\" part=\"finished\"/>",
+          "reason": "Library explains a failed read of local projects and offers a retry."
+        },
+        "empty": {
+          "anchor": "<PageLink page=\"library\" part=\"finished\"/>",
+          "reason": "Library says nothing is finished yet and leads to the editor; no sample video is shown."
+        },
+        "unavailable": {
+          "anchor": "<PageLink page=\"library\" part=\"finished\"/>",
+          "reason": "Only projects with a finished export are listed; posting itself keeps the existing publishing guards."
+        }
+      }
+    },
+    "mobile/app/(creator)/script.tsx": {
+      "sha256": "9a222009e4d82935894053f9a5355fc263b4dbe46e4efbf45295bfdbd60c0ac4",
+      "states": {
+        "loading": {
+          "anchor": "<OwnScript",
+          "reason": "OwnScript.tsx keeps its button busy while the pasted script is saved locally; there is nothing to load first."
+        },
+        "error": {
+          "anchor": "<OwnScript",
+          "reason": "OwnScript.tsx shows a failed save beside the button and keeps the typed text."
+        },
+        "empty": {
+          "anchor": "<OwnScript",
+          "reason": "The page starts as an empty text box; the buttons appear only once there are words to say or a video link."
+        },
+        "unavailable": {
+          "anchor": "<OwnScript",
+          "reason": "A pasted script needs no service. A video link goes on to the create screen, which keeps its own unavailable state."
+        }
+      }
+    },
+    "mobile/app/(creator)/folder.tsx": {
+      "sha256": "f4a1b5cf3846a30276da33c0758d3baaffbfc9259a0b6686ed6421d8d54f710d",
+      "states": {
+        "loading": {
+          "anchor": "Opening it…",
+          "reason": "One folder shows a loading card until the owner-scoped library, local projects and filing have been read."
+        },
+        "error": {
+          "anchor": "<ErrorText",
+          "reason": "A failed read of the library or of local projects, or a failed add, is explained in place, with a retry; an empty folder is not claimed after a failed read."
+        },
+        "empty": {
+          "anchor": "<EmptyTile",
+          "reason": "Each kind of folder offers the one action that fills it; no sample work is shown."
+        },
+        "unavailable": {
+          "anchor": "data?.mobileUnavailable === true",
+          "reason": "When scripts being written cannot be listed the page says so, and what is saved still shows."
         }
       }
     }

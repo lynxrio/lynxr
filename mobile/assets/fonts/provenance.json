@@ -56,6 +56,16 @@
       "weights": [
         600
       ]
+    },
+    {
+      "source": "landing/fonts/ArchivoBlack.woff2",
+      "source_sha256": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30",
+      "output": "ArchivoBlack.ttf",
+      "sha256": "45f01ba428c4aa627b488f5343b79611b56fdabdb20fdf7f574961106dcb7e32",
+      "postscript_name": "ArchivoBlack-Regular",
+      "weights": [
+        400
+      ]
     }
   ]
 }

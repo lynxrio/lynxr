@@ -15,6 +15,7 @@ final class StudioStore {
   private var owner: String?
   private var liveCaptures = Set<String>()
   private var liveExports = Set<String>()
+  func mediaBusy() -> Bool { lock.withLock { !liveCaptures.isEmpty || !liveExports.isEmpty } }
   func captureLive(_ id: String) -> Bool { lock.withLock { liveCaptures.contains(id) } }
   func exportLive(_ id: String) -> Bool { lock.withLock { liveExports.contains(id) } }
   func setCaptureLive(_ id: String, _ active: Bool) { lock.withLock { if active { liveCaptures.insert(id) } else { liveCaptures.remove(id) } } }
@@ -55,7 +56,7 @@ final class StudioStore {
   func mediaURL(_ owner: String, _ project: String, _ relative: String) throws -> URL {
     let parts = relative.split(separator: "/").map(String.init)
     guard parts.count == 2, ["media", "exports"].contains(parts[0]),
-          ["mov", "mp4", "json"].contains((parts[1] as NSString).pathExtension),
+          (["mov", "mp4", "json", "wav"].contains((parts[1] as NSString).pathExtension) || parts[0] == "media" && ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains((parts[1] as NSString).pathExtension)),
           UUID(uuidString: (parts[1] as NSString).deletingPathExtension) != nil else { throw StudioError("Media path is outside this project.") }
     let url = try folder(owner, project).appendingPathComponent(relative)
     // No symlink traversal, including the final file.
@@ -69,6 +70,7 @@ final class StudioStore {
           let shots = value["shots"] as? [StudioJSON], !shots.isEmpty,
           value["takes"] is [StudioJSON],
           value["exports"] is [StudioJSON] else { return false }
+    guard (try? StudioAudio.validate(value["audioMix"], store: self, owner: owner, project: id)) != nil else { return false }
     return shots.allSatisfy { ($0["id"] as? String).flatMap(UUID.init(uuidString:)) != nil }
   }
   func load(_ owner: String, _ id: String) throws -> StudioJSON {
@@ -102,7 +104,7 @@ final class StudioStore {
       let supplied = try JSONSerialization.data(withJSONObject: raw["script"] ?? [:], options: [.sortedKeys])
       guard original == supplied else { throw StudioError("The source script snapshot is immutable. Start a new project for a different script.") }
     }
-    guard (current?["revision"] as? Int ?? -1) == expected else { throw StudioError("Project changed. Reload before editing; no changes were overwritten.") }
+    guard (current?["revision"] as? Int ?? -1) == expected else { throw StudioError("This changed somewhere else. Open it again before editing. Nothing was lost.") }
     guard let shots = raw["shots"] as? [StudioJSON], !shots.isEmpty, let takes = raw["takes"] as? [StudioJSON] else { throw StudioError("Project needs a shot list and takes.") }
     let ids = try shots.map { s -> String in guard let id = s["id"] as? String else { throw StudioError("Shot identity missing.") }; try validID(id); return id }
     guard Set(ids).count == ids.count else { throw StudioError("Duplicate shot identity.") }
@@ -111,6 +113,7 @@ final class StudioStore {
       guard let takeID = take["id"] as? String, let shotID = take["shotId"] as? String, ids.contains(shotID), let file = take["file"] as? String, takeIDs.insert(takeID).inserted else { throw StudioError("Take identity conflict.") }
       try validID(takeID); _ = try mediaURL(owner, id, file)
     }
+    _ = try StudioAudio.validate(raw["audioMix"], store: self, owner: owner, project: id)
     try prepare(dir)
     var value = raw; value["revision"] = expected + 1; value["updatedAt"] = ISO8601DateFormatter().string(from: Date())
     let data = try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])
@@ -136,11 +139,12 @@ final class StudioStore {
     }
     let limits = ["spoken": 20000, "visual": 20000, "onScreen": 20000, "target": 32, "start": 32, "end": 32, "caption": 280, "overlayText": 140]
     let required = Set(limits.keys).union(["captionEnabled"])
-    let optional: Set<String> = ["speechCues", "speechTakeId", "speechEnabled", "removePauses"]
+    let optional: Set<String> = ["speechCues", "speechTakeId", "speechEnabled", "removePauses", "captionStyle", "autoZoom", "voiceEnhance"]
     guard required.isSubset(of: Set(fields.keys)), Set(fields.keys).isSubset(of: required.union(optional)) else { throw StudioError("Saved editing draft fields are incompatible. Existing data retained.") }
     if let cues = fields["speechCues"] { guard let text = cues as? String, text.utf16.count <= 100000 else { throw StudioError("Speech draft is too large. Existing edits retained.") } }
     if let take = fields["speechTakeId"] { guard let id = take as? String else { throw StudioError("Speech take identity is invalid.") }; try validID(id) }
-    for name in ["speechEnabled", "removePauses"] { if let value = fields[name], !(value is Bool) { throw StudioError("Speech preference is invalid.") } }
+    for name in ["speechEnabled", "removePauses", "autoZoom", "voiceEnhance"] { if let value = fields[name], !(value is Bool) { throw StudioError("Editing preference is invalid.") } }
+    if let style = fields["captionStyle"] { guard let s = style as? String, s.utf16.count <= 32 else { throw StudioError("Caption style preference is invalid.") } }
     for (name, limit) in limits {
       guard let value = fields[name] as? String, value.utf16.count <= limit else { throw StudioError("Shorten the editing field before saving this draft.") }
     }
@@ -226,8 +230,8 @@ final class StudioStore {
     try check(current); try validID(previous)
     guard current != previous, liveCaptures.isEmpty, liveExports.isEmpty else { throw StudioError("Finish recording or export before recovering local projects.") }
     let fm = FileManager.default
-    let source = root.appendingPathComponent(previous, isDirectory: true)
-    let target = root.appendingPathComponent(current, isDirectory: true)
+    let source = root.appendingPathComponent(previous, isDirectory: true).standardizedFileURL
+    let target = root.appendingPathComponent(current, isDirectory: true).standardizedFileURL
     let receiptName = ".lynxr-recovery.json"
     if fm.fileExists(atPath: target.path) {
       if let bytes = try? Data(contentsOf: target.appendingPathComponent(receiptName)),
@@ -241,9 +245,9 @@ final class StudioStore {
     var files: [String] = [], bytes: Int64 = 0
     for case let file as URL in enumerator {
       let attrs = try file.resourceValues(forKeys: [.isSymbolicLinkKey, .isRegularFileKey, .fileSizeKey])
-      guard attrs.isSymbolicLink != true, file.path == file.resolvingSymlinksInPath().path else { throw StudioError("Linked files cannot be recovered. Originals retained.") }
+      guard attrs.isSymbolicLink != true, file.standardizedFileURL.path == file.resolvingSymlinksInPath().path else { throw StudioError("Linked files cannot be recovered. Originals retained.") }
       if attrs.isRegularFile == true {
-        files.append(String(file.path.dropFirst(source.path.count + 1)))
+        files.append(String(file.standardizedFileURL.path.dropFirst(source.path.count + 1)))
         bytes += Int64(attrs.fileSize ?? 0)
       }
     }
@@ -285,12 +289,12 @@ final class StudioStore {
     let attrs = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
     return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
   }
-  func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Storage is low. Free space outside Lynxr, then retry. Existing clips have been retained.") } }
+  func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Your iPhone is almost full. Free up some space, then try again. Your clips are safe.") } }
   func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera", fileExtension: String = "mov") throws -> StudioJSON {
     lock.lock(); defer { lock.unlock() }; try space(128 * 1024 * 1024)
     var p = try load(owner, id)
     guard (p["shots"] as? [StudioJSON])?.contains(where: { $0["id"] as? String == shot }) == true,
-          p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Resolve the interrupted recording before starting another take.") }
+          p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Your last recording got cut off. Sort that one out before you film again.") }
     guard ["mov", "mp4"].contains(fileExtension) else { throw StudioError("Choose a MOV or MP4 video.") }
     let takeID = UUID().uuidString
     let record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).\(fileExtension)", "startedAt": ISO8601DateFormatter().string(from: Date())]
@@ -366,10 +370,16 @@ final class StudioStore {
     }
     var changed = false
     var takes = p["takes"] as? [StudioJSON] ?? []
+    // Attempts at different lines can share one recording: check each file once.
+    var states: [String: String] = [:]
     for i in takes.indices where takes[i]["state"] as? String == "ready" {
-      let url = try mediaURL(owner, id, takes[i]["file"] as! String)
-      if !FileManager.default.fileExists(atPath: url.path) { takes[i]["state"] = "missing"; changed = true }
-      else if (try? await StudioMedia.inspect(url)) == nil { takes[i]["state"] = "damaged"; changed = true }
+      let file = takes[i]["file"] as! String
+      if states[file] == nil {
+        let url = try mediaURL(owner, id, file)
+        if !FileManager.default.fileExists(atPath: url.path) { states[file] = "missing" }
+        else { states[file] = (try? await StudioMedia.inspect(url)) == nil ? "damaged" : "ready" }
+      }
+      if states[file] != "ready" { takes[i]["state"] = states[file]; changed = true }
     }
     p["takes"] = takes
     var exports = p["exports"] as? [StudioJSON] ?? []

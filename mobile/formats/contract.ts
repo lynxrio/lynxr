@@ -64,7 +64,7 @@ export const ranking = {
   status: 'unavailable' as const,
   evidence: null as PerformanceEvidence | null,
   reason:
-    'No authorized, age-comparable, timestamped observations are connected. These designs are listed without predictive ranking.',
+    'We don’t have enough real numbers to rank these yet, so they’re in no special order.',
 };
 export function definition(id: string, version: number) {
   const found = formats.find((f) => f.id === id && f.version === version);

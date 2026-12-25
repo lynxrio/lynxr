@@ -10,7 +10,9 @@ export async function openRecordingProject({
   isCurrent,
   id,
   now,
+  context,
 }: {
+  context?:Project["creatorContext"];
   owner: string;
   job: Adaptation;
   title: string;
@@ -39,7 +41,7 @@ export async function openRecordingProject({
   );
   const project =
     existing ??
-    (await api.save(newProject(owner, recordingJob, title, id, now), true));
+    (await api.save({...newProject(owner, recordingJob, title, id, now),...(context?{creatorContext:context}:{})}, true));
   check();
   return project;
 }

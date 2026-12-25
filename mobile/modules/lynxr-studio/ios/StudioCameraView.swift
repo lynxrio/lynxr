@@ -148,8 +148,18 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   var projectId = "" { didSet { scheduleConfigure(force: false) } }
   var shotId = "" { didSet { scheduleConfigure(force: false) } }
   var facing = "front" { didSet { if oldValue != facing { scheduleConfigure(force: true); setNeedsLayout() } } }
+  /// How close the picture is: 1 is the lens as it is. It can change while filming.
+  var zoom = 1.0 {
+    didSet {
+      guard oldValue != zoom else { return }
+      let wanted = zoom
+      queue.async { [weak self] in self?.zoomed = wanted; self?.applyZoom() }
+    }
+  }
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
   var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
+  /// 180 seconds for one shot; up to 600 for a continuous recording.
+  var maxSeconds = 180.0
   private let session = AVCaptureSession()
   private let output = AVCaptureMovieFileOutput()
   private let health = AVCaptureVideoDataOutput()
@@ -166,6 +176,8 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private var recordProject = ""
   private var interrupted = false
   private var configuredFacing: String?
+  /// Read and written on `queue` only.
+  private var zoomed = 1.0
   private var startedAt: Double = 0
   private var healthChecked = false
   private var healthAvailable = false
@@ -314,6 +326,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       }
       monitor.reset()
       session.commitConfiguration(); committed = true
+      applyZoom()
       if !session.isRunning { session.startRunning() }
       if session.isRunning && !session.isInterrupted {
         configuredFacing = facing
@@ -333,6 +346,13 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       if !committed { session.commitConfiguration() }
       emit("error", error.localizedDescription)
     }
+  }
+  private func applyZoom() {
+    guard let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first(where: { $0.hasMediaType(.video) }),
+          (try? device.lockForConfiguration()) != nil else { return }
+    let most = min(device.maxAvailableVideoZoomFactor, 8)
+    device.videoZoomFactor = max(device.minAvailableVideoZoomFactor, min(most, CGFloat(zoomed)))
+    device.unlockForConfiguration()
   }
   private func scheduleHealthWatchdog(facing: String, generation: Double) {
     guard healthAvailable else { return }
@@ -397,7 +417,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     DispatchQueue.main.async { [weak self] in self?.onVoice(["transcript": text, "final": final, "error": error]) }
   }
   private func start() {
-    let owner = ownerId, project = projectId, shot = shotId
+    let owner = ownerId, project = projectId, shot = shotId, limit = maxSeconds
     queue.async { [weak self] in
       guard let self = self else { return }
       do {
@@ -410,8 +430,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
           if connection.isVideoMirroringSupported { connection.automaticallyAdjustsVideoMirroring = false; connection.isVideoMirrored = false }
           if self.output.availableVideoCodecTypes.contains(.h264) { self.output.setOutputSettings([AVVideoCodecKey: AVVideoCodecType.h264], for: connection) }
         }
-        self.output.maxRecordedDuration = CMTime(seconds: 180, preferredTimescale: 600)
+        self.output.maxRecordedDuration = CMTime(seconds: limit, preferredTimescale: 600)
         self.output.minFreeDiskSpaceLimit = 64 * 1024 * 1024
+        StudioHaptics.quietForRecording()
         self.output.startRecording(to: try StudioStore.shared.mediaURL(owner, project, record["file"] as! String), recordingDelegate: self)
       } catch { if let record = self.record { StudioStore.shared.setCaptureLive(record["takeId"] as! String, false); self.record = nil }; self.emit("error", error.localizedDescription) }
     }
@@ -435,12 +456,15 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) { emit("recording") }
   func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo fileURL: URL, from connections: [AVCaptureConnection], error: Error?) {
     guard let record = record else { return }
-    let owner = recordOwner, project = recordProject, interrupted = interrupted || error != nil
+    let owner = recordOwner, project = recordProject
+    // Reaching the time limit ends a take normally; it is not an interruption.
+    let full = (error as NSError?).map { $0.domain == AVFoundationErrorDomain && $0.code == AVError.maximumDurationReached.rawValue } ?? false
+    let interrupted = interrupted || error != nil && !full
     self.record = nil
     Task {
       defer { StudioStore.shared.setCaptureLive(record["takeId"] as! String, false) }
-      do { _ = try await StudioStore.shared.finishCapture(owner, project, record, kind: "camera", interrupted: interrupted); emit("saved", interrupted ? "Interrupted take retained. Review before selecting." : nil) }
-      catch { emit("error", "Recording stopped. Reopen the project to recover retained media.") }
+      do { _ = try await StudioStore.shared.finishCapture(owner, project, record, kind: "camera", interrupted: interrupted); emit("saved", interrupted ? "That take got cut off. We kept what you filmed." : nil) }
+      catch { emit("error", "Recording stopped. Open this video again to get your footage back.") }
     }
   }
 }
