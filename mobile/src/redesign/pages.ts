@@ -1,6 +1,6 @@
 import {Animated,Dimensions} from 'react-native';
 import {useSyncExternalStore} from 'react';
-import {freshPage} from './tuck';
+import {freshPage,newBar} from './tuck';
 import type {useRouter} from 'expo-router';
 // Side by side in the order they have in the bar at the bottom. Lynxr follows the pager's position.
 export const pages=['home','library','teleprompter','editor','profile'] as const;
@@ -31,6 +31,8 @@ export function setPage(next:Page){
  page=next;freshPage();tell();
 }
 export function onMove(f:typeof mover){mover=f;return()=>{if(mover===f)mover=null;};}
+/** The pages were just made. They start in place without a scroll, so nothing else says where they are, and `across` would still be wherever the last person signed out. */
+export function startPages(width:number){across.stopAnimation();across.setValue(pages.indexOf(page)*width);newBar();}
 /** Asks library for something while they are already on it. */
 export function ask(part:string){show=part;tell();}
 export function slideTo(to:Page,part?:string){if(part){show=part;tell();}if(mover)mover(to,true);else setPage(to);}

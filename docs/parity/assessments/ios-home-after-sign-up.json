@@ -1,0 +1,24 @@
+{
+ "base": "b7e8af224670d18fe3e7b3a1d6a481ad669bcc43",
+ "summary": "Home always opens with the bar up and lynxr in the middle. Signing out from the bottom of the profile page used to leave both where the last person had them, so the next sign-in or sign-up opened home with the bar hidden and lynxr off the edge.",
+ "mobileImpact": "Native iOS only, in JavaScript. The page position and the bar are reset whenever the pages are created. No new native code, network use, permissions, stored data, packages, shared contracts, database or production configuration changes.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests and the parity checker must pass. Checked in the iOS Simulator against a local pretend backend: sign out from a scrolled profile page, then a new account through every sign-up step, and a returning account. No TestFlight result is claimed.",
+ "features": [
+  "native.design"
+ ],
+ "files": {
+  "mobile/src/redesign/Pager.tsx": {
+   "sha256": "7fafbc726148e0ebfd2084a28ad4182b1a3b5edab9e123a638b856cad63aa168"
+  },
+  "mobile/src/redesign/pages.ts": {
+   "sha256": "3644cd4ad368070c12a9485bd6b9dc1cbc32ec78c6bce14fe82b924f0c114a53"
+  },
+  "mobile/src/redesign/tuck.ts": {
+   "sha256": "fd224e90bf6f286c481a10ed0ef77493ba0aec3ab4a314b4e46a5f8b3d8cdd69"
+  },
+  "mobile/tests/new-pages.test.ts": {
+   "sha256": "d0d142348078e0ac61ea7f486b1d8c096bd612dc35b64d5550cba71fe8fc7b0f"
+  }
+ }
+}
