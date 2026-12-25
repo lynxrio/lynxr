@@ -238,7 +238,7 @@
       "sha256": "e2a79b2d1c8fcadcf9551433f1c4d5519bd177142f04507dfd2ec73c781bb3a2",
       "states": {
         "loading": {
-          "anchor": "Creating account…",
+          "anchor": "Creating account\u2026",
           "reason": "One action lock and busy controls cover password sign-in, account creation, resend confirmation, system browser OAuth and reset requests. Build 22 review: native email/password registration uses web signup/resend contract with explicit policy agreement and disabled inputs during request. Functional redesign reuses those handlers with native white/gradient inputs and actual confirmation; no preview OTP or simulated session. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -256,7 +256,7 @@
       }
     },
     "mobile/app/(creator)/settings.tsx": {
-      "sha256": "55d23d491a6ffc04f387edcfb080388966648e6b08fac28dcca0bd789683ec92",
+      "sha256": "c61f0e160f144075e5c275d194c5d4c270d2d69e7bcbf7a4ce1db8d911e0cc9a",
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -281,7 +281,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "Opening your projects…"
+          "anchor": "Opening your projects\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -301,7 +301,7 @@
       "sha256": "6f01e8bee913eeb533026d99efc3134430def44260ca589ebb0d16bc085c63fc",
       "states": {
         "loading": {
-          "anchor": "Opening your videos…",
+          "anchor": "Opening your videos\u2026",
           "reason": "Owner-keyed LibraryProvider loads data; independent tracked-post loading and refresh never invent cached metrics. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Incomplete profiles render a declarative onboarding redirect after owner data loads; no sample account is shown. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -334,7 +334,7 @@
           "anchor": "Just me"
         },
         "unavailable": {
-          "anchor": "Script writing isn’t on in this version yet.",
+          "anchor": "Script writing isn\u2019t on in this version yet.",
           "reason": "Shared queue production release remains gated; a legacy durable submission is retained and blocked from crossing queues. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Build27 review: primary actions use owner-fenced native/services; empty media and unavailable provider evidence remain explicit. Editing suggestions preserve originals and reject stale revisions. Physical acceptance is a separate release gate. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         }
       }
@@ -356,7 +356,7 @@
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "isn’t connected yet"
+          "anchor": "isn\u2019t connected yet"
         }
       }
     },
@@ -394,7 +394,7 @@
         },
         "empty": {
           "reason": "Reviewed empty boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "This script isn’t"
+          "anchor": "This script isn\u2019t"
         },
         "unavailable": {
           "reason": "Reviewed unavailable boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. MVP feedback review: optional support form has explicit consent, retained error state, no implicit context or automatic text upload. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -407,7 +407,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "Loading your brands…"
+          "anchor": "Loading your brands\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Consolidation review: owner-keyed form reset, retained draft/import recovery and guarded deletion status preserve existing states. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -428,7 +428,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "Getting your plan…"
+          "anchor": "Getting your plan\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. App Store release: existing-account email/recovery only, guarded direct deletion with retained failure text and owner-specific local cleanup; no purchase or automatic renewal. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -448,7 +448,7 @@
       "sha256": "674be820313f534ac1b6bcebc1a1443ab0f40277fa08bcb0dcd081e61579f556",
       "states": {
         "loading": {
-          "anchor": "Signing you in…",
+          "anchor": "Signing you in\u2026",
           "reason": "Cold browser callback displays progress while the same PKCE exchange completes. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -460,7 +460,7 @@
           "reason": "A one-use Auth callback has no collection or empty content state; a missing link is an error. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "unavailable": {
-          "anchor": "That sign-in link didn’t work.",
+          "anchor": "That sign-in link didn\u2019t work.",
           "reason": "Missing configuration or callback fails closed and offers return to sign-in. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         }
       }
@@ -512,7 +512,7 @@
       "states": {
         "loading": {
           "reason": "Reviewed loading boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
-          "anchor": "Opening your library…"
+          "anchor": "Opening your library\u2026"
         },
         "error": {
           "reason": "Reviewed error boundary; shared parent auth/library lifecycle remains owner scoped. P0 review: reused owner-scoped lifecycle; skeleton/operation state and recording entry reviewed. Campaign review: owner-scoped navigation and explicit authored-template/brief context; existing recording/error/media states retained. Native polish review: existing owner boundaries and state behavior retained; compact controls and disclosures preserve saved fields. Actual visual evidence is separate in docs/polish/VERIFICATION.md. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed.",
@@ -532,7 +532,7 @@
       "sha256": "c5b92c53104977dc059057c76b2b7a7e2daace3803aa0b49e5fb673e15014927",
       "states": {
         "loading": {
-          "anchor": "Getting your answers…",
+          "anchor": "Getting your answers\u2026",
           "reason": "Read existing owner profile before rendering editable fields; retry retains owner boundary. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -544,7 +544,7 @@
           "reason": "Unfinished accounts enter preview-designed setup with real name, age, niche and weekly goal validation; existing data is retained. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "unavailable": {
-          "anchor": "The camera practice didn’t open. Your answers are saved, so keep going.",
+          "anchor": "The camera practice didn\u2019t open. Your answers are saved, so keep going.",
           "reason": "Tutorial illustrations are labeled; native practice creates a real empty local project. Unavailable camera or storage never creates a filmed/posting claim. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         }
       }
@@ -553,7 +553,7 @@
       "sha256": "87e67a4db192185b97d0e2993f22532871c2c5b31514c4292d6057e61abc7f42",
       "states": {
         "loading": {
-          "anchor": "Checking your accounts…",
+          "anchor": "Checking your accounts\u2026",
           "reason": "Read current owner account status before exposing actions; app foreground refreshes after browser authorization. Display follow-up: only server-tagged approved grants expose cached owner evidence; actual nulls/time/coverage remain explicit. Provider sync is a separate action; missing RPC/configuration and uncertain revocation stay visible. No watch-time or live-approval claim. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -574,7 +574,7 @@
       "sha256": "06708c4468cabd1234a1e91d97bd5453e34adf3f76be28a5815007e007709403",
       "states": {
         "loading": {
-          "anchor": "Getting the links you shared…",
+          "anchor": "Getting the links you shared\u2026",
           "reason": "Initial and foreground reads bind App Group storage to active owner; loading and mutation locks prevent duplicate batch actions. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "error": {
@@ -586,7 +586,7 @@
           "reason": "An empty queue offers direct multiline batch paste and explains the TikTok/Instagram Share -> Lynxr -> Analyze in Lynxr workflow. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         },
         "unavailable": {
-          "anchor": "Sharing straight from tiktok or instagram isn’t on in this version.",
+          "anchor": "Sharing straight from tiktok or instagram isn\u2019t on in this version.",
           "reason": "Native configuration is checked; missing App Group does not pretend sharing is supported. Manual paste remains available. Vibe guide review: same data, handlers and guards; the light native look and plainer words changed."
         }
       }

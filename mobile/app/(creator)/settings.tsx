@@ -2,6 +2,7 @@ import {deleteCloudAccount} from '../../src/delete-account';
 import {studioNative} from '../../modules/lynxr-studio';
 import {Feedback} from '../../src/Feedback';
 import { CloudProfile } from '../../src/CloudProfile';
+import { AppearancePicker } from '../../src/appearance';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
 import { useEffect, useState } from 'react';
@@ -67,6 +68,7 @@ export default function Settings() {
       <Text own style={styles.dim}>{session.user.email}</Text></View>
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
+    <AppearancePicker />
     <View>
       <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
       <NavigationRow label="Brands" icon="tag" onPress={()=>router.push('/brands')}/>

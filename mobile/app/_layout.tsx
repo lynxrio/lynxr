@@ -7,21 +7,23 @@ import { screenName } from '../src/analytics/policy';
 import { StatusBar } from 'expo-status-bar';
 
 import { useFonts } from 'expo-font';
+import { AppearanceProvider, useAppearance } from '../src/appearance';
 import { AuthProvider, useSession } from '../src/auth';
-import { client } from '../src/native-client';
-import { color, Loading, Screen, styles } from '../src/ui';
+import { client, storage } from '../src/native-client';
+import { Loading, Screen, styles } from '../src/ui';
 
 function Routes() {
   const session = useSession();
   const segments = useSegments();
+  const { isDark, palette } = useAppearance();
   const screen = screenName(segments);
   const owner = session?.user.id;
   const { enabled } = useSyncExternalStore(analytics.subscribe, analytics.getState, analytics.getState);
   useEffect(() => {
     if (owner && screen && enabled) analytics.capture(owner, { event: 'mobile_screen_viewed', screen });
   }, [owner, screen, enabled]);
-  // Every normal screen is light; the recorder sets its own light text over the camera.
-  return <><StatusBar style="dark"/><Stack screenOptions={{ headerShown: false, statusBarStyle:'dark', contentStyle: { backgroundColor: color.bg } }}>
+  const barStyle = isDark ? 'light' : 'dark';
+  return <><StatusBar style={barStyle}/><Stack screenOptions={{ headerShown: false, statusBarStyle: barStyle, contentStyle: { backgroundColor: palette.bg } }}>
     <Stack.Screen name="auth/callback" />
     <Stack.Protected guard={!session}>
       <Stack.Screen name="sign-in" />
@@ -34,17 +36,18 @@ function Routes() {
 
 export default function RootLayout() {
   const [preview, setPreview] = useState(process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW === '1');
-  if (__DEV__ && preview) return <DesignPreview exit={() => setPreview(false)} />;
-  return <ProductLayout />;
+  if (__DEV__ && preview) return <AppearanceProvider storage={storage}><DesignPreview exit={() => setPreview(false)} /></AppearanceProvider>;
+  return <AppearanceProvider storage={storage}><ProductLayout /></AppearanceProvider>;
 }
 
 function ProductLayout() {
+  const { isDark } = useAppearance();
   const [fonts, fontError] = useFonts({
     AlbertSans: require('../assets/fonts/AlbertSans.ttf'),
     ArchivoBlack: require('../assets/fonts/ArchivoBlack.ttf'),
     Anton: require('../assets/fonts/Anton.ttf'),
   });
-  if (!fonts) return <><StatusBar style="dark" />{fontError
+  if (!fonts) return <><StatusBar style={isDark ? 'light' : 'dark'} />{fontError
     ? <Screen><Text style={styles.error}>That didn’t load. Close lynxr and open it again.</Text></Screen>
     : <Loading label="Opening lynxr…" />}</>;
   return <>
