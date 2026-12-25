@@ -13,3 +13,10 @@ __pycache__/
 
 !/modules/lynxr-studio/ios/
 !/modules/lynxr-studio/ios/**
+# Clips whose rights aren't cleared yet. The app runs without them (src/clips.ts).
+/assets/reactions/meme-*.gif
+/assets/reactions/page-*.gif
+/assets/samples/cover-*.jpg
+# Kept on this machine only (src/local/README.md).
+/src/local/*
+!/src/local/README.md

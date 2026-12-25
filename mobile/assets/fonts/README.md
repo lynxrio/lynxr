@@ -8,6 +8,10 @@ other interface text and Albert Sans is kept for the wordmark. Albert Sans is va
 100–900 with named weight instances; IBM Plex Mono has regular and semibold files.
 No remote font service is introduced.
 
+`LynxrBlock.ttf` is not a conversion: it is our own square alphabet, drawn for lynxr and
+used for the names and buttons of creative mode. The pictures in `assets/block/` are
+our own drawings too.
+
 Conversion used `fontTools.ttLib.TTFont(source)`, `font.flavor = None`, then
 `font.save(output)` with FontTools/Brotli. The embedded outlines, name records,
 license and original Latin subset remain unchanged. Output/source hashes and

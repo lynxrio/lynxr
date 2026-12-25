@@ -70,6 +70,8 @@ export type Project = {
   editPlanHistory?:import('./recommendations').EditPlan[];
   editHistory?:import('./recommendations').EditDecision[];
   audioMix?:AudioMix;
+  /** The cut made in the editor. Once there is one, it is what gets made into the video. */
+  edit?:import('./timeline').Edit;
   version: 1;
   id: string;
   ownerId: string;

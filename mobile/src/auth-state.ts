@@ -1,5 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 
+/** The saved session is fine, but it needs the internet to renew. */
+export const unreachable = 'Couldn’t reach lynxr. Check your connection and try again.';
 export type AuthState = { session: Session | null; ready: boolean; error: string | null };
 type Auth = Pick<SupabaseClient['auth'], 'getSession' | 'onAuthStateChange'>;
 const sessionFor = (session: Session | null) => session?.user.is_anonymous ? null : session;
@@ -19,7 +21,7 @@ export function observeSession(auth: Auth, update: (state: AuthState) => void, h
     if (!active || bootstrapRevision !== revision) return;
     update({
       session: sessionFor(data.session), ready: true,
-      error: error || hasStorageIssue() ? 'Couldn’t open the saved session. Unlock your device and try again.' : null,
+      error: error?.name === 'AuthRetryableFetchError' && !hasStorageIssue() ? unreachable : error || hasStorageIssue() ? 'Couldn’t open the saved session. Unlock your device and try again.' : null,
     });
   }).catch(() => {
     if (!active || bootstrapRevision !== revision) return;

@@ -1,3 +1,5 @@
+import { desktop } from '../theme';
+import { useBlocks } from '../blocks/blocks';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -14,7 +16,8 @@ export function TakeCover({ owner, project, file, start = 0, fill = false }: { o
     if (file) void api.uri(project, file).then(uri => { if (current) setSource({ key, uri }); }).catch(() => { if (current) setSource(null); });
     return () => { current = false; };
   }, [api, project, file, key]);
-  return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ ...(fill ? { position: 'absolute', inset: 0 } as const : { width: 52, height: 76, borderRadius: 14 }), overflow: 'hidden', backgroundColor: color.softInk, justifyContent: 'center', alignItems: 'center' }}>
+  const blocks = !!useBlocks();
+  return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ ...(fill ? { position: 'absolute', inset: 0 } as const : { width: 52, height: 76, ...(blocks ? { borderWidth: 3, borderColor: desktop.text } : { borderRadius: 14 }) }), overflow: 'hidden', backgroundColor: color.softInk, justifyContent: 'center', alignItems: 'center' }}>
     {source?.key === key ? <Frame key={key} uri={source.uri} start={start}/> : <Icon name="video" fallback="▷" tint={color.dim}/>}
   </View>;
 }
@@ -27,7 +30,7 @@ function Frame({ uri, start }: { uri: string; start: number }) {
     return () => sub.remove();
   }, [player]);
   return <>
-    <VideoView player={player} nativeControls={false} contentFit="cover" style={{ position:'absolute', width:'100%', height:'100%', opacity:ready?1:0 }}/>
+    <VideoView allowsVideoFrameAnalysis={false} player={player} nativeControls={false} contentFit="cover" style={{ position:'absolute', width:'100%', height:'100%', opacity:ready?1:0 }}/>
     {!ready && <Icon name="video" fallback="▷" tint={color.dim}/>}
   </>;
 }

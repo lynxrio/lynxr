@@ -3,12 +3,13 @@
     "name": "Lynxr",
     "slug": "lynxr-mobile",
     "icon": "./assets/icon.png",
+    "orientation": "portrait",
     "scheme": "lynxr-mobile",
     "platforms": [
       "ios",
       "android"
     ],
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "io.lynxr.mobile",
       "icon": {

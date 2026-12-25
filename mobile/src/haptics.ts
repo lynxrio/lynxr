@@ -10,3 +10,10 @@ export function haptic(kind: Haptic) {
   // An app build without the native half simply stays quiet.
   try { void studioNative?.haptic?.(kind)?.catch?.(() => {}); } catch { /* feedback is never worth an error */ }
 }
+/** A weight landing, 0 to 1. `stop` is hitting the end of something, `slam` the biggest there is. */
+export function thud(strength: number, kind: 'land' | 'stop' | 'slam' = 'land') {
+  try {
+    if (typeof studioNative?.thud === 'function') void studioNative.thud(strength, kind)?.catch?.(() => {});
+    else haptic(kind === 'land' && strength < 0.5 ? 'tap' : 'hit');
+  } catch { /* the same */ }
+}

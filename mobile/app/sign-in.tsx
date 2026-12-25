@@ -1,11 +1,14 @@
 import {appleSignIn} from '../src/apple-auth';
 import {Welcome} from '../src/onboarding/Welcome';
-import {Scene,Heading,SceneField} from '../src/onboarding/Scene';
+import {EmailPage,PinkButton,PinkField} from '../src/onboarding/EmailPage';
+import {cheer} from '../src/cheer';
+import {useSession} from '../src/auth';
 import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice } from '../src/registration';
 import { mobileTransport } from '../src/client';
-import {Agree,FlowButton,FlowText,FlowError,More} from '../src/redesign/ui';
+import {Agree,FlowButton,More} from '../src/redesign/ui';
+import {paper} from '../src/ui';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { useNavigation } from 'expo-router';
 import { Keyboard, Linking, View, TextInput as NativeInput } from 'react-native';
@@ -23,29 +26,32 @@ export default function SignIn() {
   const [mode,setMode]=useState<'in'|'up'|'confirm'>('in');
   const [agreed,setAgreed]=useState(false);
   const [resendAfter,setResendAfter]=useState(0);
+  const [at,setAt]=useState<'email'|'password'|null>(null),[shown,setShown]=useState(false),[wrong,setWrong]=useState(0);
+  const won=!!useSession();
   const lock = useRef(false);
   const passwordInput = useRef<ComponentRef<typeof NativeInput>>(null);
 
   async function submit() {
     if (!client || lock.current || !email.trim() || !password) return;
-    if(!emailValid(email.trim())){setError('Enter a valid email address.');return;}
+    if(!emailValid(email.trim())){setError('Enter a valid email address.');setWrong(n=>n+1);return;}
     if(mode==='up'&&(password.length<passwordMinLength||!agreed)){setError(!agreed?'Agree to the Terms and Privacy Policy to create your account.':'Use at least 8 characters for your password.');return;}
     lock.current = true;
     Keyboard.dismiss();
     setBusy(true);setAction('password');setNotice(null);
     setError(null);
-    storage.clearIssue();
+    storage.clearIssue();cheer.on=true;let failed=false;
     try {
       if(mode==='up'){
         const result=await registerAccount({origin:backendUrl,key:publishableKey,email,password,agreed,request:mobileTransport(backendUrl,fetch),adopt:async tokens=>{
           const {error}=await client!.auth.setSession(tokens);if(error||storage.hasIssue())throw Error('Session unavailable');
         }});
         setPassword('');setAgreed(false);
-        if(result==='confirm'){setMode('confirm');setNotice(confirmationNotice);setResendAfter(Date.now()+60000);}
+        if(result==='confirm'){cheer.on=false;setMode('confirm');setNotice(confirmationNotice);setResendAfter(Date.now()+60000);}
         return;
       }
       const result = await client.auth.signInWithPassword({ email: email.trim(), password });
       if (result.error) {
+        failed=true;
         setError(result.error.code === 'invalid_credentials'
           ? 'Check your email and password and try again.'
           : result.error.code === 'email_not_confirmed'
@@ -53,8 +59,10 @@ export default function SignIn() {
             : 'Couldn’t sign in right now. Check your connection and try again.');
       } else setPassword('');
     } catch(e) {
+      failed=true;
       setError(storage.hasIssue() ? 'Couldn’t save a secure session. Unlock your device and try again.' : mode==='up'&&e instanceof Error?e.message:'Couldn’t sign in right now. Try again.');
     } finally {
+      if(failed){cheer.on=false;setWrong(n=>n+1);}
       lock.current = false;
       setBusy(false);setAction(null);
     }
@@ -76,7 +84,7 @@ export default function SignIn() {
 
   function changeMode(next:'in'|'up'){
     if(lock.current)return;
-    setMode(next);setPassword('');setAgreed(false);setError(null);setNotice(null);
+    setMode(next);setPassword('');setShown(false);setAgreed(false);setError(null);setNotice(null);
   }
   async function openPolicy(path:'terms'|'privacy'){
     try{await Linking.openURL('https://lynxr.io/'+path+'/');}
@@ -84,27 +92,23 @@ export default function SignIn() {
   }
 
   if(!emailForm)return <Welcome bar={clock} email={()=>setEmailForm(true)} google={()=>void alternate('google')} apple={()=>void alternate('apple')} busy={busy} error={error} notice={notice} policy={path=>void openPolicy(path)}/>;
-  return <Scene back onBack={()=>{if(!busy)setEmailForm(false);}} footer={<>
-      <FlowError message={error}/>
-      {notice&&<FlowText quiet>{notice}</FlowText>}
-      {mode!=='confirm'?<FlowButton busy={busy&&action==='password'} label={mode==='up'?(busy&&action==='password'?'Creating account…':'Create account'):(busy&&action==='password'?'Signing in…':'Sign in')} disabled={busy||!email.trim()||!password||mode==='up'&&(!agreed||password.length<passwordMinLength)} onPress={submit}/>
-        :<FlowButton busy={busy&&action==='resend'} label="Send it again" disabled={busy} onPress={()=>void alternate('resend')}/>}
-      <FlowButton quiet label={mode==='in'?'New here? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>
-    </>}>
-    <Heading hint={mode==='confirm'?'Open the link we sent, then come back and sign in.':undefined}>{mode==='up'?'make it yours.':mode==='confirm'?'check your email.':'what’s your email?'}</Heading>
-    <View style={{gap:16}}>
-      <SceneField label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy&&mode!=='confirm'} returnKeyType="next" onSubmitEditing={()=>passwordInput.current?.focus()}/>
-      {mode!=='confirm'&&<SceneField ref={passwordInput} label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onSubmitEditing={submit}/>}
-      {mode==='up'&&<>
-        <FlowText quiet>At least 8 characters.</FlowText>
-        <Agree label="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onChange={setAgreed} disabled={busy}>I am 18 or older and agree to the Terms and Privacy Policy.</Agree>
-        <View style={{flexDirection:'row',gap:4,marginLeft:-16}}><FlowButton quiet compact label="Read terms" onPress={()=>void openPolicy('terms')}/><FlowButton quiet compact label="Read privacy policy" onPress={()=>void openPolicy('privacy')}/></View>
-      </>}
-    </View>
-    {mode==='in'&&<More label="Trouble signing in?"><View style={{gap:8}}>
+  const ready=!!email.trim()&&!!password&&(mode!=='up'||agreed&&password.length>=passwordMinLength)&&!busy;
+  const sending=busy&&action==='password';
+  return <EmailPage words={mode==='up'?['make it','yours.']:mode==='confirm'?['check your','email.']:['what’s your','email?']} onBack={()=>{if(!busy){setError(null);setNotice(null);setEmailForm(false);}}} busy={busy} won={won} wrong={wrong}
+    ready={ready&&mode!=='confirm'} watching={at==='email'?{kind:'email',typed:email.length}:at==='password'?{kind:shown?'peek':'secret'}:null}
+    says={error?{text:error,bad:true}:notice?{text:notice,bad:false}:mode==='confirm'?{text:'Open the link we sent, then come back and sign in.',bad:false}:null}
+    action={mode!=='confirm'?<PinkButton busy={sending||won} ready={ready} label={mode==='up'?(sending?'Creating account…':'Create account'):(sending||won?'Signing in…':'Sign in')} onPress={()=>void submit()}/>
+      :<PinkButton busy={busy&&action==='resend'} ready={!busy} label="Send it again" onPress={()=>void alternate('resend')}/>}
+    switcher={<FlowButton quiet label={mode==='in'?'New here? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>}
+    more={mode==='in'?<More label="Trouble signing in?" tint={paper.ink}><View style={{gap:8}}>
       <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending the link…':'Reset my password'} disabled={busy} onPress={()=>void alternate('reset')}/>
       <FlowButton secondary busy={busy&&action==='resend'} label="Send the confirmation email again" disabled={busy} onPress={()=>void alternate('resend')}/>
-    </View></More>}
-    {mode==='confirm'&&<FlowButton quiet label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>}
-  </Scene>;
+    </View></More>:mode==='confirm'?<FlowButton quiet label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>:undefined}>
+    <PinkField label="Email" value={email} onChangeText={v=>{setEmail(v);setError(null);}} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete={mode==='up'?'email':'username'} editable={!busy&&mode!=='confirm'} returnKeyType="next" submitBehavior="submit" onFocus={()=>setAt('email')} onBlur={()=>setAt(v=>v==='email'?null:v)} onSubmitEditing={()=>passwordInput.current?.focus()}/>
+    {mode!=='confirm'&&<PinkField ref={passwordInput} label="Password" hint={mode==='up'?'at least 8 characters':undefined} met={password.length>=passwordMinLength} value={password} onChangeText={v=>{setPassword(v);setError(null);}} secureTextEntry={!shown} shown={shown} onShow={()=>setShown(!shown)} autoCapitalize="none" autoCorrect={false} autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onFocus={()=>setAt('password')} onBlur={()=>setAt(v=>v==='password'?null:v)} onSubmitEditing={()=>void submit()}/>}
+    {mode==='up'&&<View>
+      <Agree label="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onChange={setAgreed} disabled={busy} tint={paper.ink}>I am 18 or older and agree to the Terms and Privacy Policy.</Agree>
+      <View style={{flexDirection:'row',gap:4,marginLeft:-16}}><FlowButton quiet compact label="Read terms" onPress={()=>void openPolicy('terms')}/><FlowButton quiet compact label="Read privacy policy" onPress={()=>void openPolicy('privacy')}/></View>
+    </View>}
+  </EmailPage>;
 }

@@ -1,0 +1,125 @@
+{
+ "base": "31c101f47b67f15c3ec62aa9c640c5401475c633",
+ "summary": "Folders can be arranged by holding one, like apps on a home screen. On home the three folders can also be changed to another kind or a brand. In library the general section has every folder and each opens as a page of its own. A new folder keeps videos the creator put in by link, to scroll through and like, and there are folders for b-roll, sound effects and voiceovers that belong to no video yet. Going back from a video or a new script returns to the folder it was opened from. Folder names are lowercase, and the words asking to let go are gone from home.",
+ "mobileImpact": "Native iOS only, in JavaScript; no new native build is needed. The web app, its CSS, shared contracts, database, packages and production configuration are unchanged. Adding, liking and removing a video link uses the source states the library already keeps for the account. B-roll and sounds stay on the iPhone in a local project, and the folder choices and their order are kept on the iPhone for each account.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator, light and dark, with a local sample backend and generated test clips. Physical iPhone acceptance of holding and dragging, imports from Photos and Files, haptics and VoiceOver is still required; no device result is claimed.",
+ "features": [
+  "native.design",
+  "navigation.home",
+  "library"
+ ],
+ "files": {
+  "mobile/app/(creator)/folder.tsx": {
+   "sha256": "f4a1b5cf3846a30276da33c0758d3baaffbfc9259a0b6686ed6421d8d54f710d"
+  },
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "bb383fca3eb19c0381239c2ff6d7c1ae3d264567c55d847cc810a4ec183a1e22"
+  },
+  "mobile/app/(creator)/library.tsx": {
+   "sha256": "870c0394e5cfe549b8b7b96440d0af4e9e69c963da3d06cd485c327fc7fb7b78"
+  },
+  "mobile/app/(creator)/studio/[project].tsx": {
+   "sha256": "518624bec7745db1b475b3728957bfa41cf5c797a8bf4b34d61eb8b2a27b1261"
+  },
+  "mobile/src/editor/Panels.tsx": {
+   "sha256": "2a40863f5a6c1439e9b2ca21a346a658899d6ff71582d84a2b1bb93e123beb18"
+  },
+  "mobile/src/editor/VideoEditor.tsx": {
+   "sha256": "20533db47c61d6efc4ee83e05923e77e15a7a34b8eb90ab82d46f94d492c7183"
+  },
+  "mobile/src/pasted-link.ts": {
+   "sha256": "0afe2cb1295a8e501dcff2f8dcf9984754dfba1b1a2053b777b434fcb62bff5e"
+  },
+  "mobile/src/pasted.ts": {
+   "sha256": "4dc6d00daf5c6891c3a944152a14adcb0035d586ccf13b8017c3d3713418a6d6"
+  },
+  "mobile/src/product-api.ts": {
+   "sha256": "74519f60e92259c4ff4c36365fd85c1065ddffefe1b8333c643d19d0c374b5ec"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "ce77753eb5486315a37d15d1342808736a20007b3f389ace84052e9e43f13f7f"
+  },
+  "mobile/src/redesign/ClipGrid.tsx": {
+   "sha256": "86f1a47e52b2fd0f40f4dc3d5b1f570fc3f7cc7c58bafd035aff032f71129502"
+  },
+  "mobile/src/redesign/Drop.tsx": {
+   "sha256": "e0f454b58932c55d0b60464ff690c28deb927b0914bed0ad06fe96b87fed1998"
+  },
+  "mobile/src/redesign/Folders.tsx": {
+   "sha256": "eff32df3e9e0a7893ccf6ac3dbceffe5ce92bccae7599f0ea3ca2977ec5622b2"
+  },
+  "mobile/src/redesign/HomeFolders.tsx": {
+   "sha256": "9400e8b37fbcfad233680e9046e533babc992179e11564d6793e87a287682b99"
+  },
+  "mobile/src/redesign/LibraryFolders.tsx": {
+   "sha256": "cda31fc0e733f03af1c51784f633da9aaeff6aeef94d58a9beb9248a9b8544c5"
+  },
+  "mobile/src/redesign/NavBar.tsx": {
+   "sha256": "31909695195e4fe3eed148d6306f73818a055407fdbff8635bbe5f8d2afa6f71"
+  },
+  "mobile/src/redesign/OwnScript.tsx": {
+   "sha256": "9ccaf086a88ad9f6cae62c0d50c1947e1693565334a9f36d17495662702eaed8"
+  },
+  "mobile/src/redesign/Poster.tsx": {
+   "sha256": "44e27183e36f5ede1ad46f089ac6563853c8d1cd8c023eee544983e85bbf6d5e"
+  },
+  "mobile/src/redesign/SavedVideos.tsx": {
+   "sha256": "1c190119825f2c6aed5f1dee30454f0a69714d5f3e0ac0d6faf99b2c56e0a2f1"
+  },
+  "mobile/src/redesign/Sheet.tsx": {
+   "sha256": "ea4585af92e0f0098a3be9cf69330c4990bbe85716932e1e707fc6e047ed88ca"
+  },
+  "mobile/src/redesign/SoundList.tsx": {
+   "sha256": "df06612c052983dd6808c1a47bc340008f9eac769945e21da510911f980789cb"
+  },
+  "mobile/src/redesign/folder-choice.ts": {
+   "sha256": "76b5eb6392ce561c3f5c7afedfa4723dd7d3c08758db4dbf42d3e83377318eac"
+  },
+  "mobile/src/redesign/folder-order.ts": {
+   "sha256": "67ef0b2747a5715dd2ccc546f24a383a3c435a541dc384200afbfd3e7334b72f"
+  },
+  "mobile/src/redesign/folder-picks.ts": {
+   "sha256": "bba7832450421868a72dd06e550c106db72c4fd8f3fc74c415634ee3eb6aa232"
+  },
+  "mobile/src/redesign/from-folder.ts": {
+   "sha256": "644a11bede5583e6ab8c58013eca8d86ade66d0d29a803955f0384ef9b159987"
+  },
+  "mobile/src/redesign/pages.ts": {
+   "sha256": "941c2cd773915bb89611d3ab0c7a07bed8fec765d779f1dd82add81a7c7a2bb9"
+  },
+  "mobile/src/redesign/use-saved.ts": {
+   "sha256": "804299e47bbd5dc7a2b7ef8f48fe87975349c6d7fcff4e0268d8823cbf58c786"
+  },
+  "mobile/src/redesign/use-stuff.ts": {
+   "sha256": "94f31bb6a53e4d25834db00c6c0fe52ea84c69c10ec4c742cff6857467a31b0e"
+  },
+  "mobile/src/saved-videos.ts": {
+   "sha256": "cf7c8d6151be192d5e49f62932cd06b91edf8cff29c2476bb0898610307195bd"
+  },
+  "mobile/src/studio/TakeCover.tsx": {
+   "sha256": "f0869cd19f7ab796fe0a1862a5b8c0c808a6c0a6439ab4635528986c6443c224"
+  },
+  "mobile/src/studio/service.ts": {
+   "sha256": "d247125c7a140f3ab5bf3831349e5ebaa655bdf0898cb946f594f9e9753d98d4"
+  },
+  "mobile/src/studio/shelf-project.ts": {
+   "sha256": "c0909d32cb4273f5f5f322c830d13fa7df8af8bcd318a691f796c232231ef8fa"
+  },
+  "mobile/src/studio/shelf.ts": {
+   "sha256": "624652077fa435ef03cef07ae73daa018ba66d6a5845392aebbadb2e50ed0915"
+  },
+  "mobile/src/studio/timeline.ts": {
+   "sha256": "36f6780ea16d892f517289613fbabdaafd06786a52c351971a7bcd8e0bde1495"
+  },
+  "mobile/src/ui.tsx": {
+   "sha256": "7185ec43e16401a100ad1a5232115658d47926c8b410b5ee9d7e2be5b6544e7b"
+  },
+  "mobile/tests/folder-choice.test.ts": {
+   "sha256": "61075d36c73eb506cf768b92a843da72d03f752c22f0cd30e76fefae1fd73f07"
+  },
+  "mobile/tests/saved-videos.test.ts": {
+   "sha256": "98fe4986135810a3d6a5a8e061d3ebb22c60f0599366a81b734e0368f5589bf4"
+  }
+ }
+}

@@ -44,16 +44,15 @@ export default function ScriptDetail() {
   try { if (source) sourceUrl = videoUrl(source); } catch { /* Unrecognized legacy sources remain text, never arbitrary links. */ }
   const display = job ? scriptDisplay(job, scriptTitle(job, data)) : null;
   const waiting = job?.status === 'queued' || job?.status === 'running';
-  return <Screen onRefresh={() => void refresh()} refreshing={loading && !!data} footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/></View> : undefined}>
-    <Back label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
-    {!job && !error && (data ? <Moment mood="curious" title="This script isn’t here" detail="It may have been removed, or it’s on another account." /> : <Moment title="Getting your script" />)}
+  return <Screen onRefresh={() => void refresh()} refreshing={loading && !!data} title="Script" header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back" onPress={() => router.canGoBack() ? router.back() : router.dismissTo('/')} /></View>} footer={job?.status === 'done' && !editing ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8 }}><RecordScriptButton job={job} title={scriptTitle(job,data)}/></View> : undefined}>
+    {!job && !error && (data ? <Moment mood="curious" title="This script isn’t here" detail="It may have been removed, or it’s on another account." /> : <Moment making title="Getting your script" />)}
     <ErrorText message={error || actionError} />
     {job && <>
       <View style={{ gap: 10 }}>
         <Text own accessibilityRole="header" style={styles.h1}>{display!.title}</Text>
-        {display!.example && <View style={styles.pill}><Text style={styles.pillText}>example script, not written by ai</Text></View>}
+        {display!.example && <View style={[styles.pill, { borderRadius: 0 }]}><Text style={styles.pillText}>example script, not written by ai</Text></View>}
       </View>
-      {waiting && <Moment title="writing your script" detail="You can leave. It’ll be here when you’re back."><Button quiet label="Check again" disabled={loading} onPress={() => void refresh()} /></Moment>}
+      {waiting && <Moment making title="writing your script" detail="You can leave. It’ll be here when you’re back."><Button quiet label="Check again" disabled={loading} onPress={() => void refresh()} /></Moment>}
       {job.status === 'error' && <Moment mood="tired" title={job.retrying && !job.mobile ? 'trying that again' : 'that one didn’t work'}
         detail={job.mobile ? jobMessage(job.note) : job.noteKind && job.note ? job.note : job.retrying ? 'Nothing to do. We’re already on it.' : 'We couldn’t write a script from this video.'}>
         {canRetryJob(job) && job.mobile === true && <Button label={busy ? 'Trying again' : 'Try again'} busy={busy} disabled={busy} onPress={() => {
@@ -67,7 +66,7 @@ export default function ScriptDetail() {
           const [label, timing] = title.split(' · ');
           return <View key={title} style={{ gap: 9 }}>
             <View accessible accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 11, height: 11, borderRadius: 4, backgroundColor: beatColors[at % beatColors.length] }} />
+              <View style={{ width: 11, height: 11, borderRadius: 0, backgroundColor: beatColors[at % beatColors.length] }} />
               <Text style={styles.kicker}>{label}</Text>{timing && <Text style={styles.mono}>{timing}</Text>}
             </View>
             {lines.map((line, index) => <Line key={index} line={line} caption={label === 'Caption'} />)}
@@ -77,9 +76,10 @@ export default function ScriptDetail() {
         {!!sections.length && <Button secondary compact label={copied ? 'Copied' : 'Copy script'} onPress={() => {
           void Clipboard.setStringAsync(sections.map(s=>s.title+'\n'+s.lines.join('\n')).join('\n\n')).then(ok=>{if(ok)setCopied(true);else setActionError('Couldn’t copy this script.');}).catch(()=>setActionError('Couldn’t copy this script.'));
         }} />}
+        {job.brandId && original!=='1' && originalScript(owned!) && <Button secondary compact label="The original version" onPress={()=>router.push({pathname:'/scripts/[id]',params:{id:job.id,original:'1'}})}/>}
         {job.brandId && job.adaptation && job.mobile !== true && <Button secondary compact label="Edit script" onPress={()=>setEditing(true)}/>}
       </View>}
-      <View>
+      <View style={{ gap: 10 }}>
         {(source || job.brandName || job.format?.name) && <Disclosure label="Where it came from" detail={job.brandName ? 'The video and brand behind it' : 'The video behind it'}><View style={styles.spread}>
           {job.brandName && <Text own style={styles.body}>{brandDisplay({ id: job.brandId || '', name: job.brandName })}</Text>}
           {job.format?.name && <Text own style={styles.dim}>{job.format.name}</Text>}

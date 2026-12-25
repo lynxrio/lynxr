@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filmedVideos,homeModel,postedVideos,postingWeek} from '../src/home-model';
+import {bigWins,filmedVideos,homeModel,nextUp,momentLine,moments,postedVideos,postingWeek} from '../src/home-model';
 import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
@@ -36,4 +36,48 @@ test('posts merge across sources once, newest first, and take a cover only from 
  assert.equal(v.length,2);assert.equal(v[0].posted_at,'2026-12-22T00:00:00Z');assert.equal(v[0].film,undefined);assert.equal(v[1].views,5);assert.deepEqual(v[1].film,{project:'p1',file:'done.mp4',start:0.4});
  const filmed=filmedVideos([{id:'p2',script:{title:'T'},takes:[{state:'ready',createdAt:'2026-12-21T15:00:00Z',file:'a'},{state:'ready',createdAt:'2026-12-21T16:00:00Z',file:'b'},{state:'damaged',createdAt:'2026-12-22T16:00:00Z',file:'c'}]} as never]);
  assert.equal(filmed.length,1);assert.equal(filmed[0].film!.file,'b');assert.equal(filmed[0].views,null);
+});
+
+test('a big win is measured against this person\'s own middle video on the same platform, and never guessed',()=>{
+ const video=(id:number,views:number|null,days:number,platform:'tiktok'|'instagram'='tiktok')=>({key:'v'+id,url:null,title:null,platform,posted_at:new Date(now.getTime()-days*86400000).toISOString(),views,likes:null,comments:null,asOf:null});
+ const usual=[90,100,100,110,5000].map((v,i)=>video(i+1,v,i+5));
+ const wins=bigWins([video(9,100000,1),...usual],now);
+ assert.equal(wins[0].video.key,'v9');assert.equal(wins[0].usual,100);assert.equal(wins[0].times,1000);
+ assert.deepEqual(bigWins([video(9,100000,1),...usual.slice(0,4)],now),[],'too few videos to know what is usual');
+ assert.deepEqual(bigWins([video(9,100000,1,'instagram'),...usual.slice(0,4)],now),[],'another platform is not their usual');
+ assert.ok(!bigWins([video(9,900,1),...usual],now).some(w=>w.video.key==='v9'),'too few views to celebrate');
+ assert.ok(!bigWins([video(9,100000,45),...usual],now).some(w=>w.video.key==='v9'),'old news');
+ assert.deepEqual(bigWins([video(9,null,1),...usual.slice(0,4)],now),[]);assert.deepEqual(bigWins(null,now),[]);
+ assert.deepEqual(bigWins([video(9,100000,1),...[1,2,3,4,5].map(i=>video(i,0,i+3))],now),[],'nothing to compare with');
+});
+
+test('moments: a first video only while it is the only one, and goal and streak are never both',()=>{
+ const base={videos:null,projects:[],count:null,target:null,weeks:null,weekStart:'2026-12-21T00:00:00.000Z',now};
+ const film=(id:string,kind='camera',at='2026-12-23T09:00:00Z')=>({id,script:{title:'T'},takes:[{state:'ready',kind,createdAt:at,file:'a'}]}) as never;
+ const kinds=(over:object)=>moments({...base,...over}).map(m=>m.kind);
+ assert.deepEqual(kinds({}),[]);
+ assert.deepEqual(kinds({projects:[film('a')]}),['first']);assert.deepEqual(kinds({projects:[film('a'),film('b')]}),[]);
+ const practice={...(film('p') as object),script:{id:'onboarding-practice-v1',title:'P'}} as never;assert.deepEqual(kinds({projects:[practice]}),[],'practice is not the first');assert.deepEqual(kinds({projects:[practice,film('a')]}),['first']);
+ assert.deepEqual(kinds({projects:[film('a','imported')]}),[],'bringing one in is not filming one');assert.deepEqual(kinds({projects:[film('a','camera','2026-11-01T09:00:00Z')]}),[],'too long ago');
+ assert.deepEqual(kinds({count:2,target:3,weeks:4}),[]);assert.deepEqual(kinds({count:3,target:3,weeks:1}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:null}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:4}),['streak']);
+ const say=(over:object)=>momentLine(moments({...base,...over})[0]!);
+ assert.equal(say({count:3,target:3,weeks:1}),'3 for 3. you actually did it');assert.equal(say({count:5,target:3,weeks:1}),'5 this week. you actually did it');assert.equal(say({count:3,target:3,weeks:4}),'4 weeks straight. who’s stopping you');
+ assert.equal(moments({...base,count:3,target:3})[0]!.key,'goal:2026-12-21');
+});
+
+test('the card on home names one real thing to do next',()=>{
+ const video=(id:string,part:object={})=>({id,script:{id:'s-'+id},takes:[],exports:[],publications:[],...part}) as never;
+ const script=(id:string,hook='Hi')=>({id,status:'done',brandId:'b',adaptation:{hook,beats:[]}}) as never;
+ const take=[{state:'ready'}],done=[{id:'e',status:'done'}];
+ assert.deepEqual(nextUp([],[]),{kind:'new'});
+ // The last one touched wins, whatever is left to do on it.
+ assert.equal(nextUp([video('a',{takes:take}),video('b',{takes:take,exports:done})],[script('x')]).kind,'edit');
+ assert.equal(nextUp([video('a',{takes:take,exports:done})],[script('x')]).kind,'post');
+ assert.equal(nextUp([video('a',{takes:[{state:'interrupted'}]})],[script('x')]).kind,'film');
+ // Posted is finished with, and the practice clip is never something to go back to.
+ const posted=video('a',{takes:take,exports:done,publications:[{exportId:'e'}]}),practice=video('p',{script:{id:'onboarding-practice-v1'},takes:take});
+ const next=nextUp([posted,practice],[script('a-empty',''),script('x')]);
+ assert.ok(next.kind==='script'&&next.job.id==='x');
+ // A script that has been opened to film, as itself or as the original, is not new.
+ assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new'});
 });
