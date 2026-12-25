@@ -5,7 +5,7 @@ import {cheer} from '../src/cheer';
 import {useSession} from '../src/auth';
 import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
-import { registerAccount,resendConfirmation,confirmationNotice } from '../src/registration';
+import { registerAccount,resendConfirmation,confirmationNotice,verifySignupCode } from '../src/registration';
 import { mobileTransport } from '../src/client';
 import {Agree,FlowButton,More} from '../src/redesign/ui';
 import {paper} from '../src/ui';
@@ -19,10 +19,11 @@ export default function SignIn() {
   const [emailForm,setEmailForm]=useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice,setNotice]=useState<string|null>(null);
-  const [action,setAction]=useState<'password'|'google'|'apple'|'reset'|'resend'|null>(null);
+  const [action,setAction]=useState<'password'|'google'|'apple'|'reset'|'resend'|'verify'|null>(null);
   const [mode,setMode]=useState<'in'|'up'|'confirm'>('in');
   const [agreed,setAgreed]=useState(false);
   const [resendAfter,setResendAfter]=useState(0);
@@ -82,9 +83,38 @@ export default function SignIn() {
     finally{lock.current=false;setBusy(false);setAction(null);}
   }
 
+  async function verifyCode() {
+    if (!client || lock.current) return;
+    const digits = code.replace(/\D/g, '');
+    if (digits.length !== 6) { setError('Enter the 6-digit code from your email.'); setWrong(n => n + 1); return; }
+    lock.current = true; Keyboard.dismiss();
+    setBusy(true); setAction('verify'); setNotice(null); setError(null);
+    storage.clearIssue(); cheer.on = true; let failed = false;
+    try {
+      await verifySignupCode({
+        origin: backendUrl,
+        key: publishableKey,
+        email,
+        code: digits,
+        request: mobileTransport(backendUrl, fetch),
+        adopt: async tokens => {
+          const { error } = await client!.auth.setSession(tokens);
+          if (error || storage.hasIssue()) throw Error('Session unavailable');
+        },
+      });
+      setCode('');
+    } catch (e) {
+      failed = true;
+      setError(e instanceof Error ? e.message : 'Couldn’t check that code. Try again.');
+    } finally {
+      if (failed) { cheer.on = false; setWrong(n => n + 1); }
+      lock.current = false; setBusy(false); setAction(null);
+    }
+  }
+
   function changeMode(next:'in'|'up'){
     if(lock.current)return;
-    setMode(next);setPassword('');setShown(false);setAgreed(false);setError(null);setNotice(null);
+    setMode(next);setPassword('');setCode('');setShown(false);setAgreed(false);setError(null);setNotice(null);
   }
   async function openPolicy(path:'terms'|'privacy'){
     try{await Linking.openURL('https://lynxr.io/'+path+'/');}
@@ -92,19 +122,26 @@ export default function SignIn() {
   }
 
   if(!emailForm)return <Welcome bar={clock} email={()=>setEmailForm(true)} google={()=>void alternate('google')} apple={()=>void alternate('apple')} busy={busy} error={error} notice={notice} policy={path=>void openPolicy(path)}/>;
+  const digits=code.replace(/\D/g,'');
   const ready=!!email.trim()&&!!password&&(mode!=='up'||agreed&&password.length>=passwordMinLength)&&!busy;
+  const codeReady=digits.length===6&&!busy;
   const sending=busy&&action==='password';
-  return <EmailPage words={mode==='up'?['make it','yours.']:mode==='confirm'?['check your','email.']:['what’s your','email?']} onBack={()=>{if(!busy){setError(null);setNotice(null);setEmailForm(false);}}} busy={busy} won={won} wrong={wrong}
-    ready={ready&&mode!=='confirm'} watching={at==='email'?{kind:'email',typed:email.length}:at==='password'?{kind:shown?'peek':'secret'}:null}
-    says={error?{text:error,bad:true}:notice?{text:notice,bad:false}:mode==='confirm'?{text:'Open the link we sent, then come back and sign in.',bad:false}:null}
+  const verifying=busy&&action==='verify';
+  return <EmailPage words={mode==='up'?['make it','yours.']:mode==='confirm'?['enter the','code.']:['what’s your','email?']} onBack={()=>{if(!busy){setError(null);setNotice(null);setEmailForm(false);}}} busy={busy} won={won} wrong={wrong}
+    ready={mode==='confirm'?codeReady:ready} watching={at==='email'?{kind:'email',typed:email.length}:at==='password'?{kind:shown?'peek':'secret'}:null}
+    says={error?{text:error,bad:true}:notice?{text:notice,bad:false}:mode==='confirm'?{text:'Enter the 6-digit code we sent to your email.',bad:false}:null}
     action={mode!=='confirm'?<PinkButton busy={sending||won} ready={ready} label={mode==='up'?(sending?'Creating account…':'Create account'):(sending||won?'Signing in…':'Sign in')} onPress={()=>void submit()}/>
-      :<PinkButton busy={busy&&action==='resend'} ready={!busy} label="Send it again" onPress={()=>void alternate('resend')}/>}
+      :<PinkButton busy={verifying||won} ready={codeReady} label={verifying?'Verifying…':'Verify code'} onPress={()=>void verifyCode()}/>}
     switcher={<FlowButton quiet label={mode==='in'?'New here? Create account':'Already have an account? Sign in'} disabled={busy} onPress={()=>changeMode(mode==='in'?'up':'in')}/>}
     more={mode==='in'?<More label="Trouble signing in?" tint={paper.ink}><View style={{gap:8}}>
       <FlowButton secondary busy={busy&&action==='reset'} label={action==='reset'?'Sending the link…':'Reset my password'} disabled={busy} onPress={()=>void alternate('reset')}/>
-      <FlowButton secondary busy={busy&&action==='resend'} label="Send the confirmation email again" disabled={busy} onPress={()=>void alternate('resend')}/>
-    </View></More>:mode==='confirm'?<FlowButton quiet label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>:undefined}>
+      <FlowButton secondary busy={busy&&action==='resend'} label="Send a new code" disabled={busy} onPress={()=>void alternate('resend')}/>
+    </View></More>:mode==='confirm'?<View style={{gap:4,alignItems:'center'}}>
+      <FlowButton quiet busy={busy&&action==='resend'} label="Send a new code" disabled={busy} onPress={()=>void alternate('resend')}/>
+      <FlowButton quiet label="Use a different email" disabled={busy} onPress={()=>changeMode('up')}/>
+    </View>:undefined}>
     <PinkField label="Email" value={email} onChangeText={v=>{setEmail(v);setError(null);}} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete={mode==='up'?'email':'username'} editable={!busy&&mode!=='confirm'} returnKeyType="next" submitBehavior="submit" onFocus={()=>setAt('email')} onBlur={()=>setAt(v=>v==='email'?null:v)} onSubmitEditing={()=>passwordInput.current?.focus()}/>
+    {mode==='confirm'&&<PinkField label="6-digit code" value={code} onChangeText={v=>{setCode(v.replace(/\D/g,'').slice(0,6));setError(null);}} placeholder="123456" keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={6} editable={!busy} returnKeyType="go" onSubmitEditing={()=>void verifyCode()}/>}
     {mode!=='confirm'&&<PinkField ref={passwordInput} label="Password" hint={mode==='up'?'at least 8 characters':undefined} met={password.length>=passwordMinLength} value={password} onChangeText={v=>{setPassword(v);setError(null);}} secureTextEntry={!shown} shown={shown} onShow={()=>setShown(!shown)} autoCapitalize="none" autoCorrect={false} autoComplete={mode==='up'?'new-password':'current-password'} editable={!busy} returnKeyType="go" onFocus={()=>setAt('password')} onBlur={()=>setAt(v=>v==='password'?null:v)} onSubmitEditing={()=>void submit()}/>}
     {mode==='up'&&<View>
       <Agree label="I am 18 or older and agree to Terms and Privacy Policy" value={agreed} onChange={setAgreed} disabled={busy} tint={paper.ink}>I am 18 or older and agree to the Terms and Privacy Policy.</Agree>

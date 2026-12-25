@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {registerAccount,resendConfirmation,confirmationNotice,registrationPolicy} from '../src/registration';
+import {registerAccount,resendConfirmation,confirmationNotice,registrationPolicy,verifySignupCode} from '../src/registration';
 import {mobileTransport} from '../src/client';
 const origin='https://auth-fixture.invalid';
 const common={origin,key:'sb_publishable_fixture',email:' owner@example.invalid ',password:'synthetic-password',agreed:true,adopt:async()=>{throw Error('No session expected');}};
@@ -56,4 +56,21 @@ test('network errors and malformed responses sanitize cleanly without leaking de
 });
 test('native acknowledgement versions match current web policy',()=>{
  const web=readFileSync('../creator.js','utf8');assert.ok(web.includes('const PRIVACY_VERSION = "'+registrationPolicy.privacy+'"'));assert.ok(web.includes('const TERMS_VERSION = "'+registrationPolicy.terms+'"'));
+});
+test('verifySignupCode checks 6-digit OTP via guarded /auth/v1/verify and rejects invalid payloads',async()=>{
+ const tokens={access_token:'synthetic-access',refresh_token:'synthetic-refresh'};
+ let calls=0;
+ const request=mobileTransport(origin,async(input,init)=>{
+  const u=new URL(String(input));assert.equal(u.pathname,'/auth/v1/verify');assert.equal(u.search,'');
+  assert.deepEqual(JSON.parse(init!.body as string),{type:'signup',email:'owner@example.invalid',token:'123456'});
+  calls++;return Response.json(tokens);
+ });
+ let adopted:unknown=null;
+ assert.equal(await verifySignupCode({...common,code:'123456',request,adopt:async t=>{adopted=t;}}),'signed-in');
+ assert.deepEqual(adopted,tokens);assert.equal(calls,1);
+ await assert.rejects(verifySignupCode({...common,code:'123',request}),/6-digit/);
+ for(const bad of [{type:'recovery',email:'owner@example.invalid',token:'123456'},{type:'signup',email:'owner@example.invalid',token:'abcdef'},{type:'signup',email:'owner@example.invalid',token:'12345'}]){
+  await assert.rejects(request(origin+'/auth/v1/verify',{method:'POST',body:JSON.stringify(bad)}));
+ }
+ assert.equal(calls,1);
 });

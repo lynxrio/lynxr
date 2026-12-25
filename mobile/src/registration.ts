@@ -2,7 +2,7 @@ import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/aut
 
 // Existing web consent versions; these are acknowledgements, never authorization.
 export const registrationPolicy={privacy:'2026-12-08',terms:'2026-11-20'} as const;
-export const confirmationNotice='Check your email for a confirmation link. Open it to confirm, then return here and sign in. If you already have an account, sign in instead.';
+export const confirmationNotice='We sent a 6-digit code to your email. Enter it below to confirm your account. If you already have an account, sign in instead.';
 export function registrationError(status:number,code:string,message:string){
  const text=code+' '+message;
  if(status===429||/rate|too many|for security purposes/i.test(text))return 'Too many attempts. Wait a minute before trying again.';
@@ -41,4 +41,24 @@ export async function resendConfirmation(options:Options){
  if(!emailValid(options.email.trim()))throw Error('Enter a valid email address.');
  await send(options,'resend',{type:'signup',email:options.email.trim()});
  return confirmationNotice;
+}
+export async function verifySignupCode(options:Options&{code:string;adopt:(tokens:{access_token:string;refresh_token:string})=>Promise<void>}){
+ const email=options.email.trim(),token=options.code.replace(/\D/g,'');
+ if(!emailValid(email))throw Error('Enter a valid email address.');
+ if(!/^\d{6}$/.test(token))throw Error('Enter the 6-digit code from your email.');
+ const endpoint=new URL('/auth/v1/verify',options.origin);
+ let response:Response;
+ try {response=await options.request(endpoint.href,{method:'POST',redirect:'error',headers:{apikey:options.key,'Content-Type':'application/json'},body:JSON.stringify({type:'signup',email,token})});}
+ catch {throw Error('Couldn’t check that code. Check your connection and try again.');}
+ const value=await response.json().catch(()=>null);
+ if(!response.ok){
+  if(response.status===429)throw Error('Too many attempts. Wait a minute before trying again.');
+  throw Error('That code didn’t match or expired. Check your email or send a new code.');
+ }
+ if(!value||typeof value.access_token!=='string'||!value.access_token||typeof value.refresh_token!=='string'||!value.refresh_token){
+  throw Error('Your email is confirmed — sign in to continue.');
+ }
+ try {await options.adopt({access_token:value.access_token,refresh_token:value.refresh_token});}
+ catch {throw Error('Your email is confirmed, but we couldn’t save your session. Sign in to continue.');}
+ return 'signed-in' as const;
 }
