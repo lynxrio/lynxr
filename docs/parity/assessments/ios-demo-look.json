@@ -1,0 +1,21 @@
+{
+ "base": "f22dd4155bff4a9df1f57820b8061a7bf8cb41c6",
+ "summary": "Puts the recorder and the starting caption look back to the approved demo design, so an iOS build from this branch shows the same screens as the demo. The subscription page, phrase captions, sound trends and backend work already on the branch stay as they are. The package lock now includes the subscription package, so a clean install works.",
+ "mobileImpact": "Native iOS only, in JavaScript, plus the mobile package lock. The recorder no longer shows the extra Type and Change buttons, and new captions start in the demo font and color. No new native code, network use, permissions, database or production configuration changes.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests and the parity checker must pass. A build must use a freshly generated native project, with UIUserInterfaceStyle set to Automatic and the design preview turned off. The meme and page clips are not in the repository, so a build made from it alone does not show them. No device or TestFlight result is claimed.",
+ "features": [
+  "native.design"
+ ],
+ "files": {
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "31e328cecbb1260c22228c52199c9551fa74a964d2c2bd65144854fbbd3b7775"
+  },
+  "mobile/src/studio/timeline.ts": {
+   "sha256": "36f6780ea16d892f517289613fbabdaafd06786a52c351971a7bcd8e0bde1495"
+  },
+  "mobile/package-lock.json": {
+   "sha256": "a10ecb79e12532726d5a8ee173a20962bf480ec2422c39b286b712b9f0bc7ad6"
+  }
+ }
+}

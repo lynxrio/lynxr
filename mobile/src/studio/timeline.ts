@@ -24,7 +24,7 @@ export type Edit={version:1;clips:Clip[];words:Words[];sounds:Sound[];effects:Ef
 export type Placed={clip:Clip;at:number;length:number};
 export const shortest=0.1,longestVideo=600;
 const round=(n:number)=>Math.round(n*1000)/1000,clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
-export const plain:Style={font:'bold',color:'#FFFFFF',box:null,outline:true,align:'center'};
+export const plain:Style={font:'classic',color:'#fffdfb',box:null,outline:true,align:'center'};
 export const clipLength=(c:Clip)=>(c.end-c.start)/c.speed;
 export function place(edit:Edit):Placed[]{let at=0;return edit.clips.map(clip=>{const length=clipLength(clip),here=at;at+=length;return {clip,at:here,length};});}
 export const total=(edit:Edit)=>edit.clips.reduce((n,c)=>n+clipLength(c),0);

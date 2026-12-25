@@ -209,7 +209,6 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
         </View>
         {(!roll || voiceState === 'error') && <View style={s.hintRow}>
           <View style={s.notice}><Text accessibilityLiveRegion="polite" style={s.message}>{hint}</Text></View>
-          {!!words && !busy && <Control label={roll ? 'Change the script' : 'Edit script'} onPress={words}><Pixels size={20} tint={onCamera}>{roll ? 'Change' : 'Type'}</Pixels></Control>}
           {!roll && !!shot.spoken && <Control label={playing ? 'Pause prompter' : 'Play prompter'} selected={playing} onPress={() => setPlaying(!playing)}>
             <Sign name={playing?'pause':'play'} tint={onCamera}/>
           </Control>}
