@@ -1,0 +1,18 @@
+{
+  "base": "23004e3472c970f4d76a1b9ceb499515aa549496",
+  "summary": "Voice-following teleprompter: common ad-libbed words no longer jump the script ahead, and the place is kept when speech recognition restarts during a take.",
+  "mobileImpact": "Native iOS recording screen only. Shared web rules, cloud documents, stored takes, exports, native modules and production configuration are unchanged.",
+  "owner": "Lynxr engineering",
+  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. Physical iPhone voice-following acceptance is still required; no device result is claimed.",
+  "features": [
+    "studio.capture"
+  ],
+  "files": {
+    "mobile/src/studio/Recorder.tsx": {
+      "sha256": "f255b6100497d562d8b11fbb33b3952d919c620d085e94378078eba6b329feb7"
+    },
+    "mobile/src/studio/follow.ts": {
+      "sha256": "90b3b4ccb14da6695e538b5fc4bfc7b22aa2869f60c8444bd0e283b02e5a2263"
+    }
+  }
+}

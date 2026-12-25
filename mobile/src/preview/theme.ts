@@ -11,7 +11,7 @@ export const light = {
   scrim: 'rgba(20,20,18,0.25)', // behind bottom sheets
   dashed: 'rgba(20,20,18,0.25)',
   // brand accents are unchanged
-  gum: '#EE95CD',
+  gum: '#F0569B',
   ember: '#FF5B3A',
   star: '#F4D23C',
   sky: '#79BDFF',
@@ -40,7 +40,7 @@ export const mesh = {
   generating: ['#FDF4F9', '#FCF0F6', '#FAF0FA', '#FDEDF6'],
   script: ['#F7FBF1', '#EDF9F2', '#F2FAF6', '#F0F8F4'],
   recording: ['#F6F5FD', '#F4F2FD', '#F2EEFD', '#F6F2FC'],
-  celebration: ['#FFF8E6', '#E8F8F0', '#EFEBFD', '#FCEBF5'],
+  celebration: ['#FFF8E6', '#E8F8F0', '#EFEBFD', '#FDE7EF'],
 };
 export const fixed = {
   white: light.bg,

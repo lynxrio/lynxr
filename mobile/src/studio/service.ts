@@ -1,9 +1,11 @@
 import { studioNative } from '../../modules/lynxr-studio';
 import { handoffSession } from '../publishing';
 import type { Project } from './model';
+import { isShelf } from './shelf-project';
 import {voiceSnapshot} from '../voice-calibration';
 import type {VoiceSummary} from '../voice-calibration';
 import type { EditorDraft } from './editing';
+import type { Plan } from './timeline';
 let target: string | null = null;
 let initialized = false;
 let ready = Promise.resolve();
@@ -33,6 +35,7 @@ export function studioService(owner: string) {
     return value;
   }
   const decode = (raw: string) => JSON.parse(raw) as Project;
+  const every = () => call(async () => JSON.parse(await studioNative!.list(owner)) as (Project & { damaged?: boolean })[]);
   return {
     voiceSnapshot:()=>call(async()=>voiceSnapshot(await studioNative!.voiceSnapshot(owner))),
     voiceStart:(slot:number,consent:boolean)=>call(async()=>voiceSnapshot(await studioNative!.voiceStart(owner,slot,consent))),
@@ -43,13 +46,9 @@ export function studioService(owner: string) {
     voiceSaveSummary:(summary:VoiceSummary,recordingIDs:string[])=>call(async()=>voiceSnapshot(await studioNative!.voiceSaveSummary(owner,JSON.stringify(summary),recordingIDs))),
     voiceDeleteAll:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteAll(owner))),
     chooseAvatar:()=>call<string|null>(()=>studioNative!.chooseAvatar(owner)),
-    list: () =>
-      call(
-        async () =>
-          JSON.parse(await studioNative!.list(owner)) as (Project & {
-            damaged?: boolean;
-          })[],
-      ),
+    list: async () => (await every()).filter(p => !isShelf(p)),
+    /** Where their B-roll and sounds are kept, which is not one of their videos. */
+    shelf: async (): Promise<Project | null> => (await every()).find(p => isShelf(p) && !p.damaged) ?? null,
     load: (id: string) =>
       call(async () => decode(await studioNative!.load(owner, id))),
     save: (p: Project, create = false) =>
@@ -69,6 +68,8 @@ export function studioService(owner: string) {
     importAudio: (id:string,uri:string,revision:number,agreed:boolean)=>call(async()=>decode(await studioNative!.importAudio(owner,id,uri,revision,agreed))),
     analyzeTake:(id:string,take:string)=>call(async()=>decode(await studioNative!.analyzeTake(owner,id,take))),
     transcribe: (id:string,shot:string,take:string)=>call(async()=>decode(await studioNative!.transcribe(owner,id,shot,take))),
+    /** Hears a whole continuous recording (up to 10 minutes) and stores rollWords on that take. */
+    transcribeRoll:(id:string,take:string)=>call(async()=>decode(await studioNative!.transcribeRoll(owner,id,take))),
     uri: (id: string, file: string) =>
       call<string>(() => studioNative!.uri(owner, id, file)),
     readEditorDraft:(id:string)=>call<EditorDraft|null>(async()=>{
@@ -81,6 +82,17 @@ export function studioService(owner: string) {
     retainedEditorDrafts:(id:string)=>call<EditorDraft[]>(async()=>JSON.parse(await studioNative!.retainedEditorDrafts(owner,id))),
     export: (id: string, includeText = false) =>
       call(async () => decode(await studioNative!.exportMovieWithOptions(owner, id, includeText))),
+    // The editor's own video engine. Files are named as they are in the project.
+    filmstrip:(id:string,file:string,every:number,height:number)=>call(async()=>JSON.parse(await studioNative!.filmstrip(owner,id,file,every,height)) as {t:number;uri:string}[]),
+    filterFrames:(id:string,file:string,at:number)=>call(async()=>JSON.parse(await studioNative!.filterFrames(owner,id,file,at)) as Record<string,string>),
+    drawWords:(spec:object)=>call(async()=>JSON.parse(await studioNative!.drawWords(JSON.stringify(spec))) as {uri:string;width:number;height:number}),
+    importSound:(id:string,uri:string)=>call(async()=>JSON.parse(await studioNative!.importSound(owner,id,uri)) as {file:string;duration:number;waveform:number[]}),
+    startVoice:(id:string)=>call(async()=>JSON.parse(await studioNative!.startVoice(owner,id)) as {file:string}),
+    stopVoice:(id:string)=>call(async()=>JSON.parse(await studioNative!.stopVoice(owner,id)) as {file:string;duration:number;waveform:number[]}),
+    cancelVoice:()=>studioNative?.cancelVoice?.(),
+    reverseClip:(id:string,file:string,start:number,end:number)=>call(async()=>JSON.parse(await studioNative!.reverseClip(owner,id,file,start,end)) as {file:string;duration:number}),
+    pickVideos:(limit:number)=>call(async()=>JSON.parse(await studioNative!.pickVideos(owner,limit)) as string[]),
+    exportTimeline:(id:string,plan:Plan)=>call(async()=>decode(await studioNative!.exportTimeline(owner,id,JSON.stringify(plan)))),
     share: (id: string, exportID: string) => call(() => handoff(() => studioNative!.shareVideo(owner, id, exportID))),
     saveVideo: (id: string, exportID: string) => call(() => handoff(() => studioNative!.saveVideo(owner, id, exportID))),
     cancel: () => studioNative?.cancelExport(),

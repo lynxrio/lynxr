@@ -1,0 +1,37 @@
+{
+  "base": "72a1168a9d1c7b733f3ad20fe977f7c41bb907c0",
+  "summary": "Server-only compatibility for existing TikTok secret names; frozen Build27 and provider activation gates preserved.",
+  "mobileImpact": "No native runtime, release feature flag, UI, entitlement or Studio changes. Web/native connections continue using the same owner/provider contracts. The source backend resolver accepts existing secret names without exposing values; no production activation or binary update is implied.",
+  "owner": "Kevin technical implementation",
+  "releaseGate": "Separate production rollout approval, confirmed app identity, approved scopes, valid vault key and authentic provider/device acceptance. Preserve Build27/26 and no public Apple submission.",
+  "features": [
+    "social",
+    "release"
+  ],
+  "files": {
+    ".github/workflows/product-parity.yml": {
+      "sha256": "647423992420a7a8be3f1a79f337971a76c88117773b1cbb80f025bdc7803341"
+    },
+    "docs/integration/BUILD27_PROVIDER_READINESS.md": {
+      "sha256": "b94b5194a4b49d1309a10f589316940d6ad7ab0d8e86f05ecbaf204a91468d9e"
+    },
+    "docs/integration/TIKTOK_DISPLAY.md": {
+      "sha256": "dc6a737229ac6dba010cba6097f212cc38b016092e26b6378a61abf0821849f9"
+    },
+    "docs/parity/ARCHITECTURE.md": {
+      "sha256": "76521efe6238321cbede26f69232ab890b568aff343ff7083da8acf18e8f0a39"
+    },
+    "supabase/functions/_shared/tiktok-config.ts": {
+      "sha256": "fa8a5ae1bebc361a0a0e2785da559e62f0334f067a0c654451e7ccbf66a94c83"
+    },
+    "supabase/functions/insights-connect/index.ts": {
+      "sha256": "0a9ccdaa10c0921082094c57dbdab119b431e91439230b0a4f45825db71a2da6"
+    },
+    "supabase/functions/test_edge_insights.mjs": {
+      "sha256": "9f101589041431df01bc7c5aae9a4522a0e64b3924a43e5d46722e0f1386c8b6"
+    },
+    "supabase/functions/test_tiktok_config.mjs": {
+      "sha256": "50926826d2d22373877310fd328062bb2d1cee1b1fb03da7de71cacf36b7c397"
+    }
+  }
+}

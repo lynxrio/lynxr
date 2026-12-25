@@ -1,0 +1,106 @@
+{
+ "base": "76afc24e71f1c363fb1583098f218192a1bae438",
+ "summary": "Pasting a video is one button that takes the link from the clipboard. Sign-up has people drag a video into their library. The create blob is white, blushes when pressed and pours out as the pink create menu. lynxr reacts to real moments: a first film, a weekly goal, a streak, a video doing far better than usual.",
+ "mobileImpact": "Native iOS only. The web app, its CSS, cloud documents, database and production configuration are unchanged, and no native module changed. Links go through the same shared source rules and the same owner-scoped requests. The clipboard is read only on a tap. The saved inspiration draft uses a new key because secure storage refused the old one, so nothing readable is lost. Real video covers and meme clips are not in the repo; drawn covers and lynxr himself show instead.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests, the web regressions and the parity checker must pass. Checked in the iOS Simulator with a local sample backend, with and without Reduce Motion, and accessibility labels were read from the accessibility tree. Physical iPhone acceptance of haptics, pasting, VoiceOver and filming is still required; no device result is claimed. Rights to covers and clips must be cleared before any are added.",
+ "features": [
+  "native.design",
+  "onboarding",
+  "navigation.home",
+  "navigation.library",
+  "generation"
+ ],
+ "files": {
+  "mobile/.gitignore": {
+   "sha256": "30416285381314fc0fdd6229789c0a6d26d000d57aef01db0694303d830197f2"
+  },
+  "mobile/app/(creator)/create.tsx": {
+   "sha256": "29f06f097461470a0c4d88e0c0a1225395a496a03d14c71aeadde8bdc0778f6b"
+  },
+  "mobile/app/(creator)/inbox.tsx": {
+   "sha256": "a4750bb2eed8b4983e10bc3a32b2bf545ead428c91286c99c9d10ce355ff37a0"
+  },
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "e1d6b57e27453e21c03c02c92d67882763b3bc9c46b7c4cc40879decacddd427"
+  },
+  "mobile/app/(creator)/library.tsx": {
+   "sha256": "b082e8476f79f7a61a8ecc6c4b721de5a3690050bee0f111123bef48987a5533"
+  },
+  "mobile/app/(creator)/onboarding.tsx": {
+   "sha256": "eb2aaa6a98f6c767b05d78d773459cd1fffa72bd222e5b5c413d16788027382e"
+  },
+  "mobile/src/clips.ts": {
+   "sha256": "08953898c7d0fb89e4330556086d60656fcdef3b4b7ebfc6b26c758cb9eb3a44"
+  },
+  "mobile/src/creation-draft.ts": {
+   "sha256": "0ed75d039850d587466257ff211cb93edae23433d3e192df122631e26a157a1c"
+  },
+  "mobile/src/home-model.ts": {
+   "sha256": "1ea7e8d236554a2e4adcce1e410a5023c1764ca17e85140126e2d50b2a9417fa"
+  },
+  "mobile/src/onboarding/Gather.tsx": {
+   "sha256": "bd58bd6e5f4c5fc6b4bf8c2c2e102641bc1dd82cdd76153415b90b2dfbc2b0f8"
+  },
+  "mobile/src/onboarding/Scene.tsx": {
+   "sha256": "3a3e478d6efd25eb6361baf696a73fe09830c74a410c6e0127877dfed4955886"
+  },
+  "mobile/src/pasted.ts": {
+   "sha256": "3e5dbdc3951753782b4603ee9de4377615f00b10c4c4771b83ea6b1d3719d9e5"
+  },
+  "mobile/src/preview/LynxrGuy.tsx": {
+   "sha256": "bedfe18f3df535d3f05b51f8f4ed84ea1a360361857d7d4c97195207a6cee51c"
+  },
+  "mobile/src/redesign/BigMoment.tsx": {
+   "sha256": "5f71b0410f529fd5fc6aa604a104dd994b81185f7eed19079df27aa549858dfd"
+  },
+  "mobile/src/redesign/BigWin.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/Blob.tsx": {
+   "sha256": "9f322e245afc70f6a209d992aa1b2f19749b0b9619a5e2fe486fd0aba70ca623"
+  },
+  "mobile/src/redesign/Blush.tsx": {
+   "sha256": "eb9cd9ca5de42987b9d7ea1619684ad01e98730797d24951708d92188fef0482"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "745107379c83976f9bae5ebe6c797b0928eab9aded6cfb48c6de91d7206e290a"
+  },
+  "mobile/src/redesign/MemeBlob.tsx": {
+   "sha256": "2f943b7c2d54ad636be81e866aae1c1044d71c767c47790427983174c0f3f6f9"
+  },
+  "mobile/src/redesign/Opening.tsx": {
+   "sha256": "ae382d4621f3988c38aca5d2c636c3dc7997f1138bb128171f5ae373bb67c730"
+  },
+  "mobile/src/redesign/PasteBox.tsx": {
+   "sha256": "67ba72223657b69f9e50f874c0a94615065930847da62b1031adb37fda4ba64c"
+  },
+  "mobile/src/redesign/PasteButton.tsx": {
+   "sha256": "bc4ff308b567ea75401ea333c8fb9b713fe7dbbfaa9bfc313696a7dbff6f1dda"
+  },
+  "mobile/src/redesign/Picked.tsx": {
+   "sha256": "22ae460b79464bd7f7d8de940a068252adcbe1b95f345c207257e5e06934e733"
+  },
+  "mobile/src/redesign/Spill.tsx": {
+   "sha256": "b3ef4b2e38b970424fa747001f0979f5cd8203e808d5b50336d8a3b9cffc2864"
+  },
+  "mobile/src/redesign/look.ts": {
+   "sha256": "da65f271bad838ee7b26561bf0690a99895b078b46a611f5d0bbd5c3930b8d14"
+  },
+  "mobile/src/redesign/moments.ts": {
+   "sha256": "075cb75c775ae15504a4ec99a1c46d80e1173920b15d65936b5ab4394b0718ab"
+  },
+  "mobile/src/redesign/win.ts": {
+   "sha256": "deleted"
+  },
+  "mobile/src/studio/PerformanceReview.tsx": {
+   "sha256": "e271c7775cb8aa0b694f9e7a700282aa30ee736ef1782c5139c98159404fcf3c"
+  },
+  "mobile/tests/creation-draft.test.ts": {
+   "sha256": "bf08866a0bb84bbafa4ce7bb043aedd15116777e5624cf13868a12c3932605ac"
+  },
+  "mobile/tests/home-model.test.ts": {
+   "sha256": "fd3ccf49e2f74dd79a812657a5182795eae9fbb133210a90e455bf7bfdf44567"
+  }
+ }
+}

@@ -2,9 +2,8 @@ import {creationDraft} from '../../src/creation-draft';
 import {DirectCaptureButton} from '../../src/studio/DirectCaptureButton';
 import { generationConsentText } from '../../../shared/product';
 import { analytics } from '../../src/analytics';
-import { Text, Field as TextInput } from '../../src/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Switch, View } from 'react-native';
+import { Alert, AppState, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
@@ -18,12 +17,20 @@ import { creatorQueueAvailable } from '../../src/environment';
 import { productApi } from '../../src/product-api';
 import { videoUrl } from '../../src/video-url';
 import { brandDisplay } from '../../src/script-display';
-import { Back, Button, ErrorText, JourneySteps, LoadingCard, Screen, styles } from '../../src/ui';
+import { keepBrand, lastBrand, pastedVideo } from '../../src/pasted';
+import { PasteButton } from '../../src/redesign/PasteButton';
+import { backFrom } from '../../src/redesign/creative';
+import { Picked } from '../../src/redesign/Picked';
+import { Back, Button, color, ErrorText, LoadingCard, Screen, styles, Text } from '../../src/ui';
+import { Agree, Choice, flowStyles } from '../../src/redesign/ui';
 
 export default function Create() {
   const owner=useSession()!.user.id;
   return <CreatorRequest key={owner} owner={owner}/>;
 }
+
+/** Long enough to see which video it is and stop it. */
+const count = 3;
 
 function CreatorRequest({owner}:{owner:string}) {
   const router = useRouter();
@@ -36,19 +43,21 @@ function CreatorRequest({owner}:{owner:string}) {
   const snapshot = data?.mobile as Snapshot | undefined;
   const generationUnavailable = !creatorQueueAvailable(backendUrl,process.env.EXPO_PUBLIC_LOCAL_TEST === '1',process.env.EXPO_PUBLIC_CREATOR_QUEUE_RELEASE === 'reviewed-v1');
   const brands = useMemo(()=>ownedBrands(data?.brands),[data?.brands]);
-  // Navigation pre-fills fields only. Rights consent and confirmation remain explicit.
-  const [url, setUrl] = useState(typeof input.url === 'string' ? input.url : '');
+  // A link fills this page in and nothing more. Writing starts only after they tick the box themselves, every time.
+  const given = typeof input.url === 'string' ? pastedVideo(input.url) : null;
+  const [url, setUrl] = useState(given ?? '');
   const [brand, setBrand] = useState(brands.some(b => b.id === input.brand) ? input.brand! : '');
   const selectedBrand = brands.find(b => b.id === brand);
   const [consent, setConsent] = useState(false);
-  const [confirmed, setConfirmed] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<string | null>(given);
+  // Seconds until it starts. null: it is waiting for a tap.
+  const [left, setLeft] = useState<number | null>(null);
   const [pending, setPending] = useState<Submission | null>(null);
   const [shared, setShared] = useState<SharedLink[]>([]);
   const [selectedShare, setSelectedShare] = useState<string | null>(null);
-  const [draftSaved,setDraftSaved]=useState(false);
-  useEffect(()=>setDraftSaved(false),[url,brand]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
   const [restoring,setRestoring] = useState(true);
   const prefill = useRef('');
   const lock = useRef(false), active = useRef(false), ownerRef = useRef(owner);
@@ -69,10 +78,10 @@ function CreatorRequest({owner}:{owner:string}) {
         const [links, saved, draft] = await Promise.all([shareInbox.list(owner), outbox.load(), draftStore.load()]);
         if (!current || lock.current) return;
         setShared(links);
-        if(!saved&&!restoredDraft.current&&draft&&typeof input.url!=='string'){setUrl(draft.url);setBrand(draft.brand);}
+        if(!saved&&!restoredDraft.current&&draft&&!given){setUrl(draft.url);setBrand(draft.brand);}
         restoredDraft.current=true;
-        if (saved) { setPending(saved); setUrl(saved.url); setBrand(saved.brand); setConsent(true); setConfirmed(saved.url); }
-      } catch { if (current) setError('Couldn’t restore saved links. Try again after unlocking your phone.'); }
+        if (saved) { setPending(saved); setUrl(saved.url); setBrand(saved.brand); setConsent(true); setConfirmed(saved.url); setLeft(null); }
+      } catch { if (current) setError('We couldn’t open your saved links. Unlock your phone and try again.'); }
       finally {if(current)setRestoring(false);}
     }
     void restore();
@@ -82,16 +91,22 @@ function CreatorRequest({owner}:{owner:string}) {
   async function perform(action: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(null);
-    try { await action(); } catch (e) { if(isCurrent())setError(e instanceof Error ? e.message : 'Couldn’t complete this request.'); }
+    try { await action(); } catch (e) { if(isCurrent())setError(e instanceof Error ? e.message : 'That didn’t work. Try again.'); }
     finally { lock.current = false; if(isCurrent())setBusy(false); }
   }
-  function confirm() {
-    void perform(async()=>{const canonical=videoUrl(url);await draftStore.save(canonical,brand);if(isCurrent())setConfirmed(canonical);});
+  // Filled in from last time, unless they came here for a brand or have already picked one.
+  const chose = useRef(!!input.brand);
+  useEffect(() => { if (chose.current || !brands.length) return; void lastBrand(owner).then(id => { if (isCurrent() && !chose.current && !pending && brands.some(b => b.id === id)) { chose.current = true; setBrand(id!); } }); }, [owner, brands, pending]);
+  /** One video at a time. It is kept as a draft until it is sent, so stopping never loses it. */
+  function pick(next: string, share: string | null = null) {
+    if (lock.current || pending) return;
+    setUrl(next); setSelectedShare(share); setConfirmed(next); setError(null); setConsent(false); setLeft(null);
   }
-  async function send() {
+  useEffect(() => { if (confirmed && !pending) void draftStore.save(confirmed, brand).catch(() => {}); }, [confirmed, brand, pending, draftStore]);
+  async function send(seen: Promise<unknown>) {
     if (!confirmed || !consent) return;
     const s = pending ?? { id: randomUUID(), userId: owner, url: confirmed, brand, consent: true as const, contract:'creator-v1' as const };
-    if(generationUnavailable)throw new Error("Generation is awaiting release verification.");
+    if(generationUnavailable)throw new Error('Script writing isn’t on in this version yet.');
     await outbox.save(s);
     if(!isCurrent())return;
     setPending(s);
@@ -101,52 +116,87 @@ function CreatorRequest({owner}:{owner:string}) {
     analytics.capture(owner, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
     await outbox.clear();
     await draftStore.clear();
+    await keepBrand(owner, s.brand);
     if(!isCurrent())return;
     setPending(null);
-    await refresh();
+    await Promise.all([refresh(), seen]);
     if(!isCurrent())return;
     router.replace({ pathname: '/scripts/[id]', params: { id } });
   }
-  return <Screen scrollKey={confirmed?'review':'source'}>
-    <Back onPress={() => router.replace('/')} />
-    <Text accessibilityRole="header" style={styles.h1}>New script</Text>
-    <DirectCaptureButton key={owner}/>
-    <Button secondary label={draftSaved?"Inspiration draft saved":"Save inspiration draft"} disabled={busy||restoring||!url.trim()||!!pending} onPress={()=>void perform(async()=>{await draftStore.save(url,brand);if(isCurrent()){setDraftSaved(true);setError(null);}})}/>
-    <JourneySteps steps={['Reference','Review','Script']} current={confirmed?1:0}/>
+  const locked = !!pending || busy || restoring, oldPending = !!pending && pending.contract !== 'creator-v1';
+  // The same video for the same brand is never written twice, so say so before it looks like a new one.
+  const had = useMemo(() => confirmed && !pending ? (data?.adaptations ?? []).find(a => { if (!a || a.status === 'error' || (a.brandId || '') !== brand) return false; try { return videoUrl(a.sourceUrl ?? '') === confirmed; } catch { return false; } }) ?? null : null, [confirmed, pending, data, brand]);
+  const blocked = generationUnavailable || loading || restoring || !data || !!libraryError || busy || !!brand && !selectedBrand || !!snapshot?.deletionPending || oldPending;
+  // Choosing who it's for takes longer than three seconds, so it stops counting and waits.
+  const pickBrand = (id: string) => { chose.current = true; setBrand(id); setLeft(null); };
+  const stop = () => { setLeft(null); setConsent(false); setConfirmed(null); setError(null); };
+  // Ticking the box is the go. Unticking it stops.
+  const tick = (yes: boolean) => { setConsent(yes); setLeft(yes ? count : null); };
+  // It stays on lynxr taking the video in until the script page opens, and never flashes past.
+  async function write() {
+    setSending(true); const seen = new Promise(done => setTimeout(done, 1100));
+    try { await send(seen); } catch (e) { if (isCurrent()) setSending(false); throw e; }
+  }
+  const start = useRef(() => {});
+  start.current = () => { setLeft(null); void perform(write); };
+  const ticking = left !== null && !!confirmed && !pending && !had && consent && !blocked;
+  useEffect(() => {
+    if (!ticking) return;
+    const t = setTimeout(() => { if (left! > 1) setLeft(left! - 1); else start.current(); }, 1000);
+    return () => clearTimeout(t);
+  }, [ticking, left]);
+  const paste = (text: string) => { const next = pastedVideo(text); if (!next) return false; pick(next); return true; };
+  if (sending) return <Screen contentStyle={{ justifyContent: 'center', gap: 22 }}><Picked url={confirmed ?? url} going/><View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4 }}><Text accessibilityRole="header" style={styles.h1}>Writing your script</Text><Text style={styles.dim}>Sending your video over.</Text></View></Screen>;
+  return <Screen title="Script" scrollKey={confirmed?'picked':'source'} onRefresh={() => void refresh()} refreshing={loading && !!data}
+    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back" disabled={busy} onPress={() => { setLeft(null); backFrom(router); }} /></View>}
+    footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 4 }}>
+      {!confirmed ? <DirectCaptureButton key={owner}/>
+        : had ? <Button label="Open it" onPress={() => router.replace({ pathname: '/scripts/[id]', params: { id: had.id } })}/>
+        : ticking ? <Button label={`Starting in ${left}`} accessibilityLabel="Start now" onPress={() => start.current()}/>
+        : <Button busy={busy} label={pending ? 'Try again' : 'Write my script'} disabled={blocked || !consent} onPress={() => start.current()}/>}
+      {confirmed && !pending && <Button quiet label={had ? 'Paste another' : 'Cancel'} disabled={busy} onPress={stop}/>}
+      {pending && <Button quiet label="Forget this one" disabled={busy} onPress={() => Alert.alert('forget this one?', 'We may already be writing it. Check your library before you send the same video again. The same video and brand won’t be written twice.', [{text:'keep it',style:'cancel'},{text:'forget',onPress:() => void perform(async()=>{await outbox.clear();setPending(null);setConfirmed(null);await refresh();})}])} />}
+    </View>}>
+    <Text accessibilityRole="header" style={styles.h1}>{pending ? 'Let’s pick this back up' : had ? 'You already have this one' : confirmed ? 'Got it' : 'Copy a video you like'}</Text>
     <ErrorText message={error || libraryError} />
-    {(loading || restoring) && <LoadingCard label="Loading your cloud workspace and saved request…"/>}
-    {generationUnavailable && <Text style={styles.dim}>Generation is awaiting release verification. Your saved scripts and local recordings remain available.</Text>}
-    {pending && pending.contract!=='creator-v1' && <ErrorText message="This saved request uses the older generation service. It remains on this device. Check its status before starting a new request."/>}
-    {shared.map(link => <View key={link.id} style={styles.card}>
-      <Text selectable style={styles.dim}>{link.url}</Text>
-      {!link.owner && <Text style={styles.dim}>Shared while signed out. Confirm this is intended for your current account.</Text>}
-      <Button secondary label="Use shared link" disabled={!!pending || busy || restoring} onPress={() => { setUrl(link.url); setSelectedShare(link.id); setConfirmed(null); setConsent(false); }} />
-      <Button secondary label="Discard shared link" disabled={busy} onPress={() => void perform(async () => { await shareInbox.acknowledge(link.id, owner); setShared(await shareInbox.list(owner)); })} />
-    </View>)}
-    {!confirmed && <>
-    <Text style={styles.kicker}>Reference video</Text>
-    <Text style={styles.dim}>Start with an Instagram Reel or TikTok you have permission to use.</Text>
-    <TextInput accessibilityLabel="Video URL" placeholder="Paste a video link…" style={styles.input} value={url} autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!busy && !pending && !restoring} onChangeText={v => { setUrl(v); setConfirmed(null); setConsent(false); }} />
-    <Text style={styles.h2}>Intended brand</Text>
-    <Button secondary label={brand === '' ? '✓ Original script (no brand)' : 'Original script (no brand)'} disabled={!!pending || busy || restoring} onPress={() => { setBrand(''); setConfirmed(null); setConsent(false); }} />
-    {brands.map(b => <Button key={b.id} secondary label={`${brand === b.id ? '✓ ' : ''}${brandDisplay(b)}`} disabled={!!pending || busy || restoring} onPress={() => { setBrand(b.id); setConfirmed(null); setConsent(false); }} />)}
-    {!pending && <Button secondary compact label="Manage cloud brands" disabled={busy} onPress={()=>router.push('/brands')}/>}
+    {(loading && !data || restoring) && <LoadingCard label="Getting your brands and links…"/>}
+    {generationUnavailable && <Text style={styles.dim}>Script writing isn’t on in this version yet. Your saved scripts and videos still work.</Text>}
+    {snapshot?.deletionPending && <Text style={styles.dim}>Your account is being deleted, so new scripts are off.</Text>}
+    {oldPending && <ErrorText message="An older version of the app saved this one. It’s still on this phone. Check your library before you start over."/>}
+    {!confirmed ? <>
+      <PasteButton disabled={locked} take={paste} hint="In tiktok or instagram, tap share, then copy link. Use ones you have permission to use."/>
+      {!!url && !pending && !busy && <View>
+        <Text style={styles.kicker}>You stopped this one</Text>
+        <Text own numberOfLines={1} style={[styles.body, { paddingVertical: 10 }]}>{url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
+        <View style={flowStyles.row}>
+          <Button secondary compact label="Use it" disabled={locked} onPress={() => pick(url)}/>
+          <Button quiet compact label="Remove" disabled={busy} onPress={() => void perform(async () => { await draftStore.clear(); if (isCurrent()) setUrl(''); })}/>
+        </View>
+      </View>}
+      {shared.length > 0 && <View>
+        <Text style={styles.kicker}>You shared these</Text>
+        {shared.map(link => <View key={link.id} style={{ paddingVertical: 12, gap: 4, borderBottomWidth: 1, borderBottomColor: color.edge }}>
+          <Text own selectable numberOfLines={2} style={styles.body}>{link.url}</Text>
+          {!link.owner && <Text style={styles.dim}>Shared while you were signed out. Make sure it’s meant for this account.</Text>}
+          <View style={flowStyles.row}>
+            <Button secondary compact label="Use this one" accessibilityLabel="Use shared link" disabled={locked} onPress={() => { const next = pastedVideo(link.url); if (next) pick(next, link.id); else setError('That link isn’t a tiktok or instagram video.'); }} />
+            <Button quiet compact label="Remove" accessibilityLabel="Remove shared link" disabled={busy} onPress={() => void perform(async () => { await shareInbox.acknowledge(link.id, owner); setShared(await shareInbox.list(owner)); })} />
+          </View>
+        </View>)}
+      </View>}
+    </> : <>
+      <View><Picked key={confirmed} url={confirmed}/></View>
+      {pending ? <Text style={styles.dim}>We sent this one but didn’t hear back. Try again and we’ll pick up the same script.</Text> : !had && <>
+        <View style={{ gap: 10 }}>
+          <Text style={styles.kicker}>Who’s it for?</Text>
+          <View style={flowStyles.row}>
+            <Choice label="Just me" selected={brand === ''} disabled={locked} onPress={() => pickBrand('')} />
+            {brands.map(b => <Choice key={b.id} own label={brandDisplay(b)} selected={brand === b.id} disabled={locked} onPress={() => pickBrand(b.id)} />)}
+            <Button quiet compact label={brands.length ? 'Edit brands' : 'Add a brand'} disabled={busy} onPress={() => { setLeft(null); router.push('/brands'); }}/>
+          </View>
+        </View>
+        <Agree label="Content rights and AI processing consent" value={consent} disabled={busy} onChange={tick}>{generationConsentText}</Agree>
+      </>}
     </>}
-    {!confirmed && <Button label="Review source and brand" disabled={!url || busy} onPress={confirm} />}
-    {confirmed && <View style={styles.card}>
-      <Text style={styles.h2}>Confirm generation</Text>
-      <Text selectable style={styles.body}>{confirmed}</Text>
-      <Text style={styles.body}>{selectedBrand ? brandDisplay(selectedBrand) : brand ? 'Brand unavailable — refresh your cloud brands' : 'Original script • no brand'}</Text>
-      <Text style={styles.dim}>Your allowance is checked before processing. A queued request is not a finished script.</Text>
-    <View style={styles.spread}>
-      <Text style={styles.body}>{generationConsentText}</Text>
-      <Switch accessibilityLabel="Content rights and AI processing consent" value={consent} disabled={busy || !!pending} onValueChange={setConsent} />
-    </View>
-
-      {pending && <Text style={styles.dim}>A saved request is awaiting confirmation from the server. Retry it to recover the original job.</Text>}
-      <Button busy={busy} label={busy ? 'Sending…' : pending ? 'Recover saved submission' : 'Generate script'} disabled={generationUnavailable || loading || restoring || !!libraryError || busy || !consent || !!brand && !selectedBrand || !!snapshot?.deletionPending || !!pending && pending.contract!=='creator-v1'} onPress={() => void perform(send)} />
-      {pending && <Button secondary label="Forget saved request" disabled={busy} onPress={() => Alert.alert('Forget this recovery request?', 'The server may already have accepted it. Refresh your library before making another request. Matching source and brand are deduplicated by the server.', [{text:'Keep request',style:'cancel'},{text:'Forget',onPress:() => void perform(async()=>{await outbox.clear();setPending(null);setConfirmed(null);await refresh();})}])} />}
-      {!pending && <Button secondary label="Edit request" disabled={busy} onPress={() => setConfirmed(null)} />}
-    </View>}
   </Screen>;
 }

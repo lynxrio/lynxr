@@ -1,6 +1,5 @@
 import UIKit
 import PhotosUI
-import ImageIO
 import UniformTypeIdentifiers
 
 /// User-selected thumbnail only. No original metadata, photo path or credentials leave native code.
@@ -11,27 +10,23 @@ import UniformTypeIdentifiers
   private var owner: String?
   private var epoch = UUID()
 
-  static func thumbnail(_ data: Data) throws -> String {
-    guard data.count <= 16 * 1024 * 1024,
-      let source = CGImageSourceCreateWithData(data as CFData, nil),
-      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-        kCGImageSourceCreateThumbnailFromImageAlways: true,
-        kCGImageSourceCreateThumbnailWithTransform: true,
-        kCGImageSourceThumbnailMaxPixelSize: 240,
-        kCGImageSourceShouldCacheImmediately: true
-      ] as CFDictionary) else { throw StudioError("Choose a supported image smaller than 16 MB.") }
-    let format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = true
-    let size = CGSize(width: image.width, height: image.height)
-    let cleaned = UIGraphicsImageRenderer(size: size, format: format).image { context in
-      UIColor.white.setFill(); context.fill(CGRect(origin: .zero, size: size))
-      UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
-    }
-    for quality in [0.8, 0.6, 0.4] {
-      if let jpeg = cleaned.jpegData(compressionQuality: quality), jpeg.count <= 48 * 1024 {
+  nonisolated static func thumbnail(_ data: Data) throws -> String {
+    guard data.count <= 16 * 1024 * 1024, let image = AvatarPop.decode(data, max: 1600), let framed = AvatarPop.frame(image)
+    else { throw StudioError("Choose a supported image smaller than 16 MB.") }
+    for quality in [0.8, 0.6, 0.4, 0.25] {
+      if let jpeg = AvatarPop.encode(framed, .jpeg, quality: quality), jpeg.count <= 48 * 1024 {
         return "data:image/jpeg;base64," + jpeg.base64EncodedString()
       }
     }
     throw StudioError("Couldn’t prepare a small profile image. Choose another photo.")
+  }
+  /// A saved photo as the app draws it: a circle with the head over the top. Nil means draw it as a plain circle.
+  nonisolated static func popped(_ saved: String) async -> String? {
+    await Task.detached(priority: .userInitiated) {
+      guard let comma = saved.firstIndex(of: ","), let data = Data(base64Encoded: String(saved[saved.index(after: comma)...])),
+        let image = AvatarPop.decode(data, max: 800), let png = AvatarPop.pop(image).flatMap({ AvatarPop.encode($0, .png) }) else { return nil }
+      return "data:image/png;base64," + png.base64EncodedString()
+    }.value
   }
   func accountChanged() {
     epoch = UUID(); picker?.dismiss(animated: false)
@@ -70,7 +65,8 @@ import UniformTypeIdentifiers
         do {
           try StudioStore.shared.check(expected)
           guard error == nil, let data else { throw StudioError("Couldn’t load that photo. Try another image.") }
-          let thumbnail = try Self.thumbnail(data)
+          let thumbnail = try await Task.detached(priority: .userInitiated) { try Self.thumbnail(data) }.value
+          guard self.epoch == captured, self.pending != nil else { return }
           try StudioStore.shared.check(expected)
           self.finish(.success(thumbnail))
         } catch { self.finish(.failure(error)) }

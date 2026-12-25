@@ -51,7 +51,7 @@ test('unverifiable responses cannot become a published, uploaded or submitted ou
   for (const result of [undefined, 'published', 'uploaded_for_completion', 'submitted', 'unknown']) {
     await assert.rejects(run(async () => result), /could not be confirmed/);
   }
-  assert.match(outcomeText.shared, /Publication has not been confirmed/);
+  assert.match(outcomeText.shared, /can’t see whether it posted/);
   assert.match(outcomeText.cancelled, /cancelled/);
 });
 test('every destination remains fail-closed for official OAuth and API publishing', () => {

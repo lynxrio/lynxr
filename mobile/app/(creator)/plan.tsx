@@ -1,3 +1,4 @@
+import {openPage} from '../../src/redesign/pages';
 import { useEffect,useMemo,useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -6,7 +7,8 @@ import { useSession } from '../../src/auth';
 import { productApi } from '../../src/product-api';
 import { productFlags } from '../../src/product-features';
 import { client } from '../../src/native-client';
-import { Back,Button,ErrorText,LoadingCard,Screen,styles,Text } from '../../src/ui';
+import { Back,ErrorText,LoadingCard,Progress,Screen,styles,Text } from '../../src/ui';
+import { More } from '../../src/redesign/ui';
 
 export default function Plan() {
   const owner=useSession()!.user.id,router=useRouter();
@@ -16,30 +18,31 @@ export default function Plan() {
   useEffect(()=>{
     let active=true;setLoading(true);setError(null);setData(null);
     if(!productFlags.BILLING_LIVE){setLoading(false);setError('Plan information is temporarily unavailable.');return;}
-    void api.entitlements().then(d=>{if(active)setData(d);}).catch(()=>{if(active)setError('Couldn’t load your plan. Your saved scripts and local recordings remain available.');}).finally(()=>{if(active)setLoading(false);});
+    void api.entitlements().then(d=>{if(active)setData(d);}).catch(()=>{if(active)setError('We couldn’t load your plan. Pull down to try again. Your scripts and videos are still here.');}).finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[api,attempt]);
   const allowance=data?.allowance, state=allowance?allowanceState(allowance):null;
   const label=data?(data.plan.plans[data.plan.plan_code??data.allowance.plan]?.label??data.allowance.plan):'';
-  return <Screen>
-    <Back onPress={()=>router.replace('/settings')}/>
-    <Text accessibilityRole="header" style={styles.h1}>Plan and usage</Text>
+  return <Screen onRefresh={()=>setAttempt(n=>n+1)} refreshing={loading&&attempt>0}
+    header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back to profile" onPress={()=>openPage(router,'profile')}/></View>}>
+    <Text accessibilityRole="header" style={styles.h1}>Your plan</Text>
     <ErrorText message={error}/>
-    {loading&&<LoadingCard label="Loading your server-reported plan…"/>}
+    {loading&&<LoadingCard label="Getting your plan…"/>}
     {!loading&&!data&&!error&&<Text style={styles.dim}>No plan information is available.</Text>}
-    {data&&allowance&&<View style={styles.card}>
-      <Text style={styles.h2}>{label}</Text>
-      {data.plan.features.includes('complimentary_pro')&&allowance.plan==='pro'&&<Text style={styles.body}>Complimentary access · no payment or automatic renewal</Text>}
-      <Text style={styles.body}>Subscription status: {data.plan.status}</Text>
-      <Text style={styles.body}>{allowance.used} / {allowance.granted} scripts{allowance.period_days?' in the rolling '+allowance.period_days+' days':' in your allowance'}</Text>
-      {allowance.daily_max>0&&<Text style={styles.body}>{allowance.used_24h} / {allowance.daily_max} in the last 24 hours</Text>}
-      <Text style={styles.dim}>{state?.blocked?'New scripts are currently limited by your server allowance.':'Allowance is available. Generation also requires the configured generation service.'}</Text>
-      {allowance.next_room_at&&<Text style={styles.dim}>Next room: {new Date(allowance.next_room_at).toLocaleString()}</Text>}
-      <Text style={styles.dim}>Existing scripts and this device’s recordings remain accessible when a limit is reached.</Text>
-      <Text style={styles.kicker}>Granted features</Text>
-      {data.plan.features.length?data.plan.features.map(feature=><Text key={feature} style={styles.body}>{feature.replaceAll('_',' ')}</Text>):<Text style={styles.dim}>No additional feature grants.</Text>}
-    </View>}
-    <Text style={styles.dim}>Plan information uses the same account contracts as the web application. This app has no in-app purchases or automatic renewal. Contact support with access questions.</Text>
-    <Button secondary label="Refresh plan" disabled={loading} onPress={()=>setAttempt(n=>n+1)}/>
+    {data&&allowance&&<>
+      <View style={{gap:14}}>
+        <View><Text style={{fontSize:64,lineHeight:72,fontWeight:'700',letterSpacing:-2,fontVariant:['tabular-nums']}}>{Math.max(0,allowance.granted-allowance.used)}</Text>
+          <Text style={styles.body}>scripts left{allowance.period_days?`, counted over ${allowance.period_days} days`:''}</Text></View>
+        <Progress value={allowance.used} total={allowance.granted} label={`${allowance.used} of ${allowance.granted} scripts used`}/>
+        <Text style={styles.dim}>{allowance.used} of {allowance.granted} used{allowance.daily_max>0?` · ${allowance.used_24h} of ${allowance.daily_max} in the last 24 hours`:''}</Text>
+        {state?.blocked&&<Text style={styles.body}>You can’t start a new script right now. Everything you’ve made is still here.</Text>}
+        {allowance.next_room_at&&<Text style={styles.dim}>Next one opens {new Date(allowance.next_room_at).toLocaleString()}</Text>}
+      </View>
+      <View style={{gap:2}}><Text style={styles.h2}>{label}</Text>
+        {data.plan.status!=='none'&&<Text style={styles.dim}>{data.plan.status.replaceAll('_',' ')}</Text>}
+        {data.plan.features.includes('complimentary_pro')&&allowance.plan==='pro'&&<Text style={styles.dim}>On us. No payment, and it doesn’t renew by itself.</Text>}</View>
+      <More label="What’s included">{data.plan.features.length?<View style={{gap:6}}>{data.plan.features.map(feature=><Text key={feature} style={styles.body}>{feature.replaceAll('_',' ')}</Text>)}</View>:<Text style={styles.dim}>Nothing extra on this plan.</Text>}</More>
+    </>}
+    <Text style={styles.dim}>It’s the same plan as on the website. This app has no in-app purchases or automatic renewal. Question about your plan? Tap get help in profile.</Text>
   </Screen>;
 }

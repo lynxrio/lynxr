@@ -1,46 +1,96 @@
-import {DirectCaptureButton} from '../../src/studio/DirectCaptureButton';
-import {ResumeWork} from '../../src/redesign/ResumeWork';
-import {CreatorShowcase} from '../../src/redesign/CreatorShowcase';
-import {useEffect,useMemo,useRef,useState} from 'react';
-import {View} from 'react-native';
+import {Library} from './library';
+import {Settings} from './settings';
+import {Pager} from '../../src/redesign/Pager';
+import {Film} from '../../src/redesign/Film';
+import {Editor} from '../../src/redesign/Editor';
+import {useShown} from '../../src/redesign/front';
+import {Emerge,arrive} from '../../src/redesign/Arrive';
+import {Offline} from '../../src/redesign/Offline';
+import {JustHim} from '../../src/redesign/JustHim';
+import {NextCard} from '../../src/redesign/NextCard';
+import {peek,type Folder} from '../../src/redesign/Folders';
+import {HomeFolders} from '../../src/redesign/HomeFolders';
+import {brandIn,brandPick,choose,howMany,inside,isKind,kindName,picksNow,type Choice} from '../../src/redesign/folder-choice';
+import {setHeld,setPicks,usePicks} from '../../src/redesign/folder-picks';
+import {useFiling} from '../../src/redesign/filing';
+import {slideTo} from '../../src/redesign/pages';
+import {blank} from '../../src/redesign/waiting';
+import {workspace} from '../../src/workspace';
+import {entries,scriptTitle} from '../../src/contracts';
+import {brandDisplay,scriptDisplay} from '../../src/script-display';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {View,useWindowDimensions} from 'react-native';
 import {Redirect,useRouter} from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import {useSession} from '../../src/auth';
 import {useLibrary} from '../../src/library';
 import {backendUrl,client,publishableKey} from '../../src/native-client';
-import {productApi} from '../../src/product-api';
 import {socialApi,type ObservedPost} from '../../src/social-api';
 import {useConnectedEvidence} from '../../src/connected-evidence';
-import {homeModel} from '../../src/home-model';
-import {CreationButton,FlowButton,FlowError,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
+import {offerMoments} from '../../src/redesign/moments';
+import {filmedVideos,homeModel,moments,nextUp,postedVideos,type HomeVideo} from '../../src/home-model';
+import {studioService} from '../../src/studio/service';
+import type {Project} from '../../src/studio/model';
+import {useShelf} from '../../src/studio/shelf';
+import {useSaved} from '../../src/redesign/use-saved';
+import {FlowError} from '../../src/redesign/ui';
+import {Text,styles} from '../../src/ui';
 const socialAvailable=process.env.EXPO_PUBLIC_APP_STORE_RELEASE!=='1';
-export default function CreatorHome(){
- const owner=useSession()!.user.id,router=useRouter(),{data,error,loading,refresh}=useLibrary();
+/** Home, library, the camera, the editor and profile, side by side. */
+export default function Pages(){return <Pager>{{home:<CreatorHome/>,library:<Library/>,teleprompter:<Film/>,editor:<Editor/>,profile:<Settings/>}}</Pager>;}
+function CreatorHome(){
+ const {user}=useSession()!,owner=user.id,{width,height}=useWindowDimensions(),{data,error,loading,refresh}=useLibrary();
  const api=useMemo(()=>socialApi(client!,owner,backendUrl,publishableKey),[owner]);
  const evidence=useConnectedEvidence(api);
- const alive=useRef(true),lock=useRef(false);
- const [posts,setPosts]=useState<ObservedPost[]|null>(null),[metricsLoading,setMetricsLoading]=useState(true),[metricsError,setMetricsError]=useState<string|null>(null),[actionError,setActionError]=useState<string|null>(null),[busy,setBusy]=useState(false);
- async function loadMetrics(){if(!socialAvailable){setMetricsLoading(false);return;}setMetricsLoading(true);try{const rows=await api.posts();if(alive.current){setPosts(rows);setMetricsError(null);}}catch(e){if(alive.current)setMetricsError(e instanceof Error?e.message:'Video observations are unavailable.');}finally{if(alive.current)setMetricsLoading(false);}}
+ const alive=useRef(true);
+ const [posts,setPosts]=useState<ObservedPost[]|null>(null);
+ // Only for the moments he celebrates, so when it does not load there is simply nothing to celebrate.
+ async function loadMetrics(){if(!socialAvailable)return;try{const rows=await api.posts();if(alive.current)setPosts(rows);}catch{}}
  useEffect(()=>{alive.current=true;void loadMetrics();return()=>{alive.current=false;};},[api]);
- let model:ReturnType<typeof homeModel>|null=null,profileError:string|null=null;
- try{if(data)model=homeModel(data,posts);}catch(e){profileError=e instanceof Error?e.message:'Your profile is unavailable.';}
- async function action(id:string,state:'saved'|'dismissed'|null){
-  if(lock.current)return;lock.current=true;setBusy(true);setActionError(null);
-  try{const product=productApi(client!,owner),row=await product.read();await product.sourceAction(id,state,row?.updated_at??null);await refresh();}catch(e){if(alive.current)setActionError(e instanceof Error?e.message:'Couldn’t save this source action.');}finally{lock.current=false;if(alive.current)setBusy(false);}
- }
- async function view(url:string){try{await WebBrowser.openBrowserAsync(url,{presentationStyle:WebBrowser.WebBrowserPresentationStyle.FULL_SCREEN});}catch{if(alive.current)setActionError('Couldn’t open the original source. Try again.');}}
+ const studio=useMemo(()=>studioService(owner),[owner]),[projects,setProjects]=useState<Project[]>([]),[projectsError,setProjectsError]=useState(false),[projectsSeen,setProjectsSeen]=useState(false);
+ useShown(useCallback(()=>{let active=true;void studio.list().then(all=>{if(active){setProjects(all.filter(p=>!p.damaged).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)));setProjectsError(false);}}).catch(()=>{if(active)setProjectsError(true);}).finally(()=>{if(active)setProjectsSeen(true);});return()=>{active=false;};},[studio]));
+ const videos=useMemo(()=>socialAvailable?(posts||evidence.records?postedVideos(evidence.records,posts,projects):null):filmedVideos(projects),[posts,evidence.records,projects]);
+ const now=new Date(),offset=now.getTimezoneOffset();
+ let model:ReturnType<typeof homeModel<HomeVideo>>|null=null,profileError:string|null=null;
+ try{if(data)model=homeModel(data,videos,now,offset);}catch(e){profileError=e instanceof Error?e.message:'Your profile didn’t load.';}
+ // The first load failed. It stays that way while it is being tried again.
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{if(!data){if(error)setFailed(true);return;}if(!failed)return;setFailed(false);if(socialAvailable){void loadMetrics();void evidence.refresh();}},[data,error]);
+ const settled=!!data&&!!model?.profile.completedAt&&projectsSeen||!data&&!!error||!!profileError;
+ useEffect(()=>{if(settled)arrive();},[settled]);
+ // Only from what really happened, and only once every place it comes from has answered.
+ const counted=settled&&!!model&&projectsSeen&&!projectsError&&(!socialAvailable||posts!==null&&!evidence.loading);
+ useEffect(()=>{if(counted&&model)void offerMoments(owner,moments({videos,projects,count:model.observedThisWeek,target:model.target,weeks:model.streakWeeks,weekStart:model.weekStart}));},[counted,videos,projects,model?.target,owner]);
+ // Nothing to pull on here, so it catches up by itself when they come back to it.
+ const fresh=useRef(Date.now());
+ const reload=()=>{fresh.current=Date.now();void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}},again=useRef(reload);again.current=reload;
+ useShown(useCallback(()=>{if(Date.now()-fresh.current>60000)again.current();},[]));
+ // Newest first, the ones still being written too, so the number is what they find inside.
+ const scripts=useMemo(()=>data?workspace(data,'all',null).groups.flatMap(g=>g.jobs):null,[data]);
+ const filmed=useMemo(()=>projects.filter(p=>!blank(p)),[projects]);
+ // The three folders are whatever they picked. Library lists exactly what is counted here.
+ const router=useRouter(),filing=useFiling(owner),shelf=useShelf(owner),{refs}=useSaved(owner),choices=usePicks(owner),picked=choices?.picks??null;
+ const brands=useMemo(()=>workspace(data,'brand',null).brands.map(b=>({id:b.id,name:brandDisplay(b)})),[data]),known=useMemo(()=>new Set(brands.map(b=>b.id)),[brands]);
+ const picks=useMemo(()=>picksNow(picked,known),[picked,known]);
+ const folder=(c:Choice):Folder=>{
+  const id=brandIn(c),brand=brands.find(b=>b.id===id),got=scripts&&filing&&projectsSeen&&!projectsError?inside(c,{refs,projects,shelf:shelf??null,jobs:scripts,entries:entries(data),filing,known}):null;
+  return {label:isKind(c)?kindName[c]:brand?.name??'general',own:!!brand,count:got&&howMany(got),holds:got?peek(got):[],open:()=>isKind(c)?router.push({pathname:'/folder',params:{kind:c}}):slideTo('library',c)};
+ };
+ // A brand made from here goes into the folder it was made for.
+ const making=useRef<{known:ReadonlySet<string>;at:number}|null>(null);
+ // Back without one: a brand made some other day has nothing to do with that folder.
+ useShown(useCallback(()=>{const t=setTimeout(()=>{making.current=null;},1500);return()=>clearTimeout(t);},[]));
+ useEffect(()=>{const m=making.current,fresh=m&&brands.find(b=>!m.known.has(b.id));if(!m||!fresh)return;making.current=null;setPicks(owner,choose(picks,m.at,brandPick(fresh.id)));},[brands]);
+ const next=useMemo(()=>nextUp(filmed,scripts??[]),[filmed,scripts]);
+ const title=next.kind==='script'?scriptDisplay(next.job,scriptTitle(next.job,data)).title:'';
  if(!loading&&data&&model&&!model.profile.completedAt)return <Redirect href="/onboarding"/>;
- return <FlowScreen avatar={model?.profile.avatar} onProfile={()=>router.push('/settings')} title={model?.name?`Hey, ${model.name}.`:'Your next idea starts here.'} detail="Your creator workspace." footer={<View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Library" onPress={()=>router.push('/library')}/></View><View style={{flex:1}}><FlowButton secondary label="Brands" onPress={()=>router.push('/brands')}/></View><View style={{flex:1}}><FlowButton secondary label="Profile" onPress={()=>router.push('/settings')}/></View></View>}>
-  <FlowError message={error||profileError}/>{loading&&!data&&<FlowText>Loading your workspace…</FlowText>}
-  <CreationButton onPress={()=>router.push('/create')}/>
-  <DirectCaptureButton key={owner}/>
-  <ResumeWork key={owner+':resume'} owner={owner}/>
-  {model&&!model.profile.completedAt&&<View style={flowStyles.card}><FlowText>{data?.creatorProfile?'Pick up where you left off.':'Make Lynxr yours.'}</FlowText><FlowButton label={data?.creatorProfile?'Resume creator setup':'Set up your creator profile'} onPress={()=>router.push('/onboarding')}/></View>}
-  <View style={flowStyles.row}><View style={{flex:1}}><FlowButton secondary label="Share inbox" onPress={()=>router.push('/inbox')}/></View><View style={{flex:1}}><FlowButton secondary label="Studio projects" onPress={()=>router.push('/projects')}/></View></View>
-  {model&&<View style={flowStyles.card}><FlowText>{model.target?`Weekly posting goal · ${model.target}`:'Choose your weekly posting goal in creator setup.'}</FlowText><FlowText>{model.observedThisWeek===null?'Posting progress is unavailable.':`${model.observedThisWeek} tracked publications this week (UTC).`}</FlowText>{model.streakWeeks!==null&&<FlowText quiet>{model.streakWeeks} consecutive weeks meeting your goal in tracked history.</FlowText>}<FlowText quiet>Based on available account observations, not all activity on the platform.{model.capped?' Latest 200 publications only; streak is unavailable.':''}</FlowText>{model.pending>0&&<FlowButton secondary label={`${model.pending} reference analyses pending`} onPress={()=>router.push('/library')}/>}</View>}
-  {socialAvailable&&<View style={flowStyles.card}><FlowError message={metricsError||evidence.error}/>{metricsLoading&&<FlowText quiet>Loading account observations…</FlowText>}<FlowButton secondary label="Manage account connections" onPress={()=>router.push('/connections')}/><FlowButton secondary label="Refresh observations" disabled={metricsLoading||evidence.loading} onPress={()=>{void loadMetrics();void evidence.refresh();}}/></View>}
-  <FlowError message={actionError}/>
-  {data&&<CreatorShowcase key={owner} owner={owner} data={data} records={evidence.records} view={url=>void view(url)} busy={busy} action={(id,state)=>void action(id,state)}/>}
-  <FlowButton secondary label="Refresh workspace" disabled={loading} onPress={()=>void refresh()}/>
- </FlowScreen>;
+ return <View style={{flex:1}}>
+  {settled&&<JustHim name={data&&model?model.name??'you':null}>
+   {!data?<Emerge><Offline busy={loading} retry={reload}/></Emerge>:<>
+    <FlowError message={error||profileError}/>
+    {projectsError?<Text style={styles.dim}>Your videos didn’t load. Your recordings are safe. Come back to this page to try again.</Text>:<Emerge><NextCard owner={owner} next={next} title={title}/></Emerge>}
+    <Emerge style={{marginTop:height<700?10:22}}><HomeFolders owner={owner} width={width-36} now={picks} look={folder} brands={brands} pick={next=>setPicks(owner,next)} held={()=>setHeld(owner)} add={at=>{making.current={known,at};router.push({pathname:'/brands',params:{edit:'new'}});}}/>
+     {choices?.seen===false&&height>=700&&<Text style={[styles.dim,{textAlign:'center',marginTop:12}]}>hold a folder to change it</Text>}</Emerge>
+   </>}
+  </JustHim>}
+ </View>;
 }

@@ -15,7 +15,7 @@ export function keptRanges(start:number,end:number,removed:[number,number][]):[n
 }
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 export function buildEditPlan(p:Project,uuid:()=>string,now:string,processingSeconds:number):EditPlan{
- const suggestions:EditSuggestion[]=[],limitations=['On-device English transcription is limited to 60-second takes and available language resources.','Technical signal and transcript suggestions require human review; no semantic take-quality or causal performance claim.','B-roll and soundtrack choices need your own cleared media.'];
+ const suggestions:EditSuggestion[]=[],limitations=['On-device English transcription is limited to 60-second takes and available language resources.','Technical signal and transcript suggestions require human review; no semantic take-quality or causal performance claim.','B-roll and soundtrack choices need your own cleared media.','Recognition can miss fillers. Listen to the original before accepting cuts.'];
  for(const shot of p.shots){const take=selected(p,shot);if(!take||!take.duration)continue;const duration=take.duration,start=shot.trimStart,end=shot.trimEnd??duration;
   const add=(kind:EditSuggestion['kind'],title:string,reason:string,before:Patch,after:Patch)=>suggestions.push({id:uuid(),shotId:shot.id,takeId:take.id,kind,title,reason,state:'pending',before,after});
   const render=shot.renderEdits?.[take.id]??defaultRender();

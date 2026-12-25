@@ -37,6 +37,7 @@ if (!testTarget) {
       `${name}/StudioNativeTests.swift`,
       '../modules/lynxr-studio/ios/StudioStore.swift',
       '../modules/lynxr-studio/ios/StudioMedia.swift',
+      '../modules/lynxr-studio/ios/StudioCaptionWords.swift',
       '../modules/lynxr-studio/ios/StudioAnalysis.swift',
       '../modules/lynxr-studio/ios/StudioAudioRender.swift',
       '../modules/lynxr-studio/ios/StudioHandoff.swift',
@@ -80,7 +81,7 @@ if (!testTarget) {
   );
 }
 // Existing generated targets must receive newly added native test dependencies too.
-for (const source of ['VoiceCalibration.swift','CreatorAvatar.swift','StudioAnalysis.swift','StudioAudioRender.swift']) {
+for (const source of ['StudioCaptionWords.swift','VoiceCalibration.swift','CreatorAvatar.swift','StudioAnalysis.swift','StudioAudioRender.swift']) {
   const relative=`../modules/lynxr-studio/ios/${source}`;
   if(!p.hasFile(relative))p.addSourceFile(relative,{target:testTarget.uuid});
 }

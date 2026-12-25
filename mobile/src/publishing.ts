@@ -9,20 +9,23 @@ export const destinations: { id: Destination; label: string; openURL?: string }[
 ];
 export type HandoffResult = 'saved' | 'shared' | 'cancelled';
 export const outcomeText: Record<HandoffResult, string> = {
-  saved: 'Saved to Photos. Your original is still in Lynxr.',
-  shared: 'iOS completed the selected activity. Publication has not been confirmed.',
-  cancelled: 'Sharing cancelled. Your video is still in Lynxr.',
+  saved: 'Saved to Photos. The video is still in lynxr too.',
+  shared: 'It left lynxr. We can’t see whether it posted, so finish it in that app.',
+  cancelled: 'Sharing cancelled. Your video is still here.',
 };
 // No API path is enabled by a client flag, mock account or selected destination.
 export function publishingGate(_destination: Destination) {
-  return { enabled: false as const, reason: socialAvailability(_destination).map(item=>item.reason).join(' ') || 'Choose an app in iOS sharing. Publication is not confirmed by sharing.' };
+  const unavailable = socialAvailability(_destination);
+  return { enabled: false as const, reason: unavailable.length
+    ? 'We can’t post for you yet. Share the video to the app and finish the post there.'
+    : 'Pick any app from the share sheet. We can’t see whether it posted.' };
 }
 export function exportEligibility(project: Project, owner: string, exportID: string): Export {
   if (project.ownerId !== owner) throw new Error('This video belongs to another account.');
   const video = project.exports.find(e => e.id === exportID);
   if (!video || video.status !== 'done' || !/^exports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/i.test(video.file)
     || !Number.isFinite(video.duration) || video.duration! <= 0 || !Number.isFinite(video.width) || video.width! <= 0
-    || !Number.isFinite(video.height) || video.height! <= 0) throw new Error('Choose a completed, playable MP4 export.');
+    || !Number.isFinite(video.height) || video.height! <= 0) throw new Error('This video isn’t completed yet. Make the finished video first.');
   return video;
 }
 /** Single in-flight OS action; completion is validated and never upgraded to published. */
@@ -35,7 +38,7 @@ export function handoffSession(currentOwner: () => string | null, owner: string)
     try {
       const result = await action();
       if (currentOwner() !== owner) throw new Error('Your account changed.');
-      if (result !== 'saved' && result !== 'shared' && result !== 'cancelled') throw new Error('The sharing result could not be confirmed. Your original is retained.');
+      if (result !== 'saved' && result !== 'shared' && result !== 'cancelled') throw new Error('That could not be confirmed. Your video is still here.');
       return result;
     } finally { active = false; }
   };

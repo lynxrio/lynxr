@@ -5,7 +5,8 @@ import type { ReactNode } from 'react';
 import { AppState, Text } from 'react-native';
 import { shareInbox } from '../modules/lynxr-share-inbox';
 import { setStudioOwner } from './studio/service';
-import { observeSession } from './auth-state';
+import { observeSession, unreachable } from './auth-state';
+import { Offline } from './redesign/Offline';
 import type { AuthState } from './auth-state';
 import { client, storage } from './native-client';
 import { Button, ErrorText, Screen, styles } from './ui';
@@ -37,13 +38,12 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
   }, [attempt]);
 
   if (!state.ready) return loading;
+  const again = () => { setState({ session: null, ready: false, error: null }); setAttempt((n) => n + 1); };
+  if (state.error === unreachable) return <Screen><Offline retry={again} /></Screen>;
   if (state.error) return <Screen>
     <Text accessibilityRole="header" style={styles.h1}>Open lynxr</Text>
     <ErrorText message={state.error} />
-    <Button label="Try again" onPress={() => {
-      setState({ session: null, ready: false, error: null });
-      setAttempt((n) => n + 1);
-    }} />
+    <Button label="Try again" onPress={again} />
   </Screen>;
   return <AuthContext.Provider value={state.session}>{children}</AuthContext.Provider>;
 }

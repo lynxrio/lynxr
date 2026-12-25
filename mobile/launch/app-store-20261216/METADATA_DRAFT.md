@@ -4,7 +4,7 @@
 
 ## Listing Fields
 - **Name:** `Lynxr`
-- **Subtitle (30 chars max):** `From video link to script` *(25 chars)*
+- **Subtitle (30 chars max):** `UGC teleprompter + AI editing` *(29 chars; owner, 2026-12-22. Release only with a build that includes continuous takes. Not yet changed in App Store Connect.)*
 - **Primary Category:** `Productivity`
 - **Secondary Category:** `Photo & Video`
 - **Promotional Text (170 chars max):**

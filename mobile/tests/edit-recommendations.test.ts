@@ -23,3 +23,21 @@ test('refresh retains reversible history and refuses undo after a conflicting ma
  let p=fixture();const s=p.editPlan!.suggestions.find(s=>s.kind==='punch')!;p=decideEdit(p,s.id,'accepted',now);const old=p.editPlan!;p={...p,editPlanHistory:[old],editPlan:buildEditPlan(p,uuid,now,2)};
  assert.equal(p.editPlan!.suggestions.some(s=>s.kind==='punch'),false);p=decideEdit(p,s.id,'undone',now);assert.equal(p.shots[0]!.renderEdits!.take!.zoom,1);assert.equal(p.editPlanHistory![0]!.suggestions.find(x=>x.id===s.id)!.state,'undone');
 });
+
+test('isolated recognized fillers propose exact reviewed cuts and independent undo retains originals',()=>{
+ let p=fixture();p.takes[0]!.speech!.cues=[{start:.3,end:.5,text:'I think'},{start:.7,end:.9,text:'Um,'},{start:1,end:1.5,text:'this works'},{start:2,end:2.2,text:'uh'},{start:3,end:3.3,text:'today.'}];
+ const original=JSON.stringify(p.takes);p={...p,editPlan:buildEditPlan(p,uuid,now,1)};
+ const fillers=p.editPlan!.suggestions.filter(s=>s.kind==='filler');assert.equal(fillers.length,2);
+ assert.deepEqual(fillers.map(s=>s.after.renderEdits!.take!.removedRanges),[[[.7,.9]],[[2,2.2]]]);
+ assert.equal(p.shots[0]!.renderEdits,undefined);assert.ok(p.editPlan!.limitations.some(text=>text.includes('miss fillers')));
+ p=decideEdit(p,fillers[0]!.id,'accepted',now);p=decideEdit(p,fillers[1]!.id,'accepted',now);
+ assert.deepEqual(p.shots[0]!.renderEdits!.take!.removedRanges,[[.7,.9],[2,2.2]]);
+ p=decideEdit(p,fillers[0]!.id,'undone',now);assert.deepEqual(p.shots[0]!.renderEdits!.take!.removedRanges,[[2,2.2]]);
+ assert.equal(JSON.stringify(p.takes),original);
+});
+test('omitted fillers and multiword cues cannot become invented timed filler cuts',()=>{
+ for(const cues of [[{start:.3,end:1,text:'human umbrella'},{start:2,end:3,text:'um I think'}],[{start:.3,end:1,text:'hello'},{start:5,end:6,text:'world'}]]){
+  const p=fixture();p.takes[0]!.speech!.cues=cues;const plan=buildEditPlan(p,uuid,now,1);
+  assert.equal(plan.suggestions.some(s=>s.kind==='filler'),false);
+ }
+});

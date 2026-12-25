@@ -20,8 +20,8 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertLessThanOrEqual(output.count, 48 * 1024)
     let source = CGImageSourceCreateWithData(output as CFData, nil)!
     let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)! as NSDictionary
-    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 240)
-    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 240)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelWidth] as! Int, 400)
+    XCTAssertLessThanOrEqual(properties[kCGImagePropertyPixelHeight] as! Int, 488)
     XCTAssertNil(properties[kCGImagePropertyGPSDictionary])
     XCTAssertNil((properties[kCGImagePropertyExifDictionary] as? NSDictionary)?[kCGImagePropertyExifUserComment])
     XCTAssertThrowsError(try CreatorAvatar.thumbnail(Data("not an image".utf8)))
@@ -59,6 +59,50 @@ final class StudioNativeTests: XCTestCase {
     XCTAssertNil(snapshot["summary"])
     var invalid = summary; invalid["rawTranscript"] = "MUST NEVER BE SAVED"
     XCTAssertThrowsError(try VoiceCalibration.validateSummary(invalid))
+  }
+  func testRecognizedFillersRemainIsolatedWithExactWordTiming() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: 0.1, end: 0.3, text: "I"), .init(start: 0.31, end: 0.5, text: "think"),
+      .init(start: 0.52, end: 0.7, text: "Um,"), .init(start: 0.72, end: 0.9, text: "this"),
+      .init(start: 0.91, end: 1.1, text: "works"), .init(start: 1.12, end: 1.3, text: "uh"),
+      .init(start: 1.31, end: 1.5, text: "erm"), .init(start: 1.6, end: 1.8, text: "today.")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["I think", "Um,", "this works", "uh", "erm", "today."])
+    XCTAssertEqual(cues[1]["start"] as? Double, 0.52)
+    XCTAssertEqual(cues[1]["end"] as? Double, 0.7)
+    XCTAssertEqual(cues[3]["start"] as? Double, 1.12)
+    XCTAssertEqual(cues[4]["end"] as? Double, 1.5)
+  }
+  func testCaptionGroupingNeverInventsOmittedFillersOrCutsPartsOfWords() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: 0.1, end: 0.3, text: "human"), .init(start: 0.4, end: 0.6, text: "umbrella"),
+      .init(start: 0.7, end: 0.9, text: "like"), .init(start: 1.0, end: 1.2, text: "um I")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["human umbrella like um I"])
+    XCTAssertFalse(cues.contains { StudioCaptionWords.filler($0["text"] as! String) })
+    XCTAssertTrue(StudioCaptionWords.group([], duration: 2).isEmpty)
+    for text in ["UM!", "uh?", "erm.", "hmm"] { XCTAssertTrue(StudioCaptionWords.filler(text)) }
+    for text in ["ummm", "hmm yes", "uh-huh", "uh oh", "like"] { XCTAssertFalse(StudioCaptionWords.filler(text)) }
+  }
+  func testCaptionGroupingRetainsBoundsAndExistingCaptionSizeLimits() throws {
+    let words: [StudioCaptionWords.Word] = [
+      .init(start: -.infinity, end: 0.2, text: "invalid"),
+      .init(start: -0.1, end: 0.2, text: "First"),
+      .init(start: 0.1, end: 0.3, text: "overlap"),
+      .init(start: 0.4, end: 0.6, text: "word"),
+      .init(start: 1.5, end: 2.2, text: "Last"),
+      .init(start: 2.3, end: 2.5, text: "outside")
+    ]
+    let cues = try StudioSpeech.cues(StudioCaptionWords.group(words, duration: 2), duration: 2)
+    XCTAssertEqual(cues.compactMap { $0["text"] as? String }, ["First word", "Last"])
+    XCTAssertEqual(cues.first?["start"] as? Double, 0)
+    XCTAssertEqual(cues.last?["end"] as? Double, 2)
+    let many = (0..<8).map { StudioCaptionWords.Word(start: Double($0)/4, end: Double($0)/4+0.1, text: "word") }
+    let grouped = try StudioSpeech.cues(StudioCaptionWords.group(many, duration: 3), duration: 3)
+    XCTAssertEqual(grouped.count, 2)
+    XCTAssertEqual((grouped[0]["text"] as! String).split(separator: " ").count, 6)
   }
   func setupProject(shotCount: Int = 3) throws -> (StudioStore, StudioJSON) {
     let store = StudioStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

@@ -6,7 +6,7 @@ import type { Submission } from './jobs';
 import {saveCampaign,createCampaignScript} from '../../shared/campaign';
 import type {Campaign} from '../../shared/campaign';
 import {saveProfile,type ProfilePatch} from '../../shared/creator-profile';
-import {addSource,setSourceState,type SourceAction} from '../../shared/creator-sources';
+import {addSource,setSourceState,sourceState,type SourceAction} from '../../shared/creator-sources';
 
 export class ProductConflict extends Error {}
 export function productApi(client: SupabaseClient<Database>, userId: string,options:{campaignWrites?:boolean}={}) {
@@ -20,13 +20,13 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     const { data, error } = await client.from('lynxr_creators').select('id,data,updated_at').eq('id',userId).maybeSingle();
     await owner();
     if (error || data && (data.id !== userId || !data.updated_at || !data.data || typeof data.data !== 'object'))
-      throw new Error('Couldn’t load your cloud workspace. Check your connection and try again.');
+      throw new Error('We couldn’t load your stuff. Check your connection and try again.');
     return data;
   }
   async function update(command: CreatorCommand, expected: string | null) {
     const row = await read();
     if ((row?.updated_at ?? null) !== expected)
-      throw new ProductConflict('Your cloud workspace changed. Reload the latest version and review your edits before saving. Your draft is still in this form.');
+      throw new ProductConflict('This changed somewhere else. Load the latest version and check your edits before saving. What you typed is still here.');
     const data = mutateCreator(row?.data ?? {}, command, new Date().toISOString());
     return persist(row,data);
   }
@@ -39,9 +39,9 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
       : await client.from('lynxr_creators').insert({id:userId,data}).select('id,data,updated_at').single();
     await owner();
     if (result.error?.code === '23505' || !result.error && !result.data)
-      throw new ProductConflict('Your cloud workspace changed. Reload before saving. Your draft is still in this form.');
+      throw new ProductConflict('This changed somewhere else. Load the latest version before saving. What you typed is still here.');
     if (result.error || result.data?.id !== userId)
-      throw new Error('Couldn’t confirm this save. Refresh your cloud workspace before retrying; your draft remains in this form.');
+      throw new Error('We couldn’t tell if that saved. Refresh before you try again. What you typed is still here.');
     return result.data;
   }
   async function submit(submission:Submission) {
@@ -79,6 +79,16 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     }
     throw new ProductConflict('Your workspace is busy. The shared link is retained; retry to confirm its status.');
   }
+  /** By link, so it works for one that isn't in the library yet too. Putting one back in that was taken out brings it back. */
+  async function sourceMark(input:{id:string;url:string},how:'add'|'like'|'unlike'|'remove') {
+    for(let attempt=0;attempt<4;attempt++){
+      const row=await read(),now=new Date().toISOString(),next=addSource(row?.data??{},input,now),was=sourceState(next.data,next.id);
+      const state=how==='like'?'saved':how==='unlike'?null:how==='remove'?'dismissed':was==='dismissed'?null:was;
+      if(!next.created&&state===was)return;
+      try{await persist(row,state===was?next.data:setSourceState(next.data,next.id,state,now));return;}catch(e){if(!(e instanceof ProductConflict))throw e;}
+    }
+    throw new ProductConflict('That didn’t save. Try again.');
+  }
   async function sourceAction(id:string,state:SourceAction,expected:string|null){
     const row=await read();
     if((row?.updated_at??null)!==expected)throw new ProductConflict('Your library changed. Refresh and review this source before saving.');
@@ -98,5 +108,5 @@ export function productApi(client: SupabaseClient<Database>, userId: string,opti
     if (a.error || p.error) throw new Error('Plan information is unavailable. Your saved scripts and local recordings remain available.');
     return { allowance:parseAllowance(a.data), plan:parsePlan(p.data) };
   }
-  return {read,update,submit,entitlements,campaignSave,campaignScript,profileSave,sourceSave,sourceAction};
+  return {read,update,submit,entitlements,campaignSave,campaignScript,profileSave,sourceSave,sourceMark,sourceAction};
 }
