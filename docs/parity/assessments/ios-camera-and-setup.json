@@ -1,7 +1,7 @@
 {
  "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week question left setup, its row left settings, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in.",
- "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal is kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, so it is three steps. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in.",
+ "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed.",
  "features": [
@@ -14,7 +14,7 @@
    "sha256": "1c50271b7666102ad2f233635585c2a831ffe6d296b41371c435a051eb55b63f"
   },
   "mobile/app/(creator)/onboarding.tsx": {
-   "sha256": "07205dc64a5b1ee74b50049ca079302910a5cc7bd1002ccac22378a89104b660"
+   "sha256": "dc24c4313e144263dfed4666265f2790df1e036f3bd08c914abd5b4eb0af1c4e"
   },
   "mobile/app/(creator)/settings.tsx": {
    "sha256": "a35f77f996b35c0daffb8a0b3795713d07c5e7ee6844961ed5c530705e280295"
@@ -31,10 +31,14 @@
   "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
    "sha256": "d681cddd69af6257c74f494edd08c6a1be9887406c0460edad4834d26cc6a3d9"
   },
+  "mobile/src/CloudProfile.tsx": {
+   "sha256": "6f6f3c2b88fbf49ee1587100d617c4030e3f220f304a2f26a6a5708c26d7b311"
+  },
   "mobile/src/home-model.ts": {
    "sha256": "788c701063b59f93ae4b0ad6859fcad98234f59fc0f4dbd9bd703162d473f225"
   },
   "mobile/src/onboarding/Goal.tsx": "deleted",
+  "mobile/src/redesign/Avatar.tsx": "deleted",
   "mobile/src/redesign/BigMoment.tsx": {
    "sha256": "76603d320724cd6c964a0aa42dbcfbc2b79110fce4527da3dffa787b6a8f8a66"
   },
@@ -44,8 +48,14 @@
   "mobile/src/redesign/Film.tsx": {
    "sha256": "4c36009aa645604f8a0f397f1a4a4d98a1e18da0ba71f656c0289cc2a113f70c"
   },
+  "mobile/src/redesign/NavBar.tsx": {
+   "sha256": "9de20369530e4fb618c822000c6d3552c7a3f9829de181ac45b9f8e787bb6644"
+  },
   "mobile/src/redesign/Opening.tsx": {
    "sha256": "1e2daaa0ee26a308b97390cec0c40ac0dcabdc95db6149685df8dd602f8bc810"
+  },
+  "mobile/src/redesign/ui.tsx": {
+   "sha256": "89ce841a6877f8aa33ed61a78bb0257188ac25224dab3a3431bc77cc7535d0d4"
   },
   "mobile/src/studio/CameraLens.tsx": {
    "sha256": "51153bfd0ae3664d1f7a45e8ff4dd160caaa45b909831b21137e54d9deb2f721"
@@ -58,6 +68,9 @@
   },
   "mobile/src/studio/roll.ts": {
    "sha256": "5c9e793bc3b5bb144217ed6daed2ccf6f4dd7082ee5a205cdefa65e3f5fd50bf"
+  },
+  "mobile/src/studio/service.ts": {
+   "sha256": "62553af3da815f09b26eaa78f09913b6ab591731b98e212632cdfd9d0b24bb78"
   },
   "mobile/tests/home-model.test.ts": {
    "sha256": "f9a7bad52f1d3fd79bfc39b81c6e0aca957a5ce7d20ebf233784449c9fd46e11"

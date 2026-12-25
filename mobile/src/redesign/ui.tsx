@@ -1,6 +1,6 @@
 import {useBlocks} from '../blocks/blocks';
 import {useState,type ReactNode,type ComponentRef,type Ref} from 'react';
-import {Image,Pressable,StyleSheet,TextInput,View,type TextInputProps} from 'react-native';
+import {Pressable,StyleSheet,TextInput,View,type TextInputProps} from 'react-native';
 import {Back,Button,ErrorText,Field,Icon,Press,Screen,Text,Wordmark,color,styles,useShades} from '../ui';
 import {LynxrGuy} from '../preview/LynxrGuy';
 import {adapt} from '../adapt';
@@ -11,10 +11,9 @@ export const flowStyles=StyleSheet.create({
  title:styles.h1,body:styles.body,note:styles.dim,card:styles.card,
  row:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8},
 });
-export function FlowScreen({page,title,detail,children,footer,avatar,onProfile,onBack,own=false,onRefresh,refreshing}:{/** What a creating page is called, up in the blocks. */page?:string;onRefresh?:()=>void;refreshing?:boolean;title:string;detail?:string;children:ReactNode;footer?:ReactNode;avatar?:string|null;onProfile?:()=>void;onBack?:()=>void;own?:boolean}){
+export function FlowScreen({page,title,detail,children,footer,onBack,own=false,onRefresh,refreshing}:{/** What a creating page is called, up in the blocks. */page?:string;onRefresh?:()=>void;refreshing?:boolean;title:string;detail?:string;children:ReactNode;footer?:ReactNode;onBack?:()=>void;own?:boolean}){
  return <Screen title={page} onRefresh={onRefresh} refreshing={refreshing} contentStyle={{gap:24}} header={<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:22,minHeight:52}}>
    {onBack?<Back label="Back" onPress={onBack}/>:<Wordmark/>}
-   {onProfile&&<Press accessibilityRole="button" accessibilityLabel="Open profile" onPress={onProfile} style={{width:44,height:44,borderRadius:22,backgroundColor:color.softInk,alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{avatar?<Image accessibilityLabel="Your profile photo" source={{uri:avatar}} style={{width:44,height:44}}/>:<Icon name="person.fill" fallback="○" size={19}/>}</Press>}
   </View>} footer={footer?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8,gap:8}}>{footer}</View>:undefined}>
   <View style={{gap:6}}><Text own={own} accessibilityRole="header" style={styles.h1}>{title}</Text>{detail&&<Text style={styles.dim}>{detail}</Text>}</View>
   {children}
