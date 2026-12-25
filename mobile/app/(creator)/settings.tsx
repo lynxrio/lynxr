@@ -2,6 +2,7 @@ import {deleteCloudAccount} from '../../src/delete-account';
 import {studioNative} from '../../modules/lynxr-studio';
 import {Feedback} from '../../src/Feedback';
 import { CloudProfile } from '../../src/CloudProfile';
+import { LookSetting } from '../../src/LookSetting';
 import { AnalyticsSettings } from '../../src/analytics/Settings';
 import { Text } from '../../src/ui';
 import { useEffect, useState } from 'react';
@@ -74,6 +75,7 @@ export function Settings() {
       <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
       <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
     </Group>
+    <LookSetting/>
     <Group>
       <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void getHelp()}/>
       <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void openLink(brand.privacy)}/>
