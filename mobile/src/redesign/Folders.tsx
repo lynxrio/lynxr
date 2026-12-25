@@ -39,7 +39,8 @@ export function FolderFace({owner,w,folder:{label,own,count,holds,open,hold},hin
  </Pressable>;
 }
 /** What pokes out of a folder with these in it: a video first, then a script. */
-export function peek({saved,written,videos,clips,sounds,refs}:Inside):Peek[]{
+export function peek({saved,written,videos,clips,sounds,refs,packCount}:Inside):Peek[]{
+ if(packCount)return ['wave','wave'];
  if(refs.length)return refs.slice(0,2);
  const covers=[...videos.slice(0,2).map(p=>({project:p.id,file:p.takes.find(t=>t.state==='ready')?.file??'',start:0})),...clips.slice(0,2).map(c=>({project:c.project.id,file:c.file,start:0}))].filter(c=>c.file),pages=[...saved,...written].slice(0,2).map(()=>'page' as const);
  return [...(covers.length&&pages.length?[pages[0]!,covers[0]!]:[...covers,...pages]),...sounds.slice(0,2).map(()=>'wave' as const)].slice(0,2);

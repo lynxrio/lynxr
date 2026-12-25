@@ -11,14 +11,14 @@ let n=0;const made=(patch:Partial<Project>={}):Project=>({...ownProject('sam','S
 const take=[{id:'t',state:'ready',file:'a.mov'}] as unknown as Project['takes'],done=[{id:'e',status:'done',file:'b.mp4'}] as unknown as Project['exports'];
 const known=new Set(['glow','peak']),job=(id:string,brandId:string|null=null)=>({id,brandId,title:id,status:'done',adaptation:{beats:[{say:'hello there',do:'',show:''}]}}) as unknown as Adaptation;
 const all=(projects:Project[],jobs:Adaptation[]=[],filing={})=>({refs:[] as Ref[],projects,shelf:null as Project|null,jobs,entries:jobs,filing,known});
-test('until they choose, home has the videos they put in, B-roll and sounds, left to right',()=>{assert.deepEqual(picksNow(null,known),['saved','broll','sfx']);});
+test('until they choose, home has inspo videos, B-roll, sounds and the sfx pack, left to right',()=>{assert.deepEqual(picksNow(null,known),['saved','broll','sfx','pack']);});
 test('picking one that is in another place swaps the two, so none is there twice',()=>{
- assert.deepEqual(choose(usual,0,'sfx'),['sfx','broll','saved']);
- assert.deepEqual(choose(usual,1,brandPick('glow')),['saved','brand:glow','sfx']);
+ assert.deepEqual(choose(usual,0,'sfx'),['sfx','broll','saved','pack']);
+ assert.deepEqual(choose(usual,1,brandPick('glow')),['saved','brand:glow','sfx','pack']);
  assert.deepEqual(choose(usual,1,'broll'),[...usual]);
 });
 test('dragging one makes the others move over',()=>{
- assert.deepEqual(moved(usual,0,2),['broll','sfx','saved']);assert.deepEqual(moved(usual,2,1),['saved','sfx','broll']);assert.deepEqual(moved(usual,1,1),[...usual]);
+ assert.deepEqual(moved(usual,0,2),['broll','sfx','saved','pack']);assert.deepEqual(moved(usual,2,1),['saved','sfx','broll','pack']);assert.deepEqual(moved(usual,1,1),[...usual]);
 });
 test('a deleted brand leaves no hole and makes no pair',()=>{
  assert.deepEqual(picksNow(['brand:gone','film','brand:glow'],known),['saved','film','brand:glow']);
@@ -50,7 +50,8 @@ test('in library a brand has only its own, general the rest, and together they a
  const a=made({takes:take}),b=made(),from=all([a,b],[job('j1','glow'),job('j2')],{[a.id]:'glow'}),sum=(kind:Parameters<typeof inside>[0])=>[...known,none].reduce((n,brand)=>n+howMany(within(inside(kind,from),brand,from)),0);
  for(const kind of ['scripts','videos','finished'] as const)assert.equal(sum(kind),howMany(inside(kind,from)));
  assert.deepEqual(within(inside('scripts',from),'glow',from).written.map(j=>j.id),['j1']);
- assert.equal(shelves(none).length,10);assert.equal(shelves('glow').length,3);
+ assert.equal(shelves(none).length,11);assert.equal(shelves('glow').length,3);
+ assert.equal(howMany(inside('pack',from)),43);
 });
 test('a sound cut into pieces is one sound',()=>{
  const s=(file:string)=>({id:file+Math.random(),kind:'voice',name:'your voice',file,duration:3}),p=made({edit:{sounds:[s('v1'),s('v1'),s('v2')]} as unknown as Project['edit']});
@@ -77,7 +78,7 @@ test('deleting one from the shelf hands back its file and leaves a place for the
 test('library keeps every folder, in the order they put them',()=>{
  const all=shelves(none);
  assert.deepEqual(inOrder(all),[...all]);
- assert.deepEqual(inOrder(all,['post','scripts']).slice(0,3),['post','scripts','saved']);assert.equal(inOrder(all,['post','scripts']).length,10);
+ assert.deepEqual(inOrder(all,['post','scripts']).slice(0,3),['post','scripts','saved']);assert.equal(inOrder(all,['post','scripts']).length,11);
  assert.deepEqual(inOrder(shelves('glow'),['finished','sfx','finished']),['finished','scripts','videos']);
  assert.deepEqual(readOrders(JSON.stringify({glow:['finished','nope',3],x:'y'})),{glow:['finished']});
  for(const raw of [null,'','[]','nope','null'])assert.deepEqual(readOrders(raw),{});

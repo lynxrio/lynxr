@@ -8,18 +8,19 @@ import {shelfSounds,shelfTakes} from '../studio/shelf-project';
 import {none,scriptBrand,videoBrand,type Filing} from './brand-of';
 import {blank,editable,postable} from './waiting';
 /** What the three folders on home can be: a next step, a kind of file, or one brand. */
-export const steps=['film','edit','post'] as const,files=['saved','videos','broll','sfx','voice','scripts','finished'] as const;
+export const steps=['film','edit','post'] as const,files=['saved','videos','broll','sfx','pack','voice','scripts','finished'] as const;
 export type Kind=(typeof steps)[number]|(typeof files)[number];
 export type Choice=Kind|`brand:${string}`;
-export const kindName:Record<Kind,string>={film:'to film',edit:'to edit',post:'to post',saved:'inspo videos',videos:'my videos',broll:'b-roll',sfx:'sfx',voice:'voiceovers',scripts:'scripts',finished:'finished'};
+export const SFX_PACK_COUNT=43;
+export const kindName:Record<Kind,string>={film:'to film',edit:'to edit',post:'to post',saved:'inspo videos',videos:'my videos',broll:'b-roll',sfx:'sfx',pack:'sfx pack',voice:'voiceovers',scripts:'scripts',finished:'finished'};
 export const isKind=(v:string):v is Kind=>v in kindName;
 export const brandPick=(id:string):Choice=>`brand:${id}`,brandIn=(p:Choice)=>isKind(p)?null:p.slice(6);
-/** Until they choose: the videos of others they put in, then their B-roll and sounds, from left to right (owner, 2026-12-24). */
-export const usual:readonly Choice[]=['saved','broll','sfx'];
+/** Until they choose: inspo videos, b-roll, sfx, and the bundled 43-sound sfx pack as the 4th folder. */
+export const usual:readonly Choice[]=['saved','broll','sfx','pack'];
 export function readPicks(raw:string|null):Choice[]|null{
- try{const v=JSON.parse(raw??'null') as unknown;return Array.isArray(v)&&v.length===3&&v.every(x=>typeof x==='string'&&(isKind(x)||x.startsWith('brand:')))&&new Set(v).size===3?v as Choice[]:null;}catch{return null;}
+ try{const v=JSON.parse(raw??'null') as unknown;return Array.isArray(v)&&(v.length===3||v.length===4)&&v.every(x=>typeof x==='string'&&(isKind(x)||x.startsWith('brand:')))&&new Set(v).size===v.length?v as Choice[]:null;}catch{return null;}
 }
-/** Their three. A brand that has been deleted gives its place to the first usual one that isn't there already. */
+/** Their folders. A brand that has been deleted gives its place to the first usual one that isn't there already. */
 export function picksNow(saved:readonly Choice[]|null,known:ReadonlySet<string>):Choice[]{
  const out=[...saved??usual],gone=(p:Choice)=>{const b=brandIn(p);return b!==null&&b!==none&&!known.has(b);};
  out.forEach((p,i)=>{if(gone(p))out[i]=usual.find(u=>!out.includes(u))!;});
@@ -50,8 +51,8 @@ export function broll(projects:Project[],shelf:Project|null):Shown[]{
   return project.takes.filter(t=>on.has(t.id)&&t.state==='ready').map(t=>({key:project.id+t.id,id:t.id,project,shelf:false,file:t.file,duration:t.duration??0}));
  })];
 }
-export type Inside={saved:Project[];written:Adaptation[];videos:Project[];clips:Shown[];sounds:Heard[];/** Videos of others, by link. */refs:Ref[]};
-export const howMany=(i:Inside)=>i.saved.length+i.written.length+i.videos.length+i.clips.length+i.sounds.length+i.refs.length;
+export type Inside={saved:Project[];written:Adaptation[];videos:Project[];clips:Shown[];sounds:Heard[];/** Videos of others, by link. */refs:Ref[];/** Count of bundled SFX pack clips. */packCount?:number};
+export const howMany=(i:Inside)=>i.saved.length+i.written.length+i.videos.length+i.clips.length+i.sounds.length+i.refs.length+(i.packCount??0);
 /** What is in one of them. Home counts it and library lists it, so the number on the front is always what they find. `projects` newest first and without damaged ones. */
 export function inside(pick:Choice,from:{refs:Ref[];projects:Project[];shelf:Project|null;jobs:Adaptation[];entries:Adaptation[];filing:Filing;known:ReadonlySet<string>}):Inside{
  const {projects,shelf,jobs,filing,known}=from,saved=savedScripts(projects,from.entries),footage=projects.filter(p=>!blank(p)&&!unfilmed(p)),mine=footage.filter(p=>p.script.id!==practiceScript.id),no:Inside={saved:[],written:[],videos:[],clips:[],sounds:[],refs:[]};
@@ -67,6 +68,7 @@ export function inside(pick:Choice,from:{refs:Ref[];projects:Project[];shelf:Pro
   case 'finished':return {...no,videos:footage.filter(postable)};
   case 'broll':return {...no,clips:broll(projects,shelf)};
   case 'sfx':return {...no,sounds:sounds(projects,shelf).filter(s=>s.kind!=='voice')};
+  case 'pack':return {...no,packCount:SFX_PACK_COUNT};
   case 'voice':return {...no,sounds:sounds(projects,shelf).filter(s=>s.kind==='voice')};
  }
 }

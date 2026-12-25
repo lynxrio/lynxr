@@ -18,6 +18,7 @@ import { ProjectList } from '../../src/redesign/ProjectList';
 import { SavedVideos } from '../../src/redesign/SavedVideos';
 import { Sheet } from '../../src/redesign/Sheet';
 import { SoundList } from '../../src/redesign/SoundList';
+import { SfxPackList } from '../../src/redesign/SfxPackList';
 import { useStuff } from '../../src/redesign/use-stuff';
 import { brandDisplay, scriptDisplay } from '../../src/script-display';
 import { blankProject } from '../../src/studio/blank-project';
@@ -124,6 +125,7 @@ function Opened({ kind, brand }: { kind: Kind; brand?: string }) {
       {box.refs.length > 0 && <SavedVideos all={box.refs} mark={links.mark}/>}
       {box.clips.length > 0 && <ClipGrid owner={owner} all={box.clips}/>}
       {box.sounds.length > 0 && <SoundList owner={owner} all={box.sounds}/>}
+      {kind === 'pack' && <SfxPackList/>}
       {!count && kind !== 'videos' && !localError && !adding && <EmptyTile {...(add ?? nothing[kind]!)}/>}
       {/* One that needs fixing isn't counted, but it is here to be found. */}
       {(kind === 'videos' || box.videos.length > 0) && <ProjectList attempt={attempt} again={again} among={p => inBox.has(p.id) || kind === 'videos' && !!(p as Project & { damaged?: boolean }).damaged && (brand === undefined || brandOf(p) === brand)} note={p => tagged(brandOf(p))} tail={(p, title) => <MoveButton title={title} onPress={() => ask({ id: p.id, title, at: brandOf(p) })}/>} empty={kind === 'videos' && !adding ? <EmptyTile {...puts.videos!}/> : <></>}/>}

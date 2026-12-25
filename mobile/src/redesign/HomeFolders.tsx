@@ -13,7 +13,7 @@ import {brandPick,choose,files,kindName,moved,steps,type Choice,type Kind} from 
 import {FolderFace,Rock,folderSize,type Folder} from './Folders';
 import {useFront} from './front';
 import {useHold} from './stay';
-const icons:Record<Kind,SymbolViewProps['name']>={saved:'heart',videos:'video',broll:'film',sfx:'speaker.wave.2',voice:'mic',scripts:'doc.text',finished:'checkmark.circle',film:'camera',edit:'scissors',post:'paperplane'};
+const icons:Record<Kind,SymbolViewProps['name']>={saved:'heart',videos:'video',broll:'film',sfx:'speaker.wave.2',pack:'music.note.list',voice:'mic',scripts:'doc.text',finished:'checkmark.circle',film:'camera',edit:'scissors',post:'paperplane'};
 type Spot={y:number;left:number};
 /** The three folders on home. Held, they come loose where they are, like apps on a home screen: drag one to move it, or tap one and what it can be comes out of it (owner, 2026-12-24). */
 export function HomeFolders({owner,width,now,look,brands,pick,held,add}:{owner:string;width:number;now:Choice[];look:(c:Choice)=>Folder;brands:{id:string;name:string}[];pick:(next:Choice[])=>void;held:()=>void;add:(at:number)=>void}){
