@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {newProject,selected,type Project,type RollWord,type Take} from '../src/studio/model';
 import {clipTimeline,shotDraft,applyShotDraft} from '../src/studio/editing';
 import {validateCues} from '../src/studio/speech';
-import {pendingRoll,pickAttempt,rollLines,sortRoll,splitLines,startRoll} from '../src/studio/roll';
+import {pendingRoll,pickAttempt,reword,rollLines,sortRoll,splitLines,startRoll} from '../src/studio/roll';
 
 const now='2026-12-22T10:00:00.400Z';
 const make=(...say:string[])=>newProject(randomUUID(),{id:'s',status:'done',adaptation:{beats:say.map(s=>({say:s}))}} as any,'Fixture',randomUUID,now);
@@ -165,4 +165,24 @@ test('a messy five-line roll comes out right',()=>{
  assert.deepEqual(l.map(x=>x.picked?.attempt?.text??null),['stop filming the same line twenty times','this app follows your voice while you talk','mess up and you just say it again','it keeps the best take of every line',null]);
  assert.deepEqual(l.map(x=>x.attempts.length),[2,2,2,3,1]);
  assert.deepEqual(l.filter(x=>x.needsOneMore).map(x=>x.number),[5]);
+});
+
+test('changing the words on the camera keeps the lines that were left alone',()=>{
+ const p=startRoll(make('First line goes here.','Second line goes here.','Third line goes here.'),randomUUID,now),say=(q:Project)=>q.roll!.shotIds.map(id=>q.shots.find(s=>s.id===id)!.spoken),ids=p.roll!.shotIds;
+ const before=structuredClone(p),one=reword(p,'First line goes here.\nSecond line is new.\nThird line goes here.',randomUUID);
+ assert.deepEqual(p,before,'input is never changed');assert.deepEqual(one.roll!.shotIds,ids);assert.deepEqual(say(one),['First line goes here.','Second line is new.','Third line goes here.']);assert.deepEqual(one.script,p.script);
+ // Two sentences in one line are two lines, in their place.
+ const more=reword(p,'First line goes here.\nSecond line goes here. And one more sentence.\nThird line goes here.',randomUUID);
+ assert.deepEqual(say(more),['First line goes here.','Second line goes here.','And one more sentence.','Third line goes here.']);
+ assert.deepEqual([more.roll!.shotIds[0],more.roll!.shotIds[1],more.roll!.shotIds[3]],ids);assert.deepEqual(more.shots.map(s=>s.id),more.roll!.shotIds);assert.equal(new Set(more.shots.map(s=>s.id)).size,4);
+ const less=reword(p,'Third line goes here.',randomUUID);assert.deepEqual(less.roll!.shotIds,[ids[2]]);assert.deepEqual(less.shots.map(s=>s.id),[ids[2]]);
+ const front=reword(p,'A brand new opening line.\n'+say(p).join('\n'),randomUUID);assert.deepEqual(front.roll!.shotIds.slice(1),ids);assert.equal(front.shots[0]!.spoken,'A brand new opening line.');
+ assert.throws(()=>reword(p,'  \n ',randomUUID),/words/);assert.throws(()=>reword({...p,recording:{} as never},'Hello there friend.',randomUUID),/recording/);
+});
+test('a filmed line taken out of the words keeps its footage, and a retake of one line stays about that line',()=>{
+ const filmed=film(make('First line goes here.','Second line goes here.'),'first line goes here | second line goes here'),again=startRoll(filmed,randomUUID,now);
+ const gone=reword(again,'Second line goes here.',randomUUID);
+ assert.deepEqual(gone.takes,again.takes);for(const t of gone.takes)assert.ok(gone.shots.some(s=>s.id===t.shotId));assert.equal(gone.roll!.shotIds.length,1);
+ const only=startRoll(filmed,randomUUID,now,filmed.shots[1]!.id),said=reword(only,'Second line but better.',randomUUID);
+ assert.deepEqual(said.roll!.shotIds,only.roll!.shotIds);assert.equal(said.shots.length,only.shots.length);assert.equal(said.shots[0]!.spoken,only.shots[0]!.spoken);
 });

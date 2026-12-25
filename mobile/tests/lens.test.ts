@@ -9,6 +9,11 @@ test('a pinch zooms from where it was and stops at both ends', () => {
   assert.equal(pinched(1.5, 0, 300), 1.5);
   assert.equal(pinched(1.5, 100, NaN), 1.5);
 });
+test('a pinch goes as wide and as close as the camera in use', () => {
+  assert.equal(pinched(1, 200, 80, 0.5, 25), 0.5);
+  assert.equal(pinched(10, 100, 400, 0.5, 25), 25);
+  assert.equal(pinched(1, 200, 160, 0.5, 25), 0.8);
+});
 test('the label rounds to a tenth and drops an empty one', () => {
   assert.equal(zoomLabel(1), '1×');
   assert.equal(zoomLabel(1.96), '2×');

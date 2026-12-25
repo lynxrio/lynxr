@@ -59,7 +59,7 @@ function CreatorHome(){
  useEffect(()=>{if(settled)arrive();},[settled]);
  // Only from what really happened, and only once every place it comes from has answered.
  const counted=settled&&!!model&&projectsSeen&&!projectsError&&(!socialAvailable||posts!==null&&!evidence.loading);
- useEffect(()=>{if(counted&&model)void offerMoments(owner,moments({videos,projects,count:model.observedThisWeek,target:model.target,weeks:model.streakWeeks,weekStart:model.weekStart}));},[counted,videos,projects,model?.target,owner]);
+ useEffect(()=>{if(counted&&model)void offerMoments(owner,moments({videos,projects}));},[counted,videos,projects,owner]);
  // Nothing to pull on here, so it catches up by itself when they come back to it.
  const fresh=useRef(Date.now());
  const reload=()=>{fresh.current=Date.now();void refresh();if(socialAvailable){void loadMetrics();void evidence.refresh();}},again=useRef(reload);again.current=reload;

@@ -7,7 +7,7 @@ import {useLibrary} from '../library';
 import {blankProject} from '../studio/blank-project';
 import type {Project} from '../studio/model';
 import {Recorder} from '../studio/Recorder';
-import {startRoll} from '../studio/roll';
+import {reword,startRoll} from '../studio/roll';
 import {studioService} from '../studio/service';
 import {WordsSheet} from '../studio/WordsSheet';
 import {desktop} from '../theme';
@@ -50,6 +50,11 @@ export function Film({leave}:{leave?:()=>void}){
   const project=await api.save(startRoll(p,randomUUID,new Date().toISOString()));
   if(alive.current)setOpen({project,words:true});
  }
+ /** They changed the words on the camera. The script they came from says the same from now on. */
+ async function edit(text:string){
+  const project=await api.save(reword(now.current!.project,text,randomUUID));
+  if(alive.current)setOpen({project,words:true});
+ }
  const way=useWayBack('teleprompter'),back=leave??(way?()=>slideTo(way):undefined);
  const saved=(project:Project)=>{
   const brand=filmingFor(),to={pathname:'/studio/[project]' as const,params:{project:project.id}};
@@ -61,7 +66,7 @@ export function Film({leave}:{leave?:()=>void}){
  const {project,words}=open,lines=words?project.roll!.shotIds.flatMap(id=>project.shots.filter(s=>s.id===id)):[];
  return <><Clock light still/>
   <Recorder owner={owner} project={project.id} on={ready&&landed} shot={lines[0]??project.shots[0]!} roll={words?lines.map(s=>({id:s.id,text:s.spoken??''})):undefined} position={1} total={1}
-   words={()=>setChoosing(true)} close={back} saved={()=>saved(project)}/>
+   words={()=>setChoosing(true)} edit={words?edit:undefined} close={back} saved={()=>saved(project)}/>
   {choosing&&front&&<WordsSheet owner={owner} now={words?project.id:null} use={use} none={empty} close={()=>setChoosing(false)}/>}
  </>;
 }

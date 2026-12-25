@@ -1,5 +1,6 @@
 import {COMMON,near,normalizeWord,spokenWords} from './follow';
 import {editShot,selected,type Attempt,type Project,type RollWord,type Shot,type Take} from './model';
+import {ownLines} from './own-script';
 import type {SpeechCue} from './speech';
 
 // One continuous recording, sorted into attempts per line. Pure: every function
@@ -53,6 +54,35 @@ export function startRoll(p:Project,uuid:()=>string,now:string,onlyShotId?:strin
   const shotIds=onlyShotId?[onlyShotId]:next.shots.filter(speaks).map(s=>s.id);
   if(!shotIds.length)throw Error('Add some words to say first.');
   return {...next,roll:{version:1,id:uuid(),startedAt:now,shotIds,state:'recording'}};
+}
+
+/** What the teleprompter says, changed right on the camera. Lines they left alone stay the same lines, and one that was filmed is never thrown away. */
+export function reword(p:Project,text:string,uuid:()=>string):Project{
+  if(p.recording)throw Error('Finish the current recording first.');
+  if(!p.roll)throw Error('Add some words to say first.');
+  const old=p.roll.shotIds.flatMap(id=>p.shots.filter(s=>s.id===id)),was=new Set(old.map(s=>s.spoken));
+  const said=ownLines(text).flatMap(line=>was.has(line)?[line]:splitLines(line));
+  if(!said.length||!old.length)throw Error('Add some words to say first.');
+  let head=0,tail=0;const least=Math.min(old.length,said.length);
+  while(head<least&&old[head]!.spoken===said[head])head++;
+  while(tail<least-head&&old[old.length-1-tail]!.spoken===said[said.length-1-tail])tail++;
+  const middle=old.slice(head,old.length-tail);
+  const next=said.map((spoken,i):Shot=>{
+    if(i<head)return old[i]!;
+    if(i>=said.length-tail)return old[old.length-(said.length-i)]!;
+    const same=middle[i-head];if(same)return {...same,spoken};
+    const by=old[Math.min(head+middle.length,old.length)-1]??old[0]!;
+    return {...by,...cleared,id:uuid(),label:`${by.label} · ${i+1}`,sourceRefs:[...by.sourceRefs],spoken,startSeconds:null,endSeconds:null,targetSeconds:null,
+      visual:null,onScreen:null,caption:'',captionEnabled:false,overlayText:undefined,speechEdits:undefined,renderEdits:undefined};
+  });
+  const mine=new Set(old.map(s=>s.id)),shots:Shot[]=[];let at=0;
+  for(const shot of p.shots){
+    const to=next.findIndex(s=>s.id===shot.id);
+    if(to>=0)while(at<=to)shots.push(next[at++]!);
+    else if(!mine.has(shot.id)||p.takes.some(t=>t.shotId===shot.id))shots.push(shot);
+  }
+  while(at<next.length)shots.push(next[at++]!);
+  return {...p,shots,roll:{...p.roll,shotIds:next.map(s=>s.id)}};
 }
 
 /** The recorded roll that still needs sorting, if any (also after an interruption). */

@@ -1,0 +1,72 @@
+{
+ "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week question left setup, its row left settings, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in.",
+ "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal is kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed.",
+ "features": [
+  "native.design",
+  "studio.capture",
+  "studio.edit"
+ ],
+ "files": {
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "1c50271b7666102ad2f233635585c2a831ffe6d296b41371c435a051eb55b63f"
+  },
+  "mobile/app/(creator)/onboarding.tsx": {
+   "sha256": "07205dc64a5b1ee74b50049ca079302910a5cc7bd1002ccac22378a89104b660"
+  },
+  "mobile/app/(creator)/settings.tsx": {
+   "sha256": "a35f77f996b35c0daffb8a0b3795713d07c5e7ee6844961ed5c530705e280295"
+  },
+  "mobile/app/(creator)/studio/[project].tsx": {
+   "sha256": "72aec098ddd14dc7b2495374f254744c60cb5853e8380b7e4d57ba31b8f9bfd2"
+  },
+  "mobile/modules/lynxr-studio/index.ts": {
+   "sha256": "562a74bc7981b09a5f83338a4324c4970dcb9af92ccf4a420c9c453e99c935ff"
+  },
+  "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+   "sha256": "2576cf363e713cebbf5e5fa0c8e992f7aec3a2022277949c1c9de8c45e0e2bbe"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+   "sha256": "d681cddd69af6257c74f494edd08c6a1be9887406c0460edad4834d26cc6a3d9"
+  },
+  "mobile/src/home-model.ts": {
+   "sha256": "788c701063b59f93ae4b0ad6859fcad98234f59fc0f4dbd9bd703162d473f225"
+  },
+  "mobile/src/onboarding/Goal.tsx": "deleted",
+  "mobile/src/redesign/BigMoment.tsx": {
+   "sha256": "76603d320724cd6c964a0aa42dbcfbc2b79110fce4527da3dffa787b6a8f8a66"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "de95d271c31093b8ce27bd499399400bd4c7f0d35eb1442c3bd05d51a08d9e91"
+  },
+  "mobile/src/redesign/Film.tsx": {
+   "sha256": "4c36009aa645604f8a0f397f1a4a4d98a1e18da0ba71f656c0289cc2a113f70c"
+  },
+  "mobile/src/redesign/Opening.tsx": {
+   "sha256": "1e2daaa0ee26a308b97390cec0c40ac0dcabdc95db6149685df8dd602f8bc810"
+  },
+  "mobile/src/studio/CameraLens.tsx": {
+   "sha256": "51153bfd0ae3664d1f7a45e8ff4dd160caaa45b909831b21137e54d9deb2f721"
+  },
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "b27827827559641c6d12ffd974a9879deb19b41d81478b4897340a5a9cf5f9d6"
+  },
+  "mobile/src/studio/lens.ts": {
+   "sha256": "c71dd458761bc7ed8105ee4575cf931812401a06a2ad46e8125f702da04ab2ca"
+  },
+  "mobile/src/studio/roll.ts": {
+   "sha256": "5c9e793bc3b5bb144217ed6daed2ccf6f4dd7082ee5a205cdefa65e3f5fd50bf"
+  },
+  "mobile/tests/home-model.test.ts": {
+   "sha256": "f9a7bad52f1d3fd79bfc39b81c6e0aca957a5ce7d20ebf233784449c9fd46e11"
+  },
+  "mobile/tests/lens.test.ts": {
+   "sha256": "3653e9956512908b0048a010099975544d84dc58a814eee921285a2d41340ed8"
+  },
+  "mobile/tests/roll.test.ts": {
+   "sha256": "a83cd3b4b1d21bf0440eff1e889aaf22fd229824dd3f14f438a39f878eaf7e00"
+  }
+ }
+}

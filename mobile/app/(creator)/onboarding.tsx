@@ -1,6 +1,6 @@
 import {MorphGuy} from '../../src/onboarding/MorphGuy';
 import {Avatar} from '../../src/redesign/Avatar';
-import {haptic,thud} from '../../src/haptics';
+import {haptic} from '../../src/haptics';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {View} from 'react-native';
 import {useRouter,useLocalSearchParams,useNavigation} from 'expo-router';
@@ -13,19 +13,18 @@ import {productApi,ProductConflict} from '../../src/product-api';
 import {Agree,Choice,FlowError} from '../../src/redesign/ui';
 import {Button,Press,Text} from '../../src/ui';
 import {Gather} from '../../src/onboarding/Gather';
-import {Goal} from '../../src/onboarding/Goal';
 import {Scene,Heading,SceneField,Next,LynxrGuy,scene} from '../../src/onboarding/Scene';
 import {studioService} from '../../src/studio/service';
 import {canLink,useAccounts} from '../../src/redesign/Accounts';
 // The count is fixed from the first screen; the greeting is not a step, so the bar waits where it was.
-const order=[14,24,...(canLink?[25]:[]),16,17,19],steps:Record<number,number>=Object.fromEntries(order.map((p,i)=>[p,i+1]));
+const order=[14,24,...(canLink?[25]:[]),16,19],steps:Record<number,number>=Object.fromEntries(order.map((p,i)=>[p,i+1]));
 /** The same accounts page that lives in their profile, cut down to adding one. */
 function LinkAccounts({onAdded}:{onAdded:(added:boolean)=>void}){const {view,added}=useAccounts({setup:true});useEffect(()=>onAdded(added),[added,onAdded]);return <View style={{gap:18}}>{view}</View>;}
 function Actions({main,under}:{main:ReactNode;under?:ReactNode}){return <>{main}{under||<View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{opacity:0}}><Button quiet disabled label="Skip for now" onPress={()=>{}}/></View>}</>;}
-const pageFor=(p:CreatorProfile)=>({profile:14,niches:16,goals:17,connections:19,brand:19,voice:19,complete:14})[p.step];
+const pageFor=(p:CreatorProfile)=>({profile:14,niches:16,goals:19,connections:19,brand:19,voice:19,complete:14})[p.step];
 export default function Onboarding(){
  // Test builds only: lynxr://onboarding?page=19 opens straight on that page.
- const asked=Number(useLocalSearchParams<{page?:string}>().page),jump=__DEV__&&[14,15,16,17,19,24,25].includes(asked)?asked:null;
+ const asked=Number(useLocalSearchParams<{page?:string}>().page),jump=__DEV__&&[14,15,16,19,24,25].includes(asked)?asked:null;
  const owner=useSession()!.user.id,router=useRouter(),library=useLibrary();
  const api=useMemo(()=>productApi(client!,owner),[owner]),alive=useRef(true),lock=useRef(false);
  const [row,setRow]=useState<CreatorRow|null>(null),[profile,setProfile]=useState<CreatorProfile|null>(null),[page,setPage]=useState(14),[name,setName]=useState(''),[adult,setAdult]=useState(false);
@@ -41,7 +40,7 @@ export default function Onboarding(){
  async function save(step:OnboardingStep,nextPage:number){
   if(!profile||lock.current)return false;lock.current=true;setBusy(true);setError(null);
   try{
-   const r=await api.profileSave({name,niches:profile.niches,weeklyGoal:profile.weeklyGoal,consistency:profile.consistency,...(adult?{adult:true as const}:{}),step},row?.updated_at??null);
+   const r=await api.profileSave({name,niches:profile.niches,consistency:profile.consistency,...(adult?{adult:true as const}:{}),step},row?.updated_at??null);
    if(!alive.current)return false;setRow(r);setProfile(readProfile(r.data));setPage(nextPage);await library.refresh();return alive.current;
   }catch(e){if(alive.current){setError(e instanceof Error?e.message:'That didn’t save. Your answers are still here, so try again.');setConflict(e instanceof ProductConflict);}return false;}
   finally{lock.current=false;if(alive.current)setBusy(false);}
@@ -71,12 +70,11 @@ export default function Onboarding(){
   if(page===25)return <><Heading hint="link where you post. only accounts you own.">your accounts</Heading><LinkAccounts onAdded={setLinked}/></>;
   if(page===15)return <View style={scene.center}><View style={{marginBottom:20}}><MorphGuy size={148} from="awake"/></View><Text accessibilityRole="header" style={[scene.title,{textAlign:'center'}]}>hola <Text style={scene.title}>{name.trim()}</Text> 🖖</Text></View>;
   if(page===16)return <><Heading hint="pick up to 3. we write for these.">what do you make?</Heading><View style={{flexDirection:'row',flexWrap:'wrap',gap:10}}>{niches.map(n=><Choice key={n} label={n} selected={profile.niches.includes(n)} disabled={busy||!profile.niches.includes(n)&&profile.niches.length>=3} onPress={()=>{haptic('tick');setProfile({...profile,niches:profile.niches.includes(n)?profile.niches.filter(v=>v!==n):[...profile.niches,n]});}}/>)}</View></>;
-  if(page===17)return <><Heading hint="this is the goal we count toward. change it anytime.">how many posts a week?</Heading><Goal value={profile.weeklyGoal} disabled={busy} onChange={weeklyGoal=>setProfile({...profile,weeklyGoal})}/></>;
   return <><Heading hint="drag one into your library.">start with a video you like</Heading><Gather onHold={setHolding} added={gathered} onAdd={i=>setGathered(all=>all.includes(i)?all:[...all,i])}/></>;
  };
- function next(){if(page===14)void save('niches',24);else if(page===24)setPage(canLink?25:15);else if(page===25)setPage(15);else if(page===15)setPage(16);else if(page===16)void save('goals',17);else if(page===17){thud(1,'slam');void save('voice',19);}else void finish();}
- function back(){if(busy)return;setError(null);setPage(page===24?14:page===25?24:page===15||page===16?(canLink?25:24):page===19?17:page-1);}
- const verb=page===14?'That’s me':page===15?'Let’s go':page===16?'That’s what I make':page===17?'Set my goal':'Let’s create!';
+ function next(){if(page===14)void save('niches',24);else if(page===24)setPage(canLink?25:15);else if(page===25)setPage(15);else if(page===15)setPage(16);else if(page===16)void save('voice',19);else void finish();}
+ function back(){if(busy)return;setError(null);setPage(page===24?14:page===25?24:page===15||page===16?(canLink?25:24):16);}
+ const verb=page===14?'That’s me':page===15?'Let’s go':page===16?'That’s what I make':'Let’s create!';
  // Going forward is always the same button in the same place. Whatever else there is to press goes under it, and its room is kept when there is nothing.
  const actions=()=>{
   if(loading)return null;

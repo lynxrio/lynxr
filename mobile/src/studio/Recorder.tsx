@@ -1,7 +1,7 @@
 import { analytics } from '../analytics';
 import { Button, Icon, Press, Text } from '../ui';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, AppState, Linking, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../haptics';
 import { Lens, ownTouch, useCameraTouch, useZoom, ZoomLabel } from './CameraLens';
@@ -10,7 +10,7 @@ import { Drawn, Ground, Pixels, Sign, Slab } from '../blocks/blocks';
 import { inBlocks } from '../blocks/on';
 import { settle, useReducedMotion } from '../motion';
 import { useLanded } from '../redesign/front';
-import { room, useNoBar } from '../redesign/stay';
+import { room, useHold, useKeyboard, useNoBar } from '../redesign/stay';
 import type { Shot } from './model';
 import { followSpeech, followStart, followTarget, spokenWords } from './follow';
 import {readProfile,type VoiceSummary} from '../../../shared/creator-profile';
@@ -28,9 +28,10 @@ function Control({ label, children, onPress, disabled = false, selected = false 
 }
 export type RollScript = { id: string; text: string }[];
 /** `roll` keeps the camera running over several lines; without it, one shot is recorded at a time. */
-export function Recorder({ owner, project, shot, roll, words, close, saved, previous, next, position, total, on = true }: {
+export function Recorder({ owner, project, shot, roll, words, edit, close, saved, previous, next, position, total, on = true }: {
   /** Not yet: everything but the camera itself. */ on?: boolean;
   /** Opens what the teleprompter says, to add or change it. With this and no `roll`, there are no words yet. */ words?: () => void;
+  /** Keeps what they changed in the words, tapped right where they read them. */ edit?: (text: string) => Promise<void>;
   owner: string; project: string; shot: Shot; roll?: RollScript; /** Left out, there is no way back but the bar. */ close?: () => void; saved: () => void;
   previous?: () => void; next?: () => void; position: number; total: number;
 }) {
@@ -63,7 +64,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
   const [elapsed, setElapsed] = useState(0);
   const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'error'>('idle');
   const [matchedWords, setMatchedWords] = useState(0);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // The words hang right under the island, or at the very top on a phone without one, so eyes stay by the lens.
   const top = Platform.OS === 'ios' && insets.top >= 59 ? insets.top - 6 : insets.top + 4;
@@ -132,7 +133,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
   }, [state]);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (value) => {
-      if (value !== 'active') { setCountdown(null); setPlaying(false); setRecording(false); }
+      if (value !== 'active') { void kept.current(); setCountdown(null); setPlaying(false); setRecording(false); }
     });
     return () => sub.remove();
   }, []);
@@ -144,9 +145,21 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
     targetOffset.current = 0;
     setVoiceState('idle');
   }, [shot.id, spoken]);
+  // Tapping the words changes them, but never while it films, so a stray tap can't spoil a take.
+  const [typed, setTyped] = useState<string | null>(null), editing = typed !== null, keeping = useRef(false), keys = useKeyboard();
+  const keep = async () => {
+    if (typed === null || keeping.current) return;
+    if (!typed.trim() || typed === spoken) { setTyped(null); setMessage(''); return; }
+    keeping.current = true;
+    try { await edit!(typed); setTyped(null); setMessage(''); }
+    catch (e) { setMessage(e instanceof Error ? e.message : 'That didn’t save. Try again.'); }
+    finally { keeping.current = false; }
+  };
+  const kept = useRef(keep); kept.current = keep;
+  useHold(editing);
   const busy = recording || state === 'recording' || state === 'finishing' || countdown !== null;
   // The bar is there until they film. Its room is kept, so the button never moves under their finger.
-  useNoBar(busy);
+  useNoBar(busy || editing);
   // The ice drops out of the way while it films, so all of the shot shows.
   const reduced = useReducedMotion(), away = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(away, { toValue: busy ? 1 : 0, duration: reduced ? 0 : 320, easing: settle, useNativeDriver: true }).start(); }, [busy, reduced, away]);
@@ -156,11 +169,12 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
   const ready = state === 'ready' || state === 'saved';
   const zoom = useZoom();
   // Not while it films: switching cameras would end the take.
-  const flip = () => { if (busy || !live) return; haptic('tap'); zoom.set(1); setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); };
+  const flip = () => { if (busy || !live || editing) return; haptic('tap'); zoom.set(1); setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); };
   const { touches, pinching } = useCameraTouch(zoom, flip);
   const recordLabel = recording ? (roll ? 'Done' : 'Stop recording') : countdown !== null ? 'Cancel countdown' : roll ? 'Film it' : 'Record take';
   const time = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
   function toggleRecording() {
+    if (editing) { void keep(); return; }
     if (recording) { setRecording(false); setPlaying(false); setState('finishing'); }
     else if (countdown !== null) setCountdown(null);
     else { resetPrompt(); setElapsed(0); setMessage(''); if (useCountdown) setCountdown(3); else setRecording(true); }
@@ -190,7 +204,11 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
       }} />}
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: top, paddingBottom: insets.bottom + room(insets.bottom) }]}>
       {bare && <View {...(busy ? { pointerEvents: 'none' as const, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const } : {})} style={{ alignItems: 'center', opacity: busy ? 0 : 1 }}><View {...ownTouch}><Button secondary compact label="Add a script" onPress={words}/></View></View>}
-      {prompt && <View>
+      {prompt && editing && <View {...ownTouch} style={[s.editor, { width: width - 24, maxHeight: Math.max(step * 2 + 20, height - keys - top - 84) }]}>
+        <TextInput autoFocus multiline accessibilityLabel="Your script" value={typed} onChangeText={setTyped} keyboardAppearance="dark" selectionColor={desktop.ember}
+          maxFontSizeMultiplier={1} style={[s.words, { fontSize: font, lineHeight: font * 1.28, flexShrink: 1, paddingTop: 0, paddingBottom: 0 }]}/>
+      </View>}
+      {prompt && !editing && <View>
         <View style={{ height: Math.min(wordsTall || step, most) + 20, opacity: wordsTall ? 1 : 0 }}>
         <View style={[s.pill, { width: Math.min(width - 24, Math.max(120, ...wordsWide.slice(0, roll?.length ?? 1)) + 44) }]}/>
         <ScrollView ref={scroll} scrollEnabled={!pinching && !fits} style={s.scroll} showsVerticalScrollIndicator={false}
@@ -199,12 +217,14 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
           onScroll={e => { offset.current = e.nativeEvent.contentOffset.y; }}
           scrollEventThrottle={50} onScrollBeginDrag={() => { if (roll) holdUntil.current = Infinity; else setPlaying(false); }}
           onScrollEndDrag={() => { if (roll) holdUntil.current = Date.now() + 2500; }}>
-          <View style={{ gap: roll ? font * 0.35 : 0 }} onLayout={e => setWordsTall(e.nativeEvent.layout.height)}>{roll ? roll.map((line, i) => <Text own key={line.id} onTextLayout={measured(i)} accessibilityState={{ selected: i === currentLine }}
+          <Pressable disabled={!edit || busy} accessible={!!edit && !busy} accessibilityRole="button" accessibilityLabel={spoken || undefined} accessibilityHint="Lets you change the words."
+            onPress={() => { if (pinching) return; haptic('tap'); setSettings(false); setMessage(''); setTyped(spoken ?? ''); }}
+            style={{ gap: roll ? font * 0.35 : 0 }} onLayout={e => setWordsTall(e.nativeEvent.layout.height)}>{roll ? roll.map((line, i) => <Text own key={line.id} onTextLayout={measured(i)} accessibilityState={{ selected: i === currentLine }}
             onLayout={e => { const { y, height: h } = e.nativeEvent.layout; lineBoxes.current[i] = { y, height: h }; }}
             style={[s.words, { fontSize: font, lineHeight: font * 1.28, opacity: voiceState !== 'error' && i !== currentLine ? 0.55 : 1 }]}>{line.text}</Text>)
             : <Text own={!!shot.spoken} onTextLayout={measured(0)} onLayout={e=>setTextHeight(e.nativeEvent.layout.height)} style={[s.words, { fontSize: font, lineHeight: font * 1.3 }, !shot.spoken && { opacity: 0.8 }]}>
               {shot.spoken || (shot.spoken === null ? 'No words here. Just film.' : 'No words in this one. Show, don’t tell.')}
-            </Text>}</View>
+            </Text>}</Pressable>
         </ScrollView>
         </View>
         {(!roll || voiceState === 'error') && <View style={s.hintRow}>
@@ -214,7 +234,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
           </Control>}
         </View>}
       </View>}
-      <View style={s.header}>
+      {editing ? <View style={[s.header, { justifyContent: 'center' }]}><Control label="Done" onPress={() => void keep()}><Pixels size={20} tint={onCamera}>Done</Pixels></Control></View> : <View style={s.header}>
         {close ? <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control> : <View/>}
         <View style={s.badge} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${bare ? 'Camera' : roll ? 'Your script' : `Shot ${position} of ${total}`}, ${state === 'recording' ? `recording, ${time}` : state === 'error' ? 'camera unavailable' : state}`}>
           {state === 'recording' && <View style={s.dot} />}
@@ -228,7 +248,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
             <Sign name="words" tint={onCamera}/>
           </Control>
         </View>
-      </View>
+      </View>}
       {settings && !busy && <View style={s.settings}>
         {!!roll && words && <Control label="Change the script" onPress={() => { setSettings(false); words(); }}><Pixels size={20} tint={onCamera}>Change script</Pixels></Control>}
         {!bare && <Control label={`Text ${font}`} onPress={() => setFont(font >= 42 ? 24 : font + 6)}><Pixels size={20} tint={onCamera}>Text size {font}</Pixels></Control>}
@@ -237,7 +257,7 @@ export function Recorder({ owner, project, shot, roll, words, close, saved, prev
         {!roll && !bare && <Control label={`Speed ${speed}`} onPress={() => {setUsePace(false);setSpeed(speed >= 60 ? 12 : speed + 12);}}><Pixels size={20} tint={onCamera}>Speed {speed}</Pixels></Control>}
         {!roll && !bare && pace && <Control label={`Use my pace, ${pace.suggestedWpm} words a minute`} selected={usePace} onPress={()=>setUsePace(!usePace)}><Pixels size={20} tint={onCamera}>My pace</Pixels></Control>}
       </View>}
-      <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="none"><ZoomLabel zoom={zoom}/></View>
+      {editing ? <Pressable accessible={false} style={{ flex: 1 }} onPress={() => void keep()}/> : <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="none"><ZoomLabel zoom={zoom}/></View>}
       {countdown !== null && <View pointerEvents="none" style={s.countdown}>
         <Pixels accessibilityLiveRegion="polite" size={150} shade={desktop.text}>{countdown}</Pixels>
       </View>}
@@ -269,6 +289,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: desktop.camera },
   overlay: { flex: 1, paddingHorizontal: 20 },
   pill: { position: 'absolute', alignSelf: 'center', top: 0, bottom: 0, borderRadius: inBlocks ? 0 : 29, backgroundColor: shade(0.88) },
+  editor: { alignSelf: 'center', borderRadius: inBlocks ? 0 : 29, backgroundColor: shade(0.94), paddingVertical: 14, paddingHorizontal: 22 },
   scroll: { flex: 1, marginVertical: 10, marginHorizontal: 2 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52, marginTop: 8 },
   control: { minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 11, paddingBottom: inBlocks ? 3 : 0, flexDirection: 'row' },

@@ -148,7 +148,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   var projectId = "" { didSet { scheduleConfigure(force: false) } }
   var shotId = "" { didSet { scheduleConfigure(force: false) } }
   var facing = "front" { didSet { if oldValue != facing { scheduleConfigure(force: true); setNeedsLayout() } } }
-  /// How close the picture is: 1 is the lens as it is. It can change while filming.
+  /// How close the picture is: 1 is the main lens as it is, below 1 is the wide one. It can change while filming.
   var zoom = 1.0 {
     didSet {
       guard oldValue != zoom else { return }
@@ -178,6 +178,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private var configuredFacing: String?
   /// Read and written on `queue` only.
   private var zoomed = 1.0
+  /// What the camera itself calls 1. A camera that starts at its wide lens counts from there. Read and written on `queue` only.
+  private var mainLens = 1.0
+  private var recordsHEVC = false
   private var startedAt: Double = 0
   private var healthChecked = false
   private var healthAvailable = false
@@ -240,6 +243,12 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private func emit(_ state: String, _ message: String? = nil) {
     DispatchQueue.main.async { [weak self] in self?.onState(["state": state, "message": message ?? ""]) }
   }
+  /// Ready, and how far this camera can zoom either way.
+  private func emitReady() {
+    var event: [String: Any] = ["state": "ready", "message": ""]
+    if let device = camera { let range = zoomRange(device); event["nearest"] = range.lowerBound; event["furthest"] = range.upperBound }
+    DispatchQueue.main.async { [weak self] in self?.onState(event) }
+  }
   private var screenCaptured: Bool {
     window?.windowScene?.screen.isCaptured ?? false
   }
@@ -278,24 +287,23 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
           AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
       emit("error", "Allow camera and microphone access in Settings to record."); return
     }
-    let target = facing
-    queue.async { [weak self] in self?.configure(force: force, facing: target) }
+    let target = facing, seconds = maxSeconds
+    queue.async { [weak self] in self?.configure(force: force, facing: target, seconds: seconds) }
     #endif
   }
-  private func configure(force: Bool, facing: String) {
+  private func configure(force: Bool, facing: String, seconds: Double) {
     guard !output.isRecording, record == nil else { return }
     if !force, configuredFacing == facing, session.isRunning, !session.isInterrupted {
-      emit("ready"); return
+      emitReady(); return
     }
     do { try StudioStore.shared.check(ownerId) } catch { emit("error", "Your account changed. Reopen recording from your project."); return }
     session.beginConfiguration()
     var committed = false
     do {
-      let preset = AVCaptureSession.Preset.hd1920x1080
-      session.sessionPreset = session.canSetSessionPreset(preset) ? preset : .high
+      session.sessionPreset = .high
       for input in session.inputs { session.removeInput(input) }
       let position: AVCaptureDevice.Position = facing == "front" ? .front : .back
-      guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+      guard let device = Self.bestCamera(position),
             let mic = AVCaptureDevice.default(for: .audio) else {
         throw StudioError("A camera and microphone are required. Test recording on an iPhone.")
       }
@@ -303,6 +311,10 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       let audio = try AVCaptureDeviceInput(device: mic)
       guard session.canAddInput(camera), session.canAddInput(audio) else { throw StudioError("Camera is currently unavailable. Close other camera apps, then reopen recording.") }
       session.addInput(camera); session.addInput(audio)
+      let preset = Self.bestPreset(device, session, seconds: seconds)
+      session.sessionPreset = preset
+      recordsHEVC = preset == .hd4K3840x2160
+      mainLens = Self.mainLens(device)
       if !session.outputs.contains(output) {
         guard session.canAddOutput(output) else { throw StudioError("Video recording is unavailable.") }
         session.addOutput(output)
@@ -333,7 +345,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
         healthChecked = false
         startedAt = ProcessInfo.processInfo.systemUptime
         DispatchQueue.main.async { [weak self] in self?.updatePreviewConnection() }
-        emit("ready")
+        emitReady()
         scheduleHealthWatchdog(facing: facing, generation: startedAt)
         DispatchQueue.main.async { [weak self] in
           guard let self = self, self.voiceFollow else { return }
@@ -347,11 +359,36 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       emit("error", error.localizedDescription)
     }
   }
+  /// All of the lenses on that side as one camera, so zooming moves between them without a cut.
+  private static func bestCamera(_ position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+    let kinds: [AVCaptureDevice.DeviceType] = position == .front ? [.builtInWideAngleCamera]
+      : [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera]
+    for kind in kinds { if let device = AVCaptureDevice.default(kind, for: .video, position: position) { return device } }
+    return nil
+  }
+  /// The sharpest this camera records. 4K only when the longest recording fits on the phone, so a nearly full one still films all of it.
+  private static func bestPreset(_ device: AVCaptureDevice, _ session: AVCaptureSession, seconds: Double) -> AVCaptureSession.Preset {
+    let room = StudioStore.shared.availableBytes() > Int64(seconds * 6_500_000) + 512 * 1024 * 1024
+    let wanted: [AVCaptureSession.Preset] = (room ? [.hd4K3840x2160] : []) + [.hd1920x1080]
+    return wanted.first { device.supportsSessionPreset($0) && session.canSetSessionPreset($0) } ?? .high
+  }
+  private static func mainLens(_ device: AVCaptureDevice) -> Double {
+    guard device.constituentDevices.first?.deviceType == .builtInUltraWideCamera, let first = device.virtualDeviceSwitchOverVideoZoomFactors.first else { return 1 }
+    return max(1, first.doubleValue)
+  }
+  private var camera: AVCaptureDevice? {
+    session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.first { $0.hasMediaType(.video) }
+  }
+  /// From the widest lens to five times past the longest one; beyond that there is only blur.
+  private func zoomRange(_ device: AVCaptureDevice) -> ClosedRange<Double> {
+    let near = Double(device.minAvailableVideoZoomFactor) / mainLens
+    let longest = (device.virtualDeviceSwitchOverVideoZoomFactors.last?.doubleValue ?? mainLens) / mainLens
+    return near...max(near, min(Double(device.maxAvailableVideoZoomFactor) / mainLens, max(8, longest * 5)))
+  }
   private func applyZoom() {
-    guard let device = session.inputs.compactMap({ ($0 as? AVCaptureDeviceInput)?.device }).first(where: { $0.hasMediaType(.video) }),
-          (try? device.lockForConfiguration()) != nil else { return }
-    let most = min(device.maxAvailableVideoZoomFactor, 8)
-    device.videoZoomFactor = max(device.minAvailableVideoZoomFactor, min(most, CGFloat(zoomed)))
+    guard let device = camera, (try? device.lockForConfiguration()) != nil else { return }
+    let range = zoomRange(device), wanted = min(range.upperBound, max(range.lowerBound, zoomed)) * mainLens
+    device.videoZoomFactor = max(device.minAvailableVideoZoomFactor, min(device.maxAvailableVideoZoomFactor, CGFloat(wanted)))
     device.unlockForConfiguration()
   }
   private func scheduleHealthWatchdog(facing: String, generation: Double) {
@@ -428,7 +465,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
         if let connection = self.output.connection(with: .video) {
           if connection.isVideoOrientationSupported { connection.videoOrientation = .portrait }
           if connection.isVideoMirroringSupported { connection.automaticallyAdjustsVideoMirroring = false; connection.isVideoMirrored = false }
-          if self.output.availableVideoCodecTypes.contains(.h264) { self.output.setOutputSettings([AVVideoCodecKey: AVVideoCodecType.h264], for: connection) }
+          // 4K takes about half the room this way.
+          let codec: AVVideoCodecType = self.recordsHEVC && self.output.availableVideoCodecTypes.contains(.hevc) ? .hevc : .h264
+          if self.output.availableVideoCodecTypes.contains(codec) { self.output.setOutputSettings([AVVideoCodecKey: codec], for: connection) }
         }
         self.output.maxRecordedDuration = CMTime(seconds: limit, preferredTimescale: 600)
         self.output.minFreeDiskSpaceLimit = 64 * 1024 * 1024

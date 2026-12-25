@@ -17,7 +17,8 @@ export const StudioCamera: ComponentType<
     voiceFollow: boolean;
     /** Longest recording in seconds; 180 unless this is a continuous roll (600). */
     maxSeconds?: number;
-    onState: (e: { nativeEvent: { state: string; message?: string } }) => void;
+    /** With `ready` comes how far this camera zooms: 0.5 is a wide lens. */
+    onState: (e: { nativeEvent: { state: string; message?: string; nearest?: number; furthest?: number } }) => void;
     onVoice: (e: {
       nativeEvent: { transcript: string; final: boolean; error: string };
     }) => void;

@@ -30,7 +30,7 @@ import { Recorder } from '../../../src/studio/Recorder';
 import { LocalPreview, Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
 import { FinishedVideo, LineList, missingTitle, shotText, Working } from '../../../src/studio/RollResult';
-import { pendingRoll, pickAttempt, rollLines, startRoll, sortRoll } from '../../../src/studio/roll';
+import { pendingRoll, pickAttempt, rollLines, reword, startRoll, sortRoll } from '../../../src/studio/roll';
 import { blank } from '../../../src/redesign/waiting';
 import { PlusTile } from '../../../src/redesign/EmptyTab';
 import { InBlocks, Sign, Slab } from '../../../src/blocks/blocks';
@@ -420,6 +420,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
         project={id}
         shot={rolling?.[0] ?? shot}
         roll={rolling?.length ? rolling.map(s => ({ id: s.id, text: s.spoken ?? '' })) : undefined}
+        edit={async text => { await save(rolling?.length ? reword(p, text, randomUUID) : editShot(p, shot.id, { spoken: text.trim() })); }}
         position={index + 1}
         total={p.shots.length}
         close={() => {

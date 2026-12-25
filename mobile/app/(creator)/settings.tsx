@@ -71,7 +71,6 @@ export function Settings() {
     <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
     <Group>
-      <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
       <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
       <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
     </Group>
