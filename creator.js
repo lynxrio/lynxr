@@ -4011,7 +4011,7 @@ const onbSamples = () => (ONB_SAMPLES_PREVIEW || ONB_SAMPLES).filter((s) => s &&
 
    THE ONE NUMBER THAT IS NOT IN THE LEDGER IS THE PRICE. billing.sql says so
    in as many words: "the PRICE of a plan -> the provider's dashboard, never
-   here". So $24.99 and $74.99 are typed here and on /pricing/, and those two
+   here". So $29.99 and $74.99 are typed here and on /pricing/, and those two
    are the only places to change them. Everything else on this page — the cap,
    the window, the 24h ceiling, whether a plan can be bought at all — is read
    back from my_plan() and cannot drift from what the database enforces. */
@@ -4891,11 +4891,11 @@ function renderPlan(head, body) {
         ${cardCta("free", "", "")}
       </li>
 
-      ${/* $24.99 must PAINT as $24.99. The tax line is not a disclaimer, it is
+      ${/* $29.99 must PAINT as $29.99. The tax line is not a disclaimer, it is
             the difference between the number here and the number charged. */""}
       <li class="${cardClass("pro", " lp-plan-pro")}">
         <div class="lp-plan-head">${face("done")}<h2 class="lp-plan-name">lynxr pro</h2></div>
-        <p class="lp-plan-price"><strong>$24.99</strong> <span class="lp-plan-per">a month</span></p>
+        <p class="lp-plan-price"><strong>$29.99</strong> <span class="lp-plan-per">a month</span></p>
         <p class="lp-plan-tax">Plus tax where applicable</p>
         <ul class="lp-plan-list">
           ${pro && pro.granted
