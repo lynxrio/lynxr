@@ -39,6 +39,7 @@ globalThis.fetch = async (url, init = {}) => {
       return new Response("bad jwt", { status: 401 });
     if (!body.transaction_id || !(body.timestamp > 1e12)) return new Response("Bad Payload", { status: 400 });
     const phone = body.device_token.slice(0, 6);
+    if (body.device_token.endsWith("B") !== u.endsWith("update_two_bits")) return new Response("wrong token", { status: 500 });
     if (phone === "BADBAD") return new Response("Missing or badly formatted device token payload", { status: 400 });
     if (u.endsWith("update_two_bits")) { marks[phone] = { bit0: body.bit0, bit1: body.bit1 }; return new Response("", { status: 200 }); }
     return phone in marks ? Response.json({ ...marks[phone], last_update_time: "2026-12" })
@@ -54,7 +55,7 @@ const ask = async (who, body) => {
   const j = await r.json();
   return `${r.status} ${j.state ?? j.error}`;
 };
-const phone = (n) => ({ token: `PHONE${n}` + "A".repeat(40) });
+const phone = (n) => ({ token: `PHONE${n}` + "A".repeat(40), token2: `PHONE${n}` + "B".repeat(40) });
 let failed = 0;
 const check = (name, got, want) => { if (got !== want) failed++; console.log(`${got === want ? "ok  " : "FAIL"} ${name}: ${got}`); };
 
@@ -63,8 +64,9 @@ check("no session", await ask("", phone(1)), "401 not_signed_in");
 check("bad session", await ask("nope", phone(1)), "401 not_signed_in");
 check("nothing sent yet", await ask("user-a", {}), "200 needed");
 check("not a token", await ask("user-a", { token: 7 }), "400 bad_request");
+check("one token only", await ask("user-a", { token: "A".repeat(40) }), "400 bad_request");
 check("not json", await ask("user-a", "{"), "400 bad_request");
-check("too big", await ask("user-a", { token: "A".repeat(30_000) }), "400 bad_request");
+check("too big", await ask("user-a", { token: "A".repeat(25_000), token2: "A".repeat(25_000) }), "400 bad_request");
 check("no apple call for any of those", String(calls.includes("query_two_bits")), "false");
 check("a new phone", await ask("user-a", phone(1)), "200 fresh");
 calls = [];
@@ -76,7 +78,7 @@ check("a third", await ask("user-c", phone(1)), "200 fresh");
 check("a fourth gets none", await ask("user-d", phone(1)), "200 used");
 check("and it can't move to another phone", await ask("user-d", phone(3)), "200 used");
 check("an unmarked phone with an error status", await ask("user-e", phone(9)), "200 fresh");
-check("apple refuses the token", await ask("user-f", { token: "BADBAD" + "A".repeat(40) }), "400 bad_token");
+check("apple refuses the token", await ask("user-f", { token: "BADBAD" + "A".repeat(40), token2: "BADBAD" + "B".repeat(40) }), "400 bad_token");
 
 reset(); failOn = (u) => u.endsWith("query_two_bits");
 check("apple is down", await ask("user-a", phone(1)), "503 try_later");

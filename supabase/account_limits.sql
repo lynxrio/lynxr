@@ -1,4 +1,5 @@
--- Lynxr account limits: free scripts per person and per phone, the sign-up check,
+-- Lynxr account limits: free scripts per email address and per phone, the sign-up
+-- check,
 -- usage alerts and pausing an account.
 -- Dashboard → SQL Editor → New query → paste → Run. Safe to re-run.
 --

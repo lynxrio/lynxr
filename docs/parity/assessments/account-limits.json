@@ -662,7 +662,7 @@
    "sha256": "ba9c9f93c26157cac4eb4aa13f545c6baa2b9e3477d59afcdd82e5f97889fe3f"
   },
   "supabase/account_limits.sql": {
-   "sha256": "0a003eeaca2882c100cf129a12dd5af7337fcef234b38c4c02dac0e556e48d06"
+   "sha256": "47ef3b53227219c24a07265a4747b728580410100f7447e957eeced75734b3bf"
   },
   "supabase/billing.sql": {
    "sha256": "c1961911f292cdb223ccf25bf51f9c039c386b8021d78d126f067d1a78a07eaa"
@@ -671,10 +671,10 @@
    "sha256": "d19c0f309ed8d6e3fff8efeef1e2de08c95e804db4d1d26bffedd8caa7e65679"
   },
   "supabase/functions/phone-check/index.ts": {
-   "sha256": "2a527cde73ab718f2a0b80e87f5eb114bc36acd19a4210a3e6041475e9662255"
+   "sha256": "48b66c58d373e1bec5940c1c95393e553b4f9e2c80ea1b974aa295fd6e9358c1"
   },
   "supabase/functions/test_edge_phone_check.mjs": {
-   "sha256": "7d813f67eebff0efed53283d722367bdc5c4fd61959562a1ec34154762947f8e"
+   "sha256": "04ff11deedb49b42944081d487d3e8875d47fa5dc0dfd4425d3d5c2945af8f52"
   },
   "terms/index.html": {
    "sha256": "a196c11eb48465bc1b70acd041f1e36dbb0f58903e2de7eb8392771377fdcf99"

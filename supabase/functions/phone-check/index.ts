@@ -19,7 +19,8 @@
 //
 // CALL (creator's access token as Authorization: Bearer …):
 //   POST {}                             → 200 { "state": "fresh" | "used" | "needed" }   ("needed" = send a token)
-//   POST { "token": "<DCDevice token>" } → 200 { "state": "fresh" | "used" }
+//   POST { "token": "<DCDevice token>", "token2": "<a second one>" } → 200 { "state": "fresh" | "used" }
+//        Apple wants a new token for each request: the first reads the count, the second writes it.
 //   400 bad_request | bad_token · 401 not_signed_in · 503 try_later (nothing was decided; ask again)
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -109,9 +110,10 @@ Deno.serve(async (req: Request) => {
     if (!creator) return json({ error: "not_signed_in" }, 401);
 
     const raw = await req.text();
-    let token: unknown;
-    try { token = raw.length <= 20_000 ? JSON.parse(raw || "{}")?.token : null; } catch { token = null; }
-    if (token !== undefined && (typeof token !== "string" || !/^[A-Za-z0-9+/=]{20,}$/.test(token)))
+    let token: unknown, token2: unknown;
+    try { ({ token, token2 } = raw.length <= 40_000 ? JSON.parse(raw || "{}") : { token: null }); } catch { token = null; }
+    const isToken = (t: unknown) => typeof t === "string" && /^[A-Za-z0-9+/=]{20,}$/.test(t);
+    if ((token !== undefined || token2 !== undefined) && !(isToken(token) && isToken(token2)))
       return json({ error: "bad_request" }, 400);
 
     // One answer per account, for good: signing in on a second phone doesn't use that phone up.
@@ -124,7 +126,7 @@ Deno.serve(async (req: Request) => {
     const next = await decide(creator, { p_count: count });
     if (next.state !== "pending") return json({ state: next.state });
     const mark = next.mark as number;
-    await apple("update_two_bits", jwt, token as string, { bit0: (mark & 1) === 1, bit1: (mark & 2) === 2 });
+    await apple("update_two_bits", jwt, token2 as string, { bit0: (mark & 1) === 1, bit1: (mark & 2) === 2 });
     return json({ state: (await decide(creator, { p_done: true })).state });
   } catch (e) {
     if (e instanceof BadToken) return json({ error: "bad_token" }, 400);
