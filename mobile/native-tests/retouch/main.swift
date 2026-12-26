@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 // Runs the app's own natural filter over a folder of face pictures on a Mac:
 //   swiftc -O mobile/modules/lynxr-studio/ios/StudioRetouch.swift mobile/native-tests/retouch/main.swift -o retouch && ./retouch <pictures> <output>
-// It writes before and after side by side, and checks that skin keeps its color, everything off the face stays as it was, and a frame is quick enough.
+// It writes before and after side by side, and checks that skin keeps its color, everything off the face gets only the tone of the whole picture, and a frame is quick enough.
 let args = CommandLine.arguments
 guard args.count == 3 else { print("retouch <pictures> <output>"); exit(2) }
 let space = CGColorSpace(name: CGColorSpace.itur_709)!
@@ -20,12 +20,18 @@ func save(_ image: CIImage, _ url: URL) {
   CGImageDestinationAddImage(file, made, [kCGImageDestinationLossyCompressionQuality: 0.92] as CFDictionary); CGImageDestinationFinalize(file)
 }
 var failed = false
+// Shadows go down, white and black stay.
+let one = CGRect(x: 0, y: 0, width: 1, height: 1)
+for (from, to) in [(0.0, 0.0), (0.3, 0.241), (0.6, 0.562), (1.0, 0.989)] {
+  let gray = CIImage(color: CIColor(red: from, green: from, blue: from, colorSpace: space)!).cropped(to: one), got = Double(pixels(StudioRetouch.toned(gray, StudioRetouch.natural), one)[1])
+  if abs(got - to) > 0.01 { failed = true; print("FAIL tone", from, "became", got, "not", to) }
+}
 let folder = URL(fileURLWithPath: args[1]), output = URL(fileURLWithPath: args[2])
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
 for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).sorted(by: { $0.path < $1.path }) where ["png", "jpg"].contains(file.pathExtension) {
   guard let image = CIImage(contentsOf: file) else { continue }
   let box = image.extent, done = StudioRetouch().apply(image, StudioRetouch.natural, at: 0, context)
-  let a = pixels(image, box), b = pixels(done, box)
+  let toned = StudioRetouch.toned(image, StudioRetouch.natural), a = pixels(toned, box), b = pixels(done, box)
   var moved = [Double](repeating: 0, count: 3), most = 0.0, changed = 0, edge = 0.0
   let wide = Int(box.width), tall = Int(box.height)
   for y in 0..<tall { for x in 0..<wide {

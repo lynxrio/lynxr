@@ -3,9 +3,9 @@ import CoreVideo
 import Vision
 
 /// The natural filter: evens the skin, softens the folds, lifts the shade under the eyes, wakes up the eyes and teeth.
-/// It never changes the shape of a face or the color of someone's skin, and never leaves the phone.
+/// It never changes the shape of a face or lightens anyone's skin, and never leaves the phone.
 ///
-/// All of it is worked out on a small copy of the face, and only the difference is laid over the real frame.
+/// The whole picture gets deeper shadows and a touch less yellow. The rest is worked out on a small copy of the face, and only the difference is laid over the real frame.
 /// Pores, lashes and hair are finer than that copy, so they stay exactly as filmed.
 /// `StudioRetouch` remembers the face between frames, so use one for each clip, from one queue.
 final class StudioRetouch {
@@ -35,7 +35,17 @@ final class StudioRetouch {
     look(still, bounds, time, context)
     var out = still
     for face in faces where face.strength > 0.01 { out = Self.retouch(out, face, amount / Self.natural * face.strength, bounds) }
+    out = Self.toned(out, amount)
     return out.transformed(by: CGAffineTransform(translationX: frame.minX, y: frame.minY)).cropped(to: frame)
+  }
+
+  /// Video shows its shadows lighter than a camera app made for the screen draws them, which leaves a face flat.
+  /// This puts them back where the screen would have them. It is the same everywhere in the picture and never changes with the face, so nothing pumps.
+  static func toned(_ image: CIImage, _ amount: Double) -> CIImage {
+    let k = CGFloat(min(1, max(0, amount / natural)))
+    func curve(_ x: CGFloat, _ square: CGFloat, _ cube: CGFloat) -> CIVector { CIVector(x: 0, y: 1 + (x - 1) * k, z: square * k, w: cube * k) }
+    return clamp(image.applyingFilter("CIColorPolynomial", parameters: ["inputRedCoefficients": curve(0.588, 0.833, -0.439), "inputGreenCoefficients": curve(0.592, 0.840, -0.443),
+      "inputBlueCoefficients": curve(0.601, 0.855, -0.451), "inputAlphaCoefficients": CIVector(x: 0, y: 1, z: 0, w: 0)]))
   }
 
   // MARK: Finding the face
@@ -254,7 +264,7 @@ final class StudioRetouch {
     let off = parted(soft(source, w * 0.012)).applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: parted(tone)])
     let match = soft(sum(off, [-3.24, -5.76, -5.76], add: 2.1), w * 0.008)
     // Thin dark things are lost in that soft color: the rims of glasses, single hairs, nostrils. They are darker than what is right beside them, which a shaded cheek is not.
-    let light = sum(source, y), near = grow(grow(light, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03)
+    let light = soft(sum(source, y), w * 0.005), near = grow(grow(light, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03)
     let share = scaled(soft(near, w * 0.01), 1, add: 0.01).applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: light])
     let lit = clamp(plus(soft(grow(scaled(share, 6, add: -2.52), "CIMorphologyMinimum", 2), w * 0.005), folds))
     let open = times(times(whole, free), lit), under = times(soft(sum(second, [1, 0, 0]), w * 0.02), open)
@@ -265,17 +275,21 @@ final class StudioRetouch {
     let spread = above(soft(times(source, source), reach), times(mean, mean))
     let held = scaled(spread, 1, add: 0.004).applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: spread])
     let kept = soft(held, reach * 0.6), base = soft(times(mean, scaled(held, -1, add: 1)), reach * 0.6)
-    var now = toward(source, plus(times(kept, source), base), scaled(skin, 0.70 * p))
+    var now = toward(source, plus(times(kept, source), base), scaled(skin, 0.50 * p))
 
-    // Fill in what is darker than the skin around it: smile lines most, then under the eyes, a little everywhere.
+    // Fill in what is darker than the skin around it: smile lines most, then under the eyes, barely anywhere else, so the nose keeps its shape.
     let fold = above(soft(now, w * 0.05), soft(now, w * 0.008), 0.16)
-    now = toward(now, plus(now, fold), plus(plus(scaled(skin, 0.28 * p), scaled(times(folds, skin), 0.6 * p)), scaled(under, 0.35 * p)))
+    now = toward(now, plus(now, fold), plus(plus(scaled(skin, 0.10 * p), scaled(times(folds, skin), 0.42 * p)), scaled(under, 0.35 * p)))
     // Under the eyes, bring light and color closer to the cheek.
     let need = above(tone, soft(now, w * 0.02), 0.13)
     now = toward(now, plus(now, need), scaled(times(under, scaled(match, 1.5)), 0.5 * p))
 
+    // Give the nose, brows and lips back their shape.
+    let shaped = now.clampedToExtent().applyingFilter("CIUnsharpMask", parameters: [kCIInputRadiusKey: w * 0.02, kCIInputIntensityKey: 0.12]).cropped(to: box)
+    now = toward(now, shaped, scaled(times(whole, lit), p))
+
     // Eyes a little clearer, teeth a little less yellow.
-    let clear = scaled(now.clampedToExtent().applyingFilter("CIUnsharpMask", parameters: [kCIInputRadiusKey: w * 0.03, kCIInputIntensityKey: 0.18]).cropped(to: box), 1.07)
+    let clear = scaled(now.clampedToExtent().applyingFilter("CIUnsharpMask", parameters: [kCIInputRadiusKey: w * 0.03, kCIInputIntensityKey: 0.18]).cropped(to: box), 1.04)
     now = toward(now, clear, scaled(eyes, p))
     let teeth = times(sum(now, [-4.9, 7, 0]), sum(now, y.map { $0 * 5 }, add: -1.25))
     now = toward(now, sum(now, y.map { $0 * 1.05 }, add: 0.02), scaled(times(mouth, teeth), 0.30 * p))
