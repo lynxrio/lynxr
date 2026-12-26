@@ -29,15 +29,16 @@ function Control({ label, children, onPress, disabled = false, selected = false 
 }
 export type RollScript = { id: string; text: string }[];
 /** `roll` keeps the camera running over several lines; without it, one shot is recorded at a time. */
-export function Recorder({ owner, project, shot, roll, words, edit, close, saved, previous, next, position, total, on = true }: {
+export function Recorder({ owner, project, shot, roll, words, plain, edit, close, saved, previous, next, position, total, on = true }: {
   /** Not yet: everything but the camera itself. */ on?: boolean;
   /** Opens what the teleprompter says, to add or change it. With this and no `roll`, there are no words yet. */ words?: () => void;
+  /** Just the camera: this one has no words and isn't asked for any. */ plain?: boolean;
   /** Keeps what they changed in the words, tapped right where they read them. */ edit?: (text: string) => Promise<void>;
   owner: string; project: string; shot: Shot; roll?: RollScript; /** Left out, there is no way back but the bar. */ close?: () => void; saved: () => void;
   previous?: () => void; next?: () => void; position: number; total: number;
 }) {
   const spoken = roll ? roll.map(line => line.text).join('\n') : shot.spoken;
-  const bare = !!words && !roll, longest = roll || bare ? 600 : 180;
+  const bare = (!!words || !!plain) && !roll, longest = roll || bare ? 600 : 180;
   const [facing, setFacing] = useState('front');
   const [recording, setRecording] = useState(false);
   const [state, setState] = useState('loading'), [attempt, setAttempt] = useState(0);
@@ -207,7 +208,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
           : Math.max(targetOffset.current, followTarget(follow.current.at, script.current.length, contentHeight.current, viewport.current, true));
       }} />}
     <View pointerEvents="box-none" style={[s.overlay, { paddingTop: top, paddingBottom: insets.bottom + room(insets.bottom) }]}>
-      {bare && <View {...(busy ? { pointerEvents: 'none' as const, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const } : {})} style={{ alignItems: 'center', opacity: busy ? 0 : 1 }}><View {...ownTouch}><Button secondary compact label="Add a script" onPress={words}/></View></View>}
+      {bare && words && <View {...(busy ? { pointerEvents: 'none' as const, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const } : {})} style={{ alignItems: 'center', opacity: busy ? 0 : 1 }}><View {...ownTouch}><Button secondary compact label="Add a script" onPress={words}/></View></View>}
       {prompt && editing && <View {...ownTouch} style={[s.editor, { width: width - 24, maxHeight: Math.max(step * 2 + 20, height - keys - top - 84) }]}>
         <TextInput autoFocus multiline accessibilityLabel="Your script" value={typed} onChangeText={setTyped} keyboardAppearance="dark" selectionColor={desktop.ember}
           maxFontSizeMultiplier={1} style={[s.words, { fontSize: font, lineHeight: font * 1.28, flexShrink: 1, paddingTop: 0, paddingBottom: 0 }]}/>
@@ -240,7 +241,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
       </View>}
       {editing ? <View style={[s.header, { justifyContent: 'center' }]}><Control label="Done" onPress={() => void keep()}><Pixels size={20} tint={onCamera}>Done</Pixels></Control></View> : <View style={s.header}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {close && <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control>}
+          {close && <Control label={words || plain ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control>}
           <Control label="Natural filter" disabled={busy} selected={retouch} onPress={() => { haptic('tick'); setRetouch(!retouch); keepRetouch(!retouch); }}>
             <Sign name="sparkle" tint={onCamera}/>
           </Control>

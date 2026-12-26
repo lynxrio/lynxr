@@ -100,6 +100,11 @@ export function OnTop({owner,shelf,busy,error,photos,choose}:{owner:string;shelf
  return <Pad gap={12}><ErrorText message={error}/><Row><Press accessibilityRole="button" accessibilityLabel="From your photos" disabled={busy} onPress={photos} style={{...box,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:6}}><Icon name="photo.on.rectangle" fallback="+" size={20} tint={ink}/><Text maxFontSizeMultiplier={1.15} style={{fontSize:12,fontWeight:'500'}}>Photos</Text></Press>
   {shelfTakes(shelf).map((t,i)=><Press key={t.id} accessibilityRole="button" accessibilityLabel={`B-roll ${i+1}`} disabled={busy} onPress={()=>choose(t)} style={{...box,opacity:busy?0.5:1}}><Still owner={owner} project={shelf.id} file={t.file} length={t.duration??0}/></Press>)}</Row></Pad>;
 }
+/** Where the next clip comes from. */
+export function Adding({film,photos}:{film:()=>void;photos:()=>void}){
+ const one=(icon:Glyph,label:string,hint:string,go:()=>void)=><Press accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} onPress={()=>{haptic('tick');go();}} style={{flex:1,height:124,borderRadius:18,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:12}}><Icon name={icon} fallback="+" size={28} tint={ink}/><Text maxFontSizeMultiplier={1.3} style={{fontSize:16,fontWeight:'600'}}>{label}</Text></Press>;
+ return <Pad gap={12}><View style={{flexDirection:'row',gap:10}}>{one('video','Film','Opens the camera',film)}{one('photo.on.rectangle','Camera roll','Opens your photos',photos)}</View></Pad>;
+}
 export function Sounds({shelf,choose,busy,error,agreed,onAgree,files,voice}:{shelf:Sound[];choose:(s:Sound)=>void;busy:boolean;error:string|null;agreed:boolean;onAgree:(v:boolean)=>void;files:()=>void;voice:()=>void}){
  return <Pad gap={12}><ErrorText message={error}/><Button secondary label="Record your voice" disabled={busy} onPress={voice}/>
   <ToggleRow label="I’m allowed to use this music in my video" value={agreed} onValueChange={onAgree} disabled={busy}/>

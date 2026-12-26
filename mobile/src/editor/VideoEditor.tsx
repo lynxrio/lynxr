@@ -11,7 +11,8 @@ import {adapt} from '../adapt';
 import {Clock,useFront} from '../redesign/front';
 import {room,useHold,useKeyboard,useNoBar,useOwnSwipe} from '../redesign/stay';
 import {importPickedAudio,importPickedVideo} from '../studio/import';
-import {addRecordingSlot,type Project,type RollWord} from '../studio/model';
+import {addRecordingSlot,type Project,type RollWord,type Shot} from '../studio/model';
+import {Recorder} from '../studio/Recorder';
 import {studioService} from '../studio/service';
 import {autoEdit,group} from '../studio/auto-edit';
 import {useShelf} from '../studio/shelf';
@@ -20,11 +21,11 @@ import type {SpeechCue} from '../studio/speech';
 import {addTake,begin,clipAt,clock,copyClip,fileOf,openEdit,place,plain,plan as planOf,redo,removeClip,removeLayer,replaceClip,reverseClip,setClip,setLayer,sourceLength,span,splitClip,step,total,undo,type Edit,type History,type Words} from '../studio/timeline';
 import {Button,ErrorText,Icon,Press,Text} from '../ui';
 import {Panel,Playhead,Round,Tool,black,dim,ground,ink,pink,sheet,tile,useAt,useLater} from './kit';
-import {Adjusting,Captions,Crop,Effects,Fades,Filters,ForAll,Level,OnTop,Sounds,Speed,Stickers,Transitions,Voice,Words as Typing} from './Panels';
+import {Adding,Adjusting,Captions,Crop,Effects,Fades,Filters,ForAll,Level,OnTop,Sounds,Speed,Stickers,Transitions,Voice,Words as Typing} from './Panels';
 import {Stage,type StageHandle} from './Stage';
 import {Track,type Pick,type Strip,type TrackHandle} from './Track';
-type Open='speed'|'volume'|'opacity'|'crop'|'filters'|'adjust'|'transition'|'effects'|'stickers'|'words'|'sound'|'voice'|'captions'|'fades'|'ontop';
-const titles:Record<Open,string>={speed:'Speed',volume:'Volume',opacity:'Opacity',crop:'Crop',filters:'Filters',adjust:'Adjust',transition:'Transition',effects:'Effects',stickers:'Stickers',words:'Text',sound:'Sound',voice:'Your voice',captions:'Captions',fades:'Fade',ontop:'Overlay'};
+type Open='speed'|'volume'|'opacity'|'crop'|'filters'|'adjust'|'transition'|'effects'|'stickers'|'words'|'sound'|'voice'|'captions'|'fades'|'ontop'|'add';
+const titles:Record<Open,string>={speed:'Speed',volume:'Volume',opacity:'Opacity',crop:'Crop',filters:'Filters',adjust:'Adjust',transition:'Transition',effects:'Effects',stickers:'Stickers',words:'Text',sound:'Sound',voice:'Your voice',captions:'Captions',fades:'Fade',ontop:'Overlay',add:'Add a video'};
 const controls=46,tools=70;
 const said=(e:unknown,or:string)=>e instanceof Error&&e.message?e.message:or;
 const Clocks=({head,all}:{head:Playhead;all:number})=>{const now=useAt(head,t=>clock(t));return <Text accessibilityLabel={`${now} of ${clock(all)}`} maxFontSizeMultiplier={1.2} style={{fontSize:13,fontWeight:'600',fontVariant:['tabular-nums'],color:ink}}>{now}<Text style={{color:dim,fontWeight:'500'}}>/{clock(all)}</Text></Text>;};
@@ -118,6 +119,32 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
   }
  }
  const add=()=>void task('add',async()=>{let after=pick?.kind==='clip'?pick.id:clipAt(edit,head.current.time)?.clip.id??null;await bring(10,(e,take,shot)=>{const next=addTake(e,take,shot,after,randomUUID),i=after?e.clips.findIndex(c=>c.id===after)+1:e.clips.length;after=next.clips[i]?.id??null;return next;});setPick(null);},'That video didn’t open. Try another one.');
+ /** Filmed right here, for this video. It gets its own place first, since that is where the camera keeps it. */
+ const [filming,setFilming]=useState<{shot:Shot;mine:boolean;had:Set<string>;after:string|null}|null>(null);
+ const film=()=>void task('add',async()=>{
+  const after=pick?.kind==='clip'?pick.id:clipAt(edit,head.current.time)?.clip.id??null;
+  // Asked first, so iPhone's own question never lands on top of a take. If it is a no, the camera says what to do.
+  await api.permissions().catch(()=>false);await save();
+  await write(async()=>{
+   let p=pRef.current;const mine=!!p.takes.length||!p.shots[0];if(mine)p=keep(await api.save(addRecordingSlot(p,randomUUID)));
+   if(alive.current){setPick(null);setFilming({shot:mine?p.shots.at(-1)!:p.shots[0]!,mine,had:new Set(p.takes.map(t=>t.id)),after});}
+  });
+ },'The camera didn’t open. Try again.');
+ /** Back from the camera, with a clip or without one. */
+ const filmed=()=>{
+  const f=filming;if(!f)return;setFilming(null);const only=!hRef.current.now.clips.length;let got=false;
+  void task('add',async()=>{
+   const take=await write(async()=>{
+    const p=await api.load(first.id),here=p.takes.filter(t=>t.shotId===f.shot.id),made=here.findLast(t=>t.state==='ready'&&!f.had.has(t.id));
+    // Nothing filmed: its place goes too, or it would be asked for as one more thing to film.
+    keep(f.mine&&!here.length?await api.save({...p,shots:p.shots.filter(s=>s.id!==f.shot.id)}):p);return made;
+   });
+   if(!take||!alive.current)return;
+   const next=addTake(hRef.current.now,take,f.shot.id,f.after,randomUUID),spot=place(next).find(x=>x.clip.takeId===take.id);if(!spot)return;
+   change(next);got=true;setTimeout(()=>{if(alive.current)seek(spot.at);},0);
+  // The first thing in it is cut for them, like anything they film. After that the edit is theirs.
+  },'That didn’t open here yet. What you filmed is safe, so open this video again.').then(()=>{if(only&&got&&alive.current)auto(true);});
+ };
  const swap=(id:string)=>void task('add',()=>bring(1,(e,take,shot)=>({...replaceClip(e,id,take),from:{...e.from,[shot]:take.id}})),'That video didn’t open. Try another one.');
  const layer=(mine?:string)=>void task('add',async()=>bring(1,(e,take,shot)=>{const id=randomUUID(),[at]=span(e,head.current.time);setPick({kind:'overlays',id});return {...e,from:{...e.from,[shot]:take.id},overlays:[...e.overlays,{id,...mine&&{shelf:mine},takeId:take.id,at,start:0,end:Math.min(take.duration!,Math.max(0.5,total(e)-at)),volume:0,x:0.5,y:0.35,scale:0.5,rotation:0,opacity:1}]};},mine&&shelf?await api.uri(shelf.id,shelfTakes(shelf).find(t=>t.id===mine)!.file):undefined).then(()=>{if(mine&&alive.current)setOpen(null);}),'That video didn’t open. Try another one.');
  const split=()=>{
@@ -202,7 +229,7 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
   const made=await write(async()=>keep(await api.exportTimeline(first.id,planOf(pRef.current,hRef.current.now))));
   analytics.capture(owner,{event:'mobile_export_completed'});haptic('reward');if(alive.current)setPublishing(made.exports.at(-1)!.id);
  },'That didn’t finish. Your video is safe. Try again.').then(()=>write(async()=>{const p=await api.load(first.id).catch(()=>null);if(p)keep(p);}));
- useNoBar(full||busy==='make'||talking!==null||keyboard>0);useHold(held||!!open);const own=useOwnSwipe();
+ useNoBar(!!filming||full||busy==='make'||talking!==null||keyboard>0);useHold(held||!!open||!!filming);const own=useOwnSwipe();
  const bar=full||keyboard?0:room(inset.bottom),floor=keyboard?keyboard:bar+inset.bottom,low=Math.min(250,Math.max(196,tall*0.265)),panel=keyboard?(open==='captions'?230:154):low+tools;
  const space=tall-inset.top-8-floor-(full?0:controls+panel),stageHeight=Math.max(120,full?Math.min(tall-inset.top-8-controls-inset.bottom-12,screen*16/9):Math.min(space,screen*0.66*16/9)),stageWidth=Math.round(stageHeight*9/16),empty=!edit.clips.length;
  const list=():ReactNode=>{
@@ -235,15 +262,17 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
    case 'words':return word&&<Typing edit={edit} id={word.id} change={change} typing={typing} onTyping={setTyping}/>;
    case 'sound':return <Sounds shelf={shelfSounds(shelf)} choose={sfx} busy={busy==='sound'} error={error} agreed={agreed} onAgree={setAgreed} files={music} voice={()=>show_('voice')}/>;
    case 'ontop':return shelf&&<OnTop owner={owner} shelf={shelf} busy={busy==='add'} error={error} photos={()=>{setOpen(null);layer();}} choose={t=>layer(t.id)}/>;
+   case 'add':return <Adding film={()=>{setOpen(null);film();}} photos={()=>{setOpen(null);add();}}/>;
    case 'voice':return <Voice on={talking!==null} busy={busy==='voice'} seconds={seconds} error={error} press={talk}/>;
    case 'captions':return <Captions edit={edit} change={change} making={busy==='captions'} more={edit.clips.some(c=>{const t=project.takes.find(x=>x.id===c.takeId);return !!t?.hasAudio&&!t.attempt&&!edit.captions.cues[c.takeId]?.length;})} error={error} make={listen} seek={t=>seek(t)} typing={typing} onTyping={setTyping}/>;
   }
  };
  const leave=()=>{setPlaying(false);void save().then(away,e=>setError(said(e,'Your last change didn’t save. Your video is safe.')));};
  const note=!open&&(error??problem);
+ if(filming)return <><Clock light still/><Recorder owner={owner} project={first.id} shot={filming.shot} plain={!filming.shot.spoken?.trim()} position={1} total={1} close={filmed} saved={filmed}/></>;
  return <><Clock/><View style={{flex:1,backgroundColor:ground,paddingTop:inset.top+8}}>
   <View style={{height:full?undefined:stageHeight,flex:full?1:undefined,alignItems:'center',justifyContent:'center'}}>
-   {empty?<Press accessibilityRole="button" accessibilityLabel="Add a video" disabled={busy==='add'} onPress={()=>{haptic('tick');add();}} style={{width:stageWidth,height:stageHeight,borderRadius:14,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:14}}>
+   {empty?<Press accessibilityRole="button" accessibilityLabel="Add a video" disabled={busy==='add'} onPress={()=>{haptic('tick');show_('add');}} style={{width:stageWidth,height:stageHeight,borderRadius:14,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:14}}>
      {busy==='add'?<ActivityIndicator color={ink}/>:<View style={{width:58,height:58,borderRadius:16,backgroundColor:ink,alignItems:'center',justifyContent:'center'}}><Icon name="plus" fallback="+" size={26} tint={ground}/></View>}<Text style={{fontSize:16,fontWeight:'600'}}>{busy==='add'?'Adding it':'Add a video'}</Text></Press>
     :<Stage ref={stage} {...{owner,project,edit,api,pick,head:head.current,change,done:rest,remove}} plan={shown} width={stageWidth} height={stageHeight} playing={playing&&front} onPick={p=>{if(open&&open!=='words'&&open!=='captions')return;setPick(p);}} onOpen={p=>{setPick(p);setTyping(true);show_('words');}} onHold={setHeld} onTime={onTime} onEnd={()=>{setPlaying(false);head.current.set(all);track.current?.go(all);}} onProblem={setProblem}/>}
    {!full&&!open&&<View pointerEvents="box-none" style={{position:'absolute',left:12,right:12,top:0,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'}}>
@@ -263,7 +292,7 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
   :<View {...own} style={{height:low+tools}}>
    <Track ref={track} project={project} edit={edit} pick={pick} onPick={p=>{setError(null);setPick(p);}} head={head.current} strips={strips} height={low} adding={busy==='add'}
     onScrub={(t,still)=>{if(playing)setPlaying(false);head.current.set(t);stage.current?.seek(t,still);}} onHold={setHeld} change={change} done={rest} show={show}
-    onAdd={add} onSound={()=>show_('sound')} onTransition={id=>{setPick({kind:'clip',id});show_('transition');}} onOpen={p=>{setPick(p);if(p.kind==='words'){if(edit.words.find(w=>w.id===p.id)?.kind==='text'){setTyping(true);show_('words');}}else show_(p.kind==='sounds'||p.kind==='overlays'?'volume':p.kind==='effects'?'effects':'captions');}}/>
+    onAdd={()=>show_('add')} onSound={()=>show_('sound')} onTransition={id=>{setPick({kind:'clip',id});show_('transition');}} onOpen={p=>{setPick(p);if(p.kind==='words'){if(edit.words.find(w=>w.id===p.id)?.kind==='text'){setTyping(true);show_('words');}}else show_(p.kind==='sounds'||p.kind==='overlays'?'volume':p.kind==='effects'?'effects':'captions');}}/>
    <View style={{height:tools,justifyContent:'flex-start',paddingTop:4}}>{list()}</View>
    {!!note&&<Press accessibilityRole="alert" onPress={()=>{setError(null);setProblem(null);}} style={{position:'absolute',left:16,right:16,bottom:tools+6,paddingVertical:12,paddingHorizontal:16,borderRadius:16,backgroundColor:adapt('#fbe6e0','#3a2320')}}><ErrorText message={note}/></Press>}
    {(busy==='reverse'||busy==='auto'||busy==='add'&&!empty)&&<View pointerEvents={busy==='auto'?'box-none':'none'} style={{position:'absolute',alignSelf:'center',bottom:tools+10,flexDirection:'row',gap:10,alignItems:'center',paddingVertical:11,paddingHorizontal:16,borderRadius:22,backgroundColor:tile}}><ActivityIndicator color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:14,fontWeight:'600'}}>{busy==='reverse'?'Reversing it':busy==='auto'?'Listening to your video':'Adding it'}</Text>{busy==='auto'&&<Press accessibilityRole="button" accessibilityLabel="Stop auto edit" hitSlop={14} onPress={()=>{haptic('tick');stopped.current=true;void api.cancel();}}><Text style={{fontSize:14,fontWeight:'700',textDecorationLine:'underline'}}>Stop</Text></Press>}</View>}
