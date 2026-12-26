@@ -32,7 +32,7 @@ SENTENCE_RE = re.compile(r"(.+?[.?!])(?:\s|$)", re.S)
 CTA = ('<p class="lp-p">Paste a public TikTok or Instagram link on <a href="/">the homepage</a> and lynxr works out '
        'the format — hook, beats, turn, close — and writes it as a script for the brand you make content for. '
        'Free to start: '
-       '<a href="/faq/#what-it-costs">3 scripts a week, no card</a>.</p>')
+       '<a href="/faq/#what-it-costs">3 scripts, no card</a>.</p>')
 
 
 # Per-topic call to action (owner, 2026-12-08): a topic may set "cta_h2" (plain text) and "cta" (HTML written by hand in

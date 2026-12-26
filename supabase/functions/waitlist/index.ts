@@ -307,7 +307,7 @@ export function buildMail(kind: MailKind, d: MailData, site: string, batch = 100
   } else if (kind === "gift") {
     subject = "a friend gave you a lynxr invite";
     small = "lynxr"; big = "you're invited"; sub = "";
-    lead = `a friend gave you one of their invites, so you can skip the waitlist. create your account with ${d.email} and lynxr is yours: 3 free scripts a week.`;
+    lead = `a friend gave you one of their invites, so you can skip the waitlist. create your account with ${d.email} and lynxr is yours: 3 free scripts.`;
     button = "create your account";
     href = `${site}/?signup=1&e=${encodeURIComponent(d.email)}&c=${encodeURIComponent(d.code ?? "")}`;
     after = "prefer google? choose continue with google with this same address. your invite is held for 14 days.";
@@ -315,7 +315,7 @@ export function buildMail(kind: MailKind, d: MailData, site: string, batch = 100
   } else {
     subject = "you're in: create your lynxr account";
     small = "the lynxr waitlist"; big = "you're in"; sub = "";
-    lead = `your batch is open. create your account with ${d.email} and lynxr is yours: 3 free scripts a week.`;
+    lead = `your batch is open. create your account with ${d.email} and lynxr is yours: 3 free scripts.`;
     button = "create your account";
     href = `${site}/?signup=1&e=${encodeURIComponent(d.email)}&c=${encodeURIComponent(d.code ?? "")}`;
     after = "prefer google? choose continue with google with this same address.";

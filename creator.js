@@ -7281,7 +7281,8 @@ function sourceLabel(item) { return videoTitle({ item }); }
 // one library entry, a separate script per company.
 let COMPOSE_FOR = null;      // Set of brand ids; null means "just this brand"
 
-// The free tier — 3 scripts in any rolling 7 days since 21 September 2026 —
+// The free tier — 3 scripts in total since 29 December 2026 (0 days = no refill;
+// accounts from before that keep 3 per 7 days until 13 January 2027) —
 // and the numbers this page shows before the server has told it otherwise.
 // Four model calls each, three of them Opus, so this is a spend limit before it
 // is a product rule. The database's copy (lynxr_billing_plans 'free') is the
@@ -7290,7 +7291,7 @@ let COMPOSE_FOR = null;      // Set of brand ids; null means "just this brand"
 // legitimately be granted more, which is why nothing below prints these
 // constants once my_allowance() has answered.
 const SCRIPT_CAP = 3;
-const SCRIPT_PERIOD_DAYS = 7;
+const SCRIPT_PERIOD_DAYS = 0;
 // Counted against the allowance whether or not the creator still has it. Every
 // one of these was four model calls that were actually paid for, so deleting a
 // script must not hand the money back — otherwise 50 is not a limit, it is a
@@ -7312,11 +7313,11 @@ const SCRIPT_PERIOD_DAYS = 7;
 const isAgencyCopy = (a) => !!(a && a.fromAgency);
 const scriptsUsed = () => (ME.adaptations || []).filter((a) => !isAgencyCopy(a)).length
   + (ME.trash || []).filter((a) => !isAgencyCopy(a)).length;
-// The same fallback count, scoped to the free tier's rolling window.
+// The same fallback count, scoped to the free tier's window when it has one.
 const scriptsUsedWindow = () => {
-  const since = Date.now() - SCRIPT_PERIOD_DAYS * 864e5;
+  const since = SCRIPT_PERIOD_DAYS ? Date.now() - SCRIPT_PERIOD_DAYS * 864e5 : 0;
   return [...(ME.adaptations || []), ...(ME.trash || [])]
-    .filter((a) => !isAgencyCopy(a) && Date.parse(a.addedAt || "") > since).length;
+    .filter((a) => !isAgencyCopy(a) && (!since || Date.parse(a.addedAt || "") > since)).length;
 };
 
 /* WHAT THE SERVER SAYS THIS ACCOUNT HAS SPENT.
@@ -7412,8 +7413,8 @@ async function refreshAllowance() {
      away here. It is what tells a LIFETIME allowance from a ROLLING one, and
      therefore which of the two walls quotaWallText() should show — 0 means
      "that's all there is", >0 means "room comes back". Defaults to 0 so an
-     older RPC that omits it reads as lifetime (free was, until 21 September
-     2026; it is 3 per rolling 7 days now). */
+     older RPC that omits it reads as lifetime, which free is again
+     since 29 December 2026. */
   ALLOWANCE = { used, granted, periodDays: Number(r?.period_days) || 0,
                 plan: typeof r?.plan === "string" ? r.plan : "free",
                 dailyMax: Number(r?.daily_max) || 0, used24h: Number(r?.used_24h) || 0,
@@ -15109,7 +15110,7 @@ function startLiveSync() {
 const PRIVACY_VERSION = "2026-12-08";
 /* The terms' version, from terms/index.html's "last updated" line. The sign-in card's agreement line
    names the terms too since 2026-09-25, so the record says which terms. Bump with that page's date. */
-const TERMS_VERSION = "2026-11-20";
+const TERMS_VERSION = "2026-12-29";
 
 /* THE MERGED HOME. `/` hosts three layers in one document — #lp-main
    (marketing), #gate (auth) and #app (the app). HOME is false on any other

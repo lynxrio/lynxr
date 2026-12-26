@@ -86,6 +86,9 @@ create table if not exists public.lynxr_billing_plans (
 -- Any later change to the free tier that affects real accounts needs the
 -- terms' 14 days' emailed notice first.
 --
+-- free moves to 3 in total through supabase/free_three_total.sql, which gives
+-- that notice. The seed below only matters on an empty database.
+--
 -- max is seeded but has no price id and is NOT for sale: its two features do
 -- not exist yet. The Plan view says "coming soon" and offers no checkout.
 insert into public.lynxr_billing_plans (code, provider_price_id, granted, period_days, daily_max, features, label)
