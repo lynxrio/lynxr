@@ -34,9 +34,9 @@ export function Filters({clip,frames,change,edit,rest}:{edit:Edit;clip:Clip;fram
    <Text style={{fontSize:12,color:on?ink:dim,fontWeight:on?'700':'500'}}>{f??'none'}</Text></Press>;})}</Row>
   {!!clip.filter&&<Fill label="How strong" said="Strength" value={clip.amount} show={pct} onChange={v=>change(setClip(edit,clip.id,{amount:Math.round(v*100)/100}),'amount')} onEnd={rest}/>}</Pad>;
 }
-const adjustIcons:Record<(typeof adjustments)[number],Glyph>={brightness:'sun.max',contrast:'circle.lefthalf.filled',saturation:'drop',warmth:'thermometer.medium',sharpen:'triangle',vignette:'circle.dashed'};
+const adjustIcons:Record<(typeof adjustments)[number],Glyph>={retouch:'face.smiling',brightness:'sun.max',contrast:'circle.lefthalf.filled',saturation:'drop',warmth:'thermometer.medium',sharpen:'triangle',vignette:'circle.dashed'};
 export function Adjusting({clip,edit,change,rest}:{edit:Edit;clip:Clip;change:Change;rest:()=>void}){
- const [on,setOn]=useState<(typeof adjustments)[number]>('brightness'),one=on==='sharpen'||on==='vignette',value=clip.adjust[on]??0;
+ const [on,setOn]=useState<(typeof adjustments)[number]>('brightness'),one=on==='sharpen'||on==='vignette'||on==='retouch',value=clip.adjust[on]??0;
  return <Pad gap={16}><Row>{adjustments.map(a=><Press key={a} accessibilityRole="button" accessibilityLabel={a} accessibilityState={{selected:on===a}} onPress={()=>{haptic('tick');setOn(a);}} style={{width:78,height:62,borderRadius:14,backgroundColor:tile,borderWidth:2,borderColor:on===a?ink:'transparent',alignItems:'center',justifyContent:'center',gap:5}}>
    <Icon name={adjustIcons[a]} fallback="" size={19} tint={clip.adjust[a]?pink:ink}/><Text maxFontSizeMultiplier={1.1} style={{fontSize:12}}>{a}</Text></Press>)}</Row>
   <Fill label={on} min={one?0:-1} max={1} value={value} show={v=>String(Math.round(v*100))} onChange={v=>{const r=Math.abs(v)<0.03?0:Math.round(v*100)/100;if(r===0&&value!==0)haptic('tick');change(setClip(edit,clip.id,{adjust:{...clip.adjust,[on]:r}}),on);}} onEnd={rest}/></Pad>;
@@ -99,6 +99,11 @@ export function OnTop({owner,shelf,busy,error,photos,choose}:{owner:string;shelf
  const box={width:74,height:106,borderRadius:12,overflow:'hidden'} as const;
  return <Pad gap={12}><ErrorText message={error}/><Row><Press accessibilityRole="button" accessibilityLabel="From your photos" disabled={busy} onPress={photos} style={{...box,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:6}}><Icon name="photo.on.rectangle" fallback="+" size={20} tint={ink}/><Text maxFontSizeMultiplier={1.15} style={{fontSize:12,fontWeight:'500'}}>Photos</Text></Press>
   {shelfTakes(shelf).map((t,i)=><Press key={t.id} accessibilityRole="button" accessibilityLabel={`B-roll ${i+1}`} disabled={busy} onPress={()=>choose(t)} style={{...box,opacity:busy?0.5:1}}><Still owner={owner} project={shelf.id} file={t.file} length={t.duration??0}/></Press>)}</Row></Pad>;
+}
+/** Where the next clip comes from. */
+export function Adding({film,photos}:{film:()=>void;photos:()=>void}){
+ const one=(icon:Glyph,label:string,hint:string,go:()=>void)=><Press accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} onPress={()=>{haptic('tick');go();}} style={{flex:1,height:124,borderRadius:18,backgroundColor:tile,alignItems:'center',justifyContent:'center',gap:12}}><Icon name={icon} fallback="+" size={28} tint={ink}/><Text maxFontSizeMultiplier={1.3} style={{fontSize:16,fontWeight:'600'}}>{label}</Text></Press>;
+ return <Pad gap={12}><View style={{flexDirection:'row',gap:10}}>{one('video','Film','Opens the camera',film)}{one('photo.on.rectangle','Camera roll','Opens your photos',photos)}</View></Pad>;
 }
 export function Sounds({shelf,choose,busy,error,agreed,onAgree,files,voice}:{shelf:Sound[];choose:(s:Sound)=>void;busy:boolean;error:string|null;agreed:boolean;onAgree:(v:boolean)=>void;files:()=>void;voice:()=>void}){
  return <Pad gap={12}><ErrorText message={error}/><Button secondary label="Record your voice" disabled={busy} onPress={voice}/>

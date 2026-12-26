@@ -17,11 +17,13 @@ import {creatorContext} from './intelligence';
 import type {Project} from './model';
 import {openRecordingProject} from './open-project';
 import {longest,ownLines,ownProject,readable} from './own-script';
+import {noVideo} from '../pasted';
+import {whatPasted} from '../pasted-text';
 import {studioService} from './service';
 const edge=16;
 /** Over the camera: the script page, small, growing out of the button that opened it. The camera, the record button and the bar stay in view around it, and a tap on any of the camera puts it away. */
 export function WordsSheet({owner,now:current,use,none,close}:{owner:string;/** The script in the camera, if there is one. */now:string|null;use:(p:Project)=>Promise<void>;/** Back to filming without words. */none:()=>Promise<void>;close:()=>void}){
- const {data}=useLibrary(),router=useRouter(),api=useMemo(()=>studioService(owner),[owner]),words=useOwnWords(owner,true),{text,typed,ready,seconds}=words;
+ const {data}=useLibrary(),router=useRouter(),api=useMemo(()=>studioService(owner),[owner]),words=useOwnWords(owner,true),{text,typed,several,wrong,ready,seconds}=words;
  const [projects,setProjects]=useState<Project[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),lock=useRef(false),alive=useRef(true);
  const {width,height}=useWindowDimensions(),inset=useSafeAreaInsets(),keys=useKeyboard(),reduced=useReducedMotion(),out=useRef(new Animated.Value(0)).current,going=useRef(false);
  useNoBar(keys>0);
@@ -36,7 +38,8 @@ export function WordsSheet({owner,now:current,use,none,close}:{owner:string;/** 
  }
  const change=(next:string)=>{words.change(next);setError(null);};
  const write=(url:string)=>router.push({pathname:'/create',params:{url}});
- const take=(got:string)=>{const url=words.videoIn(got);if(url){write(url);return true;}if(!ownLines(got).length)return false;change(got);return true;};
+ const batch=(all:string)=>router.push({pathname:'/inbox',params:{paste:all}});
+ const take=(got:string)=>{const is=whatPasted(got);if(is.kind==='video'){write(is.url);return true;}if(is.kind==='videos'){batch(got);return true;}if(is.kind!=='words'||!ownLines(got).length)return false;change(got);return true;};
  const read=()=>go(async()=>{
   words.saving.current=true;
   try{const at=new Date().toISOString(),p=ownProject(owner,text,randomUUID,at);if(data)p.creatorContext=creatorContext(data,null,at);await use(await api.save(p,true));await words.done();}
@@ -52,16 +55,16 @@ export function WordsSheet({owner,now:current,use,none,close}:{owner:string;/** 
   <Animated.View style={{position:'absolute',inset:0,opacity:out}}><Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={dismiss} style={{flex:1,backgroundColor:'rgba(20, 20, 18, .28)'}}/></Animated.View>
   <Animated.View pointerEvents="box-none" style={[{position:'absolute',top,left:edge,width:wide},grow]}><View style={{maxHeight:most,borderRadius:30,backgroundColor:desktop.bg,boxShadow:'0px 18px 50px rgba(20, 20, 18, .35)'}}>
    <ScrollView style={{flexGrow:0,flexShrink:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:12}}>
-    {!text&&<PasteButton take={take} disabled={busy} said="A video link or your own script" missed="There’s no link or script in what you copied."/>}
+    {!text&&<PasteButton take={take} disabled={busy} said="A video link or your own script" missed="There’s no tiktok or instagram video, or script, in what you copied."/>}
     <Field multiline scrollEnabled={false} editable={!busy} accessibilityLabel="Your script" placeholder="a video link or your own script" value={text} onChangeText={change} style={{fontSize:20,lineHeight:28,minHeight:120,textAlignVertical:'top'}}/>
-    <ErrorText message={error}/>
+    <ErrorText message={error??(wrong?noVideo:null)}/>
     {!text&&!keys&&(mine.length>0||jobs.length>0)&&<View>
      {mine.map(p=><NavigationRow key={p.id} own label={scriptDisplay(p.script.snapshot,p.script.title).title} icon="text.alignleft" drawn="script" disabled={busy} onPress={()=>void go(()=>use(p))}/>)}
      {jobs.map(j=>{const {title}=scriptDisplay(j,scriptTitle(j,data!));return <NavigationRow key={j.id} own label={title} detail="Written by lynxr" icon="text.quote" drawn="script" disabled={busy} onPress={()=>void pick(j,title)}/>;})}
     </View>}
     {!!current&&!text&&<Button quiet label="Film without a script" disabled={busy} onPress={()=>void go(none)}/>}
    </ScrollView>
-   {typed?<View style={{padding:16,paddingTop:0}}><Button label="Write my version" onPress={()=>{change('');write(typed);}}/></View>:ready&&<View style={{padding:16,paddingTop:0,gap:8}}>
+   {typed||several?<View style={{padding:16,paddingTop:0}}><Button label={several?'Look at these videos':'Write my version'} onPress={()=>{const all=text;change('');if(typed)write(typed);else batch(all);}}/></View>:ready&&<View style={{padding:16,paddingTop:0,gap:8}}>
     {!keys&&<Text style={[styles.dim,{textAlign:'center'}]}>{seconds>longest?'That’s over 10 minutes, the most you can film in one go.':about(seconds)}</Text>}
     <Button label="Read it" busy={busy} disabled={busy} onPress={()=>void read()}/>
    </View>}

@@ -29,6 +29,8 @@ export type Attempt={rollId:string;start:number;end:number;text:string;score:num
 export type Roll={version:1;id:string;startedAt:string;shotIds:string[];state:'recording'|'sorted'};
 export type Take = {
   attempt?:Attempt;
+  /** Every line this one recording stands in for. */
+  covers?:string[];
   rollWords?:{version:1;engine:string;locale:string;words:RollWord[]};
   id: string;
   shotId: string;
@@ -42,6 +44,8 @@ export type Take = {
   speech?: {engine:string;locale:string;cues:SpeechCue[]};
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
+  /** How strong the natural filter was while filming. The file itself is as it was. */
+  retouch?: number;
   interrupted: boolean;
 };
 export type Export = {

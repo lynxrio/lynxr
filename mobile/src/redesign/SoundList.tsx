@@ -6,6 +6,7 @@ import {scriptDisplay} from '../script-display';
 import {studioService} from '../studio/service';
 import {Group,Icon,Text,color,styles} from '../ui';
 import {takeOff} from '../studio/shelf';
+import {alone} from './alone';
 import {sure} from './ClipGrid';
 import type {Heard} from './folder-choice';
 import {useFront} from './front';
@@ -16,6 +17,7 @@ function Playing({uri,over,failed}:{uri:string;over:()=>void;failed:()=>void}){
  const player=useVideoPlayer({uri},p=>{p.loop=false;p.play();}),front=useFront();
  useEffect(()=>{const end=player.addListener('playToEnd',over),bad=player.addListener('statusChange',e=>{if(e.status==='error')failed();});return()=>{end.remove();bad.remove();};},[player]);
  useEffect(()=>{if(!front)over();},[front]);
+ useEffect(()=>alone(over),[]);
  return null;
 }
 /** The sounds and voices in their videos. The button plays one, the row opens the video it is in. One that isn't in a video yet is only played, and can be deleted. */

@@ -21,7 +21,7 @@ export function useShelf(owner:string):Project|null|undefined{
 }
 async function mine(owner:string,api:Api){return await api.shelf()??await api.save(newShelf(owner,randomUUID,new Date().toISOString()),true);}
 /** Every one that works is kept, also when another one doesn't. */
-async function each<T>(all:T[],one:(x:T)=>Promise<void>){let bad:unknown;for(const x of all)try{await one(x);}catch(e){bad??=e;}if(bad)throw bad;}
+export async function each<T>(all:T[],one:(x:T)=>Promise<void>){let bad:unknown;for(const x of all)try{await one(x);}catch(e){bad??=e;}if(bad)throw bad;}
 export async function addClips(owner:string,api:Api){
  const picked=await api.pickVideos(10);
  await each(picked,uri=>turn(async()=>{

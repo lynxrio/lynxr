@@ -103,6 +103,9 @@ function CreatorRequest({owner}:{owner:string}) {
     setUrl(next); setSelectedShare(share); setConfirmed(next); setError(null); setConsent(false); setLeft(null);
   }
   useEffect(() => { if (confirmed && !pending) void draftStore.save(confirmed, brand).catch(() => {}); }, [confirmed, brand, pending, draftStore]);
+  // An older one that never got through goes first. The video they came with is up right after.
+  const later = pending && given && given !== pending.url ? given : null;
+  const bring = (next: string) => { setUrl(next); setConfirmed(next); setConsent(false); setLeft(null); };
   async function send(seen: Promise<unknown>) {
     if (!confirmed || !consent) return;
     const s = pending ?? { id: randomUUID(), userId: owner, url: confirmed, brand, consent: true as const, contract:'creator-v1' as const };
@@ -112,21 +115,23 @@ function CreatorRequest({owner}:{owner:string}) {
     setPending(s);
     if (selectedShare) await shareInbox.acknowledge(selectedShare, owner);
     const id = await api.submit(s);
+    // It got through, so it is not waiting anymore, wherever they are by now.
+    await outbox.clear();
+    if (!later) await draftStore.clear();
     if(!isCurrent())return;
     analytics.capture(owner, { event: 'mobile_generation_acknowledged', kind: s.brand ? 'brand' : 'original' });
-    await outbox.clear();
-    await draftStore.clear();
     await keepBrand(owner, s.brand);
     if(!isCurrent())return;
     setPending(null);
     await Promise.all([refresh(), seen]);
     if(!isCurrent())return;
-    router.replace({ pathname: '/scripts/[id]', params: { id } });
+    if (later) { setSending(false); bring(later); return; }
+    router.replace({ pathname: '/scripts/[id]', params: { id, sent: '1' } });
   }
   const locked = !!pending || busy || restoring, oldPending = !!pending && pending.contract !== 'creator-v1';
   // The same video for the same brand is never written twice, so say so before it looks like a new one.
   const had = useMemo(() => confirmed && !pending ? (data?.adaptations ?? []).find(a => { if (!a || a.status === 'error' || (a.brandId || '') !== brand) return false; try { return videoUrl(a.sourceUrl ?? '') === confirmed; } catch { return false; } }) ?? null : null, [confirmed, pending, data, brand]);
-  const blocked = generationUnavailable || loading || restoring || !data || !!libraryError || busy || !!brand && !selectedBrand || !!snapshot?.deletionPending || oldPending;
+  const blocked = generationUnavailable || loading || restoring || !data || busy || !!brand && !selectedBrand || !!snapshot?.deletionPending || oldPending;
   // Choosing who it's for takes longer than three seconds, so it stops counting and waits.
   const pickBrand = (id: string) => { chose.current = true; setBrand(id); setLeft(null); };
   const stop = () => { setLeft(null); setConsent(false); setConfirmed(null); setError(null); };
@@ -148,17 +153,18 @@ function CreatorRequest({owner}:{owner:string}) {
   const paste = (text: string) => { const next = pastedVideo(text); if (!next) return false; pick(next); return true; };
   if (sending) return <Screen contentStyle={{ justifyContent: 'center', gap: 22 }}><Picked url={confirmed ?? url} going/><View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4 }}><Text accessibilityRole="header" style={styles.h1}>Writing your script</Text><Text style={styles.dim}>Sending your video over.</Text></View></Screen>;
   return <Screen title="Script" scrollKey={confirmed?'picked':'source'} onRefresh={() => void refresh()} refreshing={loading && !!data}
-    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back" disabled={busy} onPress={() => { setLeft(null); backFrom(router); }} /></View>}
+    header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back" disabled={busy} onPress={() => { setLeft(null); if (router.canGoBack()) router.back(); else backFrom(router); }} /></View>}
     footer={<View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 8, gap: 4 }}>
       {!confirmed ? <DirectCaptureButton key={owner}/>
         : had ? <Button label="Open it" onPress={() => router.replace({ pathname: '/scripts/[id]', params: { id: had.id } })}/>
         : ticking ? <Button label={`Starting in ${left}`} accessibilityLabel="Start now" onPress={() => start.current()}/>
         : <Button busy={busy} label={pending ? 'Try again' : 'Write my script'} disabled={blocked || !consent} onPress={() => start.current()}/>}
       {confirmed && !pending && <Button quiet label={had ? 'Paste another' : 'Cancel'} disabled={busy} onPress={stop}/>}
-      {pending && <Button quiet label="Forget this one" disabled={busy} onPress={() => Alert.alert('forget this one?', 'We may already be writing it. Check your library before you send the same video again. The same video and brand won’t be written twice.', [{text:'keep it',style:'cancel'},{text:'forget',onPress:() => void perform(async()=>{await outbox.clear();setPending(null);setConfirmed(null);await refresh();})}])} />}
+      {pending && <Button quiet label="Forget this one" disabled={busy} onPress={() => Alert.alert('forget this one?', 'We may already be writing it. Check your library before you send the same video again. The same video and brand won’t be written twice.', [{text:'keep it',style:'cancel'},{text:'forget',onPress:() => void perform(async()=>{await outbox.clear();setPending(null);if(later)bring(later);else setConfirmed(null);await refresh();})}])} />}
     </View>}>
     <Text accessibilityRole="header" style={styles.h1}>{pending ? 'Let’s pick this back up' : had ? 'You already have this one' : confirmed ? 'Got it' : 'Copy a video you like'}</Text>
-    <ErrorText message={error || libraryError} />
+    <ErrorText message={error || (data ? null : libraryError)} />
+    {!data && !loading && !!libraryError && <Button secondary label="Try again" onPress={() => void refresh()}/>}
     {(loading && !data || restoring) && <LoadingCard label="Getting your brands and links…"/>}
     {generationUnavailable && <Text style={styles.dim}>Script writing isn’t on in this version yet. Your saved scripts and videos still work.</Text>}
     {snapshot?.deletionPending && <Text style={styles.dim}>Your account is being deleted, so new scripts are off.</Text>}
@@ -186,7 +192,7 @@ function CreatorRequest({owner}:{owner:string}) {
       </View>}
     </> : <>
       <View><Picked key={confirmed} url={confirmed}/></View>
-      {pending ? <Text style={styles.dim}>We sent this one but didn’t hear back. Try again and we’ll pick up the same script.</Text> : !had && <>
+      {pending ? <Text style={styles.dim}>We sent this one but didn’t hear back. Try again and we’ll pick up the same script.{later ? ' Your new video is next.' : ''}</Text> : !had && <>
         <View style={{ gap: 10 }}>
           <Text style={styles.kicker}>Who’s it for?</Text>
           <View style={flowStyles.row}>

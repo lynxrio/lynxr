@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useShown } from '../../src/redesign/front';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSession } from '../../src/auth';
@@ -46,6 +47,8 @@ export function Library() {
   const open = (id: string) => { haptic('tick'); setChosen(id); };
   // A new brand opens as soon as it is saved.
   const making = useRef<ReadonlySet<string> | null>(null);
+  // Back without one: a brand made some other day has nothing to do with this.
+  useShown(useCallback(()=>{const t=setTimeout(()=>{making.current=null;},1500);return()=>clearTimeout(t);},[]));
   const addBrand = () => { making.current = known; router.push({ pathname: '/brands', params: { edit: 'new' } }); };
   useEffect(() => { const was = making.current, fresh = was && brands.find(b => !was.has(b.id)); if (!fresh) return; making.current = null; setChosen(fresh.id); }, [brands]);
 

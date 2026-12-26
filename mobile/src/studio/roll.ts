@@ -1,5 +1,6 @@
 import {COMMON,near,normalizeWord,spokenWords} from './follow';
 import {editShot,selected,type Attempt,type Project,type RollWord,type Shot,type Take} from './model';
+import {ownLines} from './own-script';
 import type {SpeechCue} from './speech';
 
 // One continuous recording, sorted into attempts per line. Pure: every function
@@ -53,6 +54,35 @@ export function startRoll(p:Project,uuid:()=>string,now:string,onlyShotId?:strin
   const shotIds=onlyShotId?[onlyShotId]:next.shots.filter(speaks).map(s=>s.id);
   if(!shotIds.length)throw Error('Add some words to say first.');
   return {...next,roll:{version:1,id:uuid(),startedAt:now,shotIds,state:'recording'}};
+}
+
+/** What the teleprompter says, changed right on the camera. Lines they left alone stay the same lines, and one that was filmed is never thrown away. */
+export function reword(p:Project,text:string,uuid:()=>string):Project{
+  if(p.recording)throw Error('Finish the current recording first.');
+  if(!p.roll)throw Error('Add some words to say first.');
+  const old=p.roll.shotIds.flatMap(id=>p.shots.filter(s=>s.id===id)),was=new Set(old.map(s=>s.spoken));
+  const said=ownLines(text).flatMap(line=>was.has(line)?[line]:splitLines(line));
+  if(!said.length||!old.length)throw Error('Add some words to say first.');
+  let head=0,tail=0;const least=Math.min(old.length,said.length);
+  while(head<least&&old[head]!.spoken===said[head])head++;
+  while(tail<least-head&&old[old.length-1-tail]!.spoken===said[said.length-1-tail])tail++;
+  const middle=old.slice(head,old.length-tail);
+  const next=said.map((spoken,i):Shot=>{
+    if(i<head)return old[i]!;
+    if(i>=said.length-tail)return old[old.length-(said.length-i)]!;
+    const same=middle[i-head];if(same)return {...same,spoken};
+    const by=old[Math.min(head+middle.length,old.length)-1]??old[0]!;
+    return {...by,...cleared,id:uuid(),label:`${by.label} · ${i+1}`,sourceRefs:[...by.sourceRefs],spoken,startSeconds:null,endSeconds:null,targetSeconds:null,
+      visual:null,onScreen:null,caption:'',captionEnabled:false,overlayText:undefined,speechEdits:undefined,renderEdits:undefined};
+  });
+  const mine=new Set(old.map(s=>s.id)),shots:Shot[]=[];let at=0;
+  for(const shot of p.shots){
+    const to=next.findIndex(s=>s.id===shot.id);
+    if(to>=0)while(at<=to)shots.push(next[at++]!);
+    else if(!mine.has(shot.id)||p.takes.some(t=>t.shotId===shot.id))shots.push(shot);
+  }
+  while(at<next.length)shots.push(next[at++]!);
+  return {...p,shots,roll:{...p.roll,shotIds:next.map(s=>s.id)}};
 }
 
 /** The recorded roll that still needs sorting, if any (also after an interruption). */
@@ -124,6 +154,59 @@ function align(heard:Heard[],script:Token[]):number[]{
   for(let j=0;j<M;j++)if(score[j]!>top){top=score[j]!;at=j;}
   for(let k=N-1;k>=0&&at>=0;k--){const previous=from[k]![at]!;if(previous===-2)continue;path[k]=at;at=previous;}
   return path;
+}
+const PAUSE=0.45;
+/**
+ * Which of the words said in one recording aren't the script: side comments, chatter, and tries that were said again.
+ * A line said a little differently still counts as the script. Null when they weren't really reading it.
+ */
+export function offScript(shots:Shot[],words:RollWord[]):Set<number>|null{
+  const script=tokens(shots),heard=words.map((w):Heard=>{const k=key(w.text);return {text:w.text,key:k,start:w.start,end:w.end,filler:FILLERS.has(k)};});
+  const said=heard.flatMap((w,i)=>w.filler&&!script.some(t=>t.key===w.key)?[]:[i]),out=new Set(heard.flatMap((_,i)=>said.includes(i)?[]:[i]));
+  const at=align(said.map(i=>heard[i]!),script),word=(k:number)=>heard[said[k]!]!,joined=(k:number)=>k>0&&k<said.length&&word(k).start-word(k-1).end<PAUSE;
+  const stretches=():[number,number][]=>{const all:[number,number][]=[];at.forEach((p,k)=>{const last=all.at(-1);if(last&&(at[k-1]!<0)===(p<0))last[1]=k;else all.push([k,k]);});return all;};
+  // A little word that happens to be in the script, in the middle of a side comment, belongs to the comment.
+  const parts=stretches(),long=([a,b]:[number,number])=>b-a+1;
+  parts.forEach((p,i)=>{
+    const before=parts[i-1],after=parts[i+1];if(at[p[0]]!<0||!before||!after||long(before)+long(after)<4)return;
+    if(long(p)===1||long(p)===2&&said.slice(p[0],p[1]+1).every(k=>COMMON.has(heard[k]!.key)))for(let k=p[0];k<=p[1];k++)at[k]=-1;
+  });
+  for(const [a,b] of stretches()){
+    if(at[a]!>=0)continue;
+    const p=a?at[a-1]!:-1,q=b+1<at.length?at[b+1]!:-1,from=script[p],to=script[q],size=b-a+1;
+    // Inside one line: their own words for it, or one or two extra.
+    if(from&&to&&from.line===to.line&&q>p&&joined(a)&&joined(b+1)&&size<=(q-p-1)*1.5+2)continue;
+    const runs:[number,number][]=[];for(let k=a;k<=b;k++)if(k>a&&joined(k))runs.at(-1)![1]=k;else runs.push([k,k]);
+    // A short line that was heard as something else.
+    const missed=from&&to&&to.line>from.line+1?script.filter(t=>t.line>from.line&&t.line<to.line).length:0;
+    const on=from&&to&&from.line===to.line&&q>p?q-p-1:null;
+    runs.forEach(([x,y],i)=>{
+      const n=y-x+1,tail=from&&i===0&&joined(a)?on??from.size-1-from.index:0,lead=to&&i===runs.length-1&&joined(b+1)?on??to.index:0,room=tail+lead;
+      if(room&&n<=room+1||missed&&n<=4&&n<=missed+1&&n>=missed/2)return;
+      for(let k=x;k<=y;k++)out.add(said[k]!);
+    });
+  }
+  // The last good try of each line stays. Picking a line up again partway keeps what came before that.
+  type Try={line:number;ks:number[];first:number;last:number};const tries:Try[]=[];
+  at.forEach((p,k)=>{
+    if(p<0)return;const t=script[p]!,now=tries.at(-1);
+    if(now&&now.line===t.line&&t.index>now.last){now.ks.push(k);now.last=t.index;}
+    else if(now&&now.line===t.line&&t.index===now.last)now.ks.push(k);
+    else tries.push({line:t.line,ks:[k],first:t.index,last:t.index});
+  });
+  const good=(t:Try)=>new Set(t.ks.map(k=>at[k])).size,sizeOf=(line:number)=>script.find(t=>t.line===line)!.size;
+  if(!tries.some(t=>good(t)>=Math.max(Math.min(3,sizeOf(t.line)),sizeOf(t.line)*0.5)))return null;
+  // What was said in the middle of a try goes with it.
+  const drop=(ks:number[])=>{if(ks.length)for(let k=ks[0]!;k<=ks.at(-1)!;k++)if(at[k]!<0||ks.includes(k))out.add(said[k]!);};
+  const kept=new Map<number,Try>();
+  for(const t of tries){
+    const was=kept.get(t.line);if(!was){kept.set(t.line,t);continue;}
+    if(t.first<=1){if(good(t)>=good(was)-1){drop(was.ks);kept.set(t.line,t);}else drop(t.ks);}
+    else if(t.last>=was.last){drop(was.ks.filter(k=>script[at[k]!]!.index>=t.first));kept.set(t.line,{...t,ks:[...was.ks.filter(k=>script[at[k]!]!.index<t.first),...t.ks],first:was.first});}
+    else drop(t.ks);
+  }
+  const stays=heard.length-out.size,covered=new Set(at.filter((p,k)=>p>=0&&!out.has(said[k]!))).size;
+  return stays<heard.length*0.25&&covered<script.length*0.25?null:out;
 }
 type Found={line:number;start:number;end:number;text:string;score:number;complete:boolean;cues:SpeechCue[]};
 type Said={start:number;end:number;text:string};
@@ -225,6 +308,38 @@ export function sortRoll(p:Project,take:Take,words:RollWord[],uuid:()=>string):P
     if(pick)next=pickAttempt(next,shot.id,pick.id);
   }
   return next;
+}
+
+const lastRaw=(p:Project):Take|undefined=>{
+  if(!p.roll)return undefined;
+  const {startedAt,shotIds}=p.roll,since=Math.floor(Date.parse(startedAt)/1000)*1000;
+  return p.takes.filter(t=>t.state==='ready'&&!t.attempt&&!!t.duration&&t.shotId===shotIds[0]&&Date.parse(t.createdAt)>=since).at(-1);
+};
+/** The recording as it was filmed, standing in for all of its lines. Nothing they said is left out. */
+export function keepWhole(p:Project,take=lastRaw(p)):Project{
+  if(!p.roll||!take?.duration)return p;
+  const ids=p.roll.shotIds,takes=p.takes.map(t=>t.id===take.id?{...t,covers:ids}:t);
+  return ids.reduce<Project>((next,id)=>editShot(next,id,id===take.shotId?{selectedTakeId:take.id,trimStart:0,trimEnd:take.duration}:cleared),{...p,takes,roll:{...p.roll,state:'sorted' as const}});
+}
+/** What a finished recording becomes. The best try of each line when every line was heard whole, and otherwise all of it: they stopped filming, so there is always something to edit. */
+export function filmed(p:Project,take:Take,words:RollWord[],uuid:()=>string):Project{
+  const next=sortRoll(p,take,words,uuid),roll=next.roll;
+  if(!roll)return next;
+  return roll.shotIds.every(id=>next.shots.some(s=>s.id===id&&selected(next,s)?.attempt?.rollId===roll.id))?next:keepWhole(next,take);
+}
+/** A recording from before that was turned down, with nothing picked from it. */
+export const turnedDown=(p:Project)=>p.roll?.state==='sorted'&&!!lastRaw(p)&&p.roll.shotIds.every(id=>!p.shots.some(s=>s.id===id&&s.selectedTakeId));
+/** One recording stands in for every line that was filmed in it. */
+export const isWhole=(p:Project)=>p.shots.some(s=>!!selected(p,s)?.covers);
+/** There is footage for this line, on its own or inside the whole recording. */
+export const covered=(p:Project,shot:Shot)=>!!selected(p,shot)||p.shots.some(s=>selected(p,s)?.covers?.includes(shot.id));
+/** A take that got cut off is kept but never chosen. Where there is nothing else, it is what they have, so it is used. */
+export function cutOff(p:Project):Project{
+  return p.shots.reduce((next,shot)=>{
+    if(p.recording||covered(p,shot))return next;
+    const take=p.takes.filter(t=>t.shotId===shot.id&&t.state==='ready'&&t.interrupted&&!!t.duration&&!t.attempt&&!isRaw(p,t)&&t.id!==pendingRoll(p)?.id).at(-1);
+    return take?editShot(next,shot.id,{selectedTakeId:take.id,trimStart:0,trimEnd:take.duration}):next;
+  },p);
 }
 
 /** Speaking lines in order, with their attempts (best first). */

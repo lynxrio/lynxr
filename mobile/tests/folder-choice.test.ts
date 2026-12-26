@@ -51,7 +51,7 @@ test('in library a brand has only its own, general the rest, and together they a
  for(const kind of ['scripts','videos','finished'] as const)assert.equal(sum(kind),howMany(inside(kind,from)));
  assert.deepEqual(within(inside('scripts',from),'glow',from).written.map(j=>j.id),['j1']);
  assert.equal(shelves(none).length,11);assert.equal(shelves('glow').length,3);
- assert.equal(howMany(inside('pack',from)),43);
+ assert.equal(howMany(inside('pack',from)),42);
 });
 test('a sound cut into pieces is one sound',()=>{
  const s=(file:string)=>({id:file+Math.random(),kind:'voice',name:'your voice',file,duration:3}),p=made({edit:{sounds:[s('v1'),s('v1'),s('v2')]} as unknown as Project['edit']});
@@ -65,6 +65,8 @@ test('what they add is on the shelf, newest first, and a video that uses it does
  assert.deepEqual(shelfSounds(shelf).map(s=>s.id),['whoosh','pop']);assert.deepEqual(shelfTakes(shelf).map(t=>t.id),['c1']);
  const video=made({takes:[{id:'x',state:'ready',file:'x.mov'},{id:'y',state:'ready',file:'y.mov'},{id:'main',state:'ready',file:'m.mov'}] as unknown as Project['takes'],edit:{sounds:[sound('used',{shelf:'pop'}),sound('song'),sound('me',{kind:'voice'})],overlays:[{id:'o1',takeId:'x',shelf:'c1'},{id:'o2',takeId:'y'}]} as unknown as Project['edit']}),from={...all([video]),shelf};
  assert.deepEqual(inside('sfx',from).sounds.map(s=>s.name),['whoosh','pop','song']);
+ // The pack shows what they added themselves, above the ones that come with the app, and counts both.
+ assert.deepEqual(inside('pack',from).sounds.map(s=>s.name),['whoosh','pop']);assert.equal(howMany(inside('pack',from)),44);
  assert.deepEqual(inside('voice',from).sounds.map(s=>s.name),['me']);
  assert.deepEqual(inside('broll',from).clips.map(c=>c.id),['c1','y']);assert.equal(howMany(inside('broll',from)),2);
 });

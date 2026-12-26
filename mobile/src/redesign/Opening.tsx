@@ -22,10 +22,11 @@ function Eyes(){
  useOpening();
  useEffect(()=>{if(!leaving)return;const a=Animated.timing(stay,{toValue:0,duration:260,easing:settle,useNativeDriver:true});a.start(({finished})=>{if(finished)endOpening();});return()=>a.stop();},[leaving,stay]);
  return <Animated.View pointerEvents="none" accessible={false} accessibilityElementsHidden style={[StyleSheet.absoluteFill,{opacity:stay}]}>
-  <View style={{position:'absolute',right:0,bottom:0,width:box,height:tall,transformOrigin:[box-right,tall-bottom,0],transform:[{translateX:far},{translateY:up},{scale:wide}]}}>
-   {night&&<Animated.View style={{position:'absolute',right:right-blob/2,bottom:bottom-blob/2,opacity:meme.under,transform:[{scale:faceIn}]}}><Blob size={blob}/></Animated.View>}
+  {/* Popping in is part of this one size: iOS goes soft on his eyes when something inside here changes size. */}
+  <Animated.View style={{position:'absolute',right:0,bottom:0,width:box,height:tall,transformOrigin:[box-right,tall-bottom,0],transform:[{translateX:far},{translateY:up},{scale:Animated.multiply(faceIn,wide)}]}}>
+   {night&&<Animated.View style={{position:'absolute',right:right-blob/2,bottom:bottom-blob/2,opacity:meme.under}}><Blob size={blob}/></Animated.View>}
    <View style={{position:'absolute',right:0,bottom:0}}><MemeBlob at={meme.at} morph={meme.morph} size={blob} guy={{right,bottom}}/></View>
-   <View style={{position:'absolute',right:right-guy/2,bottom:bottom-guy/2}}><Animated.View style={{transform:[{scale:faceIn}]}}><LynxrGuy size={guy} melt={melt&&{...melt,shift:0}} alive looks={ahead} parts={meme.parts}/></Animated.View></View>
-  </View>
+   <View style={{position:'absolute',right:right-guy/2,bottom:bottom-guy/2}}><LynxrGuy size={guy} melt={melt&&{...melt,shift:0}} alive looks={ahead} parts={meme.parts}/></View>
+  </Animated.View>
  </Animated.View>;
 }

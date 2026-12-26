@@ -83,3 +83,10 @@ test('a video on top keeps its own timing and leaves with its file',()=>{
  near(plan(p,over).overlays[0]!.end,8);near(dragMedia(p,over,'overlays','o','end',9).overlays[0]!.end,8);near(dragMedia(p,over,'overlays','o','all',-9).overlays[0]!.at,0);
  p.edit=over;p.takes[1]!.state='missing';assert.equal(openEdit(p,randomUUID).overlays.length,0);assert.equal(plan(p,over).overlays.length,0);
 });
+test('a line filmed with the natural filter gets it in the cut, and only that one',()=>{
+ const p=filmed(4,3);p.takes[0]!.retouch=0.65;
+ const e=startEdit(p,randomUUID),clips=plan(p,e).clips;
+ assert.deepEqual(clips.map(c=>c.adjust),[{retouch:0.65},{}]);
+ const off=setClip(e,e.clips[0]!.id,{adjust:{...e.clips[0]!.adjust,retouch:0}});
+ assert.equal(plan(p,off).clips[0]!.adjust.retouch,0);
+});

@@ -14,9 +14,10 @@ export function useCloudDocument(owner: string) {
   const reload=useCallback(async()=>{
     const id=++request.current;
     setLoading(true);setError(null);
-    try {const next=await api.read();if(active.current&&id===request.current)setRow(next);}
+    try {const next=await api.read();if(active.current&&id===request.current){setRow(next);return next;}}
     catch {if(active.current&&id===request.current)setError('We couldn’t load your stuff. Check your connection and try again.');}
     finally {if(active.current&&id===request.current)setLoading(false);}
+    return null;
   },[api]);
   useEffect(()=>{active.current=true;void reload();return()=>{active.current=false;++request.current;};},[reload]);
   async function save(command: CreatorCommand, expected: string|null) {

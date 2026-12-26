@@ -45,7 +45,6 @@ export function studioService(owner: string) {
     voiceDeleteRecordings:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteRecordings(owner))),
     voiceSaveSummary:(summary:VoiceSummary,recordingIDs:string[])=>call(async()=>voiceSnapshot(await studioNative!.voiceSaveSummary(owner,JSON.stringify(summary),recordingIDs))),
     voiceDeleteAll:()=>call(async()=>voiceSnapshot(await studioNative!.voiceDeleteAll(owner))),
-    chooseAvatar:()=>call<string|null>(()=>studioNative!.chooseAvatar(owner)),
     list: async () => (await every()).filter(p => !isShelf(p)),
     /** Where their B-roll and sounds are kept, which is not one of their videos. */
     shelf: async (): Promise<Project | null> => (await every()).find(p => isShelf(p) && !p.damaged) ?? null,

@@ -8,7 +8,7 @@ export const transitions=['black','white','blur','zoom','slide','spin'] as const
 export const fonts=['classic','bold','serif','type','hand','loud'] as const;
 export const entrances=['none','fade','pop','slide'] as const;
 export type Font=(typeof fonts)[number];
-export const adjustments=['brightness','contrast','saturation','warmth','sharpen','vignette'] as const;
+export const adjustments=['retouch','brightness','contrast','saturation','warmth','sharpen','vignette'] as const;
 export type Adjust=Partial<Record<(typeof adjustments)[number],number>>;
 export type Clip={id:string;takeId:string;start:number;end:number;speed:number;volume:number;framing:'fill'|'fit';zoom:number;x:number;y:number;rotation:0|90|180|270;flip:boolean;filter:string|null;amount:number;adjust:Adjust;quiet:boolean;transition:{kind:string;seconds:number}|null;
  /** Played backwards: a file of its own, made from what the clip was. */
@@ -33,7 +33,7 @@ export function clipAt(edit:Edit,time:number){const all=place(edit);return all.f
 export const takeOf=(p:Project,c:Clip)=>p.takes.find(t=>t.id===c.takeId);
 export const fileOf=(p:Project,c:Clip)=>c.reversed?.file??takeOf(p,c)?.file??null;
 export const sourceLength=(p:Project,c:Clip)=>c.reversed?.duration??takeOf(p,c)?.duration??c.end;
-const fresh=(id:string,take:Take,start:number,end:number):Clip=>({id,takeId:take.id,start:round(start),end:round(end),speed:1,volume:1,framing:'fill',zoom:1,x:0,y:0,rotation:0,flip:false,filter:null,amount:1,adjust:{},quiet:false,transition:null});
+const fresh=(id:string,take:Take,start:number,end:number):Clip=>({id,takeId:take.id,start:round(start),end:round(end),speed:1,volume:1,framing:'fill',zoom:1,x:0,y:0,rotation:0,flip:false,filter:null,amount:1,adjust:take.retouch?{retouch:clamp(take.retouch,0,1)}:{},quiet:false,transition:null});
 /** A line's picked take as clips, keeping the cuts already made to it: its trim, what was taken out, and its pauses. */
 function clipsFor(p:Project,shotId:string,uuid:()=>string):Clip[]{
  const shot=p.shots.find(s=>s.id===shotId)!,take=selected(p,shot);
@@ -146,10 +146,10 @@ export function plan(p:Project,e:Edit,withWords=true){
  return {version:1,
   clips:e.clips.flatMap(({takeId:_,reversed:__,...c})=>{const clip=e.clips.find(x=>x.id===c.id)!,file=fileOf(p,clip);return file?[{...c,file}]:[];}),
   sounds:e.sounds.filter(s=>s.at<all-0.03).map(({id,file,at,start,end,volume,fadeIn,fadeOut})=>({id,file,at,start,end:Math.min(end,start+all-at),volume,fadeIn,fadeOut})),
-  overlays:e.overlays.flatMap(({takeId,...o})=>{const file=p.takes.find(t=>t.id===takeId&&t.state==='ready')?.file;return file&&o.at<all-0.03?[{...o,file,end:Math.min(o.end,o.start+all-o.at)}]:[];}),
+  overlays:e.overlays.flatMap(({takeId,...o})=>{const file=p.takes.find(t=>t.id===takeId&&t.state==='ready')?.file;return file&&o.at<all-0.03?[{...o,x:clamp(o.x,0,1),y:clamp(o.y,0,1),file,end:Math.min(o.end,o.start+all-o.at)}]:[];}),
   effects:inside(e.effects).map(({kind,start,end})=>({kind,start,end})),
   words:!withWords?[]:[
-   ...inside(e.words).filter(w=>w.text.trim()).map(w=>({id:w.id,start:w.start,end:w.end,x:w.x,y:w.y,scale:w.scale,rotation:w.rotation,opacity:w.opacity,in:w.in,draw:drawing(w)})),
+   ...inside(e.words).filter(w=>w.text.trim()).map(w=>({id:w.id,start:w.start,end:w.end,x:clamp(w.x,0,1),y:clamp(w.y,0,1),scale:w.scale,rotation:w.rotation,opacity:w.opacity,in:w.in,draw:drawing(w)})),
    ...(e.captions.on?inside(captionLines(e)).map(l=>({id:l.key,start:l.start,end:l.end,x:0.5,y:e.captions.y,scale:e.captions.scale,rotation:0,opacity:1,in:'none',draw:drawing({...e.captions,text:l.text})})):[]),
   ]};
 }

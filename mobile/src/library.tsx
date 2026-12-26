@@ -3,14 +3,16 @@ import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { creatorApi } from './creator-api';
 import { entries, hasWork } from './contracts';
+import type { CreatorData } from './contracts';
 import { libraryStore } from './library-store';
 import type { LibraryState } from './library-store';
 import { mobileApi } from './jobs';
 import { libraryReader } from './library-read';
 import { client } from './native-client';
 import { haptic } from './haptics';
+import { looking } from './writing';
 
-type Library = LibraryState & { refresh: () => Promise<void> };
+type Library = LibraryState & { refresh: () => Promise<void>; patch: (data: Partial<CreatorData>) => void };
 const LibraryContext = createContext<Library | null>(null);
 
 export function LibraryProvider({ userId, children }: { userId: string; children: ReactNode }) {
@@ -34,7 +36,7 @@ export function LibraryProvider({ userId, children }: { userId: string; children
   const waiting = useRef(new Set<string>());
   useEffect(() => {
     const jobs = entries(state.data);
-    if (foreground && jobs.some(job => job.status === 'done' && waiting.current.has(job.id))) haptic('reward');
+    if (foreground && jobs.some(job => job.status === 'done' && waiting.current.has(job.id) && !looking.has(job.id))) haptic('reward');
     waiting.current = new Set(jobs.filter(hasWork).map(job => job.id));
   }, [foreground, state.data]);
   useEffect(() => {
@@ -45,7 +47,7 @@ export function LibraryProvider({ userId, children }: { userId: string; children
     return () => clearInterval(timer);
   }, [active, foreground, store]);
 
-  return <LibraryContext.Provider value={{ ...state, refresh: store.refresh }}>
+  return <LibraryContext.Provider value={{ ...state, refresh: store.refresh, patch: store.patch }}>
     {children}
   </LibraryContext.Provider>;
 }

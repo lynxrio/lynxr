@@ -1,25 +1,21 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { Animated, Pressable, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { readProfile } from '../../../shared/creator-profile';
 import { haptic } from '../haptics';
-import { useLibrary } from '../library';
 import { desktop } from '../theme';
 import { Icon } from '../ui';
-import { Avatar } from './Avatar';
 import { bar, Emerge, slots } from './Arrive';
 import { Door } from './Door';
-import { across, ask, openPage, pages, slideTo, usePage, type Page } from './pages';
+import { across, ask, jumpTo, openPage, pages, usePage, type Page } from './pages';
 import { leaveTool, pages_, tool, filmThis, useTool, type Tool } from './stay';
 import { rise } from './tuck';
 
 type Spot = Page | Tool;
 const spots: readonly Spot[] = ['home', 'library', 'teleprompter', 'editor', 'profile'];
 const names: Record<Spot, string> = { home: 'Home', library: 'Library', teleprompter: 'Teleprompter', editor: 'Editor', profile: 'You, profile and settings' };
-/** Home, library, teleprompter, editor and you, one page each. A soft bubble sits on the one you are on and follows the pages when they are swiped. Away from home, lynxr himself sits in front of his door. */
+/** Home, library, teleprompter, editor and you, one page each. A soft bubble sits on the one you are on and follows the pages when they are swiped. A tap shows its page at once, with no slide. Away from home, lynxr himself sits in front of his door. */
 export function NavBar() {
-  const page = usePage(), using = useTool(), now: Spot = using ?? page, { width } = useWindowDimensions(), { data } = useLibrary(), { tall } = bar(0);
-  const avatar = useMemo(() => { try { return data ? readProfile(data).avatar ?? null : null; } catch { return null; } }, [data]);
+  const page = usePage(), using = useTool(), now: Spot = using ?? page, { width } = useWindowDimensions(), { tall } = bar(0);
   const { wide, edge, each } = slots(width), bubble = Math.min(60, each - 4), router = useRouter(), opened = useRef(0);
   const x = across.interpolate({ inputRange: pages.map((_, i) => width * i), outputRange: pages.map(p => each * spots.indexOf(p)), extrapolate: 'clamp' });
   // His door opens before he is out of the way, and shuts once he is nearly back in front of it.
@@ -33,7 +29,7 @@ export function NavBar() {
     // Two quick taps leave once.
     if (using && Date.now() - opened.current < 800) return;
     haptic('tick');
-    if (using) { opened.current = Date.now(); leaveTool(() => openPage(router, to)); } else slideTo(to);
+    if (using) { opened.current = Date.now(); leaveTool(() => openPage(router, to)); } else jumpTo(to);
   };
   // Every picture is drawn about 23 points tall, whatever its own shape, so none of them stands out by its size. Lynxr is a little bigger than they are.
   const picture = (name: Spot, on: boolean) => {
@@ -42,7 +38,7 @@ export function NavBar() {
     if (name === 'library') return <Icon name={on ? 'books.vertical.fill' : 'books.vertical'} fallback="▥" size={29} tint={tint} />;
     if (name === 'teleprompter') return <Icon name={on ? 'plus.app.fill' : 'plus.app'} fallback="+" size={26} tint={tint} />;
     if (name === 'editor') return <Icon name="scissors" fallback="✂" size={28} tint={tint} />;
-    return avatar ? <Avatar photo={avatar} size={28} /> : <Icon name={on ? 'person.fill' : 'person'} fallback="○" size={26} tint={tint} />;
+    return <Icon name={on ? 'person.fill' : 'person'} fallback="○" size={26} tint={tint} />;
   };
   return <Emerge style={{ width: wide, height: tall, borderRadius: tall / 2, backgroundColor: desktop.surface, boxShadow: '0px 1px 2px rgba(30, 27, 24, .06), 0px 12px 32px rgba(30, 27, 24, .13)' }}>
     <Animated.View pointerEvents="none" style={{ position: 'absolute', left: edge + (each - bubble) / 2, top: 8, width: bubble, height: tall - 16, borderRadius: (tall - 16) / 2, backgroundColor: desktop.surface2, transform: [{ translateX: slide }] }} />

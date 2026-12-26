@@ -27,5 +27,5 @@ export function useStuff(owner:string){
  const jobs=useMemo(()=>workspace(data,'all',null).groups.flatMap(g=>g.jobs),[data]),projects=useMemo(()=>[...local??[]].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),[local]);
  /** Without a brand it is all of that kind, whoever it is for. */
  const holds=useCallback((kind:Kind,brand?:string)=>{const from={refs:links.refs,projects,shelf:shelf??null,jobs,entries:entries(data),filing:filing??{},known},all=inside(kind,from);return brand===undefined?all:within(all,brand,from);},[links.refs,projects,shelf,jobs,data,filing,known]);
- return {data,error,loading,refresh,filing,links,studio,local,localError,attempt,again,brands,known,heads,projects,holds,waiting:!data&&loading||!local||!filing};
+ return {data,error,loading,refresh,filing,links,studio,local,localError,attempt,again,brands,known,heads,projects,holds,waiting:!data&&loading&&!error||!local||!filing};
 }

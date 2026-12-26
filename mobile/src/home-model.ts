@@ -1,5 +1,5 @@
 import {practiceScript} from './onboarding/practice';
-import type {Adaptation,CreatorData} from './contracts';
+import {hasWork,type Adaptation,type CreatorData} from './contracts';
 import {readProfile} from '../../shared/creator-profile';
 import {sourceState} from '../../shared/creator-sources';
 import {canRecordScript,generationVideoUrl} from '../../shared/product';
@@ -35,13 +35,11 @@ export function postingWeek(dates:(string|null)[],now=new Date(),offset=0){
  return {days,today:index};
 }
 export function homeModel<P extends {posted_at:string|null}=ObservedPost>(data:CreatorData,posts:P[]|null,now=new Date(),offset=0){
- const profile=readProfile(data),target=data.creatorProfile?profile.weeklyGoal:null;
+ const profile=readProfile(data);
  const here=new Date(now.getTime()-offset*60000),day=new Date(Date.UTC(here.getUTCFullYear(),here.getUTCMonth(),here.getUTCDate()));
  const start=day.getTime()-((day.getUTCDay()+6)%7)*86400000+offset*60000;
  const dated=posts?.filter(p=>p.posted_at&&Date.parse(p.posted_at)<=now.getTime())??null;
  const count=(a:number,b:number)=>dated!.filter(p=>Date.parse(p.posted_at!)>=a&&Date.parse(p.posted_at!)<b).length;
- let streak:number|null=null;
- if(dated&&target&&posts!.length<200){streak=0;let end=count(start,start+week)>=target?start+week:start;while(streak<52&&count(end-week,end)>=target){streak++;end-=week;}}
  sourceState(data,'__state_version_check__');
  const adaptations=Array.isArray(data.adaptations)?data.adaptations:[];
  const sources=(Array.isArray(data.library)?data.library:[]).flatMap(item=>{
@@ -54,7 +52,7 @@ export function homeModel<P extends {posted_at:string|null}=ObservedPost>(data:C
    return [{id:item.id,url,title:item.title||job?.source?.title||'Saved video reference',state,hook:speech||text||null,hookKind:speech?'Spoken reference':text?'On-screen text':null}];
   }catch{return [];}
  }).reverse();
- return {name:typeof data.name==='string'&&data.name.trim()?data.name.trim():null,profile,target,weekStart:new Date(start).toISOString(),observedThisWeek:dated?count(start,start+week):null,streakWeeks:streak,capped:(posts?.length??0)>=200,recent:posts?.slice(0,5)??null,sources,pending:adaptations.filter(a=>a?.status==='queued'||a?.status==='running').length};
+ return {name:typeof data.name==='string'&&data.name.trim()?data.name.trim():null,profile,weekStart:new Date(start).toISOString(),observedThisWeek:dated?count(start,start+week):null,capped:(posts?.length??0)>=200,recent:posts?.slice(0,5)??null,sources,pending:adaptations.filter(a=>a?.status==='queued'||a?.status==='running').length};
 }
 export type Win={video:HomeVideo;views:number;usual:number;times:number};
 const fresh=30*86400000,enough=5,compared=20,many=5,floor=1000;
@@ -73,30 +71,26 @@ export function bigWins(videos:HomeVideo[]|null,now=new Date()):Win[]{
  }).sort((a,b)=>b.times-a.times);
 }
 /** What he reacts to on home. `key` is what makes it happen once: the video, the week, or the very first time. */
-export type Moment={key:string}&(({kind:'win'}&Win)|{kind:'first';video:HomeVideo}|{kind:'goal'|'streak';count:number;target:number;weeks:number});
+export type Moment={key:string}&(({kind:'win'}&Win)|{kind:'first';video:HomeVideo});
 /**
- * Best first. Reaching the weekly goal is also what makes a streak longer, so that is one moment: the goal in the first week, the streak from
- * the second. A first video counts only while it is the only one, so nobody is congratulated for it months later. The
+ * Best first. A first video counts only while it is the only one, so nobody is congratulated for it months later. The
  * practice clip from sign-up doesn't count.
  */
-export function moments({videos,projects,count,target,weeks,weekStart,now=new Date()}:{videos:HomeVideo[]|null;projects:Project[];count:number|null;target:number|null;weeks:number|null;weekStart:string;now?:Date}):Moment[]{
+export function moments({videos,projects,now=new Date()}:{videos:HomeVideo[]|null;projects:Project[];now?:Date}):Moment[]{
  const all:Moment[]=bigWins(videos,now).map(w=>({kind:'win',key:w.video.key,...w}));
  const filmed=projects.filter(p=>p.script.id!==practiceScript.id).map(p=>({...p,takes:p.takes.filter(t=>t.kind!=='imported')})).filter(p=>p.takes.some(t=>t.state==='ready')),film=filmed.length===1?filmedVideos(filmed).at(-1):undefined;
  if(film&&now.getTime()-Date.parse(film.posted_at!)<7*86400000)all.push({kind:'first',key:'first',video:film});
- if(target&&count!==null&&count>=target)all.push({kind:weeks&&weeks>1?'streak':'goal',key:`goal:${weekStart.slice(0,10)}`,count,target,weeks:weeks??1});
  return all;
 }
 const plain=(n:number)=>{const step=n<100?1:10**(Math.floor(Math.log10(n))-1);return Math.floor(n/step)*step;};
 /** What he says. The fact comes first, so it is always clear what he means. */
 export function momentLine(m:Moment){
  if(m.kind==='win')return `${plain(m.times).toLocaleString()}x your usual. ${m.times>=50?'who ARE you':m.times>=10?'ok main character':'do that again'}`;
- if(m.kind==='first')return 'your first one. i’m not crying';
- if(m.kind==='streak')return `${m.weeks} weeks straight. who’s stopping you`;
- return m.count===m.target?`${m.count} for ${m.target}. you actually did it`:`${m.count} this week. you actually did it`;
+ return 'your first one. i’m not crying';
 }
 
 /** The one thing to do next, for the card on home. */
-export type Next={kind:'edit'|'post'|'film';project:Project}|{kind:'script';job:Adaptation}|{kind:'new'};
+export type Next={kind:'edit'|'post'|'film';project:Project}|{kind:'script';job:Adaptation}|{kind:'writing';job:Adaptation}|{kind:'new';/** Nothing made yet. */first:boolean};
 /**
  * The last video they touched that still has something left to do, then the newest script nobody has filmed yet. A video that is already posted
  * is finished with, and the practice clip from sign-up is never something to pick up again. `projects` and `scripts` come newest first.
@@ -108,7 +102,8 @@ export function nextUp(projects:Project[],scripts:Adaptation[]):Next{
   if(done.length){if(done.some(e=>posted.has(e.id)))continue;return {kind:'post',project:p};}
   return {kind:p.takes.some(t=>t.state==='ready')?'edit':'film',project:p};
  }
+ const writing=scripts.find(hasWork);if(writing)return {kind:'writing',job:writing};
  const started=new Set(projects.map(p=>p.script.id));
  const job=scripts.find(j=>canRecordScript(j)&&!started.has(j.id)&&!started.has('original:'+j.id));
- return job?{kind:'script',job}:{kind:'new'};
+ return job?{kind:'script',job}:{kind:'new',first:!projects.some(p=>p.script.id!==practiceScript.id)&&!scripts.length};
 }

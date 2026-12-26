@@ -22,7 +22,8 @@ export function libraryStore(read: () => Promise<CreatorData>) {
     async refresh() {
       if (!active) return;
       const request = ++version;
-      publish({ ...snapshot, loading: true, error: null });
+      // What went wrong stays up until this try has an answer, so the page doesn't blink away and back.
+      publish({ ...snapshot, loading: true });
       try {
         const data = await read();
         if (active && request === version) publish({ data, error: null, loading: false });
@@ -31,6 +32,12 @@ export function libraryStore(read: () => Promise<CreatorData>) {
           ...snapshot, error: 'Couldn’t refresh your library. Check your connection and try again.', loading: false,
         });
       }
+    },
+    /** Something just saved, there at once, whether or not the next refresh gets through. */
+    patch(data: Partial<CreatorData>) {
+      if (!active) return;
+      version++;
+      publish({ data: { ...snapshot.data, ...data }, error: null, loading: false });
     },
     activate() { active = true; },
     deactivate() {

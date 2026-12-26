@@ -196,6 +196,13 @@ final class StudioScene {
   // Words are drawn when they first appear and dropped again when room is needed, so a long captioned video stays small.
   final class Drawn { let image: CGImage, scale: Double; init(_ image: CGImage, _ scale: Double) { self.image = image; self.scale = scale } }
   private let drawn = NSCache<NSString, Drawn>()
+  /// The natural filter follows each clip's face by itself. Only the queue that draws the frames uses it.
+  private var retouches: [Int: StudioRetouch] = [:]
+  func retouch(_ clip: Int) -> StudioRetouch {
+    if let one = retouches[clip] { return one }
+    let one = StudioRetouch(); retouches[clip] = one
+    return one
+  }
   init(plan: StudioPlan, clips: [StudioCut.Picture], overlays: [StudioCut.Picture?]) {
     self.plan = plan; self.clips = clips; self.overlays = overlays; drawn.totalCostLimit = 64 * 1024 * 1024
   }
@@ -274,6 +281,8 @@ final class StudioFrames: NSObject, AVVideoCompositing {
         return (clip.fill ? max(frame.width / w, frame.height / h) : min(frame.width / w, frame.height / h)) * clip.zoom
       }, middle: CGPoint(x: frame.width * (0.5 + clip.x), y: frame.height * (0.5 + clip.y)), frame).cropped(to: frame)
       if !shown.extent.isEmpty {
+        // Before everything else, while the skin still has the color it was filmed in.
+        if clip.adjust.retouch > 0 { shown = step.scene.retouch(step.clip).apply(shown, clip.adjust.retouch, at: time, context) }
         shown = StudioLook.adjust(StudioLook.filter(shown, clip.filter, clip.amount, s), clip.adjust, s)
         image = shown.composited(over: black)
       }

@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useReducedMotion} from '../motion';
 import {Button,ErrorText,Paper,Text,paper as color,styles} from '../ui';
 import {haptic} from '../haptics';
-import {CutFrame,Ready,Song,Stack,bone,night} from './Cuts';
+import {CutFrame,Ready,Song,Stack,bone,isDark,night} from './Cuts';
 import {scene} from './Scene';
 import {cue,finale,last,story} from './story';
 const seenKey='lynxr.onboarding.intro.v2';
@@ -30,7 +30,7 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
  function remember(){if(start===undefined)skipIntro();}
  function next(){setAt(n=>n===null?n:Math.min(n+1,last));}
  useEffect(()=>{if(at===finale)remember();},[at]);
- const clock=!frame||ending||at===0&&!leaving?'dark':'light';
+ const clock=frame&&!ending&&(isDark(frame)||leaving)?'light':'dark';
  useEffect(()=>{bar?.(clock);},[clock,bar]);
  useEffect(()=>{
   if(at===null||at===0||at===last||busy)return;
@@ -48,12 +48,12 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
  // The ring closes before the first cut; with Reduce Motion there is no ring to wait for.
  useEffect(()=>{if(!leaving)return;haptic('hit');playFrom(0);if(reduce){setLeaving(false);setAt(1);return;}let ticking=0;const tick=()=>{if(heard()+0.016>=cue(1)){setLeaving(false);setAt(1);}else ticking=requestAnimationFrame(tick);};tick();return()=>cancelAnimationFrame(ticking);},[leaving,reduce,heard]);
  if(!frame)return <View style={{flex:1,backgroundColor:bone}}/>;
- if(!ending)return <Pressable accessibilityRole="button" accessibilityLabel={frame.words.replace(/\n/g,' ')||'lynxr'} accessibilityHint={at===0?'Starts the intro':'Skips ahead'} onPress={()=>{if(at===0)setLeaving(true);else next();}} style={{flex:1,backgroundColor:night}}>
+ if(!ending)return <Pressable accessibilityRole="button" accessibilityLabel={frame.words.replace(/\n/g,' ')||'lynxr'} accessibilityHint={at===0?'Starts the intro':'Skips ahead'} onPress={()=>{if(at===0)setLeaving(true);else next();}} style={{flex:1,backgroundColor:isDark(frame)?night:bone}}>
   <StatusBar style={clock}/>
   {at===0?<Ready frame={frame} leaving={leaving}/>:<Song.Provider key={at} value={music}><CutFrame frame={frame}/></Song.Provider>}
  </Pressable>;
  const promise=frame.kind==='stack'?frame:story[last]!;
- return <Paper><View style={{flex:1,backgroundColor:color.accent,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
+ return <Paper><View style={{flex:1,backgroundColor:promise===story[last]?color.accent:bone,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
   <View accessible accessibilityLabel={promise.words.replace(/\n/g,' ')} style={{flex:1,alignItems:'center',paddingHorizontal:16}} onLayout={e=>setRoom(e.nativeEvent.layout.height)}>{room>0&&<Song.Provider key={at} value={music}><Stack frame={promise} width={Math.min(width,650)-32} height={room-40}/></Song.Provider>}</View>
   <View style={{paddingHorizontal:22,gap:8,width:'100%',maxWidth:650,alignSelf:'center'}}>
    {!!error&&<View style={{borderRadius:20,padding:14,backgroundColor:color.bg}}><ErrorText message={error}/></View>}{notice&&<Text accessibilityLiveRegion="polite" style={[scene.quiet,{textAlign:'center',color:color.ink}]}>{notice}</Text>}

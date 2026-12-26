@@ -25,8 +25,7 @@ function Progress({at,of}:{at:number;of:number}){
  </View>;
 }
 /** One question per screen: back and progress on top, the action in the thumb zone. */
-/** `holding` is for a page with something to drag: it only scrolls when it has to, and never while a finger has hold of it. */
-export function Scene({children,footer,back,onBack,progress,holding}:{holding?:boolean;children:ReactNode;footer?:ReactNode;back?:boolean;onBack?:()=>void;progress?:{at:number;of:number}}){
+export function Scene({children,footer,back,onBack,progress}:{children:ReactNode;footer?:ReactNode;back?:boolean;onBack?:()=>void;progress?:{at:number;of:number}}){
  const clock=useClock();
  return <View style={{flex:1}}><Backdrop/><StatusBar style={clock}/><SafeAreaView style={{flex:1}}>
  {/* Both rows keep their room when they are empty, so nothing below them moves from page to page. */}
@@ -35,7 +34,7 @@ export function Scene({children,footer,back,onBack,progress,holding}:{holding?:b
   <View style={{height:48,justifyContent:'center',marginTop:4}}>{back&&<Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={({pressed})=>({width:44,height:44,marginLeft:-12,alignItems:'center',justifyContent:'center',opacity:pressed?0.5:1})}><Icon name="chevron.left" fallback="‹" size={20}/></Pressable>}</View>
  </View>
  <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
- <ScrollView scrollEnabled={!holding} alwaysBounceVertical={holding===undefined} style={holding&&{overflow:'visible',zIndex:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,paddingHorizontal:22,paddingTop:8,paddingBottom:24,gap:24,width:'100%',maxWidth:650,alignSelf:'center'}}>{children}</ScrollView>
+ <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow:1,paddingHorizontal:22,paddingTop:8,paddingBottom:24,gap:24,width:'100%',maxWidth:650,alignSelf:'center'}}>{children}</ScrollView>
  {footer&&<View style={{paddingHorizontal:22,paddingBottom:12,paddingTop:10,gap:8,width:'100%',maxWidth:650,alignSelf:'center'}}>{footer}</View>}
  </KeyboardAvoidingView></SafeAreaView></View>;
 }

@@ -17,10 +17,12 @@ export function PublishSheet({ project, exportID, owner, close }: {
 }) {
   const api = useMemo(() => studioService(owner), [owner]);
   const reduced = useReducedMotion();
-  const [destination, setDestination] = useState<Destination>(project.publicationDrafts?.[exportID]?.destination??'instagram');
+  // What they wrote for the last version still fits this one.
+  const draft = project.publicationDrafts?.[exportID] ?? [...project.exports].reverse().flatMap(e => project.publicationDrafts?.[e.id] ?? [])[0];
+  const [destination, setDestination] = useState<Destination>(draft?.destination??'instagram');
   const destinationInfo = destinations.find(d => d.id === destination)!;
   const shareLabel = destination === 'other' ? 'Share it' : `Post to ${destinationInfo.label}`;
-  const [caption, setCaption] = useState(project.publicationDrafts?.[exportID]?.caption??'');
+  const [caption, setCaption] = useState(draft?.caption??'');
   const [uri, setURI] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -47,6 +49,7 @@ export function PublishSheet({ project, exportID, owner, close }: {
     finally { lock.current = false; if (live.current) setBusy(false); }
   }
   async function handoff(method: 'system_share' | 'photos', action: () => Promise<HandoffResult>) {
+    await savePublishingDraft().catch(() => {});
     try {
       const result = await action();
       analytics.capture(owner, { event: 'mobile_handoff_result', destination, method, outcome: result });

@@ -39,6 +39,14 @@ export async function openRecordingProject({
   const existing = projects.find(
     (p) => !p.damaged && p.ownerId === owner && p.script.id === recordingJob.id,
   );
+  // Words they changed since, on the website or in the script, are what they should read. Once anything is filmed it stays as it was.
+  const edited = (job as { editedAt?: string }).editedAt;
+  if (existing && edited && edited > existing.updatedAt && !existing.takes.length && !existing.recording) {
+    const next = newProject(owner, recordingJob, title, id, now);
+    const saved = await api.save({ ...existing, script: next.script, shots: next.shots, roll: undefined }, false);
+    check();
+    return saved;
+  }
   const project =
     existing ??
     (await api.save({...newProject(owner, recordingJob, title, id, now),...(context?{creatorContext:context}:{})}, true));

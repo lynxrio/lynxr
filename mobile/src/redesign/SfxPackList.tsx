@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useVideoPlayer } from 'expo-video';
 import { color, Group, Icon, styles, Text } from '../ui';
+import { alone } from './alone';
 import { useFront } from './front';
 import { sfxPack, type BundledSfx } from './sfx-pack';
 
@@ -14,10 +15,11 @@ function Playing({ source, over, failed }: { source: number; over: () => void; f
     return () => { end.remove(); bad.remove(); };
   }, [player]);
   useEffect(() => { if (!front) over(); }, [front]);
+  useEffect(() => alone(over), []);
   return null;
 }
 
-/** Playable list of the 43 bundled SFX clips in the 4th folder. */
+/** Playable list of the 42 bundled SFX clips in the 4th folder. */
 export function SfxPackList() {
   const [active, setActive] = useState<BundledSfx | null>(null);
   const [badId, setBadId] = useState<string | null>(null);

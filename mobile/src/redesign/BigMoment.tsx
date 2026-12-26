@@ -13,15 +13,13 @@ const counting=900;
 /** The one number that matters, what it counts, and what makes it good. */
 function facts(m:Moment):[number:number,unit:string,why:string]{
  if(m.kind==='win')return [m.views,'views',`you usually get ${m.usual.toLocaleString()}`];
- if(m.kind==='first')return [1,'video filmed','everyone’s first one is the hardest'];
- if(m.kind==='streak')return [m.weeks,'weeks in a row',`${m.count} of ${m.target} this week`];
- return [m.count,m.count===1?'video this week':'videos this week',m.count===m.target?'that’s your whole goal':`your goal was ${m.target}`];
+ return [1,'video filmed','everyone’s first one is the hardest'];
 }
 /** What happened, on a card. He looks up at it from his corner, then reacts. What he would say about it is only for VoiceOver. */
 export function BigMoment({owner,moment,close}:{owner:string;moment:Moment;close:()=>void}){
  const reduced=useReducedMotion(),router=useRouter(),{height}=useWindowDimensions(),rise=useRef(new Animated.Value(0)).current;
  const [total,unit,why]=facts(moment),[shown,setShown]=useState(0),[failed,setFailed]=useState(false);
- const video='video' in moment?moment.video:null,spoken=`${total.toLocaleString()} ${unit}. ${why}`,said=momentLine(moment);
+ const video=moment.video,spoken=`${total.toLocaleString()} ${unit}. ${why}`,said=momentLine(moment);
  useEffect(()=>{
   AccessibilityInfo.announceForAccessibility(`${spoken}. ${said}`);
   const a=Animated.timing(rise,{toValue:1,duration:reduced?0:420,easing:spring,useNativeDriver:true});a.start();
@@ -44,15 +42,14 @@ export function BigMoment({owner,moment,close}:{owner:string;moment:Moment;close
     </View>
    </View>}
    <View accessible accessibilityLabel={spoken} style={{gap:2}}>
-    <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={{fontSize:60,lineHeight:68,fontWeight:'800',letterSpacing:-2.5,color:moment.kind==='goal'||moment.kind==='streak'?desktop.ember:color.ink,fontVariant:['tabular-nums']}}>{shown.toLocaleString()}</Text>
+    <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit style={{fontSize:60,lineHeight:68,fontWeight:'800',letterSpacing:-2.5,color:color.ink,fontVariant:['tabular-nums']}}>{shown.toLocaleString()}</Text>
     <Text style={styles.h2}>{unit}</Text>
     <Text style={[styles.body,{color:color.text2}]}>{why}</Text>
    </View>
    <View style={{gap:10}}>
     {failed&&<Text accessibilityLiveRegion="polite" style={styles.dim}>That video didn’t open. Try again.</Text>}
-    {moment.kind==='win'&&!!video?.url&&<><FlowButton label="Watch it" onPress={()=>watch(video.url!)}/><FlowButton secondary label="Make one like it" onPress={()=>go({pathname:'/create',params:{url:video.url!}})}/></>}
-    {moment.kind==='first'&&!!video?.project&&<FlowButton label="Open it" onPress={()=>go({pathname:'/studio/[project]',params:{project:video.project!}})}/>}
-    {(moment.kind==='goal'||moment.kind==='streak')&&<FlowButton label="Make another" onPress={()=>go('/create')}/>}
+    {moment.kind==='win'&&!!video.url&&<><FlowButton label="Watch it" onPress={()=>watch(video.url!)}/><FlowButton secondary label="Make one like it" onPress={()=>go({pathname:'/create',params:{url:video.url!}})}/></>}
+    {moment.kind==='first'&&!!video.project&&<FlowButton label="Open it" onPress={()=>go({pathname:'/studio/[project]',params:{project:video.project!}})}/>}
     <FlowButton quiet label="Close" onPress={close}/>
    </View>
   </Animated.View>

@@ -1,0 +1,569 @@
+{
+ "base": "6e685561462b7d1b341f456c4a655b99b51cc12a",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat. Waiting for a script is now a scene on the script page: lynxr eats the video, chews for as long as the job runs, and prints the real script once it is done. The page looks again by itself; same jobs, reads and owner checks. Tapping a tab in the bottom bar shows its page at once; swiping between pages still slides. The printed script shows whole lines, smaller when they are long. A pasted TikTok or Instagram video shows its own public picture. The editor has a back arrow to the page they came from in place of its list of videos, which stay in the library. A finished recording always opens in the editor with auto edit running, also when the words said differ from the script. Lines that only sound alike and clips with little talking are kept whole. A link that is not a video is never read as a script, a failed script has a next step, an unsent video is never lost, and edits made elsewhere no longer block saving. A saved session opens without internet, and an unexpected sign-out says so. The camera has a natural filter that smooths and lights the face, on until it is turned off with the sparkle button. The recording stays as filmed; the edit and the finished video put the filter on, and the editor can change how strong it is. Turning the filter off takes its extra feed out of the camera, and a phone that cannot carry that feed next to the recording keeps the plain viewfinder. The natural filter keeps more of the face's own detail and contrast. Adding a video in the editor asks whether to film it or pick it from the camera roll; a filmed clip lands in the open video. With a script, auto edit also takes out what was said that is not in it, and keeps the last good try of each line; the recording itself is never changed. The natural filter was matched again to a side by side: spots fade, folds stay softer, nothing darkens the picture, and the live view shows the shadows the camera recorded.",
+ "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. New network use: for a video link the creator put in, the phone asks TikTok or Instagram for that video’s public picture, without cookies or anything about the creator. When there is none, the coloured tile stays. No new permissions, packages, shared contracts, database or production configuration changes. While recording, the screen stays awake. Takes can note which lines a whole recording covers; older projects open as before. The filter finds the face on the phone, frame by frame; nothing about it is kept or sent. A take notes how strong the filter was; older projects open as before.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release. Auto edit was run in the iOS Simulator with word times supplied by hand, since the simulator has no speech model; listening itself needs a check on a real iPhone. Keeping the screen awake while recording, and following the voice after a long quiet moment, need a check on a real iPhone. The natural filter has only been run on computer-made faces and in builds. The viewfinder with it on, filming, speed, heat and 4K need a check on a real iPhone.",
+ "features": [
+  "native.design",
+  "studio.capture",
+  "studio.edit"
+ ],
+ "files": {
+  "mobile/app/(creator)/index.tsx": {
+   "sha256": "121aff2c07edd1c6dd9c755686ebcfadfcd6ed3d247064f1ec45393bb7753036"
+  },
+  "mobile/app/(creator)/onboarding.tsx": {
+   "sha256": "ae3f93a44c44631051eade990ff0dc3bcd991481ba60562de32a6ecf35aed68e"
+  },
+  "mobile/app/(creator)/settings.tsx": {
+   "sha256": "f5bef6d07c4f012c4073c533e19ccf6eaf94e58ae3523327f3884007c8b86e42"
+  },
+  "mobile/app/(creator)/studio/[project].tsx": {
+   "sha256": "15baf1851e716abf2779daff91007c5a63e4143e18d360d0ea29a0b5bedee1d8"
+  },
+  "mobile/app/sign-in.tsx": {
+   "sha256": "ed0890e7ec3d54e01fb5402745daaea671e15c483178f3ce138f83b42e22e714"
+  },
+  "mobile/assets/sfx/02-fahh.mp3": {
+   "sha256": "457763b838790be18d0c9269b93d37a0e876649fa306fcaf0761a4746f340764"
+  },
+  "mobile/assets/sfx/03-fail.mp3": {
+   "sha256": "a6e0ade23014700fc197b1f4f19d2762ec3765ccfeae327bee7927990a71057c"
+  },
+  "mobile/assets/sfx/04-gear.mp3": {
+   "sha256": "412dcd685767183b0ea6ec4ee13296e2d4c00f57fd2b278f138ceda45dc22345"
+  },
+  "mobile/assets/sfx/05-roblox.mp3": {
+   "sha256": "a86e88818530bba81ca2981c569682ca51a0f75e7471d53c13cca968f808877f"
+  },
+  "mobile/assets/sfx/06-shocked.mp3": {
+   "sha256": "3304f03d30c9425ace65d66856a3c088bcafd96663a45d2a3aaf96a810efcd4f"
+  },
+  "mobile/assets/sfx/07-swish-whoosh.mp3": {
+   "sha256": "cc245044303e460f829026075642c269da892444a504280c01f8e8f36a827662"
+  },
+  "mobile/assets/sfx/08-click.mp3": {
+   "sha256": "9b97ea0012714a00c6b0043bc2b2033da8fa91ce1d253f0df7a955295b9791f0"
+  },
+  "mobile/assets/sfx/09-glitter.mp3": {
+   "sha256": "8e1d37395027c50399ec65896edf037ff35a15b7bbce0df2b0e65ee1e3f0c98c"
+  },
+  "mobile/assets/sfx/10-punch.mp3": {
+   "sha256": "bf5749172bfb4a139d2bfc6ff6caac812505a6d08a22ca25a2fc3e5c764aac99"
+  },
+  "mobile/assets/sfx/11-quack.mp3": {
+   "sha256": "90798c909d1fd7eee82dfaa35d4a87f993e2b5cc82407cc1019cf9dd1dac99da"
+  },
+  "mobile/assets/sfx/12-cha-ching-money.mp3": {
+   "sha256": "3f3e360a2c72a8d1440bd40127cff9561a1aa53d095edaa790dc403b4c57574a"
+  },
+  "mobile/assets/sfx/13-mouse-click.mp3": {
+   "sha256": "1d2e2df861b989844ae027fe92b5cfdf2496c791292f25cf9448117af54d0505"
+  },
+  "mobile/assets/sfx/14-pop.mp3": {
+   "sha256": "de49ceda6c25cd09e240ce12aa345fe41d62936e34bc3a87a6f26e4357189be4"
+  },
+  "mobile/assets/sfx/15-shocking.mp3": {
+   "sha256": "e6881340c1dc7b0daeb77e6fea60c7844e2e2ddfb9549a9f659684e109242458"
+  },
+  "mobile/assets/sfx/16-correct-answer.mp3": {
+   "sha256": "397673c15b67553576120d721dd77ce7a56dd7eac941d52a19bf24d37a10f68b"
+  },
+  "mobile/assets/sfx/17-glitch.mp3": {
+   "sha256": "816f604101e1cc12f9393348ffcafafe1bb021bd4b4bef7485ca7ef0d4879479"
+  },
+  "mobile/assets/sfx/18-rizz.mp3": {
+   "sha256": "9d60cc62cded27d6208b3036300ab9f9bf89a353210fc82a702ed8738701bf78"
+  },
+  "mobile/assets/sfx/19-shocking.mp3": {
+   "sha256": "72e5688f0b01f9d14c1870ac47ce69cc5eb6adb857e921aa9103a0868fdde687"
+  },
+  "mobile/assets/sfx/20-dun-dun.mp3": {
+   "sha256": "be0e8eba95e4b0bac5ff03d92e2ef5be249d733ccb0bd9d6525a006b7115798f"
+  },
+  "mobile/assets/sfx/21-keyboard-typing.mp3": {
+   "sha256": "beb1546f3933f091c5b5265e04eace939d6088464ea07b4a7e6e757ccf1a4ce4"
+  },
+  "mobile/assets/sfx/22-metallic-riser.mp3": {
+   "sha256": "f39f6e5b4066484e70151b39de95f73ccfa003ee8516d11ced7ed826dae27147"
+  },
+  "mobile/assets/sfx/23-rizz.mp3": {
+   "sha256": "0feb3b9795b125786d0a345cd308219266365dff3f1c1501be72160f24ba81a6"
+  },
+  "mobile/assets/sfx/24-core.mp3": {
+   "sha256": "dc105d613884d91db2d36de65b54ff0f1df3e89bc1ae736acaad5bb56156e5ff"
+  },
+  "mobile/assets/sfx/25-keyboard-typing.mp3": {
+   "sha256": "be74a051c32a4de943739477ebb8a891dddb308e3555fa70c11fa85046e3444d"
+  },
+  "mobile/assets/sfx/26-magic-reveal.mp3": {
+   "sha256": "70599da1f901213a2ba5dbf3c47ed36fe10dbe78dd816a879e159ef4397242ef"
+  },
+  "mobile/assets/sfx/27-slap.mp3": {
+   "sha256": "7147a7af51ed3de980985aef3b0b6f4a8e22949d5b7854878707296fd33be7c8"
+  },
+  "mobile/assets/sfx/28-camera-shutter.mp3": {
+   "sha256": "40d9d8a3f6aff0975aed602272d7799f307a291efb91e109f8043916d31bb0ca"
+  },
+  "mobile/assets/sfx/29-faah.mp3": {
+   "sha256": "c1a642fb4040221decc3091ca106dca148d987b1b46827031192b233bb865d08"
+  },
+  "mobile/assets/sfx/30-mouse-click.mp3": {
+   "sha256": "07e6aedf5cd712a6b22e277a0d72b58d88a4980b9b892b9c4fe3df40c23172cc"
+  },
+  "mobile/assets/sfx/31-vine-boom.mp3": {
+   "sha256": "ee80a9829db2282f9eb019b1290b2f65cfcc767d48dff323be78b4336400a201"
+  },
+  "mobile/assets/sfx/32-airy-whoosh.mp3": {
+   "sha256": "16de50b78fe4a90b0c29684b321f4faa15f38d0b1592a8ed58744b7e5720bc5d"
+  },
+  "mobile/assets/sfx/33-bruh.mp3": {
+   "sha256": "a869c0219449f94f9b5bda6dca47e9c4fb341d3d25fbfefb2fade3e6216823a2"
+  },
+  "mobile/assets/sfx/34-ding.mp3": {
+   "sha256": "ebed4321363f94fc7c865b228c6dc635965ab4b17a5aa2651a52409b7cced4a2"
+  },
+  "mobile/assets/sfx/35-metal-gear.mp3": {
+   "sha256": "ef5e79d4cc75d9d0aaae73299597bd694edcc17b12ecbfecb21d9af053389613"
+  },
+  "mobile/assets/sfx/36-among-us-imposter.mp3": {
+   "sha256": "f6a2489fde8cf3b15ab97662729d35e3a4391819dc750abbdc3aa3324ed4c8cc"
+  },
+  "mobile/assets/sfx/37-cash-register.mp3": {
+   "sha256": "c3d39155144c9971249a6565716a520b00e01927e132e923d290a30f8a8d293f"
+  },
+  "mobile/assets/sfx/38-ding.mp3": {
+   "sha256": "ba84d81e8fb76ff2f89c414e6007117f5134243f3267711acbcc70e4fd42fe0e"
+  },
+  "mobile/assets/sfx/39-camera-shutter.mp3": {
+   "sha256": "77eec12ad94cdb5fe7f4cb2543de127087948d2145671577f5205002bf826106"
+  },
+  "mobile/assets/sfx/40-outro-voice-chant-unlabelled.mp3": {
+   "sha256": "65ec81757a959e2a0bfe047ad9ea49e0e7392aab8f7475d1c22eda66f0fee853"
+  },
+  "mobile/assets/sfx/41-riser.mp3": {
+   "sha256": "002524fe7ce1932359302d5c125d2e660c4c8fe44fa7304ca1c7f450503582be"
+  },
+  "mobile/assets/sfx/42-explosion.mp3": {
+   "sha256": "98aa955fe0c4a647d9d9418f2a9cd24f6743739ef05b5ab3e1cd772cc47b3829"
+  },
+  "mobile/modules/lynxr-studio/index.ts": {
+   "sha256": "a34ab959bd8e13e84dc7951ef67ed340055cf9faecbf1ec0fdb5797c54529846"
+  },
+  "mobile/modules/lynxr-studio/ios/LynxrStudioModule.swift": {
+   "sha256": "9c2e23511785208c9d8fd2b046bdb78c7181015b9af1e68fc1b5046345b5b7f0"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioCameraView.swift": {
+   "sha256": "6dc7687ab5ddb42c7d0d9c51a9fbddc93d6fa2bd54c23fb4646883d0048d4d29"
+  },
+  "mobile/src/CloudProfile.tsx": {
+   "sha256": "b52d03e701d37b5f7e8cdbf2d211a052180cec2b175bd9891bde12e1ea490c6b"
+  },
+  "mobile/src/home-model.ts": {
+   "sha256": "bbb4f607983f3cb6d1fad8ba788f34581c7e3de30aab0854da72ab6c3aeb48b0"
+  },
+  "mobile/src/onboarding/Scene.tsx": {
+   "sha256": "a0a113b1fcf9c1ba754fbce162cfb8f4e79fa208ae03654b63afa862bd7c6562"
+  },
+  "mobile/src/redesign/BigMoment.tsx": {
+   "sha256": "76603d320724cd6c964a0aa42dbcfbc2b79110fce4527da3dffa787b6a8f8a66"
+  },
+  "mobile/src/redesign/BottomCreatorBar.tsx": {
+   "sha256": "a165225c41a5d18e68d5df253792589592fcb3ea70757c4908aba4bd295d4908"
+  },
+  "mobile/src/redesign/Film.tsx": {
+   "sha256": "236379686fdfcd72e97c900b1b349d48643f51fc90e0b9b13afab700a9cbcfb7"
+  },
+  "mobile/src/redesign/NavBar.tsx": {
+   "sha256": "f30508bc57e2383b36c4f7de448d4a6d80396521a671fdaadd70bcdd0903e97d"
+  },
+  "mobile/src/redesign/Opening.tsx": {
+   "sha256": "1e2daaa0ee26a308b97390cec0c40ac0dcabdc95db6149685df8dd602f8bc810"
+  },
+  "mobile/src/redesign/SfxPackList.tsx": {
+   "sha256": "d17d00862af95f5a5724b6cb547592f741a22ceef058cfa6f8b7be60d11d415c"
+  },
+  "mobile/src/redesign/folder-choice.ts": {
+   "sha256": "d7a545cfef0ac75eb8b6aba5e34c64a26f6c2415a374382235a6f343f2ae405c"
+  },
+  "mobile/src/redesign/sfx-pack.ts": {
+   "sha256": "2009b244b8e6eb5cd42538d6e4851307484f3c99d87bf55adcd31d8cec3417b6"
+  },
+  "mobile/src/redesign/ui.tsx": {
+   "sha256": "89ce841a6877f8aa33ed61a78bb0257188ac25224dab3a3431bc77cc7535d0d4"
+  },
+  "mobile/src/studio/CameraLens.tsx": {
+   "sha256": "51153bfd0ae3664d1f7a45e8ff4dd160caaa45b909831b21137e54d9deb2f721"
+  },
+  "mobile/src/studio/Recorder.tsx": {
+   "sha256": "6360cdcb2a397eab0b11405342d43fb8d6913bfdedb47a12752a910deed24752"
+  },
+  "mobile/src/studio/lens.ts": {
+   "sha256": "c71dd458761bc7ed8105ee4575cf931812401a06a2ad46e8125f702da04ab2ca"
+  },
+  "mobile/src/studio/roll.ts": {
+   "sha256": "0d0893d260092dc71da0ccbd6ade59faea9840dc6d377c3e8cd6dc3894dfbbdf"
+  },
+  "mobile/src/studio/service.ts": {
+   "sha256": "62553af3da815f09b26eaa78f09913b6ab591731b98e212632cdfd9d0b24bb78"
+  },
+  "mobile/tests/folder-choice.test.ts": {
+   "sha256": "26179d5e25199134af6dedd24eccfd381d385e7dfef3eea228101c14e9241d10"
+  },
+  "mobile/tests/home-model.test.ts": {
+   "sha256": "9d0d7d8852eada9cce1221d22fab625694b5bf586e9077bf68ee722e2f81bb8b"
+  },
+  "mobile/tests/lens.test.ts": {
+   "sha256": "3653e9956512908b0048a010099975544d84dc58a814eee921285a2d41340ed8"
+  },
+  "mobile/tests/roll.test.ts": {
+   "sha256": "051787cce129481ce443d5fe61ea9cb5d6d02c4034d3477c2c5f4e27e1f9153d"
+  },
+  "mobile/app/(creator)/folder.tsx": {
+   "sha256": "a2cacad6ab803f10054c644f9f4425a12a36ffc9e6af0c4d3fda31d0c08b9e1a"
+  },
+  "mobile/src/editor/VideoEditor.tsx": {
+   "sha256": "9b9da37079d87ab5bee8425eb301e40df63df39513694c11491d9e0b15111b7d"
+  },
+  "mobile/src/redesign/SoundList.tsx": {
+   "sha256": "3eb31f0d5a8fedb7f1081ea3a01e636c46894fe2fbf019fd505db5feee2aa65c"
+  },
+  "mobile/src/redesign/alone.ts": {
+   "sha256": "3f9a8e35257d467eb83bea47a2294b0b8be099e2a1403d87777f49d402be6043"
+  },
+  "mobile/src/studio/auto-edit.ts": {
+   "sha256": "1011ec5f7474c660cfa193ed49fb3d431ae0aef327fb8d560859b70328b97603"
+  },
+  "mobile/tests/auto-edit.test.ts": {
+   "sha256": "42d53444c3916dd19d3bc8fb8a2204155b3202d845a75df991c9ffba85b98b18"
+  },
+  "mobile/src/onboarding/Cuts.tsx": {
+   "sha256": "5d8a3f9d0c2acf14b65fff0cdb335342beb426c910467681a86067977b81b1d6"
+  },
+  "mobile/src/onboarding/story.json": {
+   "sha256": "cf3a85dd706c026bdcc934362b7c0a229a3af8372ef4459affc89084ec58c660"
+  },
+  "mobile/src/onboarding/Welcome.tsx": {
+   "sha256": "8ec3e6b1b539ecebfa0a2c4b18bce0e3ba07785e6ba674a05f95a6394e9c0b1b"
+  },
+  "mobile/assets/reactions/ready-still.png": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/reactions/ready.gif": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/desk.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/glow.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/matcha.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fahh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fail.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-gear.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-fahhh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-roblox.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-shocked.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-swish-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-glitter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-punch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-quack.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-cha-ching-money.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-pop.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-correct-answer.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-glitch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-rizz.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-dun-dun.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-metallic-riser.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-rizz.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-core.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-magic-reveal.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-slap.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-faah.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-vine-boom.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-airy-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-bruh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-ding.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-metal-gear.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-among-us-imposter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-cash-register.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-ding.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-outro-voice-chant-unlabelled.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-riser.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/12-explosion.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/Gather.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/Goal.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/Avatar.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/HowItWorks.tsx": {
+   "sha256": "a3ead4fd99f44f5dac1055d407ac03605f133d5c58df2e0ab8645d2ec19a073f"
+  },
+  "mobile/src/onboarding/MorphGuy.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/how.ts": {
+   "sha256": "0dab05b026a9a79b1212e174e46ee70f2640e92f6981cb7a535801198019e5d2"
+  },
+  "mobile/tests/how.test.ts": {
+   "sha256": "32c29bb1683923bf1cd43a1605acbd92d6eccefdd5b407e294cfc18b5b7ae02f"
+  },
+  "mobile/app/(creator)/plan.tsx": {
+   "sha256": "a23e6d7ec098f4228a21c5304c691bb5fbf1c75bc1c1c63fdb9044ce27f43875"
+  },
+  "mobile/app/(creator)/scripts/[id].tsx": {
+   "sha256": "e22779f2ac11ec614938caf4d0e9aa7de5c7cff404dd3cdb5f93a7720168cb9d"
+  },
+  "mobile/src/WritingScript.tsx": {
+   "sha256": "a0010f5ada3e81f0f00941503473be4a5196e0898ca7558e63fe7f264f0d0c17"
+  },
+  "mobile/src/library.tsx": {
+   "sha256": "d1308fbb14736eda7fe64ec2b8422462fc98dd838bbd6a0b595bfe1fc5638abb"
+  },
+  "mobile/src/writing.ts": {
+   "sha256": "47414235090e5ae5d14a12fee9f8849843e789990eaa823c3fa12d7cda4e6c37"
+  },
+  "mobile/tests/writing.test.ts": {
+   "sha256": "b4a884375806938a675fdcc0b551205989aeaf819eddd857dccb33ffc7ab9954"
+  },
+  "mobile/app/(creator)/inbox.tsx": {
+   "sha256": "e7e00bd9e853ac4686a6b588fcbc31b338043c65e340d0650245aa644a9040bd"
+  },
+  "mobile/src/redesign/Picked.tsx": {
+   "sha256": "d09a7fe0894ec7661861b431bab52deb6eb9ca2f2913beeb57544574775eba2a"
+  },
+  "mobile/src/redesign/Poster.tsx": {
+   "sha256": "62de02ef74443f1f53a3e5f2734c453ff7b0ad8b796b0cb015dadcab0af71fec"
+  },
+  "mobile/src/thumbnail.ts": {
+   "sha256": "4ab40ac7a62d38faeb42bea75ce517028de8cdfd4ddffabdcd3a86136839e52a"
+  },
+  "mobile/tests/thumbnail.test.ts": {
+   "sha256": "5a9397dba548a117cad4ad16cd8a257cf954b564f9844cccbc5d20924f992d87"
+  },
+  "mobile/src/redesign/Editor.tsx": {
+   "sha256": "89a67bd70f58e518940830661e071fd8e391e83e7a4c5b4ff7cfe9882e89f5f0"
+  },
+  "mobile/src/redesign/ProjectList.tsx": {
+   "sha256": "ede1a9b6d68c525de49ebfe3830db7af282cedeefdbfd9c0284f04b413733a27"
+  },
+  "mobile/src/redesign/pages.ts": {
+   "sha256": "8dab7ca578467c99f271ec4a95bae8e6fbb35d5dd4b81837f1f05ef7a2e69361"
+  },
+  "mobile/tests/new-pages.test.ts": {
+   "sha256": "71a67192a2450ea3c103be7b56cb863ed937815dbc10a70572a863df9a7f47ce"
+  },
+  "mobile/app/(creator)/brands.tsx": {
+   "sha256": "105c73b8a326c1de2a80bc75483b992c1d16f3f04f8aae818870e20ae4b03fd6"
+  },
+  "mobile/app/(creator)/create.tsx": {
+   "sha256": "a7d0a62b465e0b5575b320cb0917dd3faf3d871c566477964eb67b2a807e7b10"
+  },
+  "mobile/app/(creator)/library.tsx": {
+   "sha256": "ce06401a8942263ad2a6147d8528f0f2f0fde9f9e9506f97694d0a34e3d6105a"
+  },
+  "mobile/src/CloudScriptEditor.tsx": {
+   "sha256": "db0866bd8b687dc4709f28d6ab35fc0e740b15bde842e58bc152ea10a9c4b684"
+  },
+  "mobile/src/PublishSheet.tsx": {
+   "sha256": "869db5a576a73ad4454fdddb223825af18b5bd5b22e85d0fd7d211df0d153000"
+  },
+  "mobile/src/auth-link.ts": {
+   "sha256": "f3edc2a2f692faeb28b5ad8ad114d0e3970e2c4bfd60f92e48bc5037aa0c854c"
+  },
+  "mobile/src/auth-state.ts": {
+   "sha256": "2a8466a15b6bca9818c8f4df90c354a06eeea3c53ce322439f8efb301c3aef43"
+  },
+  "mobile/src/auth.tsx": {
+   "sha256": "90b793d0eea0d73e4582691bd8c24ad50fdd173df0837f57bbfb148853f7652f"
+  },
+  "mobile/src/editor/Stage.tsx": {
+   "sha256": "7c077882d8e46e44b5e020c8de6c8bdb49ff4d11194c0b544bae75db90020281"
+  },
+  "mobile/src/library-store.ts": {
+   "sha256": "42ab9e5f84453fa88034f5363266c33b8e1ac1748f82c6128b239548474bc793"
+  },
+  "mobile/src/pasted-text.ts": {
+   "sha256": "bc7951722269552c50f613c0e1709faa826f9a3341a28d1979dd7dfa4048b494"
+  },
+  "mobile/src/redesign/NextCard.tsx": {
+   "sha256": "3e7aea6dd542563418a47c8ef36fbaa4d3bd324d1bdb51d3fa8bf6ed3b1486c1"
+  },
+  "mobile/src/redesign/Offline.tsx": {
+   "sha256": "04e1bf50cc59bfd19c34305a45260b2e3cf1620d0dd2693625ee796538540946"
+  },
+  "mobile/src/redesign/OwnScript.tsx": {
+   "sha256": "9e0060746acc8faccf6219307e03632309b96496a199ec787d6ec865816691c1"
+  },
+  "mobile/src/redesign/SavedVideos.tsx": {
+   "sha256": "a12c7988ab385385de5c6bd96e88a6344e101b40fbdb1efd2642638534d55401"
+  },
+  "mobile/src/redesign/front.tsx": {
+   "sha256": "649942745df304e39054007bb734b861a679d7ed95aeae34c685e4eeb19847e6"
+  },
+  "mobile/src/redesign/use-stuff.ts": {
+   "sha256": "e245199c227290c82e57a72f09dfe689dbc2bbdc562c1a62c9b3b8cc25bc8c6f"
+  },
+  "mobile/src/signed-out.ts": {
+   "sha256": "ed3fe7c27ccdc89fa4cf115f6c66988ed69fda04817c4fb5daa8a168b000fd88"
+  },
+  "mobile/src/studio/WordsSheet.tsx": {
+   "sha256": "9c3af66df83c65d452a46b1e7cf513dd9a3cd39a3c41c6361e8d304a854785bc"
+  },
+  "mobile/src/studio/model.ts": {
+   "sha256": "005fdaae2913926a5fc80d943606a4721997b4dbff21b8967dbc296eec9ac738"
+  },
+  "mobile/src/studio/open-project.ts": {
+   "sha256": "c47b8d40df78df36d79bbf51560d4760320f9fd99da75c0a462f88daafe54bbb"
+  },
+  "mobile/src/studio/shelf.ts": {
+   "sha256": "2679b6969430c3953c0106fb1fac986a58f4fbcb6a3afbf07787e88960e9f94a"
+  },
+  "mobile/src/studio/timeline.ts": {
+   "sha256": "538cb81ee62fa232bcb3e93ceefa2c1948f07ac94e92c7be8be7e20e7b5e6bcb"
+  },
+  "mobile/src/use-cloud-document.ts": {
+   "sha256": "56e5a4652e32123e9ee599e8ee6acef9afef9ae2afe7699570a842ef8081e12a"
+  },
+  "mobile/tests/pasted-text.test.ts": {
+   "sha256": "8a9829339df59892b2512e52a3a985ae1d78dd06a4a7f9e42d36ab92d4342bc0"
+  },
+  "mobile/tests/recording-entry.test.ts": {
+   "sha256": "491b08fdbcc0440076bb8ba2d4689385e7b1dea21715bbc45eb0bd1e103b8c88"
+  },
+  "mobile/tests/workflow.test.ts": {
+   "sha256": "c49553cc5148988ee9f45359ee882b0c63d049f4dc687b6fc4320b19a0a3f42a"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioPlan.swift": {
+   "sha256": "29cafceb168741655ab42cfd278cc3e4653b4dd8e7490538b216277435587e47"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioRetouch.swift": {
+   "sha256": "3fff5963a3dbcf3eca033f2207f6f443401d763d1a8d7fbec4a0cc9535ec047a"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioRetouchView.swift": {
+   "sha256": "62ee6bbf83c1709cc65ed625bb8417c55f82c1bc4a41e74558ed155d03805f0e"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioStore.swift": {
+   "sha256": "5f929a0093a5ca409398c4d5309fdeebcf679e42bfbfffdd783a07470be178e8"
+  },
+  "mobile/modules/lynxr-studio/ios/StudioTimeline.swift": {
+   "sha256": "dfd1fb7ab821f5e050603bc6bdea57c1021e760fb7d73c93dde4bfd61d10592f"
+  },
+  "mobile/native-tests/retouch/main.swift": {
+   "sha256": "f96a20419806e8c9330862faebd228af3fca8398f0bdea7ccaa585cdb2a5c909"
+  },
+  "mobile/src/blocks/blocks.tsx": {
+   "sha256": "eec9fb31221f7a381a8337caddefaf5e6a4b362c433d3cdbc11b15b20a3e5103"
+  },
+  "mobile/src/editor/Panels.tsx": {
+   "sha256": "41e8dc4035bf61219f77c574dd210a0ff8afe0d3dfb52b3484f2e3d706f30384"
+  },
+  "mobile/src/studio/retouch.ts": {
+   "sha256": "a65e3613c3462781a02952a61eab1bc2637cdeb9dc635964d78fd321cb8db561"
+  },
+  "mobile/tests/timeline.test.ts": {
+   "sha256": "a5b3b225437ecde43e1f7fa62c5ab6405c25e09f104e656b5a3767615bec2b90"
+  }
+ }
+}

@@ -130,7 +130,8 @@ public final class LynxrStudioModule: Module {
       Prop("projectId") { (view, value: String) in view.projectId = value }
       Prop("shotId") { (view, value: String) in view.shotId = value }
       Prop("facing") { (view, value: String) in view.facing = value }
-      Prop("zoom") { (view, value: Double?) in view.zoom = max(1, value ?? 1) }
+      Prop("zoom") { (view, value: Double?) in view.zoom = max(0.1, value ?? 1) }
+      Prop("retouch") { (view, value: Double?) in view.retouch = min(1, max(0, value ?? 0)) }
       Prop("recording") { (view, value: Bool) in view.wantsRecording = value }
       Prop("voiceFollow") { (view, value: Bool) in view.voiceFollow = value }
       // Just under ten minutes, so the last frames never tip a full recording past the 600 second limits.

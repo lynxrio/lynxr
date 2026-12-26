@@ -11,6 +11,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { shareInbox } from '../../modules/lynxr-share-inbox';
 import { useSession } from '../../src/auth';
+import { leaving } from '../../src/signed-out';
 import { canRequestDeletion, deletionPending, mobileApi, submissionOutbox } from '../../src/jobs';
 import type { DeletionStatus } from '../../src/jobs';
 import { client, storage } from '../../src/native-client';
@@ -53,7 +54,7 @@ export function Settings() {
         await shareInbox.deleteOwnerData(session.user.id);
         await shareInbox.setOwner(null);
         await submissionOutbox(storage,session.user.id).clear();
-        await client!.auth.signOut({scope:'local'});
+        leaving(true);await client!.auth.signOut({scope:'local'});
       }else{await mobileApi(client!,session.user.id).deletion();setDeletionStatus({owner:session.user.id,status:'pending'});}
     }
     catch(e) {setError((e as Error).message);} finally {setBusy(false);}
@@ -62,16 +63,15 @@ export function Settings() {
     setBusy(true); setError(null);
     try {
       await submissionOutbox(storage,session.user.id).clear();
-      const {error}=await client!.auth.signOut({scope:'local'});
+      leaving(true);const {error}=await client!.auth.signOut({scope:'local'});
+      if(error) leaving(false);
       if(error) throw new Error('We couldn’t sign you out. Check your connection and try again.');
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
   return <Screen bar contentStyle={{gap:28}} header={<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8}}><Text accessibilityRole="header" style={[styles.h1,{fontSize:34,lineHeight:42}]}>You</Text>
       <Text own style={styles.dim}>{session.user.email}</Text></View>}>
-    <ErrorText message={error}/>
     <CloudProfile key={session.user.id} owner={session.user.id}/>
     <Group>
-      <NavigationRow label="Your niches and weekly goal" icon="target" onPress={()=>router.push('/onboarding')}/>
       <NavigationRow label="Tiktok and instagram" icon="link" onPress={()=>router.push('/connections')}/>
       <NavigationRow label="Your plan" icon="chart.bar" onPress={()=>router.push('/plan')}/>
     </Group>
@@ -89,6 +89,7 @@ export function Settings() {
       <Feedback key={session.user.id} owner={session.user.id}/>
     </Group>
     <AnalyticsSettings />
+    <ErrorText message={error}/>
     <Button secondary label="Sign out" disabled={busy} onPress={()=>void signOut()}/>
     <View style={{gap:12,marginTop:12}}>
       <Text style={styles.h2}>Delete account</Text>

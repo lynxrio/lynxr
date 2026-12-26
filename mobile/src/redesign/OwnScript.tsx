@@ -1,18 +1,22 @@
 import {useFromFolder} from './from-folder';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {randomUUID} from 'expo-crypto';
 import {useRouter} from 'expo-router';
 import {useSession} from '../auth';
 import {useLibrary} from '../library';
-import {pastedVideo} from '../pasted';
+import {noVideo} from '../pasted';
+import {whatPasted} from '../pasted-text';
+import {submissionOutbox} from '../jobs';
+import {storage} from '../native-client';
 import {creatorContext} from '../studio/intelligence';
 import {longest,ownLines,ownProject,secondsToSay} from '../studio/own-script';
 import {studioService} from '../studio/service';
 import {Back,Button,ErrorText,Field,Screen,Text,styles} from '../ui';
 import {backFrom} from './creative';
 import {putWith} from './filing';
+import {useShown} from './front';
 import {openPage} from './pages';
 import {PasteButton} from './PasteButton';
 const place=(owner:string)=>`lynxr.own-script.${owner}`;
@@ -24,20 +28,24 @@ export function useOwnWords(owner:string,links:boolean){
  useEffect(()=>{let on=true;void AsyncStorage.getItem(place(owner)).then(kept=>{if(on&&kept&&!touched.current)setText(kept);}).catch(()=>{});return()=>{on=false;};},[owner]);
  useEffect(()=>{if(!touched.current||saving.current)return;const t=setTimeout(()=>void AsyncStorage.setItem(place(owner),text).catch(()=>{}),300);return()=>clearTimeout(t);},[text,owner]);
  const change=(next:string)=>{touched.current=true;setText(next);};
- // A link on its own is a video to copy, not something to read out.
- const videoIn=(got:string)=>got.trim().split(/\s+/).length<4?pastedVideo(got):null;
  /** Saved for good, so the box starts empty next time. */
  const done=()=>AsyncStorage.removeItem(place(owner)).catch(()=>{});
- return {text,change,videoIn,done,saving,typed:links?videoIn(text):null,ready:ownLines(text).length>0,seconds:secondsToSay(text)};
+ // A link is a video to copy, not something to read out.
+ const is=whatPasted(text);
+ return {text,change,done,saving,typed:links&&is.kind==='video'?is.url:null,several:links&&is.kind==='videos',wrong:is.kind==='link',ready:is.kind==='words'&&ownLines(text).length>0,seconds:secondsToSay(text)};
 }
 /** A script they already have, pasted or typed, and straight into the teleprompter. */
 export function OwnScript({links=false,brand}:{/** The brand they were in when they started it. */brand?:string;/** A video link goes on to be written from. */links?:boolean}){
  const fromFolder=useFromFolder(),owner=useSession()!.user.id,router=useRouter(),{data}=useLibrary(),api=useMemo(()=>studioService(owner),[owner]);
- const {text,change:put,videoIn,done,saving:lock,typed,ready,seconds}=useOwnWords(owner,links),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),alive=useRef(true);
+ const {text,change:put,done,saving:lock,typed,several,wrong,ready,seconds}=useOwnWords(owner,links),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),alive=useRef(true);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const change=(next:string)=>{put(next);setError(null);};
  const write=(url:string)=>router.push({pathname:'/create',params:{url,brand}});
- const take=(got:string)=>{const url=videoIn(got);if(url&&links){write(url);return true;}if(url||!ownLines(got).length)return false;change(got);return true;};
+ const batch=(all:string)=>router.push({pathname:'/inbox',params:{paste:all}});
+ const take=(got:string)=>{const is=whatPasted(got);if(links&&is.kind==='video'){write(is.url);return true;}if(links&&is.kind==='videos'){batch(got);return true;}if(is.kind!=='words'||!ownLines(got).length)return false;change(got);return true;};
+ // One that never got through waits here, or they would think it was being written.
+ const [unsent,setUnsent]=useState(false);
+ useShown(useCallback(()=>{let on=true;if(links)void submissionOutbox(storage,owner).load().then(s=>{if(on)setUnsent(!!s);}).catch(()=>{});return()=>{on=false;};},[links,owner]));
  async function save(read:boolean){
   if(lock.current)return;lock.current=true;setBusy(true);setError(null);
   try{
@@ -50,13 +58,14 @@ export function OwnScript({links=false,brand}:{/** The brand they were in when t
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
  return <Screen title="Script" header={<View style={{paddingHorizontal:22,minHeight:52,justifyContent:'center'}}><Back label="Back" disabled={busy} onPress={()=>fromFolder()?router.back():backFrom(router)}/></View>}
-  footer={typed?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6}}><Button label="Write my version" onPress={()=>{change('');write(typed);}}/></View>:ready?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6,gap:4}}>
+  footer={typed||several?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6}}><Button label={several?'Look at these videos':'Write my version'} onPress={()=>{const all=text;change('');if(typed)write(typed);else batch(all);}}/></View>:ready?<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:6,gap:4}}>
    <Text style={[styles.dim,{textAlign:'center',paddingBottom:6}]}>{seconds>longest?'That’s over 10 minutes, the most you can film in one go.':about(seconds)}</Text>
    <Button label="Read it" busy={busy} disabled={busy} onPress={()=>void save(true)}/><Button quiet label="Save it for later" disabled={busy} onPress={()=>void save(false)}/>
   </View>:undefined}>
-  {!text&&<PasteButton take={take} said={links?'A video link or your own script':'Your own script'} missed={links?"There’s no link or script in what you copied.":"There’s no script in what you copied."}/>}
+  {!text&&<PasteButton take={take} said={links?'A video link or your own script':'Your own script'} missed={links?"There’s no tiktok or instagram video, or script, in what you copied.":"There’s no script in what you copied."}/>}
   <Field multiline scrollEnabled={false} editable={!busy} accessibilityLabel="Your script" placeholder={text?undefined:links?'a video link or your own script':'your own script'} value={text} onChangeText={change} style={{fontSize:20,lineHeight:28,minHeight:220,textAlignVertical:'top'}}/>
-  <ErrorText message={error}/>
+  <ErrorText message={error??(wrong?noVideo:null)}/>
+  {unsent&&!text&&<View style={{gap:8}}><Text style={styles.dim}>One video didn’t send.</Text><View style={{alignItems:'flex-start'}}><Button secondary compact label="Send it again" onPress={()=>router.push('/create')}/></View></View>}
   {links&&!text&&<Button quiet label="Paste a few links at once" onPress={()=>router.push('/inbox')}/>}
  </Screen>;
 }

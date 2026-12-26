@@ -5,15 +5,15 @@ import type {ObservedPost} from '../src/social-api';
 import {saveProfile} from '../../shared/creator-profile';
 const now=new Date('2026-12-23T12:00:00Z');
 const post=(id:number,at:string|null):ObservedPost=>({id,platform:'instagram',handle:'creator',url:'https://www.instagram.com/reel/Example/',caption:null,posted_at:at,views:null,likes:null,comments:null,metrics_at:null,origin:'tracked',adaptation_id:null});
-test('home never invents metrics, user targets, publication dates or global trends',()=>{
- const unavailable=homeModel({},null,now);assert.equal(unavailable.target,null);assert.equal(unavailable.observedThisWeek,null);assert.equal(unavailable.streakWeeks,null);assert.deepEqual(unavailable.sources,[]);
- const empty=homeModel({},[],now);assert.equal(empty.observedThisWeek,0);assert.equal(empty.streakWeeks,null);
+test('home never invents metrics, publication dates or global trends',()=>{
+ const unavailable=homeModel({},null,now);assert.equal(unavailable.observedThisWeek,null);assert.deepEqual(unavailable.sources,[]);
+ const empty=homeModel({},[],now);assert.equal(empty.observedThisWeek,0);
 });
-test('weekly goals use UTC, exclude future dates and preserve unavailable metric values',()=>{
+test('this week uses UTC, exclude future dates and preserve unavailable metric values',()=>{
  const data=saveProfile({name:'Sam'},{weeklyGoal:1,adult:true,step:'complete'},now.toISOString());
  const rows=[post(1,'2026-12-21T00:00:00Z'),post(2,'2026-12-20T23:59:59Z'),post(3,'2026-12-25T00:00:00Z'),post(4,null)];
- const m=homeModel(data,rows,now);assert.equal(m.weekStart,'2026-12-21T00:00:00.000Z');assert.equal(m.observedThisWeek,1);assert.equal(m.streakWeeks,2);assert.equal(m.recent![0].views,null);
- const capped=homeModel(data,Array.from({length:200},(_,i)=>post(i,'2026-12-21T00:00:00Z')),now);assert.equal(capped.capped,true);assert.equal(capped.streakWeeks,null);
+ const m=homeModel(data,rows,now);assert.equal(m.weekStart,'2026-12-21T00:00:00.000Z');assert.equal(m.observedThisWeek,1);assert.equal(m.recent![0].views,null);
+ const capped=homeModel(data,Array.from({length:200},(_,i)=>post(i,'2026-12-21T00:00:00Z')),now);assert.equal(capped.capped,true);
 });
 test('reference hooks retain speech/OCR distinctions and saved/dismiss actions',()=>{
  const data={library:[{id:'speech',url:'https://www.instagram.com/reel/FixtureABC1/',canon:'',platform:'instagram'},{id:'text',url:'https://www.instagram.com/reel/FixtureABC2/',canon:'',platform:'instagram'},{id:'dismissed',url:'https://www.instagram.com/reel/FixtureABC3/',canon:'',platform:'instagram'}],adaptations:[{id:'s',libraryId:'speech',status:'done',source:{script:{segments:[[0,1,'Actual speech']] as [number,number,string][]}}},{id:'t',libraryId:'text',status:'done',source:{shots:[{onscreen_text:'Actual OCR',visual:'Model description'}]}}],sourceStates:{version:1,items:{dismissed:{state:'dismissed',updatedAt:now.toISOString()},text:{state:'saved',updatedAt:now.toISOString()}}}};
@@ -51,25 +51,26 @@ test('a big win is measured against this person\'s own middle video on the same 
  assert.deepEqual(bigWins([video(9,100000,1),...[1,2,3,4,5].map(i=>video(i,0,i+3))],now),[],'nothing to compare with');
 });
 
-test('moments: a first video only while it is the only one, and goal and streak are never both',()=>{
- const base={videos:null,projects:[],count:null,target:null,weeks:null,weekStart:'2026-12-21T00:00:00.000Z',now};
+test('moments: a first video only while it is the only one, and never for hitting a number of posts',()=>{
+ const base={videos:null,projects:[],now};
  const film=(id:string,kind='camera',at='2026-12-23T09:00:00Z')=>({id,script:{title:'T'},takes:[{state:'ready',kind,createdAt:at,file:'a'}]}) as never;
  const kinds=(over:object)=>moments({...base,...over}).map(m=>m.kind);
  assert.deepEqual(kinds({}),[]);
  assert.deepEqual(kinds({projects:[film('a')]}),['first']);assert.deepEqual(kinds({projects:[film('a'),film('b')]}),[]);
  const practice={...(film('p') as object),script:{id:'onboarding-practice-v1',title:'P'}} as never;assert.deepEqual(kinds({projects:[practice]}),[],'practice is not the first');assert.deepEqual(kinds({projects:[practice,film('a')]}),['first']);
  assert.deepEqual(kinds({projects:[film('a','imported')]}),[],'bringing one in is not filming one');assert.deepEqual(kinds({projects:[film('a','camera','2026-11-01T09:00:00Z')]}),[],'too long ago');
- assert.deepEqual(kinds({count:2,target:3,weeks:4}),[]);assert.deepEqual(kinds({count:3,target:3,weeks:1}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:null}),['goal']);assert.deepEqual(kinds({count:3,target:3,weeks:4}),['streak']);
- const say=(over:object)=>momentLine(moments({...base,...over})[0]!);
- assert.equal(say({count:3,target:3,weeks:1}),'3 for 3. you actually did it');assert.equal(say({count:5,target:3,weeks:1}),'5 this week. you actually did it');assert.equal(say({count:3,target:3,weeks:4}),'4 weeks straight. who’s stopping you');
- assert.equal(moments({...base,count:3,target:3})[0]!.key,'goal:2026-12-21');
+ const posted=[1,2,3,4,5].map(i=>({key:'v'+i,url:null,title:null,platform:'tiktok' as const,posted_at:'2026-12-22T09:00:00Z',views:null,likes:null,comments:null,asOf:null}));
+ assert.deepEqual(kinds({videos:posted}),[],'nobody set a goal');
+ assert.equal(momentLine(moments({...base,projects:[film('a')]})[0]!),'your first one. i’m not crying');
 });
 
 test('the card on home names one real thing to do next',()=>{
  const video=(id:string,part:object={})=>({id,script:{id:'s-'+id},takes:[],exports:[],publications:[],...part}) as never;
  const script=(id:string,hook='Hi')=>({id,status:'done',brandId:'b',adaptation:{hook,beats:[]}}) as never;
  const take=[{state:'ready'}],done=[{id:'e',status:'done'}];
- assert.deepEqual(nextUp([],[]),{kind:'new'});
+ assert.deepEqual(nextUp([],[]),{kind:'new',first:true});
+ // One being written is not nothing.
+ const busy={id:'w',status:'running'} as never,going=nextUp([],[busy,script('x')]);assert.ok(going.kind==='writing'&&going.job===busy);
  // The last one touched wins, whatever is left to do on it.
  assert.equal(nextUp([video('a',{takes:take}),video('b',{takes:take,exports:done})],[script('x')]).kind,'edit');
  assert.equal(nextUp([video('a',{takes:take,exports:done})],[script('x')]).kind,'post');
@@ -79,5 +80,5 @@ test('the card on home names one real thing to do next',()=>{
  const next=nextUp([posted,practice],[script('a-empty',''),script('x')]);
  assert.ok(next.kind==='script'&&next.job.id==='x');
  // A script that has been opened to film, as itself or as the original, is not new.
- assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new'});
+ assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new',first:false});
 });
