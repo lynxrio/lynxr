@@ -1,6 +1,6 @@
 import { RecoverWorkspace } from '../studio/RecoverWorkspace';
 import { Text,Group} from '../ui';
-import { blank, editable, postable } from './waiting';
+import { blank } from './waiting';
 import { EmptyTile } from './EmptyTab';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -16,7 +16,7 @@ import { unfilmed } from '../studio/own-script';
 import { scriptDisplay } from '../script-display';
 import { Button, color, ErrorText, Icon, LoadingCard, Progress, styles } from '../ui';
 /** Everything filmed on this phone, newest first. `attempt` goes up to look again. */
-export function ProjectList({attempt,again,only,empty,pick,among,note,tail}:{/** Only these. */among?:(p:Project)=>boolean;/** Said after how far along it is. */note?:(p:Project)=>string;/** A button at the end of the row, in place of the arrow. */tail?:(p:Project,title:string)=>ReactNode;/** Instead of opening it. A video that needs fixing still opens on its own. */pick?:(id:string)=>void;attempt:number;again:()=>void;/** Only what is ready for this. Picking one opens it there. */only?:'edit'|'post';/** What shows when there is none. */empty?:ReactNode}) {
+export function ProjectList({attempt,again,empty,among,note,tail}:{/** Only these. */among?:(p:Project)=>boolean;/** Said after how far along it is. */note?:(p:Project)=>string;/** A button at the end of the row, in place of the arrow. */tail?:(p:Project,title:string)=>ReactNode;attempt:number;again:()=>void;/** What shows when there is none. */empty?:ReactNode}) {
   const blocks = !!useBlocks(), owner = useSession()!.user.id;
   const focused = useFront();
   const api = useMemo(() => studioService(owner), [owner]);
@@ -34,7 +34,7 @@ export function ProjectList({attempt,again,only,empty,pick,among,note,tail}:{/**
       void api
         .list()
         .then((p) => {
-          if (current) setProjects(p.filter(x => !only ? x.damaged || !blank(x) && !unfilmed(x) : (only === 'edit' ? x.damaged || editable(x) : !x.damaged && postable(x))).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')));
+          if (current) setProjects(p.filter(x => x.damaged || !blank(x) && !unfilmed(x)).sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??'')));
         })
         .catch((e) => {
           if (current) setError(e.message);
@@ -42,7 +42,7 @@ export function ProjectList({attempt,again,only,empty,pick,among,note,tail}:{/**
       return () => {
         current = false;
       };
-    }, [api,attempt,only]),
+    }, [api,attempt]),
   );
   return (
     <View style={{gap:18}}>
@@ -69,12 +69,7 @@ export function ProjectList({attempt,again,only,empty,pick,among,note,tail}:{/**
         const row = <Pressable key={p.id} testID={`project-${p.script.id}`} accessibilityRole="button"
           accessibilityLabel={p.damaged ? 'This project needs fixing. Your recordings are safe.' : `${display.title}. ${detail}`}
           style={({ pressed }) => ({ flexDirection:'row',gap:14,alignItems:'center',flex:tail?1:undefined,paddingVertical:14,borderBottomWidth:blocks||tail?0:1,borderBottomColor:color.edge, opacity: pressed ? 0.55 : 1, ...(blocks?{paddingHorizontal:14,paddingBottom:17,marginBottom:10}:{}) })}
-          onPress={() => pick && !p.damaged ? pick(p.id) :
-            router.push({
-              pathname: '/studio/[project]',
-              params: only === 'edit' ? { project: p.id, edit: '1' } : { project: p.id },
-            })
-          }
+          onPress={() => router.push({ pathname: '/studio/[project]', params: { project: p.id } })}
         >
           {blocks && <Slab kind="plain"/>}
           {focused && projectIndex<4 && <TakeCover key={owner+p.id} owner={owner} project={p.id} file={firstTake?.file} start={firstShot?.trimStart}/>}

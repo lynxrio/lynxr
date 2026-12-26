@@ -1,6 +1,6 @@
 {
  "base": "6e685561462b7d1b341f456c4a655b99b51cc12a",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat. Waiting for a script is now a scene on the script page: lynxr eats the video, chews for as long as the job runs, and prints the real script once it is done. The page looks again by itself; same jobs, reads and owner checks. Tapping a tab in the bottom bar shows its page at once; swiping between pages still slides. The printed script shows whole lines, smaller when they are long. A pasted TikTok or Instagram video shows its own public picture.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat. Waiting for a script is now a scene on the script page: lynxr eats the video, chews for as long as the job runs, and prints the real script once it is done. The page looks again by itself; same jobs, reads and owner checks. Tapping a tab in the bottom bar shows its page at once; swiping between pages still slides. The printed script shows whole lines, smaller when they are long. A pasted TikTok or Instagram video shows its own public picture. The editor has a back arrow to the page they came from in place of its list of videos, which stay in the library.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. New network use: for a video link the creator put in, the phone asks TikTok or Instagram for that video’s public picture, without cookies or anything about the creator. When there is none, the coloured tile stays. No new permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release. Auto edit was run in the iOS Simulator with word times supplied by hand, since the simulator has no speech model; listening itself needs a check on a real iPhone.",
@@ -20,7 +20,7 @@
    "sha256": "30eeb39210805f1de914107fa06b0581d0ce1993a084c159b0b43c6fdbce883b"
   },
   "mobile/app/(creator)/studio/[project].tsx": {
-   "sha256": "72aec098ddd14dc7b2495374f254744c60cb5853e8380b7e4d57ba31b8f9bfd2"
+   "sha256": "39c12650ac6015a5a1a6090b657fb382fe6980feced21e82d49d7317f2a52d24"
   },
   "mobile/app/sign-in.tsx": {
    "sha256": "2e6e25e14ee5c6b500573df0c99080ff0b66c36c35f2cacb62f319fe1e67a0f1"
@@ -224,7 +224,7 @@
    "sha256": "879881e62593907f150e7b3fa07a384b55d834b50cc9cfb258093861aedb934c"
   },
   "mobile/src/editor/VideoEditor.tsx": {
-   "sha256": "efd44b7562b7481dff33aeff6c8e5feaa01b62f71e61f0d393f4c308a88e0c5b"
+   "sha256": "9a9892a529dad39786ad9fec8589b43d7997ff03d3d44958788be7eec6811511"
   },
   "mobile/src/redesign/SoundList.tsx": {
    "sha256": "3eb31f0d5a8fedb7f1081ea3a01e636c46894fe2fbf019fd505db5feee2aa65c"
@@ -441,6 +441,18 @@
   },
   "mobile/tests/thumbnail.test.ts": {
    "sha256": "5a9397dba548a117cad4ad16cd8a257cf954b564f9844cccbc5d20924f992d87"
+  },
+  "mobile/src/redesign/Editor.tsx": {
+   "sha256": "89a67bd70f58e518940830661e071fd8e391e83e7a4c5b4ff7cfe9882e89f5f0"
+  },
+  "mobile/src/redesign/ProjectList.tsx": {
+   "sha256": "74fca7a503a177bd4dbf40b9171043fd2ac9f7d952fedd9352356ae49d2e24a3"
+  },
+  "mobile/src/redesign/pages.ts": {
+   "sha256": "8dab7ca578467c99f271ec4a95bae8e6fbb35d5dd4b81837f1f05ef7a2e69361"
+  },
+  "mobile/tests/new-pages.test.ts": {
+   "sha256": "71a67192a2450ea3c103be7b56cb863ed937815dbc10a70572a863df9a7f47ce"
   }
  }
 }

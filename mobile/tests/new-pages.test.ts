@@ -24,3 +24,11 @@ test('pages made for another address start on that page',async()=>{
  const {across,setPage,startPages}=await import('../src/redesign/pages');
  setPage('library');startPages(400);assert.equal(at(across),400);setPage('home');
 });
+test('the way back from the editor is the page they were on, however they got there',async()=>{
+ const {jumpTo,openPage,setPage,slideTo,beforeEditor}=await import('../src/redesign/pages'),was=beforeEditor;
+ setPage('profile');jumpTo('editor');assert.equal(was(),'profile');
+ setPage('editor');assert.equal(was(),'profile');
+ slideTo('teleprompter');slideTo('editor');assert.equal(was(),'teleprompter');
+ setPage('library');openPage({dismissTo(){}} as never,'editor');assert.equal(was(),'library');
+ openPage({dismissTo(){}} as never,'editor');assert.equal(was(),'library');setPage('home');
+});

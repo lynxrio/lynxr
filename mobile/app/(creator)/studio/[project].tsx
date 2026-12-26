@@ -52,8 +52,8 @@ export default function StudioPage() {
   const { project, read, film, edit } = useLocalSearchParams<{ project: string; read?: string; film?: string; edit?: string }>();
   return <Studio id={project} read={read} film={film} edit={edit}/>;
 }
-/** `away` and `corner`: opened by the editor page itself, so back leaves it, and the way to other videos sits at the top. */
-export function Studio({ id, read, film, edit, away, arrow = true, corner, rested }: { /** Whether there is a way back at the top. */ arrow?: boolean; /** They swiped away and what they changed is saved. */ rested?: () => void; id: string; read?: string; /** Straight to the camera with these words, and back to where they were if they change their mind. */ film?: string; edit?: string; away?: () => void; corner?: ReactNode }) {
+/** `away`: opened by the editor page itself, so back leaves it. */
+export function Studio({ id, read, film, edit, away, rested }: { /** They swiped away and what they changed is saved. */ rested?: () => void; id: string; read?: string; /** Straight to the camera with these words, and back to where they were if they change their mind. */ film?: string; edit?: string; away?: () => void; }) {
   const owner = useSession()!.user.id;
   const {height: screenHeight} = useWindowDimensions();
   const api = useMemo(() => studioService(owner), [owner]);
@@ -81,7 +81,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   const activeOperation=useRef<symbol|null>(null);
   const alive = useRef(true);
   const [camera, setCamera] = useState<'shot' | 'roll' | null>(null);
-  // The film-and-watch flow is the default; the clip editor sits behind "more edits".
+  // The film-and-watch flow is the default; the clip editor sits behind "edit".
   const [view, setView] = useState<'flow' | 'editor'>('flow');
   const [editing, setEditing] = useState(false);
   const [sorting, setSorting] = useState(false);
@@ -443,7 +443,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
   if (opening) return <View style={{ flex: 1, backgroundColor: desktop.camera }}><Clock light/></View>;
   if (view === 'flow') return flow();
   // Edits left half done in the old editor still open there, so nothing typed is lost.
-  if (p && engine() && !draftIssue && !recoveredDraft) return <VideoEditor key={owner + id} owner={owner} first={p} arrow={arrow} corner={corner} leaving={leaving} changed={setProject}
+  if (p && engine() && !draftIssue && !recoveredDraft) return <VideoEditor key={owner + id} owner={owner} first={p} leaving={leaving} changed={setProject}
     away={away ?? (() => { if (edit === '1') { if (router.canGoBack()) router.back(); else openPage(router, 'library', 'projects#' + id); } else { setView('flow'); void perform(load); } })}/>;
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
@@ -452,10 +452,10 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
       if (sorting) { out(); return; }
       void perform(async () => { if (p && shot && editing) await saveDraft(); out(); });
     };
-    const edits = (label = 'More edits') => <Button quiet label={label} disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setEditing(false); setMode(p?.takes.length ? 'edit' : 'shots'); setView('editor'); })}/>;
+    const edits = (label = 'Edit') => <Button quiet label={label} disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setEditing(false); setMode(p?.takes.length ? 'edit' : 'shots'); setView('editor'); })}/>;
     // Nothing filmed yet: this is still the recording part.
     const shooting = !!p && nothingFilmed;
-    const frame = (body: ReactNode, footer?: ReactNode, key = '') => <InBlocks tone={shooting ? 'ice' : 'gold'}><Screen keeps title={shooting ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}>{arrow && <Back label="Back to projects" disabled={busy && !sorting} onPress={leave}/>}</View>} scrollKey={key} footer={footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6, gap: 4 }}>{footer}</View> : undefined}>
+    const frame = (body: ReactNode, footer?: ReactNode, key = '') => <InBlocks tone={shooting ? 'ice' : 'gold'}><Screen keeps title={shooting ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, justifyContent: 'center' }}><Back label="Back to projects" disabled={busy && !sorting} onPress={leave}/></View>} scrollKey={key} footer={footer ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6, gap: 4 }}>{footer}</View> : undefined}>
       <Clock light={inBlocks}/>
       {publishing && p && <PublishSheet key={`${owner}:${publishing}`} project={p} exportID={publishing} owner={owner} close={() => void perform(async()=>{const latest=await api.load(id);if(current()){setProject(latest);setPublishing(null);}})} />}
       {won && <Win title="Video made!" detail="It’s ready to post" closed={() => setWon(false)}/>}
@@ -535,7 +535,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
     if (current()) { setProject(saved); setPreview(null); if (imported.cleanupWarning) setError(imported.cleanupWarning); }
   });
   return (
-    <InBlocks tone={mode === 'shots' && !away ? 'ice' : 'gold'}><Screen keeps title={mode === 'shots' && !away ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><View>{arrow && <Back
+    <InBlocks tone={mode === 'shots' && !away ? 'ice' : 'gold'}><Screen keeps title={mode === 'shots' && !away ? 'Record' : 'Editor'} header={<View style={{ paddingHorizontal: 22, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}><Back
         label={away ? 'Back' : draftIssue ? 'Back to projects' : 'Back to your video'}
         disabled={busy}
         onPress={() => {
@@ -547,7 +547,7 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
             setPreview(null); setRenderPaused(false); setView('flow');
           });
         }}
-      />}</View>{corner}</View>} scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6 }}>
+      /></View>} scrollKey={`${mode}:${index}:${mode==='export'?`${previewExport?.id??latestExport?.id??''}:${playbackRequest}`:''}`} footer={p && shot ? <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: 6 }}>
       {mode === 'shots' && (ready
         ? <Button label="Next: edit" disabled={busy} onPress={() => void perform(async () => { await saveDraft(); setMode('edit'); setPreview(null); })}/>
         : <Button label="Film this shot" testID="record-shot" disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(openCamera)}/>)}
