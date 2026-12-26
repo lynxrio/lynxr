@@ -175,14 +175,14 @@ export default function Plan() {
 
       {data && showUpgrade && (
         <View style={styles.card}>
-          <Text style={styles.h2}>Lynxr Unlimited · {priceLabel}</Text>
+          <Text style={styles.h2}>Lynxr Pro · {priceLabel}</Text>
           <Text style={styles.body}>
-            Start with {FREEMIUM_POLICY.freeScriptLimit} free scripts, then unlock unlimited scripts with a monthly subscription.
+            Start with {FREEMIUM_POLICY.freeScriptLimit} free scripts, then get 150 scripts/month and unlimited editing with a monthly subscription.
           </Text>
           {rcStatus.configured && pkg ? (
             <>
               <Button
-                label={busy ? 'Working…' : `Go unlimited · ${priceLabel}`}
+                label={busy ? 'Working…' : `Subscribe · ${priceLabel}`}
                 busy={busy}
                 disabled={busy || loading}
                 onPress={() => void subscribe()}
