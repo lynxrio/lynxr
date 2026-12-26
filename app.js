@@ -13434,7 +13434,11 @@ async function cbSavePdf(id, client) {
                     process_adaptations.record_cost(). `staff read costs` comes
                     from supabase/costs_table.sql, an owner action.
 
-   NO CREATOR DATA IS READ HERE AT ALL, which is why this needs none of the
+   One exception to both rules below: "Busiest accounts" reads emails and pauses
+   accounts, through two functions that check is_staff() themselves
+   (supabase/account_limits.sql). See fetchOpsAccounts().
+
+   NO OTHER CREATOR DATA IS READ HERE, which is why the rest needs none of the
    security definer machinery supabase/usage_overview.sql needs.
 
    READ-ONLY, and not merely by convention: neither table has an insert, update
@@ -13449,7 +13453,52 @@ const OPS_STALE_MS = 60_000;
 const OPS_COST_DAYS = 30;
 const OPS_SPEND_DAYS = 14;
 
+/** Its own read, so a database without account_limits.sql still shows the rest of Ops. */
+async function fetchOpsAccounts() {
+  const host = document.getElementById("ops-accounts");
+  if (!host) return;
+  let rows;
+  try {
+    rows = await sbFetch("/rest/v1/rpc/staff_busy_accounts", { method: "POST", body: "{}" });
+  } catch (ex) {
+    host.innerHTML = /PGRST202|Could not find the function/i.test((ex && ex.message) || "")
+      ? `<p class="bp-hint">Not set up yet. Run <code>supabase/account_limits.sql</code> in the Supabase SQL editor.</p>`
+      : `<p class="bp-hint bad">Could not load accounts. Press Refresh.</p>`;
+    return;
+  }
+  if (!rows || !rows.length) {
+    host.innerHTML = `<p class="bp-hint">No scripts in the last 24 hours, and nobody is paused.</p>`;
+    return;
+  }
+  host.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>account</th><th></th><th>last 24h</th><th>last 30 days</th><th>plan</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr>
+      <td>${escapeHtml(r.email || "deleted account")}<br>${r.paused_at
+        ? `<span class="chip bad">paused ${escapeHtml(agoLabel(r.paused_at))}</span>`
+        : `<span class="dim">${escapeHtml(String(r.creator_id).slice(0, 8))}</span>`}</td>
+      <td><button type="button" class="ghost" data-id="${escapeHtml(r.creator_id)}" data-pause="${r.paused_at ? "" : "1"}"
+        aria-label="${r.paused_at ? "Resume" : "Pause"} ${escapeHtml(r.email || "deleted account")}">${r.paused_at ? "Resume" : "Pause"}</button></td>
+      <td>${fmt(r.used_24h)}</td>
+      <td>${fmt(r.used_30d)}</td>
+      <td>${escapeHtml(r.plan_code || "none")}</td>
+    </tr>`).join("")}</tbody></table></div>`;
+  for (const btn of host.querySelectorAll("button[data-id]")) {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await sbFetch("/rest/v1/rpc/staff_pause_account", { method: "POST",
+          body: JSON.stringify({ p_creator: btn.dataset.id, p_paused: !!btn.dataset.pause }) });
+        await fetchOpsAccounts();
+      } catch {
+        btn.disabled = false;
+        btn.textContent = "Didn't save. Try again";
+      }
+    });
+  }
+}
+
 async function fetchOps() {
+  fetchOpsAccounts();
   OPS_STATE = "loading";
   renderOps();
   try {

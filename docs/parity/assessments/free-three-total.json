@@ -1,5 +1,5 @@
 {
- "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
+ "base": "c5d9db6f2da73274e73f91d24d2f8efa9afdd181",
  "summary": "The free tier goes from 3 scripts every 7 days to 3 in total: new accounts first, current accounts after their emailed notice. Site, terms and pricing wording follow.",
  "mobileImpact": "The app reads the numbers from my_allowance() and already shows a total when period_days is 0. The terms version it records at sign-up matches the updated terms.",
  "owner": "Lynxr engineering",
@@ -18,7 +18,7 @@
    "sha256": "3f37f74516f593fe993ce23cc8d13d12b406c5aecc01c472a56d1c1abfd438b1"
   },
   "agencyonly/index.html": {
-   "sha256": "929286a092340d1cb99bc2fbc58782de40c2702d9a7db1ede97a4d1a5dbfd247"
+   "sha256": "6fba5a83f9e628cda484100bb3df3219e6d549705f21471eeaed7de5798734d9"
   },
   "app/index.html": {
    "sha256": "1025f7ec86dc76b97d8f96dff4771dfe6213b27cc4cb83553d08ed455b262895"
@@ -546,7 +546,7 @@
    "sha256": "39f21b3c04289e226e796784f1a08e199482c79afe58fec7a6e1ecdfa400a058"
   },
   "creator.js": {
-   "sha256": "fe0b46bf589931b4bfbd16627fc7d776efa8a431c769bd50cd336bad1acd241c"
+   "sha256": "fd810f9c4dadeb4041a6ed7baa015970ee73d4a110fa4e8490013bc4ac8e9c26"
   },
   "creator/index.html": {
    "sha256": "c1e0890f35563f88cb5872a955236ffbccd82e39acd62ab67f15daff73f4c89a"
@@ -618,13 +618,13 @@
    "sha256": "75d13e3e3fd90017cced8176693f2b00dae3a5293494e973edc0f07464d968d9"
   },
   "mobile/src/registration.ts": {
-   "sha256": "eb156515ee4882c531ef0d94900394435f7927831e1bb1ef203d770634ae6e2c"
+   "sha256": "4c17de6942ecc553093d4774c55b624c5b69246bfc7a23d0b089a4ab109f94cc"
   },
   "pricing/index.html": {
    "sha256": "3885dc7caac4ffc9ae976955b0c32df972d969bf2b5f1ac3e93bae512853e950"
   },
   "privacy/index.html": {
-   "sha256": "f3190485ecee56b516edf4b5a130dcfa4d1d694a4570eefdcce1bd6cdface50a"
+   "sha256": "488a8847907e0ec5d27d6da8aa5fd4fff7801df19c8fc97ce25ee9cb2110fddf"
   },
   "refunds/index.html": {
    "sha256": "76c0c795184166cce918285e55801afcad980fcdf70fb3342dc6c8acf3bdcfb8"
@@ -639,7 +639,7 @@
    "sha256": "993ff85b208692a32c966ade5316f9fec2573fe26b1289c1e8fe45f0be00bfb9"
   },
   "supabase/billing.sql": {
-   "sha256": "cbcf498013e1b070e005f43df7be460eaac5e904b3fe577c5b13dee2747690cd"
+   "sha256": "66340d18d68cf8509bc0892a89fe9b692c647bee8f46c62a9b24c21dcf5ec5f6"
   },
   "supabase/free_three_total.sql": {
    "sha256": "657d390c6feb4d19e12afc604f3769efb3c5de1b17a550ac145be0fde9883444"
@@ -648,7 +648,7 @@
    "sha256": "77a26138ae681df4e38a28370c7cf9b031b7395341075b04fb073c406335fd3f"
   },
   "terms/index.html": {
-   "sha256": "58363bb0e66ca86b1f6d9187d0b707a7c1cffe8130d6496b0820c8ca867217d2"
+   "sha256": "15cc9f09993c060a73a2c99d3f169de7e184c50b995891739fe022e8d80281f3"
   },
   "tools/ugc_agent/config.json": {
    "sha256": "6eaefa4ec3007ad816f6a67696893044c5547691a37724c164aae8367030ff95"

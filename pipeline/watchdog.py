@@ -34,6 +34,9 @@ PAGES THE PHONE (page: True):
                       one bad link. Failures that are the creator's INPUT
                       (fetchClass "input": cut-off link, private, deleted) never
                       count; post-download read failures (fetchClass "ours") do
+    usage-*           one account, one day or sign-ups over the limits set in the
+                      database (supabase/account_limits.sql). Nothing is broken; a
+                      person decides whether to pause the account.
     spend-24h         process_adaptations.py's --daily-cap circuit breaker has
                       tripped — the worker is refusing ALL new work, so a
                       quiet queue means "capped", not "healthy"
@@ -459,7 +462,8 @@ def _parse_iso(v):
 
 
 def check_all(rows, sources_recent, worker_seen_at, now=None, charges_24h=0,
-              role="external", fallback_alive=None, thumb_ceiling=None, track_health=None, canary=None):
+              role="external", fallback_alive=None, thumb_ceiling=None, track_health=None, canary=None,
+              usage=None):
     """The list of currently-breached invariants, each a dict with keys
     "key", "title", "body", "priority", "tags", "page". A pure function of
     its arguments — same reason LR.build_report is pure: it has to be
@@ -483,9 +487,35 @@ def check_all(rows, sources_recent, worker_seen_at, now=None, charges_24h=0,
     digest-only tracking-stale and tracking-budget lines.
 
     `canary` is lynxr_ops 'canary.health''s value (or None), written by
-    pipeline/canary.py."""
+    pipeline/canary.py.
+
+    `usage` is usage_alerts()'s answer (supabase/account_limits.sql), or None: what is over the
+    limits set in the database. The limits themselves live there, not in this public repo."""
     now = now or datetime.now(timezone.utc)
     alarms = []
+
+    # ---- usage-account:<id8> / usage-day / usage-signups --------------------
+    usage = usage or {}
+    where = "agency app > ops > busiest accounts to look or pause."
+    for a in usage.get("accounts") or []:
+        alarms.append({
+            "key": f"usage-account:{str(a.get('id8') or '')[:8]}",
+            "title": "one account is writing a lot",
+            "body": f"account {str(a.get('id8') or '')[:8]} wrote {a.get('n')} scripts in 24h. {where}",
+            "priority": 4, "tags": "eyes", "page": True,
+        })
+    if usage.get("day"):
+        alarms.append({
+            "key": "usage-day", "title": "unusually busy day",
+            "body": f"{usage['day'].get('n')} scripts in 24h, usually {usage['day'].get('usual')}. {where}",
+            "priority": 4, "tags": "eyes", "page": True,
+        })
+    if usage.get("signups"):
+        alarms.append({
+            "key": "usage-signups", "title": "a lot of new accounts",
+            "body": f"{usage['signups'].get('n')} accounts made in 24h, {usage['signups'].get('blocked')} more refused.",
+            "priority": 4, "tags": "eyes", "page": True,
+        })
 
     # ---- spend-24h ----------------------------------------------------------
     # Pages the moment process_adaptations.py's --daily-cap breaker trips, so
@@ -1175,6 +1205,21 @@ def _charges_count(key, since):
         return 0
 
 
+def _usage_alerts(key):
+    """usage_alerts() from supabase/account_limits.sql, or None when it could not answer (not
+    applied yet, or the database is unreachable). Never raises."""
+    try:
+        req = urllib.request.Request(f"{LR.SB_URL}/rest/v1/rpc/usage_alerts", method="POST", data=b"{}")
+        for h, v in (("apikey", key), ("Authorization", f"Bearer {key}"), ("Content-Type", "application/json")):
+            req.add_header(h, v)
+        with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as r:
+            out = json.load(r)
+        return out if isinstance(out, dict) else None
+    except Exception as e:  # noqa: BLE001
+        log.warning("usage_alerts failed: %s", str(e)[:90])
+        return None
+
+
 _APIFY_METER = {"at": 0.0, "value": None}
 
 
@@ -1313,10 +1358,11 @@ def run_once(key, dry_run=False, beat=False, force_digest=False, role="external"
         fallback_alive = _fallback_alive(fallback_seen_at, now, role)
         thumb_ceiling = (ops_get(key, "thumb.ceiling") or {}).get("value")
         track_health = (ops_get(key, "track.health") or {}).get("value")
+        usage = _usage_alerts(key)
         canary_health = (ops_get(key, "canary.health") or {}).get("value")
         alarms = check_all(rows, sources_recent, worker_seen_at, now, charges_24h=charges_24h,
                             role=role, fallback_alive=fallback_alive, thumb_ceiling=thumb_ceiling,
-                            track_health=track_health, canary=canary_health)
+                            track_health=track_health, canary=canary_health, usage=usage)
 
         if dry_run:
             return alarms
@@ -1337,6 +1383,8 @@ def run_once(key, dry_run=False, beat=False, force_digest=False, role="external"
         # itself, never by check_all, so a --self-test interrupted mid-way
         # must stay open until deliberately cleared (see verification step 5).
         for ak in _list_open_alarms(key):
+            if usage is None and ak.startswith("usage-"):
+                continue    # not asked this time, so not known to be over
             if ak != "selftest" and ak not in alarm_keys:
                 clear_alarm(key, ak, f"{ak} resolved")
 

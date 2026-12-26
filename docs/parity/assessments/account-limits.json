@@ -1,0 +1,698 @@
+{
+ "base": "da58bf3c1c37ca2e4802b1d305764410b6552ebe",
+ "summary": "Free scripts are counted per email address and one phone can use them on a limited number of accounts. Sign-ups are checked, unusual usage alerts the owner, and staff can pause an account. Every limit is off until it is set in the database.",
+ "mobileImpact": "Applying the database file changes nothing for the app by itself. my_allowance() gains one key, hold (paused, phone_unchecked, phone_used, free_used or null), which older builds ignore. The app needs a build that sends a DeviceCheck token to the phone-check function before the per-phone rule is turned on.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "The local Postgres, Edge Function, watchdog and allowance checks, the version stamp check and the parity checker must pass. The per-phone rule stays off until an app build with the phone check is out.",
+ "features": [
+  "entitlements",
+  "auth",
+  "generation.queue"
+ ],
+ "files": {
+  "404.html": {
+   "sha256": "f28cecfd4f91e9e42e757c8c1651d77220f203fbffe5ab61ae174f705ceb9c1a"
+  },
+  "about/index.html": {
+   "sha256": "3954b10739dd73bd2a7064678ce7752ec101c8d5be1fdf56b2f8232db1c1d557"
+  },
+  "accessibility/index.html": {
+   "sha256": "a6fd7285b2aaccdb6cbea85625251b51da422c72f29efda5de23b4680963d50a"
+  },
+  "agencyonly/index.html": {
+   "sha256": "7d9600baa29cf2b8b74ce30c5e4605cbf2a334427820f4f58b742a6763af01a5"
+  },
+  "app.js": {
+   "sha256": "b1276f46b809657dd90c4f42b95ae54fa391e84757ddbcb038563ddec90ff292"
+  },
+  "app/index.html": {
+   "sha256": "279f931e4b1fd6ffe11de67919cd517da933aa76809a1099fb87d5435a244d47"
+  },
+  "blog/agree-in-writing-before-ugc/index.html": {
+   "sha256": "5cfdbbb2db8a3bd2bc2c1c1fa9c4e55358491419373baada7fcdc0344d1d9d23"
+  },
+  "blog/approve-ugc-shot-list-first/index.html": {
+   "sha256": "5095c54846c5be26ce17e71083813fb2482bb25a9748e0d5f67da208edd2054b"
+  },
+  "blog/ask-a-brand-for-feedback-after-a-job/index.html": {
+   "sha256": "d61193a808675610c2cbde8105bfa9401a12bb54c4534692ab9e5bfe3f6ac455"
+  },
+  "blog/ask-for-a-ugc-deadline-extension/index.html": {
+   "sha256": "a453066c20975d04e000edace05b1ed9e998d1f26b5ff62605cb26b63eea8eff"
+  },
+  "blog/brand-asks-for-a-call-ugc/index.html": {
+   "sha256": "d9bf5e06773383a34258e44c643de36c8da3cb06467226d7ee8863786560445d"
+  },
+  "blog/brand-says-maybe-later-ugc/index.html": {
+   "sha256": "573f3570ca653c822c05b47375e975baa54f0fc1b7520e4aa5c88a937d2a3edc"
+  },
+  "blog/brief-asks-for-too-much/index.html": {
+   "sha256": "2a50e0d81c3ed9e88a64b5e505405f4f3948c9e960c7fa61596c57a6c05ab398"
+  },
+  "blog/brief-to-script/index.html": {
+   "sha256": "77ffd87ea1457ac566db44f69dec7b3f0d6c8b48873f0e198774991c5269ad4e"
+  },
+  "blog/calm-asmr-style-ugc-video/index.html": {
+   "sha256": "bf98ec41ee49750451b1c2104f60783bb7daa553088c941925f2a24200b2b9bf"
+  },
+  "blog/check-ugc-footage-before-wrapping/index.html": {
+   "sha256": "45b66f574e561fa2bac8f7dcbc53e48666e5204249d174fb4968192277ac596d"
+  },
+  "blog/check-video-transcript-for-mistakes/index.html": {
+   "sha256": "4c6cdee95a1bfdedad34508a6409227f921a4024967d394dcc195b8b80f8156e"
+  },
+  "blog/choose-products-for-first-samples/index.html": {
+   "sha256": "ad338d14a0dde0569dd655ceafcc81ebfb094f0f49be0c0c3703844be3a81fb4"
+  },
+  "blog/clarify-a-line-in-a-ugc-brief/index.html": {
+   "sha256": "dc28a349ce5885fb2f61c23bfb1551595544b88faee847b980901720b0bc8a47"
+  },
+  "blog/comfortable-on-camera-for-ugc/index.html": {
+   "sha256": "a245c31483c5037111a496dac2ce94d6e0a63ab3dbef979d7dbe29c4fd03046e"
+  },
+  "blog/confirm-a-ugc-brief-before-filming/index.html": {
+   "sha256": "554ee732c4b8c3b1f4d5db63fd30ac52e56fb749a7a836c2f6d08a04f6ae28e2"
+  },
+  "blog/conflicting-feedback-from-a-brand/index.html": {
+   "sha256": "7abf2262ee91fffe40a4b5ad772011ef5dd9520a0095c64bdbfe22b1c3250fb2"
+  },
+  "blog/consistent-look-across-filming-days/index.html": {
+   "sha256": "a64c87ac67c1d82fc402eecd4ea2fee7bb420883810fcc93bbdbf38ec357ec17"
+  },
+  "blog/cut-a-ugc-script-that-runs-long/index.html": {
+   "sha256": "85273200c94eeb9c90a304cdfc8883db12d3223fcfa5c58e7357abcbcb459fc7"
+  },
+  "blog/decide-what-video-to-make-next/index.html": {
+   "sha256": "af26dc19b8c130e441858199f9e04789d4659929b388a4d798c9d9b2d8659a59"
+  },
+  "blog/deliver-ugc-early/index.html": {
+   "sha256": "a633fbaf64d5e727e068543100b35f24cab6c09e6974594d6f1ef53b5d901199"
+  },
+  "blog/do-you-need-followers-for-ugc/index.html": {
+   "sha256": "d5bccc472022e53922c261698f547f830f0ad01c2331ad3a070800587eb1c5bc"
+  },
+  "blog/edit-ugc-cuts-feel-natural/index.html": {
+   "sha256": "52c1f0d81315f258298dfc399d42d0adad44df302af977a6cbd65b7b52986cc7"
+  },
+  "blog/explain-whats-included-in-ugc-price/index.html": {
+   "sha256": "218f0bcf0f1c1b86439fe9660f8d39e51c80d790f66b8fe3daa05cee6616acdc"
+  },
+  "blog/explain-your-ugc-rate/index.html": {
+   "sha256": "8a9426b6b87f17672b24a9331e96126ca154c3e2af6bf86644750e6cef2a92c3"
+  },
+  "blog/faceless-ugc/index.html": {
+   "sha256": "c4f0e8d7da20cf135511d5deb61ea74274661dbd0c1354be23afae812c70f6e4"
+  },
+  "blog/film-a-product-that-is-hard-to-show/index.html": {
+   "sha256": "e31c6b4dcff5252048e191f75bc61a38081ae52bdddb9ed61d03256b4f98c4e4"
+  },
+  "blog/film-a-ugc-product-demo/index.html": {
+   "sha256": "ef55460cad5d8026447aabbd9881af3eed4b555e0494779cb56e2b6584b8aa7a"
+  },
+  "blog/film-ugc-in-a-shared-home/index.html": {
+   "sha256": "e7342204dac5f2c994b851a22442af27eb32e5b4c628350c16d950bd4f7a541f"
+  },
+  "blog/film-ugc-in-a-small-space/index.html": {
+   "sha256": "c109a1568f46fdf64e57ae1ed00e1637a4b17880dd2901b10eb1e34719be9b77"
+  },
+  "blog/film-ugc-in-one-take/index.html": {
+   "sha256": "5ee7baac09728d4b75a91c017db6054062eb0cdb63b6c3ed662b7a5af8e7d038"
+  },
+  "blog/film-ugc-on-a-phone/index.html": {
+   "sha256": "7096a069b82f8ad7ef4882b3118c21956f7e786bc80711a989cbd3db5df2caef"
+  },
+  "blog/film-ugc-outdoors/index.html": {
+   "sha256": "e4d8a0d89ffd09d37e782df25ff2106599bd8dbac420f08b39715e7fce2b569e"
+  },
+  "blog/film-ugc-product-close-ups/index.html": {
+   "sha256": "621ba6eab500148d963d37687a6ac6dcd102b2ddc16a42c0b1014d78c20646dd"
+  },
+  "blog/film-yourself-using-a-product/index.html": {
+   "sha256": "54de1a317ca1c416d42e26d0b37627a011cd160ce7ab4c27d9e57260443f84bd"
+  },
+  "blog/find-a-video-worth-remaking/index.html": {
+   "sha256": "d092b680f319127767012095c49180ec956e10fbaeb195824f7d1253498711cb"
+  },
+  "blog/find-brands-for-ugc/index.html": {
+   "sha256": "be7a46e7f1baba27616bdb4fc1cebaa38cd571bb82a41e638961b5e6ab21e1de"
+  },
+  "blog/find-video-formats-for-your-niche/index.html": {
+   "sha256": "6c96df7f7bc62be4f3e8c097ad7c261789924205a1cf9bcd7806698d3b478daf"
+  },
+  "blog/first-week-as-a-ugc-creator/index.html": {
+   "sha256": "8826073fa1d0e07c3f3f2a275ebfc69c7bdf3a20f4304b25e62bb298ceca54e6"
+  },
+  "blog/fit-key-points-into-ugc-script/index.html": {
+   "sha256": "36637401447361c7c6b0cc08c6f4e01513dd503e93dd83ec5208abf89260a27e"
+  },
+  "blog/folder-system-for-ugc-work/index.html": {
+   "sha256": "349b3e90792acc6e5620aa8d63d658a0709ef340a5687c5f3f209c29e6a7f8b0"
+  },
+  "blog/follow-up-ugc-pitch/index.html": {
+   "sha256": "76c2d9db299429508d24af36f0ed497e8221fbc43fc7c8e8a11fdf4e1809d480"
+  },
+  "blog/get-rebooked-ugc/index.html": {
+   "sha256": "04cc6bf6f8f30b738d8ba93dad48892f1fa6d4ddb00da5730faa8d52e3fadbea"
+  },
+  "blog/get-transcript-of-tiktok-video/index.html": {
+   "sha256": "c0d3711afd945f2c93851329897f1e4a32f9e2b9caa57f50fc1f7cd9f57c6ccb"
+  },
+  "blog/hands-while-talking-to-camera/index.html": {
+   "sha256": "627c641742a5c93e359184d51d60ab25b70e06cf889b8d5fb548850b467dd0cf"
+  },
+  "blog/hook-around-everyday-annoyance/index.html": {
+   "sha256": "39805408ffb70496f05a8703f3df920440e4adc5fbeb737697e426bd8dfb3928"
+  },
+  "blog/hook-first-word-you-or-i/index.html": {
+   "sha256": "387d7c0f26aca3837932ad6094325e81842ab7591991f15c7fe4cac260381abe"
+  },
+  "blog/hook-for-a-familiar-product/index.html": {
+   "sha256": "05265c5a461f65e00a79f9aea93b7f9f89b081681c1a6efa38f0f9819030c7c8"
+  },
+  "blog/hook-or-idea-problem/index.html": {
+   "sha256": "89aa3bb8be28c759f1691c9d646d15d14096c2910619ec79d30fabd219776524"
+  },
+  "blog/hook-payoff/index.html": {
+   "sha256": "973383a22f51f7a3978c34d11051961e35aac07c6156cc2da1dbc1fd9d1f34c8"
+  },
+  "blog/hook-sounds-good-reads-flat/index.html": {
+   "sha256": "d063d5a790820723480f7535fe2bb6171e6d53a30046b9381cdbfbf43274f084"
+  },
+  "blog/hook-that-starts-mid-action/index.html": {
+   "sha256": "e560cf0733aabd01be08b4f840630dc15c84877b061d547e2146decd4fae7fd2"
+  },
+  "blog/how-do-ugc-creators-get-paid/index.html": {
+   "sha256": "1c9c806a205fd6e841042b7664ca57bfdf011ecbd2c87be542ef4bbf130a2ba7"
+  },
+  "blog/how-long-should-a-script-be/index.html": {
+   "sha256": "cabec52f3194c0cfc9bd00b5ff441f6cdeaee89f156913eb7d5e8d55c3e59500"
+  },
+  "blog/how-to-set-ugc-rates/index.html": {
+   "sha256": "b485f24c5caf82594ce16767d0157904e14565424ddd1ef8ad394509b18baa21"
+  },
+  "blog/how-to-write-a-tiktok-script/index.html": {
+   "sha256": "64554ed28d1d0bc8b0d4c43df3064a31d85e7e67a9b196be8b013c5a2ab35543"
+  },
+  "blog/index.html": {
+   "sha256": "06baab23af08ec99c17ca6ca17355126cc2d868b6e6320f49ed30d5e07299818"
+  },
+  "blog/keep-notes-on-brands-you-pitch/index.html": {
+   "sha256": "1b9e1e3b66df36d7d746dd4689eb7865299cde62da0877133ee88bdb33848883"
+  },
+  "blog/learn-from-your-best-video/index.html": {
+   "sha256": "62a0bfcddcb4e32fc352706e1a6805474eeb3db99aaee0288d24d02060cd79f2"
+  },
+  "blog/light-ugc-at-home/index.html": {
+   "sha256": "df69b4c405034b9acb93d610d29989c5ada5634559ec4a6da9e3fb45ec260c59"
+  },
+  "blog/list-style-ugc-video/index.html": {
+   "sha256": "c40aca44f0ac24a04f895dd9d526bc6fb0359eca992de5f0f5934afa27cc5e0a"
+  },
+  "blog/mistakes-i-made-ugc-video/index.html": {
+   "sha256": "5a4760dd88b2cfe8d4388754a77d2157b335e39a2b87546d245ea7388ddb4c9d"
+  },
+  "blog/negative-hooks-ugc/index.html": {
+   "sha256": "6ad366a634b7361133790c349c4138a6d7f9540d5fe02081cc570cbd7436611e"
+  },
+  "blog/one-off-ugc-job-to-regular-work/index.html": {
+   "sha256": "52311edc2f9ad267a2cebc176931350b183a371eb8798edb7a9f528c600ccbef"
+  },
+  "blog/one-ugc-script-tiktok-and-reels/index.html": {
+   "sha256": "e7e2e011b0e5b13213ddce68d6ebdb355f5cd574132c0690f9e6dc3ae899f6d4"
+  },
+  "blog/open-ugc-without-saying-hi/index.html": {
+   "sha256": "0d9c5c493524d1fd94ad6536ddb9882eea8f1015cf706a28283270c4fc4782eb"
+  },
+  "blog/organise-ugc-footage/index.html": {
+   "sha256": "e3b733fca0bd3f2b25828e5ae86fc7f3549c36ab64d54b21408dfbd0478b3c34"
+  },
+  "blog/pitch-a-brand-you-already-buy/index.html": {
+   "sha256": "e95a52187f88b6742d36537bb0e1ea0fa3ef07206c899e81d017ee61c2e8032b"
+  },
+  "blog/pitch-a-product-you-havent-tried/index.html": {
+   "sha256": "27880e79ffd7e0a9a32987827db23dd338c3bd83db6b38dca18a78341e012635"
+  },
+  "blog/pitch-brand-that-already-uses-ugc/index.html": {
+   "sha256": "7e513124c59208862416e5a7fd44e94d5b55e17771a26e6adba1338ecad4a47f"
+  },
+  "blog/point-out-mistake-in-ugc-brief/index.html": {
+   "sha256": "eac8e58514071cd2fd234e0d123078223735fef87defb2a29b48a55bd327ee4c"
+  },
+  "blog/post-caption-from-video-transcript/index.html": {
+   "sha256": "35a0d701d52a3228f4a56f51a6b5dcf1f89852ae3d770b7bd0fffd45c50e5ffd"
+  },
+  "blog/pov-video-script/index.html": {
+   "sha256": "3257b1f9f5971fe2474c9e4e480d395b0abd7b9d47be39565a12969bb595e08a"
+  },
+  "blog/practise-ugc-before-first-job/index.html": {
+   "sha256": "097b21f8b1f88d84bfe6c0ffe7501aa72205ac2c7ba389db6feb222efcf7a27b"
+  },
+  "blog/product-breaks-mid-ugc-shoot/index.html": {
+   "sha256": "c99108b626340d63d812c1fa6e0a121e83fed821e74b1fb0aa3cc73010e37a92"
+  },
+  "blog/product-description-to-short-script/index.html": {
+   "sha256": "f70cc18f34959a7d4f3340c5bcc160027afe5ef72d3dc976d487d8ccbfb77023"
+  },
+  "blog/product-first-frame-hook/index.html": {
+   "sha256": "5d218d43ed8b431b188a25edb773f52a8ff511788677715788072fbab1b69d4f"
+  },
+  "blog/question-hooks/index.html": {
+   "sha256": "e823432a679282e93e173918c233e47477548c5bae655c8f03c4341e404ea0c0"
+  },
+  "blog/questions-to-ask-before-filming-ugc/index.html": {
+   "sha256": "ef7067f9c8c9101b56f0c283f968e8ba3219a589b3483afd23ad20f61ed6a91f"
+  },
+  "blog/quote-a-rush-ugc-job/index.html": {
+   "sha256": "656610892da01c1fad993fce41ec714c293712654bf443f2479374fb545aad28"
+  },
+  "blog/raise-ugc-rates-with-existing-brand/index.html": {
+   "sha256": "7ddd9bfebb2c7dda986ee50d474e26fde4dc4b80ab099e7ecb528512a3052397"
+  },
+  "blog/raw-footage-in-ugc/index.html": {
+   "sha256": "bfc191a4403dfa4a9c0b9bc41600369a7651dac7f00ec34dc8447a984e356c76"
+  },
+  "blog/reaction-style-ugc-video/index.html": {
+   "sha256": "3e592c4739ecfe67aea32ad0693afc5b8c26e63a2b5848439d8047a72d3a6526"
+  },
+  "blog/read-ugc-script-aloud/index.html": {
+   "sha256": "7e8e506ccd586623b62e706d70043a7fd901a4b5071d0168391136ce431cdbcf"
+  },
+  "blog/reason-to-keep-watching-ugc/index.html": {
+   "sha256": "234e1aa9abf5dfb1b601f1b5de748c39c363ff8947b3a8038333835812212c9a"
+  },
+  "blog/remake-viral-tiktok-for-your-niche/index.html": {
+   "sha256": "c96db67e18669aaec54cf88a6f7cf60b0f4dc1f0f2401ab15e0357cfa3d40b85"
+  },
+  "blog/reply-to-free-product-offer/index.html": {
+   "sha256": "00e4745cb31301b468f0a0fafb38b14c606c69eebaaae65eebfa61b8ef70b2f7"
+  },
+  "blog/reply-when-brand-asks-for-rates/index.html": {
+   "sha256": "48f55907a80bfdb2deee175866a2c97b9821f2579687d0688c0cbb513176ceb2"
+  },
+  "blog/reply-when-samples-arent-a-fit/index.html": {
+   "sha256": "2945f3bfb9d66297e5c8402da1fe517e8746334ad181a85f4a361dc21e8dc95b"
+  },
+  "blog/required-wording-in-ugc-script/index.html": {
+   "sha256": "a40e3990a3910f527ef26b9075359a2ac88fb0469862f46891fd9b6d58cb6264"
+  },
+  "blog/reshoot-a-ugc-scene-to-match/index.html": {
+   "sha256": "42ff1452df78852155d8643c258148021a516ba99cd929d96babac4eb0b9f4d1"
+  },
+  "blog/respond-to-ugc-discount-request/index.html": {
+   "sha256": "084e8baa29a4df60e83dfa9af86e3121946f14753fb0581923d4be8856e8cd63"
+  },
+  "blog/review-your-own-short-form-videos/index.html": {
+   "sha256": "15432fac3ee6f413a35fc1ae98faa6b1796b35fb5d2fcb340c695b7312e238c6"
+  },
+  "blog/review-your-own-ugc-samples/index.html": {
+   "sha256": "3bac86155536ab62fa4c0b4b8c436ead60ad04f8423cd5ba43c02210fcf6b083"
+  },
+  "blog/rewrite-a-rejected-ugc-hook/index.html": {
+   "sha256": "20ddbb6602bc52d7445dead7fe16b6d1db6f77240a5652003bf327bc40a43257"
+  },
+  "blog/script-tiktoks-or-talk-off-the-cuff/index.html": {
+   "sha256": "e6bc247ce67fb9438c07b36cab78dc91dfba4d55320dc6c49babda26e5dd6df2"
+  },
+  "blog/script-when-you-have-nothing-to-say/index.html": {
+   "sha256": "1686ca0fcdc863b9b139f5daf14c0571f0d4ad1f5a6329cc7fd4d350860dd55b"
+  },
+  "blog/send-ugc-script-for-approval/index.html": {
+   "sha256": "68e9c69aa1aae0517a82d26d3c5a66f185226373b6a607273a8022d7931936e6"
+  },
+  "blog/sending-ugc-files/index.html": {
+   "sha256": "9803d00a02a96bd603e7fdc8006124b82bc2c6e50b44b481c10176acc860360c"
+  },
+  "blog/set-a-goal-for-short-form-videos/index.html": {
+   "sha256": "8291e3f9eb4fe40c503e336ab84c5a8355fb8f5476ab20ef92b281d3aa4460b9"
+  },
+  "blog/set-up-a-ugc-filming-corner/index.html": {
+   "sha256": "58e171e65ebff92f1f1d878e1a239c42f8c488329778e8a4b3cad2e4dbf9f398"
+  },
+  "blog/set-working-hours-ugc-creator/index.html": {
+   "sha256": "74cd711371a7fa4bd481257689dcfeadff1a082894a60ca33c9f88fcbc9620dc"
+  },
+  "blog/should-the-hook-mention-the-product/index.html": {
+   "sha256": "0641f9814308912baacb04ee9d707751230f57776f8afb4d0434c56a67f1d277"
+  },
+  "blog/should-ugc-creators-pick-a-niche/index.html": {
+   "sha256": "6ba48843caccb02b9a6feadf72d20af97fe084d46edf98ddb8a4ccbe45589201"
+  },
+  "blog/silent-moment-as-a-ugc-hook/index.html": {
+   "sha256": "527017faf7f0a2493c09d755d376ec4a369f209248d258857ab785c1686e6c33"
+  },
+  "blog/spot-a-bad-ugc-deal/index.html": {
+   "sha256": "5b4872a0bdaaa537eb57c82965e063bf1240c8012650e2ce2b779fa9caf990c1"
+  },
+  "blog/storytime-script/index.html": {
+   "sha256": "c1267e29d8a27914f146c5d150fda4c2e75e8b34f711acddfc5db515abfa89b9"
+  },
+  "blog/study-videos-using-transcripts/index.html": {
+   "sha256": "00368e426ca3100014cf32fd6f9765ef99c84dc0da3417f388b237aeae6274e2"
+  },
+  "blog/test-ugc-hooks-before-sending/index.html": {
+   "sha256": "57787d717d1cb86b0257c41dd01b46626275d6a14114167aaf78c2513726997a"
+  },
+  "blog/testable-ugc-hooks/index.html": {
+   "sha256": "c4e7daae4ad99601a6a92c2559aa426d23a364f7eef270b02dec05d7e1b19e07"
+  },
+  "blog/things-i-wish-i-knew-ugc-video/index.html": {
+   "sha256": "9d1018623916e3b0058156b98e9739c3f9d0c0b16399b72d46b82709d73958df"
+  },
+  "blog/three-ways-to-use-it-ugc/index.html": {
+   "sha256": "7c7728161060ce093499f80c6f8d3f8830cb0be19f010d15ac0099a27d8cafb4"
+  },
+  "blog/track-ugc-jobs-and-deadlines/index.html": {
+   "sha256": "2fd17550c6df2b380be0b5ff3869fc88c479c09cf04c7d02af11e379b94911c8"
+  },
+  "blog/turn-down-a-ugc-job/index.html": {
+   "sha256": "1c28d66c9ae081bd92d6db933f5d1278aa79f8fbec1c59e1cef2913c969f259f"
+  },
+  "blog/turn-feedback-into-a-revised-script/index.html": {
+   "sha256": "37f63caec75cb37c8e47103769f47d004944ffbb01312abed8c2546ce6e33751"
+  },
+  "blog/turn-instagram-reel-into-text/index.html": {
+   "sha256": "7729429eabb86315461f9ce05f5c1655cd2455b6419d8bb93856637c624727d1"
+  },
+  "blog/turn-one-idea-into-several-videos/index.html": {
+   "sha256": "a1cc6aedb4e9587c64589fca7f349ce1725800d3635112616f2104573f2d3729"
+  },
+  "blog/turn-video-transcript-into-script/index.html": {
+   "sha256": "72593cf3c4c052bca66983692fd255e8e82ad963d2e5a6d214af35e395821542"
+  },
+  "blog/two-column-script/index.html": {
+   "sha256": "8f05bc3e6f5a233c01e9211b1a4fa2bb539bdb56ef4bb0b6a9adc8c3ae499420"
+  },
+  "blog/types-of-ugc-videos/index.html": {
+   "sha256": "26056461ad661556d9387ed97af1eb4f0036c1b4389f5210fc1d6eafa07b37cc"
+  },
+  "blog/ugc-ad-hooks/index.html": {
+   "sha256": "0cae5b515c4d4fd991951342801b41892fd9cb4f4d62f874262b54e6ba2f3a35"
+  },
+  "blog/ugc-ad-vs-organic/index.html": {
+   "sha256": "17266e0d4ac493fa6dce14897162d29550eda5f1aed3696468e7ec7b53ca03d0"
+  },
+  "blog/ugc-alongside-a-full-time-job/index.html": {
+   "sha256": "0b3a07c8bb900ef7feb9d3f6214d821aaf6b1f0a0e52cf4a289103812f6e84b5"
+  },
+  "blog/ugc-audio/index.html": {
+   "sha256": "b3a51dc1554056cc0dc5555554513522ae15b37b0c7cb858d0030ad11946b382"
+  },
+  "blog/ugc-b-roll/index.html": {
+   "sha256": "b29c56b24d66c0cb19881222e77c535b2d7bfb34e9197d0dd1ab366661dc7dfb"
+  },
+  "blog/ugc-before-and-after-video/index.html": {
+   "sha256": "e1e3809d2c341a73e5a419fa4907d361f5ccf1aad1169833750828e27d545849"
+  },
+  "blog/ugc-call-to-action/index.html": {
+   "sha256": "f7b56bdba363766ed2a665fdcdab9a711cada547b589194b2475c725d064b587"
+  },
+  "blog/ugc-changes-after-delivery/index.html": {
+   "sha256": "ada927aa4ac5b15bec7a5f7d94267c3f2798a2bc55d23566647a946f526a9829"
+  },
+  "blog/ugc-creator-skills/index.html": {
+   "sha256": "edb2c7a4b889709a796fc07f02ce77d24578c75f61d2ce672352bd5c2a4f75dc"
+  },
+  "blog/ugc-day-in-the-life/index.html": {
+   "sha256": "cf5528eb9be81b9688e2b798cb249c54b97b00e2edbea337a4b529f28e2948bd"
+  },
+  "blog/ugc-deliverables/index.html": {
+   "sha256": "f9efb8f4cfb3ab23793189730c6c054fc2a958be09dd112a1ff4b5acc53cfa63"
+  },
+  "blog/ugc-delivery-note/index.html": {
+   "sha256": "566b284f03a5e19eea7cd83660cdfa17687d6559d87837584cbfd44592687b22"
+  },
+  "blog/ugc-equipment-to-start/index.html": {
+   "sha256": "e8ae6bc66449f57dd222a28494aabcedf072ff1ad954e468c9adc71c73be71be"
+  },
+  "blog/ugc-feedback-that-breaks-the-video/index.html": {
+   "sha256": "e9c97e24eee36224a1fe2d9ce0fed3bc1fd69bb7c9d805d839841c7138d19f98"
+  },
+  "blog/ugc-footage-looks-different-on-phones/index.html": {
+   "sha256": "b68c0b7ea0d6f52cee400fc44f487fce1c57d607f89e77f57d47c10093d723d1"
+  },
+  "blog/ugc-grwm-video/index.html": {
+   "sha256": "ebda3c48bbffde884a7d3c4166623f1d01058a26df720412dede0b0f9e337008"
+  },
+  "blog/ugc-hook-too-slow/index.html": {
+   "sha256": "ac116502ee5db47019024f22ef4e5c391ab39a93919f145405f37ef4a7dbe4d4"
+  },
+  "blog/ugc-hook-variations/index.html": {
+   "sha256": "9e6073ab4b7d49c3dc02266dd4783c18e0087055225bde6a8c632405262a8a2c"
+  },
+  "blog/ugc-hook-with-sound-off/index.html": {
+   "sha256": "e5b8e018859114da0ef3fa5488b1269801bbf190264dfead197bc0cf577d824c"
+  },
+  "blog/ugc-hook-without-clickbait/index.html": {
+   "sha256": "d477b3eae5a8ad288c8dbc677fb3f40d75bc475aa442dde30128e52c846029a3"
+  },
+  "blog/ugc-on-screen-text-hook/index.html": {
+   "sha256": "9644c68faeebad32909c2998f06825fa9546d07bb908d70702bcf0c5f06bb1b9"
+  },
+  "blog/ugc-pitch-email/index.html": {
+   "sha256": "d139282b193c4e3fac22b695df1baa956f53880bdbc9a1b35e1150816a9f656e"
+  },
+  "blog/ugc-pitch-in-a-direct-message/index.html": {
+   "sha256": "930f3c8d037a845c3f3ba657c5859d490fbe401aef8ef10bc3871fddde5832b6"
+  },
+  "blog/ugc-pov-video/index.html": {
+   "sha256": "9641d308a2cdec71be414ee7261517ff06b4884971d218d2f2c57e235f4e0ccc"
+  },
+  "blog/ugc-problem-solution-video/index.html": {
+   "sha256": "67ea7d91d4a86521f61ea7f4cb637be88cd72f6fec7310d2c3c4062bd2f56be3"
+  },
+  "blog/ugc-rate-card/index.html": {
+   "sha256": "ee84b533e6e30a95d48055e7c8552cc19c0e5032ce1970b89ff53dd8d541f9b9"
+  },
+  "blog/ugc-revisions/index.html": {
+   "sha256": "32021ae8f18b2f6ecae5dbfd413f3f4d71f9e5298b25d006db38c002b5fb9f6f"
+  },
+  "blog/ugc-routine-video-one-product/index.html": {
+   "sha256": "ad7f471340f8574309a56fbf45615a43a74c175e8a50d8ca82378a095a02b7d9"
+  },
+  "blog/ugc-samples-without-a-brand/index.html": {
+   "sha256": "032d1c5b15e713a3f3c59f37575897e3367cbbf0ab497eca28e0887b1141515c"
+  },
+  "blog/ugc-script-for-an-app/index.html": {
+   "sha256": "b6b7a2a8673fb7a1f00727b02136a006d933424fc2c41f09e1e450742ffe28e6"
+  },
+  "blog/ugc-script-for-fitness-products/index.html": {
+   "sha256": "c3c9f6881896fdb9f4f1a4f171bb33de1e9c8e314bdf4f5f190b7fef4b8bdca7"
+  },
+  "blog/ugc-script-for-skincare/index.html": {
+   "sha256": "b2ee3b747ee89fad8e540d4063afa142d45910b90a0ed9191f21088313776d3d"
+  },
+  "blog/ugc-script-in-your-own-voice/index.html": {
+   "sha256": "c4282a928b68e07cc620cbf4b1d9034c4b3e8453f08b9eddb838ab317fa7b12b"
+  },
+  "blog/ugc-script-that-sounds-natural/index.html": {
+   "sha256": "5165ca55d3e3e73648b80a207d5862486bd80551cd459892600fb27d48774376"
+  },
+  "blog/ugc-script-with-no-talking/index.html": {
+   "sha256": "073433b2d512c61619b97e1b9986119f1d67c9b940f9f4d1201ce1e037a392d8"
+  },
+  "blog/ugc-testimonial-video/index.html": {
+   "sha256": "61044f8c004a39a6d6f9a4bd3191453117d88208b2001e5bd176dcbeb1d5b652"
+  },
+  "blog/ugc-unboxing-video/index.html": {
+   "sha256": "88ed857eb1abd074f20d87971bc12a1adcdc2fa5ed601ab3f978e0fea6f32c27"
+  },
+  "blog/ugc-video-answering-a-question/index.html": {
+   "sha256": "b74fbdccf849375b3b6df98fece2d1eb14994d77b957b310dfa6cbe8dfa1f259"
+  },
+  "blog/ugc-video-bundles/index.html": {
+   "sha256": "4538e3f27b3902ffb7da03ad2ff9f230290efa618f76106c537703482f6a29ff"
+  },
+  "blog/ugc-visual-hooks/index.html": {
+   "sha256": "6271efc95f2396f9dde300f68b2f250c777b87b5e5da0b68be484f77796de617"
+  },
+  "blog/vague-ugc-brief/index.html": {
+   "sha256": "6e6e3464dd97500b62a5ba687f03222e65c9b902497cad5e31f9991ee5509176"
+  },
+  "blog/voiceover-ugc-video/index.html": {
+   "sha256": "f555d76fac097f8a00c3a3b881c67aa1ce06e3ebc59140285115a2616a3950ba"
+  },
+  "blog/what-a-transcript-leaves-out/index.html": {
+   "sha256": "d19c201ae8a7c2585c67c9641128e9df306412e9f3bb40193541a1fc1cf4cb17"
+  },
+  "blog/what-are-ugc-usage-rights/index.html": {
+   "sha256": "93023ed32930cb4c9ff35d2bb1a1b3a5f3808a71786f6de478f36818db66477b"
+  },
+  "blog/what-goes-in-a-ugc-brief/index.html": {
+   "sha256": "6ca912875a676b845d73df26bf686947eded6c9568719b5f879da5f2a07a7114"
+  },
+  "blog/what-i-ordered-ugc-video/index.html": {
+   "sha256": "0c28edd6cedd1e019c8bb452676a2c20b70c96f3a40dbb91f49ac9cfb97dcbfa"
+  },
+  "blog/what-is-a-ugc-creator/index.html": {
+   "sha256": "8a762b98fc97420934bcdd7a309e1a059f3a772d4c2e8f57a3691205fade3363"
+  },
+  "blog/what-is-whitelisting-in-ugc/index.html": {
+   "sha256": "5b41368ed4c39aaa71a7c82518747f960d801d4c3b2d86002ab3e8d4714d1573"
+  },
+  "blog/what-to-leave-out-of-ugc-script/index.html": {
+   "sha256": "9fd8b4fd4bf63cf3171d10278eb3cebeab7cfeebe64b54924b07caeebb1b9fd3"
+  },
+  "blog/what-to-put-in-a-ugc-portfolio/index.html": {
+   "sha256": "d8eec944eaf5039a2e9c22d8ba99e087612e1f3de073538207c02dca4931da70"
+  },
+  "blog/what-to-send-with-a-ugc-pitch/index.html": {
+   "sha256": "f90fc0692b8b808f4a5dd373ef209f5eefdf93d7185b7d298a3e08b2689890e2"
+  },
+  "blog/why-a-tiktok-did-not-land/index.html": {
+   "sha256": "e27bf2ea8a14b41e6b9aec69fea2cd73aa5ae499cb4d7e0900d970c5f79d2c22"
+  },
+  "blog/why-brands-pick-a-ugc-creator/index.html": {
+   "sha256": "e51932cb4dbd83168b71251c86d928cfd7ea854bedfe590bb13097bcda472a89"
+  },
+  "blog/write-captions-from-transcript/index.html": {
+   "sha256": "c38fd8b94b6f6ae7b5b9f1149024594ebf5a75082b213e8860c39f90eeab5e99"
+  },
+  "blog/write-script-for-instagram-reel/index.html": {
+   "sha256": "23ba3ade11b7bcf1dbb5983294243b8c0fa9d54151295f1122dabfc13e32d3e9"
+  },
+  "creator.js": {
+   "sha256": "509c37fc7204de97cc8d0fd4720e2e141b3d34d81b945f416f02a50f70e5d486"
+  },
+  "creator/index.html": {
+   "sha256": "bcd0d0a51ea65db0c11106f58a45d0d4d231b1344aa6dd0c6e6b242b5af50ce8"
+  },
+  "creatorsonly/index.html": {
+   "sha256": "58df8a7b326b1760fb991d3636ecb58826618b351b21e0cdb730e010490eef10"
+  },
+  "data-deletion/index.html": {
+   "sha256": "2027d3fb628d2ad330e0b54e359608f94556a4a1ba39911b816fd4739dd76e84"
+  },
+  "faq/creator-coaching/index.html": {
+   "sha256": "fa0e549bdcbf0b31cf96ac9ba423a0c4d38330ad6d832187022e2d155f481bf8"
+  },
+  "faq/creator-scripts/index.html": {
+   "sha256": "4fbde74c1a30e2df0468c1d5c041cba7015e9cd92de4b96f2da956bc4c37da1a"
+  },
+  "faq/creator-transcripts/index.html": {
+   "sha256": "17e4cebd51f9af6cd6fa5e8d0100be89c01227dff9da214c7c277aad2d73353f"
+  },
+  "faq/index.html": {
+   "sha256": "4d778911d7926e9651a1b5d62357731b5c67fbf9db16cafc1a09198224462ae6"
+  },
+  "faq/ugc-brand-deals/index.html": {
+   "sha256": "35cc3caef6c5f5bf4b5cf568d2d5662a95c970cd52b53a18549b2c6ee58daa45"
+  },
+  "faq/ugc-briefs/index.html": {
+   "sha256": "bdae2f1de60869a55b3e506d637667796719af6b5753b2f8f29fba70542f758b"
+  },
+  "faq/ugc-filming/index.html": {
+   "sha256": "ecdad51d771bf548eb09af7797747ee452a063accb97a120a4ab1e50272936f7"
+  },
+  "faq/ugc-formats/index.html": {
+   "sha256": "a9fd9d92ba514af33adc55bef747529680b050b8acce5e7bd1c32a4bff122274"
+  },
+  "faq/ugc-getting-started/index.html": {
+   "sha256": "1c6d0934a8fbb0cc4776c266971ebca61f31c6b39e635caa967ddc031b8e1954"
+  },
+  "faq/ugc-hooks/index.html": {
+   "sha256": "c307da39e6ac9228ca00733b9e8cc49275148bac4dc73b7155dcd15f5eabfc5a"
+  },
+  "faq/ugc-rates-and-pay/index.html": {
+   "sha256": "38c6ced94777691918cd1a1788230e668fe960f90a665f58dfddef934c4bd91b"
+  },
+  "faq/ugc-scripts/index.html": {
+   "sha256": "d232e491e6716313429b7af5455ae993956a7641e542eb8f1bd8689b8c9598cd"
+  },
+  "glossary/index.html": {
+   "sha256": "f6c069003a72f54ed33b727e952cfebb82d389b0243f2d5b7e6b0769d5143b68"
+  },
+  "how-it-works/coach/index.html": {
+   "sha256": "8864737dcef83dde493c2ac1cfca023aa2df90a3cfa78c80a18818a456cdf29a"
+  },
+  "how-it-works/index.html": {
+   "sha256": "8864737dcef83dde493c2ac1cfca023aa2df90a3cfa78c80a18818a456cdf29a"
+  },
+  "how-to-write-a-hook/index.html": {
+   "sha256": "5e2cbb2922d44ae61188c59d73a5b68e9fc98c4117723f26decd0d6a703fa605"
+  },
+  "index.html": {
+   "sha256": "c302f5019c9de5123334482a6cfb2d3059873b18c3a44b0286b4455fb89b8f4d"
+  },
+  "join/index.html": {
+   "sha256": "2706dc17be617a89ebcc37fb8e4f6991198fec9a015ca1d17615e814cd649e61"
+  },
+  "lmg/index.html": {
+   "sha256": "25e683123d7164e02e84db9b20723aa6c10e027affb30622747d889f06339840"
+  },
+  "mobile/src/registration.ts": {
+   "sha256": "04370e250bb7fe082ac5341cebf0548ae59ef159a52bd4a819b6ec161b74bb49"
+  },
+  "pipeline/fixer_dispatch.py": {
+   "sha256": "b45536c990a107272cea6a545420a848d2ac79a9aed769e9a9da2a56134ae91f"
+  },
+  "pipeline/process_adaptations.py": {
+   "sha256": "2b680644a44ae29de831c40a65a1e49bc7bfcc27956e4b4fe126d4455022b5b0"
+  },
+  "pipeline/test_account_limits.py": {
+   "sha256": "bf97c9a8d1d73a7245752aef924b217096e1cad20318e51bd0fee19d4f50ad14"
+  },
+  "pipeline/test_allowance.py": {
+   "sha256": "5e5e6fbf84c06ae2386de57beec803f8ac5e4a927dcc5471401937e186b6b844"
+  },
+  "pipeline/test_fixer.py": {
+   "sha256": "46371750f0cab614766abbd34197d4d1a6477c8cd2a882b51f99e14a92f4a9e8"
+  },
+  "pipeline/test_watchdog.py": {
+   "sha256": "81431f98c6638c0f63d1242b42b584285129ffa9b269b2d676778a018b30bd6b"
+  },
+  "pipeline/watchdog.py": {
+   "sha256": "d8335cea019a8854b082ec75710599fb42aaebcbf7f768be034b726d249b6cf5"
+  },
+  "pricing/index.html": {
+   "sha256": "df94badb969ee4d626e1fe9e4165f0dca24694fae4f8bb28ebe9127f93da6623"
+  },
+  "privacy/index.html": {
+   "sha256": "ef0f88dbb393f8fafbe4ada6a63818c996e8a371c7c14d6aea177b71862c4cca"
+  },
+  "refunds/index.html": {
+   "sha256": "13401997af8bb321ca37935991782c9007680300e495cc72870ac6ddf73d2dd1"
+  },
+  "remake-a-viral-video/index.html": {
+   "sha256": "1df2b34918f3cee2c0a6818f5357341bd7d44fcc973e9f99af861b0b5bfd3e33"
+  },
+  "reset/index.html": {
+   "sha256": "12d712e3d22c4ca40bcb618b62edcaf34f89f478ac6b8d23cf37d2f5c80c0df0"
+  },
+  "short-form-script-structure/index.html": {
+   "sha256": "ba9c9f93c26157cac4eb4aa13f545c6baa2b9e3477d59afcdd82e5f97889fe3f"
+  },
+  "supabase/account_limits.sql": {
+   "sha256": "47ef3b53227219c24a07265a4747b728580410100f7447e957eeced75734b3bf"
+  },
+  "supabase/billing.sql": {
+   "sha256": "c1961911f292cdb223ccf25bf51f9c039c386b8021d78d126f067d1a78a07eaa"
+  },
+  "supabase/blocked_email_domains.sql": {
+   "sha256": "d19c0f309ed8d6e3fff8efeef1e2de08c95e804db4d1d26bffedd8caa7e65679"
+  },
+  "supabase/functions/phone-check/index.ts": {
+   "sha256": "48b66c58d373e1bec5940c1c95393e553b4f9e2c80ea1b974aa295fd6e9358c1"
+  },
+  "supabase/functions/test_edge_phone_check.mjs": {
+   "sha256": "04ff11deedb49b42944081d487d3e8875d47fa5dc0dfd4425d3d5c2945af8f52"
+  },
+  "terms/index.html": {
+   "sha256": "a196c11eb48465bc1b70acd041f1e36dbb0f58903e2de7eb8392771377fdcf99"
+  },
+  "turn-a-video-into-a-script/index.html": {
+   "sha256": "5383e7e1992a9959fa735b208b4ce9af51f1539c4509658534f5a25304e218ea"
+  },
+  "ugc-script-template/index.html": {
+   "sha256": "dbc0052f2ac7b33ea882552c154ee621cde2206744f59a84f4fa7e87e6a42b95"
+  },
+  "waitlist/index.html": {
+   "sha256": "721f2e3f19149eb819f8ef7666bf181ad33f8d615f0a6768db41b56ddd384bb3"
+  },
+  "what-does-caret-mean/index.html": {
+   "sha256": "b5c0042d3a7d464a3cd3ae7a51813dbc2687f9199dd055973978c4cc614c495e"
+  },
+  "what-is-a-video-format/index.html": {
+   "sha256": "29eb560e53c990fc6d138119fa3b1bc2b14470acdff0d8aa0cc38e2f3fa21a19"
+  }
+ }
+}
