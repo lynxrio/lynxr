@@ -1,7 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { nativeGoogleRedirect,oauthError,providers } from '../../shared/auth';
 import type { Database } from './contracts';
-import { signUpTurnedAway } from './registration';
 type Vault={getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<void>;removeItem:(key:string)=>Promise<void>};
 class FlowError extends Error {}
 type BrowserResult={type:string;url?:string};
@@ -29,7 +28,7 @@ export function createGoogleFlow(client:SupabaseClient<Database>,origin:string,v
    throw new FlowError('This sign-in request expired. Start Google sign-in again on this device.');
   const flowId=pending.flowId;
   const error=params.get('error_code')||params.get('error');
-  if(error){await clear(flowId);const away=signUpTurnedAway(params.get('error_description'));if(away)throw new FlowError(away);const out=oauthError(error,params.get('error_description')||'');if(out.kind==='cancel')return false;throw new FlowError(out.message);}
+  if(error){await clear(flowId);const out=oauthError(error,params.get('error_description')||'');if(out.kind==='cancel')return false;throw new FlowError(out.message);}
   const code=params.get('code');
   if(url.hash||!code||code.length>2048||params.getAll('code').length!==1)throw new FlowError('This sign-in link is invalid. Try Google sign-in again.');
   if(exchanging){if(code===activeCode)return exchanging;throw new FlowError('A sign-in is already completing. Please wait.');}
@@ -37,7 +36,7 @@ export function createGoogleFlow(client:SupabaseClient<Database>,origin:string,v
   exchanging=(async()=>{
    if(await session())throw new FlowError('An account is already signed in. Keep that session or sign out before changing accounts.');
    const result=await client.auth.exchangeCodeForSession(code,{flowId});
-   if(result.error||!result.data.session||result.data.user?.is_anonymous)throw new FlowError(signUpTurnedAway(result.error?.message)??'Google sign-in could not finish. Start again, or use your email and password.');
+   if(result.error||!result.data.session||result.data.user?.is_anonymous)throw new FlowError('Google sign-in could not finish. Start again, or use your email and password.');
    completed={code,uid:result.data.session.user.id,at:now()};
    return true;
   })().finally(async()=>{await clear(flowId);exchanging=null;activeCode=null;});

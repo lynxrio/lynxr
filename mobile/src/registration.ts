@@ -1,18 +1,9 @@
 import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/auth';
 
-// The "last updated" dates of lynxr.io's privacy and terms pages, saved with each new account. When either page gets a new date, change it here;
-// they are PRIVACY_VERSION and TERMS_VERSION in creator.js on main. They are acknowledgements, never authorization.
-export const registrationPolicy={privacy:'2026-12-25',terms:'2026-12-25'} as const;
+// Existing web consent versions; these are acknowledgements, never authorization.
+export const registrationPolicy={privacy:'2026-12-08',terms:'2026-11-20'} as const;
 export const confirmationNotice='We sent a 6-digit code to your email. Enter it below to confirm your account. If you already have an account, sign in instead.';
-// The only two things the sign-up check says for itself. Anything else it might send is never shown as it came.
-const turnedAway=[
- [/temporary email addresses don['’]t work here/i,'Temporary email addresses don’t work here. Use your regular email.'],
- [/too many new accounts from this connection/i,'Too many new accounts from this connection. Try again later.'],
-] as const;
-/** What to say when the server turned a new account away, by email, Apple or Google. null: it was something else. */
-export const signUpTurnedAway=(message:unknown)=>typeof message==='string'?turnedAway.find(([from])=>from.test(message))?.[1]??null:null;
 export function registrationError(status:number,code:string,message:string){
- const away=signUpTurnedAway(message);if(away)return away;
  const text=code+' '+message;
  if(status===429||/rate|too many|for security purposes/i.test(text))return 'Too many attempts. Wait a minute before trying again.';
  if(/error sending .*e-?mail|email_send|smtp/i.test(text))return 'We couldn’t send the confirmation email. Try again later or contact hello@lynxr.io.';

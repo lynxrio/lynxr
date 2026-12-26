@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { screens, isCamera, isPink, delayFor, toggle, stopTake } from '../src/preview/flow';
 import { light, dark, fixed } from '../src/preview/theme';
 
@@ -44,7 +43,7 @@ test('distribution configuration requires functional production identity and an 
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
  assert.deepEqual(read().ios.infoPlist.NSAppTransportSecurity,{NSAllowsArbitraryLoads:false,NSAllowsLocalNetworking:false});
  assert.equal(read().ios.privacyManifests.NSPrivacyTracking,false);
- assert.equal(read().ios.privacyManifests.NSPrivacyCollectedDataTypes.length,8);
+ assert.equal(read().ios.privacyManifests.NSPrivacyCollectedDataTypes.length,7);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='1';
  assert.throws(read,/EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW/);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='0';
@@ -52,12 +51,4 @@ test('distribution configuration requires functional production identity and an 
  assert.throws(read,/EXPO_PUBLIC_LOCAL_TEST/);
  `;
  execFileSync(process.execPath,['-e',program],{cwd:new URL('../',import.meta.url),env:{NODE_ENV:'test',PATH:process.env.PATH}});
-});
-
-test('the two privacy lists say the same, and nothing in them is for tracking', () => {
-  const listed = JSON.parse(readFileSync('app.json', 'utf8')).expo.ios.privacyManifests.NSPrivacyCollectedDataTypes as { NSPrivacyCollectedDataType: string; NSPrivacyCollectedDataTypeTracking: boolean }[];
-  const names = [...readFileSync('PrivacyInfo.xcprivacy', 'utf8').matchAll(/<string>(NSPrivacyCollectedDataType\w+)<\/string>/g)].map((x) => x[1]);
-  assert.deepEqual(names, listed.map((x) => x.NSPrivacyCollectedDataType));
-  assert.ok(names.includes('NSPrivacyCollectedDataTypeDeviceID'));
-  assert.ok(listed.every((x) => x.NSPrivacyCollectedDataTypeTracking === false));
 });

@@ -54,13 +54,8 @@ test('network errors and malformed responses sanitize cleanly without leaking de
  const badJson=mobileTransport(origin,async()=>new Response('<html>502 Bad Gateway</html>',{status:502}));
  await assert.rejects(registerAccount({...common,request:badJson}),e=>e instanceof Error&&/Couldn’t complete account creation/.test(e.message));
 });
-test('native acknowledgement versions are real dates and never older than the web copy beside them',()=>{
- // The live site is published from main, so its dates can be ahead of the creator.js on an app branch, never behind it.
- const web=readFileSync('../creator.js','utf8');
- for(const [name,app] of [['PRIVACY_VERSION',registrationPolicy.privacy],['TERMS_VERSION',registrationPolicy.terms]] as const){
-  const there=web.match(new RegExp('const '+name+' = "(\\d{4}-\\d{2}-\\d{2})"'))?.[1];
-  assert.ok(there,name);assert.match(app,/^\d{4}-\d{2}-\d{2}$/);assert.equal(new Date(app).toISOString().slice(0,10),app);assert.ok(app>=there,name+' is behind the site');
- }
+test('native acknowledgement versions match current web policy',()=>{
+ const web=readFileSync('../creator.js','utf8');assert.ok(web.includes('const PRIVACY_VERSION = "'+registrationPolicy.privacy+'"'));assert.ok(web.includes('const TERMS_VERSION = "'+registrationPolicy.terms+'"'));
 });
 test('verifySignupCode checks 6-digit OTP via guarded /auth/v1/verify and rejects invalid payloads',async()=>{
  const tokens={access_token:'synthetic-access',refresh_token:'synthetic-refresh'};

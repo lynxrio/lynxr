@@ -44,7 +44,7 @@ export function mobileTransport(origin: string, request: typeof fetch): typeof f
       method === 'GET' && (u.pathname === '/rest/v1/lynxr_creators' || ['/auth/v1/user','/auth/v1/settings'].includes(u.pathname) && !u.search) ||
       method === 'POST' && u.pathname === '/auth/v1/recover' && u.searchParams.getAll('redirect_to').length === 1 && u.searchParams.get('redirect_to') === 'https://lynxr.io/' && [...u.searchParams.keys()].every(k=>k==='redirect_to') ||
       feedbackWrite(u, method, init?.body) || cloudWrite(u, method, init?.body) ||
-      registrationWrite(u, method, init?.body) || otpVerifyWrite(u, method, init?.body) || phoneCheckWrite(u, method, init?.body) ||
+      registrationWrite(u, method, init?.body) || otpVerifyWrite(u, method, init?.body) ||
       method === 'POST' && (rpc && !u.search || token && [...u.searchParams.keys()].every(k => k === 'grant_type') || logout && [...u.searchParams.keys()].every(k => k === 'scope')));
     if (!allowed) throw new Error('Request is outside the mobile contract.');
     return request(input, { ...init, redirect: 'error' });
@@ -72,18 +72,6 @@ function otpVerifyWrite(u:URL,method:string,body:BodyInit|null|undefined){
  try {
   const value=JSON.parse(body);
   return !!value&&Object.keys(value).sort().join(',')==='email,token,type'&&value.type==='signup'&&emailValid(value.email)&&typeof value.token==='string'&&/^\d{6}$/.test(value.token);
- }catch{return false;}
-}
-
-/** Asks whether this account's phone was checked, with nothing or with two of Apple's tokens for the phone. No other function can be called. */
-function phoneCheckWrite(u:URL,method:string,body:BodyInit|null|undefined){
- if(method!=='POST'||u.pathname!=='/functions/v1/phone-check'||u.search||typeof body!=='string'||body.length>40000)return false;
- try{
-  const value=JSON.parse(body);
-  if(!value||typeof value!=='object'||Array.isArray(value))return false;
-  const keys=Object.keys(value);
-  const token=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9+/]{18,}={0,2}$/.test(v);
-  return !keys.length||keys.sort().join(',')==='token,token2'&&token(value.token)&&token(value.token2)&&value.token!==value.token2;
  }catch{return false;}
 }
 

@@ -9,7 +9,6 @@ import { observeSession, unreachable } from './auth-state';
 import { Offline } from './redesign/Offline';
 import type { AuthState } from './auth-state';
 import { client, storage } from './native-client';
-import { phone } from './phone';
 import { Button, ErrorText, Screen, styles } from './ui';
 
 const AuthContext = createContext<Session | null>(null);
@@ -37,10 +36,6 @@ export function AuthProvider({ children, loading }: { children: ReactNode; loadi
       void auth.stopAutoRefresh().catch(() => {});
     };
   }, [attempt]);
-
-  // Once per sign-in and app open, behind everything else. Nothing waits for it, and nothing shows if it fails.
-  const who = state.ready && state.session && !state.session.user.is_anonymous ? state.session.user.id : null;
-  useEffect(() => { if (who) void phone.check(who); }, [who]);
 
   if (!state.ready) return loading;
   const again = () => { setState({ session: null, ready: false, error: null }); setAttempt((n) => n + 1); };
