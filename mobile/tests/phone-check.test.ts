@@ -12,20 +12,22 @@ function fixture(answers:(Answer|Error)[],change:Partial<Parts>&{holds?:unknown[
   settled:{get:async o=>kept.has(o),set:async o=>{kept.add(o);}},allowance:async()=>{if(!holds.length)throw Error('offline');return holds.length>1?holds.shift():holds[0];},...change},50);
  return {it,sent,kept,made:()=>made};
 }
-test('a phone that was not checked sends one token, and the answer is final for that account only',async()=>{
+test('a phone that was not checked sends two different tokens, and the answer is final for that account only',async()=>{
  const f=fixture([ok('needed'),ok('fresh'),ok('used')]);
- assert.equal(await f.it.check('a'),true);assert.deepEqual(f.sent,[{},{token:'dG9rZW41'}]);assert.deepEqual([...f.kept],['a']);
+ assert.equal(await f.it.check('a'),true);assert.deepEqual(f.sent,[{},{token:'dG9rZW41',token2:'dG9rZW42'}]);assert.deepEqual([...f.kept],['a']);
  assert.equal(await f.it.check('a'),true);assert.equal(f.sent.length,2);
- assert.equal(await f.it.check('b'),true);assert.equal(f.sent.length,3);assert.equal(f.made(),1);
+ assert.equal(await f.it.check('b'),true);assert.equal(f.sent.length,3);assert.equal(f.made(),2);
 });
-test('a refused token is replaced once, never sent twice, and then left alone',async()=>{
+test('refused tokens are replaced once, never sent twice, and then left alone',async()=>{
  const bad:Answer={status:400,body:{error:'bad_token'}};
- const f=fixture([ok('needed'),bad,ok('used')]);assert.equal(await f.it.check('a'),true);assert.deepEqual(f.sent,[{},{token:'dG9rZW41'},{token:'dG9rZW42'}]);
+ const f=fixture([ok('needed'),bad,ok('used')]);assert.equal(await f.it.check('a'),true);assert.deepEqual(f.sent,[{},{token:'dG9rZW41',token2:'dG9rZW42'},{token:'dG9rZW43',token2:'dG9rZW44'}]);
  const g=fixture([ok('needed'),bad,bad]);assert.equal(await g.it.check('a'),false);assert.equal(g.sent.length,3);assert.equal(g.kept.size,0);
 });
 test('no function yet, a busy one, no connection or no token changes nothing and is asked again next time',async()=>{
  for(const a of [{status:404,body:{code:'NOT_FOUND'}},{status:503,body:{error:'try_later'}},{status:401,body:null},{status:200,body:null},Error('offline')]){const f=fixture([a]);assert.equal(await f.it.check('a'),false);assert.equal(f.kept.size,0);assert.equal(f.made(),0);}
  const f=fixture([ok('needed')],{token:async()=>null});assert.equal(await f.it.check('a'),false);assert.equal(f.sent.length,1);
+ const twice=fixture([ok('needed')],{token:async()=>'dG9rZW4='});assert.equal(await twice.it.check('a'),false);assert.equal(twice.sent.length,1);
+ let left=1;const half=fixture([ok('needed')],{token:async()=>left-->0?'dG9rZW4=':null});assert.equal(await half.it.check('a'),false);assert.equal(half.sent.length,1);
 });
 test('two asks at once are one',async()=>{const f=fixture([ok('used')]);assert.deepEqual(await Promise.all([f.it.check('a'),f.it.check('a')]),[true,true]);assert.equal(f.sent.length,1);});
 test('a server without holds, one it does not know, and one that cannot be read all let a script through',async()=>{
@@ -44,10 +46,10 @@ test('the allowance is read with and without a hold',()=>{
  const base={used:0,granted:3,period_days:7,used_24h:0,daily_max:0,plan:'free',features:[],next_room_at:null};
  assert.equal(holdOf(parseAllowance(base)),null);assert.equal(holdOf(parseAllowance({...base,hold:'free_used'})),'free_used');assert.equal(holdOf(parseAllowance({...base,hold:null})),null);
 });
-test('only this one function can be called, with nothing or one token',async()=>{
- const seen:string[]=[],request=mobileTransport('https://example.invalid',async input=>{seen.push(String(input));return Response.json({state:'needed'});}),at='https://example.invalid/functions/v1/phone-check';
- for(const body of ['{}','{"token":"YWJj+/=="}'])await request(at,{method:'POST',body});assert.equal(seen.length,2);
- for(const [url,init] of [[at,{method:'GET'}],[at,{method:'POST'}],[at+'?a=1',{method:'POST',body:'{}'}],[at,{method:'POST',body:'{"token":""}'}],[at,{method:'POST',body:'{"token":"a b"}'}],[at,{method:'POST',body:'{"token":"YWJj","owner":"x"}'}],[at,{method:'POST',body:'[]'}],['https://example.invalid/functions/v1/other',{method:'POST',body:'{}'}],['https://other.invalid/functions/v1/phone-check',{method:'POST',body:'{}'}]] as const)
+test('only this one function can be called, with nothing or two tokens',async()=>{
+ const seen:string[]=[],request=mobileTransport('https://example.invalid',async input=>{seen.push(String(input));return Response.json({state:'needed'});}),at='https://example.invalid/functions/v1/phone-check',one='YWJj+/'.repeat(4)+'==',two='ZGVm'.repeat(6);
+ for(const body of ['{}',`{"token":"${one}","token2":"${two}"}`])await request(at,{method:'POST',body});assert.equal(seen.length,2);
+ for(const [url,init] of [[at,{method:'GET'}],[at,{method:'POST'}],[at+'?a=1',{method:'POST',body:'{}'}],[at,{method:'POST',body:'{"token":""}'}],[at,{method:'POST',body:`{"token":"${one}"}`}],[at,{method:'POST',body:`{"token":"${one}","token2":"${one}"}`}],[at,{method:'POST',body:`{"token":"${one}","token2":"a b"}`}],[at,{method:'POST',body:'{"token":"a b"}'}],[at,{method:'POST',body:`{"token":"${one}","token2":"${two}","owner":"x"}`}],[at,{method:'POST',body:'[]'}],['https://example.invalid/functions/v1/other',{method:'POST',body:'{}'}],['https://other.invalid/functions/v1/phone-check',{method:'POST',body:'{}'}]] as const)
   await assert.rejects(request(url,init),/outside the mobile contract/);
  assert.equal(seen.length,2);
 });

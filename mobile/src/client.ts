@@ -75,14 +75,15 @@ function otpVerifyWrite(u:URL,method:string,body:BodyInit|null|undefined){
  }catch{return false;}
 }
 
-/** Asks whether this account's phone was checked, with nothing or with one of Apple's tokens for the phone. No other function can be called. */
+/** Asks whether this account's phone was checked, with nothing or with two of Apple's tokens for the phone. No other function can be called. */
 function phoneCheckWrite(u:URL,method:string,body:BodyInit|null|undefined){
- if(method!=='POST'||u.pathname!=='/functions/v1/phone-check'||u.search||typeof body!=='string'||body.length>16000)return false;
+ if(method!=='POST'||u.pathname!=='/functions/v1/phone-check'||u.search||typeof body!=='string'||body.length>40000)return false;
  try{
   const value=JSON.parse(body);
   if(!value||typeof value!=='object'||Array.isArray(value))return false;
   const keys=Object.keys(value);
-  return !keys.length||keys.join(',')==='token'&&typeof value.token==='string'&&/^[A-Za-z0-9+/]+={0,2}$/.test(value.token);
+  const token=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9+/]{18,}={0,2}$/.test(v);
+  return !keys.length||keys.sort().join(',')==='token,token2'&&token(value.token)&&token(value.token2)&&value.token!==value.token2;
  }catch{return false;}
 }
 

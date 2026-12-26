@@ -1,6 +1,6 @@
 /**
- * Free scripts are counted per phone. The phone hands over a one-time token from Apple, our server asks Apple with it, and only the server ever learns the answer.
- * The token is made for one request and goes nowhere else: it is never kept, shown or logged. Until the server part is on, nothing here changes anything.
+ * Free scripts are counted per phone. The phone hands over two one-time tokens from Apple, one for our server to read with and one to write with, and only the server ever learns the answer.
+ * They are made for one request and go nowhere else: they are never kept, shown or logged. Until the server part is on, nothing here changes anything.
  */
 export type Hold='paused'|'phone_unchecked'|'phone_used'|'free_used';
 const known:readonly string[]=['paused','phone_unchecked','phone_used','free_used'];
@@ -23,7 +23,7 @@ export const proHelps=(hold:Hold|null)=>hold==='phone_used'||hold==='free_used';
 export type Answer={status:number;body:unknown};
 export type Parts={
  /** Asks the function as this account. Throws when it can't be reached, or when someone else is signed in by now. */
- ask:(owner:string,body:{token?:string})=>Promise<Answer>;
+ ask:(owner:string,body:{token?:string;token2?:string})=>Promise<Answer>;
  /** A new one each time. null: this phone can't make one. */
  token:()=>Promise<string|null>;
  settled:{get:(owner:string)=>Promise<boolean>;set:(owner:string)=>Promise<void>};
@@ -38,8 +38,9 @@ export function phoneCheck(parts:Parts,patience=15000){
    if(!again&&await parts.settled.get(owner).catch(()=>false))return true;
    let answer=await parts.ask(owner,{});
    for(let tries=0;tries<2&&(stateOf(answer)==='needed'||tries>0&&badToken(answer));tries++){
-    const token=await parts.token();if(!token)return false;
-    answer=await parts.ask(owner,{token});
+    // Apple takes each token once, so the two are made one after the other and must differ.
+    const token=await parts.token(),token2=token&&await parts.token();if(!token||!token2||token===token2)return false;
+    answer=await parts.ask(owner,{token,token2});
    }
    const state=stateOf(answer);
    if(state!=='fresh'&&state!=='used')return false;
