@@ -125,11 +125,12 @@ check("pro at 30 in 24h -> cap_daily",
 check("a lifetime 25 -> cap",
       P.wall_note({"granted": 25, "period_days": 0, "daily_max": 0, "used": 25,
                    "used_24h": 0, "plan": "free"}), ("cap", {"cap": 25}))
-for _hold, _want in (("paused", "hold_paused"), ("free_used", "hold_used"), (None, "cap_week"), ("something new", "cap_week")):
+for _hold, _want in (("paused", "hold_paused"), ("phone_unchecked", "hold_phone"), ("phone_used", "hold_used"),
+                     ("free_used", "hold_used"), (None, "cap_week"), ("something new", "cap_week")):
     check(f"hold {_hold!r} -> {_want}",
           P.wall_note({"granted": 0, "period_days": 7, "daily_max": 0, "used": 0, "used_24h": 0,
                        "plan": "free", "hold": _hold})[0], _want)
-for _k in ("cap", "cap_rolling", "cap_daily", "cap_generic", "cap_week", "hold_paused", "hold_used"):
+for _k in ("cap", "cap_rolling", "cap_daily", "cap_generic", "cap_week", "hold_paused", "hold_phone", "hold_used"):
     _t = P.note_text(_k, cap=3, days=7)
     check(f"{_k} text fits 200 chars and is not the fallback",
           len(_t) <= 200 and _t != P.CREATOR_NOTES["fallback"][0], True)

@@ -802,7 +802,7 @@ def usage_alarms(usage):
 check("no usage answer -> no usage alarm", usage_alarms(None), [])
 check("nothing over a limit -> no usage alarm", usage_alarms({"accounts": []}), [])
 _ua = usage_alarms({"accounts": [{"id8": "ab12cd34", "n": 41}], "day": {"n": 90, "usual": 12.5},
-                    "signups": {"n": 30}})
+                    "signups": {"n": 30, "blocked": 4}})
 check("one alarm each", [a["key"] for a in _ua], ["usage-account:ab12cd34", "usage-day", "usage-signups"])
 check("they page", all(a["page"] for a in _ua), True)
 

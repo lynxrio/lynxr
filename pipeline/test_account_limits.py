@@ -75,6 +75,11 @@ def state(uid, key):
     return sql(f"select public.allowance_state('{uid}')->>'{key}'")
 
 
+def signup(email, ip="203.0.113.7"):
+    return sql("select coalesce(public.check_signup(jsonb_build_object('user', jsonb_build_object('email', '%s'), "
+               "'metadata', jsonb_build_object('ip_address', '%s')))->'error'->>'http_code', 'ok')" % (email, ip))
+
+
 def as_user(uid, q, ok=True):
     return sql(f"set test.uid = '{uid}'; set role authenticated; {q}", ok)
 
@@ -109,22 +114,22 @@ try:
     check("a script charged before the file exists", charge(old, "old1"), ["old1"])
     apply("account_limits.sql")
     apply("account_limits.sql")           # safe to re-run
+    apply("blocked_email_domains.sql")
+    apply("blocked_email_domains.sql")
 
     # ---- applying it changes nothing ------------------------------------
     fresh = account("fresh@example.com")
     check("applied and unset: allowance_state is unchanged but for hold",
           sql(f"select (public.allowance_state('{fresh}') - 'hold')::text"), before)
-    a = account("sam@example.com")
+    a = account("sam.lee@gmail.com")
     check("free tier still writes 3", charge(a, "a1", "a2", "a3", "a4"), ["a1", "a2", "a3"])
-    b = account("Sam@Example.com ")
+    b = account("samlee+two@gmail.com")
     check("unset: another account is its own", state(b, "granted"), "3")
 
     # ---- per person ------------------------------------------------------
     sql("update public.lynxr_limits set person_from = now() - interval '1 day'")
-    check("same address: nothing left", (state(b, "granted"), state(b, "hold"), charge(b, "b1")), ("0", "free_used", []))
+    check("same mailbox: nothing left", (state(b, "granted"), state(b, "hold"), charge(b, "b1")), ("0", "free_used", []))
     check("own scripts are not counted twice", (state(a, "granted"), state(a, "used")), ("3", "3"))
-    check("a +tag or another address is another person",
-          (state(account("sam+two@example.com"), "granted"), state(account("sam2@example.com"), "granted")), ("3", "3"))
     c = account("someone@else.example")
     check("a different person has 3", (state(c, "granted"), state(c, "hold")), ("3", ""))
     charge(c, "c1", "c2")
@@ -134,29 +139,35 @@ try:
     check("deleted and back: the one refunded is free again, the one written is not", state(c2, "granted"), "2")
     check("the kept record holds no email or account id",
           sql("select count(*) from public.lynxr_free_uses where email_key like '%@%' or email_key !~ '^[0-9a-f]{64}$'"), "0")
-    o2 = account("EARLY@example.com")
+    o2 = account("early+x@example.com")
     check("scripts from before the file count for a later account", state(o2, "granted"), "2")
-    o3 = account("early@Example.com", 30)
+    o3 = account("early+y@example.com", 30)
     check("an account older than the start date is untouched", state(o3, "granted"), "3")
     sql("update public.lynxr_free_uses set used_at = now() - interval '8 days' where adaptation_id = 'old1'")
     check("a 7-day free tier forgets after 7 days", state(o2, "granted"), "3")
     sql("update public.lynxr_billing_plans set period_days = 0 where code = 'free'")
     check("a lifetime free tier does not", state(o2, "granted"), "2")
 
-    # ---- a hand grant ----------------------------------------------------
-    p = account("p@example.com")
-    charge(p, "p1", "p2", "p3")
-    q = account("Early@Example.com")
-    check("same address, any case: old1 counts", state(q, "granted"), "2")
+    # ---- per phone -------------------------------------------------------
+    sql("update public.lynxr_limits set phone_from = now() - interval '1 day'")
+    p = account("phone1@example.com")
+    check("phone not checked yet", (state(p, "granted"), state(p, "hold")), ("0", "phone_unchecked"))
+    check("pending, then fresh", sql(f"select public.phone_check('{p}','pending'), public.phone_check('{p}','fresh')"), "pending|fresh")
+    check("a checked phone writes 3", charge(p, "p1", "p2", "p3", "p4"), ["p1", "p2", "p3"])
+    check("a final answer stays", sql(f"select public.phone_check('{p}','used')"), "fresh")
+    q = account("phone2@example.com")
+    sql(f"select public.phone_check('{q}','used')")
+    check("a used phone gets none", (state(q, "hold"), charge(q, "q1")), ("phone_used", []))
     sql(f"insert into public.lynxr_allowance (id, granted, note) values ('{q}', 5, 'by hand')")
     check("a hand grant wins", (state(q, "granted"), state(q, "hold")), ("5", ""))
+    check("an older account needs no phone check", state(old, "hold"), "")
 
     # ---- pausing ---------------------------------------------------------
     staff = account("staff@example.com")
     sql(f"insert into public.lynxr_staff values ('{staff}')")
     paid = account("paid@example.com")
     sql(f"insert into public.lynxr_billing (creator_id, status, plan_code) values ('{paid}', 'active', 'pro')")
-    check("a paid account is untouched", (state(paid, "granted"), state(paid, "hold")), ("150", ""))
+    check("a paid account needs no phone check", (state(paid, "granted"), state(paid, "hold")), ("150", ""))
     pause = "select public.staff_pause_account('%s', %s, 'testing')"
     check("only staff can pause", "not staff" in as_user(p, pause % (paid, "true"), False), True)
     check("only staff can list", "not staff" in as_user(p, "select * from public.staff_busy_accounts()", False), True)
@@ -167,24 +178,40 @@ try:
     check("resumed", charge(paid, "d1"), ["d1"])
     as_user(staff, pause % (q, "true"))
     as_user(q, "select public.delete_own_account()")
-    q2 = account("early@example.COM")
+    q2 = account("phone2+again@example.com")
     check("a pause outlives the account", state(q2, "hold"), "paused")
     as_user(staff, pause % (q, "false"))
-    check("and ends for both", (state(q2, "hold"), state(q2, "granted")), ("", "2"))
+    check("and ends for both", state(q2, "hold"), "phone_unchecked")
+
+    # ---- sign-up ---------------------------------------------------------
+    check("a regular address", signup("me@gmail.com"), "ok")
+    check("apple's private address", signup("x1@privaterelay.appleid.com"), "ok")
+    check("a throwaway address", signup("me@Mailinator.com"), "403")
+    check("a subdomain of one", signup("me@a.b.mailinator.com"), "403")
+    for i in range(3):
+        signup(f"n{i}@example.com", "198.51.100.1")
+    check("no network limit until it is set", signup("n@example.com", "198.51.100.1"), "ok")
+    sql("update public.lynxr_limits set signup_ip_max = 2, signup_ip_hours = 1")
+    check("over the network limit", signup("n@example.com", "198.51.100.1"), "429")
+    check("another network", signup("n@example.com", "198.51.100.2"), "ok")
+    signup("v6@example.com", "2001:db8:1:2::1"), signup("v6@example.com", "2001:db8:1:2::2")
+    check("ipv6 counts by /64", (signup("v6@example.com", "2001:db8:1:2:ffff::9"), signup("v6@example.com", "2001:db8:1:3::1")), ("429", "ok"))
+    check("no email or bad address lets them in", (signup("", "198.51.100.77"), signup("a@b.co", "not-an-ip")), ("ok", "ok"))
+    check("no address is stored readable", sql("select count(*) from public.lynxr_signup_checks where ip_key ~ '[.:]'"), "0")
 
     # ---- alerts ----------------------------------------------------------
     check("quiet until set", sql("select public.usage_alerts()"), '{"accounts": []}')
     sql("update public.lynxr_limits set alert_account_24h = 3, alert_day_min = 5, alert_day_times = 2, alert_signups_24h = 5")
     got = sql("select public.usage_alerts()::jsonb - 'signups'")
     check("busy account and busy day", ('"id8": "00000000"' in got, '"day"' in got, "@" in got), (True, True, False))
-    check("sign-up spike", sql("select (public.usage_alerts()->'signups'->>'n')::int >= 5"), "t")
+    check("sign-up spike counts refusals", sql("select (public.usage_alerts()->'signups'->>'blocked')::int > 0"), "t")
     sql("update public.lynxr_limits set alert_day_min = 5000, alert_account_24h = 5000, alert_signups_24h = 5000")
     check("under the limits: quiet", sql("select public.usage_alerts()"), '{"accounts": []}')
 
     # ---- closed to the browser -------------------------------------------
-    for t in ("lynxr_limits", "lynxr_free_uses", "lynxr_account_pauses"):
+    for t in ("lynxr_limits", "lynxr_free_uses", "lynxr_phone_checks", "lynxr_account_pauses", "lynxr_signup_checks"):
         check(f"{t} is unreadable", "permission denied" in as_user(p, f"select * from public.{t}", False), True)
-    for f in ("usage_alerts()", "email_key('a@b.co')", f"is_paused('{p}')",
+    for f in (f"phone_check('{p}','fresh')", "usage_alerts()", "check_signup('{}')", "email_key('a@b.co')", f"is_paused('{p}')",
               f"allowance_numbers('{p}')"):
         check(f"{f.split('(')[0]} is uncallable", "permission denied" in as_user(p, f"select public.{f}", False), True)
     check("the app still reads its own numbers", as_user(p, "select public.my_allowance()->>'used'"), "3")
@@ -192,7 +219,7 @@ try:
     # ---- billing.sql re-run, then this file ------------------------------
     apply("billing.sql")
     apply("account_limits.sql")
-    check("re-run after billing.sql", (state(b, "hold"), state(p, "used")), ("free_used", "3"))
+    check("re-run after billing.sql", (state(b, "hold"), state(p, "used")), ("phone_unchecked", "3"))
 finally:
     run(f"{BIN}/pg_ctl", "-D", str(TMP / "db"), "-m", "immediate", "stop")
     shutil.rmtree(TMP, ignore_errors=True)

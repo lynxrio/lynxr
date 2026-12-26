@@ -1,10 +1,10 @@
--- Lynxr account limits: free scripts that don't start again when an account is deleted
--- and made again with the same email, usage alerts, and pausing an account.
+-- Lynxr account limits: free scripts per person and per phone, the sign-up check,
+-- usage alerts and pausing an account.
 -- Dashboard → SQL Editor → New query → paste → Run. Safe to re-run.
 --
 -- RUN ORDER: billing.sql, invites.sql and delete_account.sql first (all live), then
--- this file. RE-RUNNING billing.sql PUTS ITS OWN entitlement_for() AND
--- allowance_state() BACK, so run this file again after it.
+-- this file, then blocked_email_domains.sql. RE-RUNNING billing.sql PUTS ITS OWN
+-- entitlement_for() AND allowance_state() BACK, so run this file again after it.
 --
 -- APPLYING THIS FILE CHANGES NOTHING FOR ANYONE. Every rule reads its number or its
 -- start date from the one row of lynxr_limits, and every one of them is seeded null,
@@ -19,6 +19,9 @@
 create table if not exists public.lynxr_limits (
   id                 int primary key default 1 check (id = 1),
   person_from        timestamptz,                         -- accounts created from here share free scripts per email address
+  phone_from         timestamptz,                         -- accounts created from here need a checked phone for free scripts
+  signup_ip_max      int check (signup_ip_max > 0),       -- new accounts per network inside signup_ip_hours
+  signup_ip_hours    int check (signup_ip_hours between 1 and 48),
   alert_account_24h  int check (alert_account_24h > 0),   -- one account's scripts in 24 hours
   alert_day_min      int check (alert_day_min > 0),       -- never alert on a day smaller than this
   alert_day_times    numeric check (alert_day_times > 1), -- times the usual day
@@ -37,6 +40,13 @@ create table if not exists public.lynxr_free_uses (
 );
 create index if not exists lynxr_free_uses_key_idx on public.lynxr_free_uses (email_key, used_at);
 
+-- What Apple said about the phone. No phone identifier: Apple never gives one.
+create table if not exists public.lynxr_phone_checks (
+  creator_id uuid primary key references auth.users(id) on delete cascade,
+  state      text not null check (state in ('pending', 'fresh', 'used')),
+  checked_at timestamptz not null default now()
+);
+
 -- No foreign key: a pause outlives the account, like the hash beside it.
 create table if not exists public.lynxr_account_pauses (
   creator_id uuid primary key,
@@ -47,10 +57,25 @@ create table if not exists public.lynxr_account_pauses (
 );
 create index if not exists lynxr_account_pauses_key_idx on public.lynxr_account_pauses (email_key);
 
-alter table public.lynxr_limits         enable row level security;
-alter table public.lynxr_free_uses      enable row level security;
-alter table public.lynxr_account_pauses enable row level security;
-revoke all on public.lynxr_limits, public.lynxr_free_uses, public.lynxr_account_pauses from public, anon, authenticated;
+create table if not exists public.lynxr_blocked_email_domains (domain text primary key);
+
+-- Networks as hashes, kept two days. `outcome` is allowed | domain | network.
+create table if not exists public.lynxr_signup_checks (
+  id      bigint generated always as identity primary key,
+  ip_key  text,
+  outcome text not null,
+  at      timestamptz not null default now()
+);
+create index if not exists lynxr_signup_checks_idx on public.lynxr_signup_checks (at, ip_key);
+
+alter table public.lynxr_limits                enable row level security;
+alter table public.lynxr_free_uses             enable row level security;
+alter table public.lynxr_phone_checks          enable row level security;
+alter table public.lynxr_account_pauses        enable row level security;
+alter table public.lynxr_blocked_email_domains enable row level security;
+alter table public.lynxr_signup_checks         enable row level security;
+revoke all on public.lynxr_limits, public.lynxr_free_uses, public.lynxr_phone_checks, public.lynxr_account_pauses,
+              public.lynxr_blocked_email_domains, public.lynxr_signup_checks from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- (b) HASHES
@@ -63,12 +88,16 @@ as $$
     from public.lynxr_limits l where l.id = 1;
 $$;
 
--- The same address is the same key, whatever its case. A different address is a different
--- person, a +tag included.
+-- One mailbox, one key: case, a +tag and Gmail's dots don't make a different person.
 create or replace function public.email_key(p_email text)
 returns text language sql stable security definer set search_path = ''
 as $$
-  select public.limit_hash(lower(trim(p_email)));
+  select public.limit_hash(
+    case when dom in ('gmail.com', 'googlemail.com') then replace(loc, '.', '') || '@gmail.com'
+         when loc = '' or dom = '' then null
+         else loc || '@' || dom end)
+  from (select split_part(regexp_replace(lower(trim(p_email)), '@[^@]*$', ''), '+', 1) as loc,
+               substring(lower(trim(p_email)) from '@([^@]*)$') as dom) e;
 $$;
 revoke all on function public.limit_hash(text) from public, anon, authenticated;
 revoke all on function public.email_key(text)  from public, anon, authenticated;
@@ -116,8 +145,21 @@ as $$
 $$;
 revoke all on function public.is_paused(uuid) from public, anon, authenticated;
 
--- billing.sql's function with two things added: a pause gives any plan nothing, and free
--- scripts already written under the same email address come off the free tier. A paid plan, a complimentary grant and a
+-- 'phone_unchecked' | 'phone_used' | null, for an account on the plain free tier.
+create or replace function public.phone_hold(p_creator uuid)
+returns text language sql stable security definer set search_path = ''
+as $$
+  select case c.state when 'fresh' then null when 'used' then 'phone_used' else 'phone_unchecked' end
+    from public.lynxr_limits l
+    join auth.users u on u.id = p_creator and u.created_at >= l.phone_from
+    left join public.lynxr_phone_checks c on c.creator_id = u.id
+   where l.id = 1;
+$$;
+revoke all on function public.phone_hold(uuid) from public, anon, authenticated;
+
+-- billing.sql's function with three things added: a pause gives any plan nothing, a
+-- phone hold gives the free tier nothing, and free scripts already written under the
+-- same email address come off the free tier. A paid plan, a complimentary grant and a
 -- lynxr_allowance row (the way to help someone by hand) are touched by the pause only.
 create or replace function public.entitlement_for(p_creator uuid)
 returns table (granted int, period_days int, daily_max int, plan_code text)
@@ -126,6 +168,7 @@ as $$
   select case
            when public.is_paused(p_creator) then 0
            when s.rk < 3 then s.granted
+           when public.phone_hold(p_creator) is not null then 0
            else greatest(s.granted - (
              select count(*)::int
                from public.lynxr_limits l
@@ -161,7 +204,7 @@ revoke all on function public.entitlement_for(uuid) from public, anon, authentic
 grant execute on function public.entitlement_for(uuid) to service_role;
 
 -- Why an account has no room, when the reason isn't its own use:
--- 'paused' | 'free_used' | null.
+-- 'paused' | 'phone_unchecked' | 'phone_used' | 'free_used' | null.
 create or replace function public.account_hold(p_creator uuid)
 returns text language sql stable security definer set search_path = ''
 as $$
@@ -169,7 +212,8 @@ as $$
     when public.is_paused(p_creator) then 'paused'
     when e.plan_code <> 'free' or e.granted > 0
       or exists (select 1 from public.lynxr_allowance a where a.id = p_creator) then null
-    when f.granted > 0 then 'free_used' end
+    else coalesce(public.phone_hold(p_creator),
+                  case when f.granted > 0 then 'free_used' end) end
   from public.entitlement_for(p_creator) e
   left join public.lynxr_billing_plans f on f.code = 'free';
 $$;
@@ -204,7 +248,75 @@ select c.adaptation_id, public.email_key(u.email), c.charged_at
 on conflict (adaptation_id) do nothing;
 
 -- ---------------------------------------------------------------------------
--- (e) ALERTS. pipeline/watchdog.py asks on every check and pages the owner's phone.
+-- (e) THE PHONE CHECK. Called only by the phone-check Edge Function.
+-- ---------------------------------------------------------------------------
+-- Null reads. A final answer ('fresh' or 'used') is never overwritten.
+create or replace function public.phone_check(p_creator uuid, p_state text default null)
+returns text language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  if p_state is not null then
+    insert into public.lynxr_phone_checks as c (creator_id, state) values (p_creator, p_state)
+    on conflict (creator_id) do update set state = excluded.state, checked_at = now() where c.state = 'pending';
+  end if;
+  return (select state from public.lynxr_phone_checks where creator_id = p_creator);
+end $$;
+revoke all on function public.phone_check(uuid, text) from public, anon, authenticated;
+grant execute on function public.phone_check(uuid, text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- (f) THE SIGN-UP CHECK
+-- ---------------------------------------------------------------------------
+-- Turn on: Authentication → Hooks → Before User Created → Postgres → public.check_signup.
+-- It runs for email, Apple and Google sign-ups, and never for signing in. A fault in
+-- here lets the person in, like the invite gate: a broken check must not close sign-up.
+create or replace function public.check_signup(event jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  l      public.lynxr_limits%rowtype;
+  dom    text := lower(substring(trim(event->'user'->>'email') from '@([^@]*)$'));
+  v_ip   text := nullif(event->'metadata'->>'ip_address', '');
+  v_key  text;
+begin
+  select * into l from public.lynxr_limits where id = 1;
+  if v_ip is not null then
+    -- An IPv6 connection holds a whole /64, so that is one network.
+    v_key := public.limit_hash(case when family(v_ip::inet) = 6
+      then network(set_masklen(v_ip::inet, 64))::text else host(v_ip::inet) end);
+  end if;
+
+  -- The domain itself or any parent of it.
+  if exists (
+    select 1 from generate_series(1, array_length(string_to_array(dom, '.'), 1)) i
+      join public.lynxr_blocked_email_domains b
+        on b.domain = array_to_string((string_to_array(dom, '.'))[i:], '.')) then
+    insert into public.lynxr_signup_checks (ip_key, outcome) values (v_key, 'domain');
+    return jsonb_build_object('error', jsonb_build_object('http_code', 403,
+      'message', 'Temporary email addresses don''t work here. Use your regular email.'));
+  end if;
+
+  if v_key is not null and l.signup_ip_max is not null and (
+       select count(*) from public.lynxr_signup_checks c
+        where c.ip_key = v_key and c.outcome = 'allowed'
+          and c.at > now() - make_interval(hours => coalesce(l.signup_ip_hours, 24))) >= l.signup_ip_max then
+    insert into public.lynxr_signup_checks (ip_key, outcome) values (v_key, 'network');
+    return jsonb_build_object('error', jsonb_build_object('http_code', 429,
+      'message', 'Too many new accounts from this connection. Try again later.'));
+  end if;
+
+  insert into public.lynxr_signup_checks (ip_key, outcome) values (v_key, 'allowed');
+  return '{}'::jsonb;
+exception when others then
+  raise warning 'check_signup: %', sqlerrm;
+  return '{}'::jsonb;
+end $$;
+revoke all on function public.check_signup(jsonb) from public, anon, authenticated;
+grant usage on schema public to supabase_auth_admin;
+grant execute on function public.check_signup(jsonb) to supabase_auth_admin;
+
+-- ---------------------------------------------------------------------------
+-- (g) ALERTS. pipeline/watchdog.py asks on every check and pages the owner's phone.
 -- ---------------------------------------------------------------------------
 -- Only what is over a limit comes back, with 8-character ids and no emails.
 create or replace function public.usage_alerts()
@@ -217,6 +329,7 @@ declare
   v_new   int;
   r       jsonb := '{}'::jsonb;
 begin
+  delete from public.lynxr_signup_checks where at < now() - interval '2 days';
   delete from public.lynxr_free_uses where used_at < now() - interval '12 months';
   select * into l from public.lynxr_limits where id = 1;
 
@@ -236,7 +349,8 @@ begin
 
   select count(*) into v_new from auth.users u where u.created_at > now() - interval '24 hours';
   if v_new >= l.alert_signups_24h then
-    r := r || jsonb_build_object('signups', jsonb_build_object('n', v_new));
+    r := r || jsonb_build_object('signups', jsonb_build_object('n', v_new, 'blocked',
+      (select count(*) from public.lynxr_signup_checks where outcome <> 'allowed' and at > now() - interval '24 hours')));
   end if;
   return r;
 end $$;
@@ -244,7 +358,7 @@ revoke all on function public.usage_alerts() from public, anon, authenticated;
 grant execute on function public.usage_alerts() to service_role;
 
 -- ---------------------------------------------------------------------------
--- (f) THE AGENCY APP: who wrote the most today, and the pause button. Staff only.
+-- (h) THE AGENCY APP: who wrote the most today, and the pause button. Staff only.
 -- ---------------------------------------------------------------------------
 create or replace function public.staff_busy_accounts()
 returns table (creator_id uuid, email text, plan_code text, used_24h bigint, used_30d bigint, paused_at timestamptz, note text)

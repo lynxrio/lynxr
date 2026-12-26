@@ -513,7 +513,7 @@ def check_all(rows, sources_recent, worker_seen_at, now=None, charges_24h=0,
     if usage.get("signups"):
         alarms.append({
             "key": "usage-signups", "title": "a lot of new accounts",
-            "body": f"{usage['signups'].get('n')} accounts made in 24h.",
+            "body": f"{usage['signups'].get('n')} accounts made in 24h, {usage['signups'].get('blocked')} more refused.",
             "priority": 4, "tags": "eyes", "page": True,
         })
 
