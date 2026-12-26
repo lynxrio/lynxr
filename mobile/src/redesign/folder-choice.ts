@@ -68,7 +68,8 @@ export function inside(pick:Choice,from:{refs:Ref[];projects:Project[];shelf:Pro
   case 'finished':return {...no,videos:footage.filter(postable)};
   case 'broll':return {...no,clips:broll(projects,shelf)};
   case 'sfx':return {...no,sounds:sounds(projects,shelf).filter(s=>s.kind!=='voice')};
-  case 'pack':return {...no,packCount:SFX_PACK_COUNT};
+  // Their own come first, above the ones that come with the app.
+  case 'pack':return {...no,sounds:sounds([],shelf).filter(s=>s.kind!=='voice'),packCount:SFX_PACK_COUNT};
   case 'voice':return {...no,sounds:sounds(projects,shelf).filter(s=>s.kind==='voice')};
  }
 }

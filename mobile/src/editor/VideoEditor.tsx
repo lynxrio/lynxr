@@ -2,7 +2,7 @@ import {randomUUID} from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
 import {File,Paths} from 'expo-file-system';
 import {useCallback,useEffect,useMemo,useRef,useState,type MutableRefObject,type ReactNode} from 'react';
-import {ActivityIndicator,AppState,ScrollView,useWindowDimensions,View} from 'react-native';
+import {AccessibilityInfo,ActivityIndicator,AppState,ScrollView,useWindowDimensions,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {PublishSheet} from '../PublishSheet';
 import {analytics} from '../analytics';
@@ -11,8 +11,9 @@ import {adapt} from '../adapt';
 import {Clock,useFront} from '../redesign/front';
 import {room,useHold,useKeyboard,useNoBar,useOwnSwipe} from '../redesign/stay';
 import {importPickedAudio,importPickedVideo} from '../studio/import';
-import {addRecordingSlot,type Project} from '../studio/model';
+import {addRecordingSlot,type Project,type RollWord} from '../studio/model';
 import {studioService} from '../studio/service';
+import {autoEdit,group} from '../studio/auto-edit';
 import {useShelf} from '../studio/shelf';
 import {shelfSounds,shelfTakes} from '../studio/shelf-project';
 import type {SpeechCue} from '../studio/speech';
@@ -26,10 +27,6 @@ type Open='speed'|'volume'|'opacity'|'crop'|'filters'|'adjust'|'transition'|'eff
 const titles:Record<Open,string>={speed:'Speed',volume:'Volume',opacity:'Opacity',crop:'Crop',filters:'Filters',adjust:'Adjust',transition:'Transition',effects:'Effects',stickers:'Stickers',words:'Text',sound:'Sound',voice:'Your voice',captions:'Captions',fades:'Fade',ontop:'Overlay'};
 const controls=46,tools=70;
 const said=(e:unknown,or:string)=>e instanceof Error&&e.message?e.message:or;
-/** Heard words as short lines, a few words each, broken where they paused. */
-function group(words:{text:string;start:number;end:number}[]):SpeechCue[]{
- const out:SpeechCue[]=[];for(const w of words){const last=out.at(-1);if(last&&w.start-last.end<0.5&&w.end-last.start<=2.5&&last.text.split(' ').length<6)out[out.length-1]={...last,end:w.end,text:`${last.text} ${w.text}`};else out.push({start:w.start,end:w.end,text:w.text});}return out;
-}
 const Clocks=({head,all}:{head:Playhead;all:number})=>{const now=useAt(head,t=>clock(t));return <Text accessibilityLabel={`${now} of ${clock(all)}`} maxFontSizeMultiplier={1.2} style={{fontSize:13,fontWeight:'600',fontVariant:['tabular-nums'],color:ink}}>{now}<Text style={{color:dim,fontWeight:'500'}}>/{clock(all)}</Text></Text>;};
 /** Laid out like the editors people already know: the video, the timeline with the playhead in the middle, and the tools for whatever is picked. */
 export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{owner:string;first:Project;away:()=>void;arrow:boolean;/** The way to their other videos, when it is a page of its own. */corner?:ReactNode;/** Saves what is left to save, before they go. */leaving:MutableRefObject<(()=>Promise<void>)|null>;changed:(p:Project)=>void}){
@@ -37,7 +34,7 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
  const [project,setProject]=useState(first),pRef=useRef(first),[h,setH]=useState<History>(()=>begin(openEdit(first,randomUUID))),hRef=useRef(h),saved=useRef(h.now);
  const edit=h.now,all=total(edit),head=useRef<Playhead>(null as never);head.current??=new Playhead();
  const [pick,setPick]=useState<Pick>(null),[open,setOpen]=useState<Open|null>(null),[playing,setPlaying]=useState(false),[full,setFull]=useState(false),[held,setHeld]=useState(false),[dragging,setDragging]=useState(false);
- const [busy,setBusy]=useState<null|'add'|'reverse'|'captions'|'sound'|'voice'|'make'>(null),[error,setError]=useState<string|null>(null),[problem,setProblem]=useState<string|null>(null),[typing,setTyping]=useState(false),[agreed,setAgreed]=useState(false),[publishing,setPublishing]=useState<string|null>(null),[talking,setTalking]=useState<number|null>(null),[seconds,setSeconds]=useState(0);
+ const [busy,setBusy]=useState<null|'add'|'auto'|'reverse'|'captions'|'sound'|'voice'|'make'>(null),[error,setError]=useState<string|null>(null),[problem,setProblem]=useState<string|null>(null),[did,setDid]=useState<string|null>(null),[typing,setTyping]=useState(false),[agreed,setAgreed]=useState(false),[publishing,setPublishing]=useState<string|null>(null),[talking,setTalking]=useState<number|null>(null),[seconds,setSeconds]=useState(0);
  const [strips,setStrips]=useState<Record<string,Strip>>({}),[frames,setFrames]=useState<{file:string;all:Record<string,string>}|null>(null);
  const stage=useRef<StageHandle>(null),track=useRef<TrackHandle>(null),alive=useRef(true),lock=useRef(false),stopped=useRef(false),onChanged=useRef(changed);onChanged.current=changed;
  // Everything that writes waits its turn, so each one starts from the version the last one left.
@@ -59,7 +56,7 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
  const key=useRef<string|null>(null);
  const change=useCallback((next:Edit,k?:string)=>{const was=hRef.current,now=step(was,next,!!k&&k===key.current);key.current=k??null;hRef.current=now;setH(now);if(k)setDragging(true);const end=total(next);if(head.current.time>end){head.current.set(end);}},[]);
  const rest=useCallback(()=>{key.current=null;setDragging(false);},[]);
- const travel=(to:History)=>{haptic('tick');key.current=null;setDragging(false);hRef.current=to;setH(to);const e=to.now;setPick(p=>p&&(p.kind==='captions'?e.captions.on:p.kind==='clip'?e.clips.some(c=>c.id===p.id):e[p.kind].some((x:{id:string})=>x.id===p.id))?p:null);setOpen(null);seek(Math.min(head.current.time,total(e)));};
+ const travel=(to:History)=>{haptic('tick');setDid(null);key.current=null;setDragging(false);hRef.current=to;setH(to);const e=to.now;setPick(p=>p&&(p.kind==='captions'?e.captions.on:p.kind==='clip'?e.clips.some(c=>c.id===p.id):e[p.kind].some((x:{id:string})=>x.id===p.id))?p:null);setOpen(null);seek(Math.min(head.current.time,total(e)));};
  const quiet=talking!==null,planText=useMemo(()=>JSON.stringify(planOf(project,quiet?{...edit,clips:edit.clips.map(c=>({...c,volume:0})),sounds:[]}:edit,false)),[project,edit,quiet]),shown=useLater(planText,140,!dragging);
  const seek=(t:number,exact=true)=>{const to=Math.min(Math.max(0,t),total(hRef.current.now));head.current.set(to);track.current?.go(to);stage.current?.seek(to,exact);};
  const show=(t:number)=>stage.current?.seek(t,false);
@@ -154,6 +151,21 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
   if(!Object.keys(heard).length&&(failed||!e.clips.some(c=>cues[c.takeId]?.length)))throw Error(failed||'We couldn’t hear any words in this video.');
   change({...e,captions:{...e.captions,cues,on:true}});setPick({kind:'captions',id:'captions'});haptic('success');if(failed)setError(failed);
  },'We couldn’t hear any words in this video.');
+ /** The cut made for them, on the phone: what was said decides what stays. One undo takes all of it back. */
+ const auto=()=>void task('auto',async()=>{
+  setDid(null);setPick(null);await save();const heard:Record<string,RollWord[]>={};let failed='';
+  const wordsIn=(id:string)=>{const file=pRef.current.takes.find(t=>t.id===id)?.file;return pRef.current.takes.find(t=>t.file===file&&t.rollWords)?.rollWords?.words;};
+  for(const id of new Set(hRef.current.now.clips.map(c=>c.takeId))){
+   if(!pRef.current.takes.find(t=>t.id===id)?.hasAudio)continue;
+   if(!wordsIn(id))try{await write(async()=>keep(await api.transcribeRoll(first.id,id)));}catch(e){failed=said(e,'We couldn’t hear all of it. Try again.');}
+   if(!alive.current)return;heard[id]=wordsIn(id)??[];
+  }
+  const made=autoEdit(hRef.current.now,heard,randomUUID);
+  if(!made)throw Error(failed||'Nobody talks in this one, so there’s nothing to cut. Your video hasn’t changed.');
+  if(made.changed)change(made.edit);seek(0);haptic('success');if(failed)setError(failed);
+  const how=made.saved>=0.5?`cut ${Math.round(made.saved)||1}s, added captions. undo to go back.`:made.changed?'added captions. there was nothing to cut.':'it’s already tight. nothing to cut.';
+  setDid(how);AccessibilityInfo.announceForAccessibility(how);
+ },'That didn’t finish. Your video hasn’t changed.');
  const next=()=>void task('make',async()=>{
   close();setPick(null);await save();const last=pRef.current.exports.at(-1);
   // Nothing changed since the last one was made, so that one is it.
@@ -207,6 +219,7 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
     :<Stage ref={stage} {...{owner,project,edit,api,pick,head:head.current,change,done:rest,remove}} plan={shown} width={stageWidth} height={stageHeight} playing={playing&&front} onPick={p=>{if(open&&open!=='words'&&open!=='captions')return;setPick(p);}} onOpen={p=>{setPick(p);setTyping(true);show_('words');}} onHold={setHeld} onTime={onTime} onEnd={()=>{setPlaying(false);head.current.set(all);track.current?.go(all);}} onProblem={setProblem}/>}
    {!full&&!open&&<View pointerEvents="box-none" style={{position:'absolute',left:12,right:12,top:0,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'}}>
     <View style={{gap:10}}>{arrow&&<Round icon="chevron.left" label="Back" size={44} onPress={leave}/>}{corner}</View>
+    {!empty&&<Press accessibilityRole="button" accessibilityLabel="Auto edit" accessibilityHint="Cuts pauses and earlier tries, and adds captions" accessibilityState={{busy:busy==='auto',disabled:!!busy}} disabled={!!busy} onPress={()=>{haptic('tick');auto();}} style={{height:44,paddingHorizontal:16,borderRadius:22,flexDirection:'row',gap:7,backgroundColor:tile,alignItems:'center',justifyContent:'center',opacity:busy&&busy!=='auto'?0.5:1}}>{busy==='auto'?<ActivityIndicator size="small" color={ink}/>:<Icon name="wand.and.stars" fallback="*" size={16} tint={ink}/>}<Text maxFontSizeMultiplier={1.15} style={{fontSize:15,fontWeight:'700'}}>{busy==='auto'?'editing':'auto edit'}</Text></Press>}
     {!empty&&<Press accessibilityRole="button" accessibilityLabel="Next: post it" accessibilityState={{busy:busy==='make'}} disabled={!!busy} onPress={next} style={{height:44,paddingHorizontal:18,borderRadius:22,backgroundColor:pink,alignItems:'center',justifyContent:'center',opacity:busy&&busy!=='make'?0.5:1}}><Text maxFontSizeMultiplier={1.15} style={{fontSize:15,fontWeight:'700',color:black}}>Next</Text></Press>}
    </View>}
   </View>
@@ -224,7 +237,8 @@ export function VideoEditor({owner,first,away,arrow,corner,leaving,changed}:{own
     onAdd={add} onSound={()=>show_('sound')} onTransition={id=>{setPick({kind:'clip',id});show_('transition');}} onOpen={p=>{setPick(p);if(p.kind==='words'){if(edit.words.find(w=>w.id===p.id)?.kind==='text'){setTyping(true);show_('words');}}else show_(p.kind==='sounds'||p.kind==='overlays'?'volume':p.kind==='effects'?'effects':'captions');}}/>
    <View style={{height:tools,justifyContent:'flex-start',paddingTop:4}}>{list()}</View>
    {!!note&&<Press accessibilityRole="alert" onPress={()=>{setError(null);setProblem(null);}} style={{position:'absolute',left:16,right:16,bottom:tools+6,paddingVertical:12,paddingHorizontal:16,borderRadius:16,backgroundColor:adapt('#fbe6e0','#3a2320')}}><ErrorText message={note}/></Press>}
-   {(busy==='reverse'||busy==='add'&&!empty)&&<View pointerEvents="none" style={{position:'absolute',alignSelf:'center',bottom:tools+10,flexDirection:'row',gap:10,alignItems:'center',paddingVertical:11,paddingHorizontal:16,borderRadius:22,backgroundColor:tile}}><ActivityIndicator color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:14,fontWeight:'600'}}>{busy==='reverse'?'Reversing it':'Adding it'}</Text></View>}
+   {(busy==='reverse'||busy==='auto'||busy==='add'&&!empty)&&<View pointerEvents="none" style={{position:'absolute',alignSelf:'center',bottom:tools+10,flexDirection:'row',gap:10,alignItems:'center',paddingVertical:11,paddingHorizontal:16,borderRadius:22,backgroundColor:tile}}><ActivityIndicator color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:14,fontWeight:'600'}}>{busy==='reverse'?'Reversing it':busy==='auto'?'Listening to your video':'Adding it'}</Text></View>}
+   {!!did&&!note&&!open&&!busy&&<Press accessibilityRole="button" accessibilityLabel={did} accessibilityHint="Closes this" onPress={()=>setDid(null)} style={{position:'absolute',left:16,right:16,bottom:tools+6,paddingVertical:12,paddingHorizontal:16,borderRadius:16,backgroundColor:tile}}><Text style={{fontSize:14,fontWeight:'600',textAlign:'center'}}>{did}</Text></Press>}
   </View>}
   <View style={{height:floor,backgroundColor:open&&!full?sheet:undefined}}/>
   {busy==='make'&&<View accessibilityViewIsModal style={{position:'absolute',left:0,right:0,top:0,bottom:0,backgroundColor:adapt('rgba(255,253,251,.95)','rgba(20,20,18,.94)'),alignItems:'center',justifyContent:'center',gap:18}}><ActivityIndicator size="large" color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:20,fontWeight:'700'}}>Making your video</Text><Button secondary compact label="Stop" onPress={()=>{stopped.current=true;void api.cancel();}}/></View>}

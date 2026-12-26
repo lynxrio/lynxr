@@ -1,9 +1,9 @@
 {
  "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
- "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release.",
+ "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release. Auto edit was run in the iOS Simulator with word times supplied by hand, since the simulator has no speech model; listening itself needs a check on a real iPhone.",
  "features": [
   "native.design",
   "studio.capture",
@@ -25,84 +25,174 @@
   "mobile/app/sign-in.tsx": {
    "sha256": "80de50d6acc82b3e03a6544937d422fe55f57d043b6a8eae4b941d7aff2622de"
   },
-  "mobile/assets/samples/desk.jpg": "deleted",
-  "mobile/assets/samples/glow.jpg": "deleted",
-  "mobile/assets/samples/matcha.jpg": "deleted",
-  "mobile/assets/sfx/01-fahh.mp3": "deleted",
-  "mobile/assets/sfx/01-fail.mp3": "deleted",
-  "mobile/assets/sfx/01-gear.mp3": "deleted",
+  "mobile/assets/samples/desk.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/glow.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/matcha.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fahh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fail.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-gear.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/02-fahh.mp3": {
    "sha256": "457763b838790be18d0c9269b93d37a0e876649fa306fcaf0761a4746f340764"
   },
-  "mobile/assets/sfx/02-fahhh.mp3": "deleted",
-  "mobile/assets/sfx/02-roblox.mp3": "deleted",
-  "mobile/assets/sfx/02-shocked.mp3": "deleted",
-  "mobile/assets/sfx/02-swish-whoosh.mp3": "deleted",
-  "mobile/assets/sfx/03-click.mp3": "deleted",
+  "mobile/assets/sfx/02-fahhh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-roblox.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-shocked.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-swish-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-click.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/03-fail.mp3": {
    "sha256": "a6e0ade23014700fc197b1f4f19d2762ec3765ccfeae327bee7927990a71057c"
   },
-  "mobile/assets/sfx/03-glitter.mp3": "deleted",
-  "mobile/assets/sfx/03-punch.mp3": "deleted",
-  "mobile/assets/sfx/03-quack.mp3": "deleted",
-  "mobile/assets/sfx/04-cha-ching-money.mp3": "deleted",
+  "mobile/assets/sfx/03-glitter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-punch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-quack.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-cha-ching-money.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/04-gear.mp3": {
    "sha256": "412dcd685767183b0ea6ec4ee13296e2d4c00f57fd2b278f138ceda45dc22345"
   },
-  "mobile/assets/sfx/04-mouse-click.mp3": "deleted",
-  "mobile/assets/sfx/04-pop.mp3": "deleted",
-  "mobile/assets/sfx/04-shocking.mp3": "deleted",
-  "mobile/assets/sfx/05-correct-answer.mp3": "deleted",
-  "mobile/assets/sfx/05-glitch.mp3": "deleted",
-  "mobile/assets/sfx/05-rizz.mp3": "deleted",
+  "mobile/assets/sfx/04-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-pop.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-correct-answer.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-glitch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-rizz.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/05-roblox.mp3": {
    "sha256": "a86e88818530bba81ca2981c569682ca51a0f75e7471d53c13cca968f808877f"
   },
-  "mobile/assets/sfx/05-shocking.mp3": "deleted",
-  "mobile/assets/sfx/06-dun-dun.mp3": "deleted",
-  "mobile/assets/sfx/06-keyboard-typing.mp3": "deleted",
-  "mobile/assets/sfx/06-metallic-riser.mp3": "deleted",
-  "mobile/assets/sfx/06-rizz.mp3": "deleted",
+  "mobile/assets/sfx/05-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-dun-dun.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-metallic-riser.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-rizz.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/06-shocked.mp3": {
    "sha256": "3304f03d30c9425ace65d66856a3c088bcafd96663a45d2a3aaf96a810efcd4f"
   },
-  "mobile/assets/sfx/07-core.mp3": "deleted",
-  "mobile/assets/sfx/07-keyboard-typing.mp3": "deleted",
-  "mobile/assets/sfx/07-magic-reveal.mp3": "deleted",
-  "mobile/assets/sfx/07-slap.mp3": "deleted",
+  "mobile/assets/sfx/07-core.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-magic-reveal.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-slap.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/07-swish-whoosh.mp3": {
    "sha256": "cc245044303e460f829026075642c269da892444a504280c01f8e8f36a827662"
   },
-  "mobile/assets/sfx/08-camera-shutter.mp3": "deleted",
+  "mobile/assets/sfx/08-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/08-click.mp3": {
    "sha256": "9b97ea0012714a00c6b0043bc2b2033da8fa91ce1d253f0df7a955295b9791f0"
   },
-  "mobile/assets/sfx/08-faah.mp3": "deleted",
-  "mobile/assets/sfx/08-mouse-click.mp3": "deleted",
-  "mobile/assets/sfx/08-vine-boom.mp3": "deleted",
-  "mobile/assets/sfx/09-airy-whoosh.mp3": "deleted",
-  "mobile/assets/sfx/09-bruh.mp3": "deleted",
-  "mobile/assets/sfx/09-ding.mp3": "deleted",
+  "mobile/assets/sfx/08-faah.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-vine-boom.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-airy-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-bruh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-ding.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/09-glitter.mp3": {
    "sha256": "8e1d37395027c50399ec65896edf037ff35a15b7bbce0df2b0e65ee1e3f0c98c"
   },
-  "mobile/assets/sfx/09-metal-gear.mp3": "deleted",
-  "mobile/assets/sfx/10-among-us-imposter.mp3": "deleted",
-  "mobile/assets/sfx/10-cash-register.mp3": "deleted",
-  "mobile/assets/sfx/10-ding.mp3": "deleted",
+  "mobile/assets/sfx/09-metal-gear.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-among-us-imposter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-cash-register.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-ding.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/10-punch.mp3": {
    "sha256": "bf5749172bfb4a139d2bfc6ff6caac812505a6d08a22ca25a2fc3e5c764aac99"
   },
-  "mobile/assets/sfx/11-camera-shutter.mp3": "deleted",
-  "mobile/assets/sfx/11-outro-voice-chant-unlabelled.mp3": "deleted",
+  "mobile/assets/sfx/11-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-outro-voice-chant-unlabelled.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/11-quack.mp3": {
    "sha256": "90798c909d1fd7eee82dfaa35d4a87f993e2b5cc82407cc1019cf9dd1dac99da"
   },
-  "mobile/assets/sfx/11-riser.mp3": "deleted",
+  "mobile/assets/sfx/11-riser.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/12-cha-ching-money.mp3": {
    "sha256": "3f3e360a2c72a8d1440bd40127cff9561a1aa53d095edaa790dc403b4c57574a"
   },
-  "mobile/assets/sfx/12-explosion.mp3": "deleted",
+  "mobile/assets/sfx/12-explosion.mp3": {
+   "sha256": "deleted"
+  },
   "mobile/assets/sfx/13-mouse-click.mp3": {
    "sha256": "1d2e2df861b989844ae027fe92b5cfdf2496c791292f25cf9448117af54d0505"
   },
@@ -208,12 +298,18 @@
   "mobile/src/home-model.ts": {
    "sha256": "788c701063b59f93ae4b0ad6859fcad98234f59fc0f4dbd9bd703162d473f225"
   },
-  "mobile/src/onboarding/Gather.tsx": "deleted",
-  "mobile/src/onboarding/Goal.tsx": "deleted",
+  "mobile/src/onboarding/Gather.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/Goal.tsx": {
+   "sha256": "deleted"
+  },
   "mobile/src/onboarding/Scene.tsx": {
    "sha256": "a0a113b1fcf9c1ba754fbce162cfb8f4e79fa208ae03654b63afa862bd7c6562"
   },
-  "mobile/src/redesign/Avatar.tsx": "deleted",
+  "mobile/src/redesign/Avatar.tsx": {
+   "sha256": "deleted"
+  },
   "mobile/src/redesign/BigMoment.tsx": {
    "sha256": "76603d320724cd6c964a0aa42dbcfbc2b79110fce4527da3dffa787b6a8f8a66"
   },
@@ -230,10 +326,10 @@
    "sha256": "1e2daaa0ee26a308b97390cec0c40ac0dcabdc95db6149685df8dd602f8bc810"
   },
   "mobile/src/redesign/SfxPackList.tsx": {
-   "sha256": "a60f9572864ca2931821d7e37d3badff199ffe332a506632ab6ad0dc4cab7901"
+   "sha256": "d17d00862af95f5a5724b6cb547592f741a22ceef058cfa6f8b7be60d11d415c"
   },
   "mobile/src/redesign/folder-choice.ts": {
-   "sha256": "c4fa27c4d78a3e264f1c0116966ee3621d28f076626e046c06f08087eacee408"
+   "sha256": "d7a545cfef0ac75eb8b6aba5e34c64a26f6c2415a374382235a6f343f2ae405c"
   },
   "mobile/src/redesign/sfx-pack.ts": {
    "sha256": "2009b244b8e6eb5cd42538d6e4851307484f3c99d87bf55adcd31d8cec3417b6"
@@ -257,7 +353,7 @@
    "sha256": "62553af3da815f09b26eaa78f09913b6ab591731b98e212632cdfd9d0b24bb78"
   },
   "mobile/tests/folder-choice.test.ts": {
-   "sha256": "279155e6da6ca46aa09e01c631662b82587787bcc9ca4f11362ae3d4e1712c5e"
+   "sha256": "26179d5e25199134af6dedd24eccfd381d385e7dfef3eea228101c14e9241d10"
   },
   "mobile/tests/home-model.test.ts": {
    "sha256": "f9a7bad52f1d3fd79bfc39b81c6e0aca957a5ce7d20ebf233784449c9fd46e11"
@@ -267,6 +363,24 @@
   },
   "mobile/tests/roll.test.ts": {
    "sha256": "a83cd3b4b1d21bf0440eff1e889aaf22fd229824dd3f14f438a39f878eaf7e00"
+  },
+  "mobile/app/(creator)/folder.tsx": {
+   "sha256": "879881e62593907f150e7b3fa07a384b55d834b50cc9cfb258093861aedb934c"
+  },
+  "mobile/src/editor/VideoEditor.tsx": {
+   "sha256": "efd44b7562b7481dff33aeff6c8e5feaa01b62f71e61f0d393f4c308a88e0c5b"
+  },
+  "mobile/src/redesign/SoundList.tsx": {
+   "sha256": "3eb31f0d5a8fedb7f1081ea3a01e636c46894fe2fbf019fd505db5feee2aa65c"
+  },
+  "mobile/src/redesign/alone.ts": {
+   "sha256": "3f9a8e35257d467eb83bea47a2294b0b8be099e2a1403d87777f49d402be6043"
+  },
+  "mobile/src/studio/auto-edit.ts": {
+   "sha256": "8838d5ef8ae6a3ee9a3f4d358d2275292062f346523382bd863cb878d8491442"
+  },
+  "mobile/tests/auto-edit.test.ts": {
+   "sha256": "1ab63e82d861041d5a5e9966526ec405bceec830a8a6c2460270ef62640a4d03"
   }
  }
 }

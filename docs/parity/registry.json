@@ -676,23 +676,23 @@
       }
     },
     "mobile/app/(creator)/folder.tsx": {
-      "sha256": "f4a1b5cf3846a30276da33c0758d3baaffbfc9259a0b6686ed6421d8d54f710d",
+      "sha256": "879881e62593907f150e7b3fa07a384b55d834b50cc9cfb258093861aedb934c",
       "states": {
         "loading": {
           "anchor": "Opening it…",
-          "reason": "One folder shows a loading card until the owner-scoped library, local projects and filing have been read."
+          "reason": "One folder shows a loading card until the owner-scoped library, local projects and filing have been read. In the sfx pack, adding a sound says so under the row that adds it."
         },
         "error": {
           "anchor": "<ErrorText",
-          "reason": "A failed read of the library or of local projects, or a failed add, is explained in place, with a retry; an empty folder is not claimed after a failed read."
+          "reason": "A failed read of the library or of local projects, or a failed add, is explained in place, with a retry; an empty folder is not claimed after a failed read. A sound that could not be added to the sfx pack is explained in the same place."
         },
         "empty": {
           "anchor": "<EmptyTile",
-          "reason": "Each kind of folder offers the one action that fills it; no sample work is shown."
+          "reason": "Each kind of folder offers the one action that fills it; no sample work is shown. The sfx pack starts with a row that adds their own sounds, and theirs are listed above the ones that come with the app."
         },
         "unavailable": {
           "anchor": "data?.mobileUnavailable === true",
-          "reason": "When scripts being written cannot be listed the page says so, and what is saved still shows."
+          "reason": "When scripts being written cannot be listed the page says so, and what is saved still shows. The sfx pack does not depend on that list, so its sounds still show."
         }
       }
     }

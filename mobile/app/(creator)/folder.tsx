@@ -121,6 +121,11 @@ function Opened({ kind, brand }: { kind: Kind; brand?: string }) {
           <MoveButton title={display.title} onPress={() => ask({ id: job.id, title: display.title, at: brand })}/>
         </View>;
       })}</Group>}
+      {kind === 'pack' && <Pressable accessibilityRole="button" accessibilityLabel="Add your own" accessibilityHint="Opens your files" accessibilityState={{ disabled: adding }} disabled={adding} onPress={() => put(() => addSounds(owner, studio))}
+        style={({ pressed }) => ({ opacity: adding || pressed ? 0.55 : 1 })}><Group><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: color.ink }}><Icon name="plus" fallback="+" size={18} tint={color.bg}/></View>
+          <View style={{ flex: 1, gap: 2 }}><Text style={[styles.body, { fontWeight: '600' }]}>add your own</Text><Text style={styles.mono}>sounds from your files</Text></View>
+        </View></Group></Pressable>}
       {adding && <LoadingCard label="Adding it…"/>}
       {box.refs.length > 0 && <SavedVideos all={box.refs} mark={links.mark}/>}
       {box.clips.length > 0 && <ClipGrid owner={owner} all={box.clips}/>}
