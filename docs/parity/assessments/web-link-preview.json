@@ -1,5 +1,5 @@
 {
- "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
+ "base": "da58bf3c1c37ca2e4802b1d305764410b6552ebe",
  "summary": "Links to lynxr.io now show JUST CREATE in black on the brand pink with lynxr beside it, the last frame of the app's trailer, in place of the dark starfield card. The agency sign-in pages use the same picture. The new file name makes chat apps fetch it again.",
  "mobileImpact": "None. Only link preview images, the page tags that point to them and the script that draws them changed. Page text, styles, shared contracts, the database, the workers and the native app are unchanged.",
  "owner": "Lynxr engineering",
