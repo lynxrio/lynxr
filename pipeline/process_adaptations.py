@@ -952,6 +952,12 @@ CREATOR_NOTES = {
                      "nothing is lost.", "cap"),
     "cap_generic":  ("This account has used its scripts for now. See Plan in the "
                      "menu — nothing you've written is gone.", "cap"),
+    "hold_paused":  ("This account is paused, so lynxr can't write new scripts for it. "
+                     "Email support@lynxr.io. Nothing you've written is gone.", "cap"),
+    "hold_phone":   ("Free scripts are set up in the lynxr iPhone app. Sign in "
+                     "there once, then try this again.", "cap"),
+    "hold_used":    ("Your free scripts were already used on this phone or with this "
+                     "email. See Plan in the menu to keep going.", "cap"),
     "off_platform": ("lynxr only reads TikTok and Instagram "
                      "links. Nothing was used from your allowance.", "platform"),
     # Refused at claim time, before any charge or download (link_verdict).
@@ -1042,6 +1048,11 @@ def wall_note(state):
     """(CREATOR_NOTES key, nums) for an over-allowance refusal, from allowance_state()'s dict."""
     if not state:
         return "cap_generic", {}
+    # `hold` comes from supabase/account_limits.sql; absent until that is applied.
+    hold = {"paused": "hold_paused", "phone_unchecked": "hold_phone",
+            "phone_used": "hold_used", "free_used": "hold_used"}.get(state.get("hold"))
+    if hold:
+        return hold, {}
     dm, u24 = int(state.get("daily_max") or 0), int(state.get("used_24h") or 0)
     if dm > 0 and u24 >= dm:
         return "cap_daily", {"cap": dm}

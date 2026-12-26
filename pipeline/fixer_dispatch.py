@@ -32,7 +32,8 @@ SKIP = {"selftest", "ci-unverified", "watchdog-blind"}
 # Post-tracking alarms (pipeline/watchdog.py: tracking-down:*, tracking-stale, tracking-budget, tracking-stuck) are never handed
 # to the fixer: its runbook proves a fix with the script canary, which never lists a profile, so it could neither tell whether a
 # rebuild helped nor stop spending brain runs on one. The page names the fix. Plan ~/.claude/plans/tracking-always-works.md.
-SKIP_PREFIXES = ("tracking-",)
+# usage-* (one account, one day or sign-ups over a limit) is a person's call too: nothing is broken.
+SKIP_PREFIXES = ("tracking-", "usage-")
 MAX_PER_HOUR = 6
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 API = "https://api.github.com/repos/{repo}/actions/workflows/fixer.yml/dispatches"
