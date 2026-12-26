@@ -1,9 +1,9 @@
 {
  "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
- "summary": "Free scripts are counted per person and per phone, sign-ups are checked, unusual usage alerts the owner, and staff can pause an account. Every limit is off until it is set in the database.",
- "mobileImpact": "Applying the database file changes nothing for the app by itself. my_allowance() gains one key, hold (paused, phone_unchecked, phone_used, free_used or null), which older builds ignore. The app needs a build that sends a DeviceCheck token to the phone-check function before the per-phone rule is turned on.",
+ "summary": "Deleting an account and making it again with the same email no longer starts the free scripts again, unusual usage alerts the owner, and staff can pause an account. The limits are off until they are set in the database.",
+ "mobileImpact": "Applying the database file changes nothing for the app by itself. my_allowance() gains one key, hold (paused, free_used or null), which older builds ignore. A newer build can show its own message for each. Consent versions match the updated policy pages.",
  "owner": "Lynxr engineering",
- "releaseGate": "The local Postgres, Edge Function, watchdog and allowance checks, the version stamp check and the parity checker must pass. The per-phone rule stays off until an app build with the phone check is out.",
+ "releaseGate": "The local Postgres, watchdog and allowance checks, the version stamp check and the parity checker must pass.",
  "features": [
   "entitlements",
   "auth",
@@ -626,28 +626,28 @@
    "sha256": "b45536c990a107272cea6a545420a848d2ac79a9aed769e9a9da2a56134ae91f"
   },
   "pipeline/process_adaptations.py": {
-   "sha256": "2b680644a44ae29de831c40a65a1e49bc7bfcc27956e4b4fe126d4455022b5b0"
+   "sha256": "740c99dc2d1bcb1c83a6d6c8968e6ee4292e70a50c26f548eac84713595e9b67"
   },
   "pipeline/test_account_limits.py": {
-   "sha256": "372e991a47c28484af154bd6473aaf278caa65f0def0ce8a6242fd0d6334971f"
+   "sha256": "acbc60ab3f6ae8db4ca5f97fec3130774793fb87e5e36d624a17624bc8a09a80"
   },
   "pipeline/test_allowance.py": {
-   "sha256": "5e5e6fbf84c06ae2386de57beec803f8ac5e4a927dcc5471401937e186b6b844"
+   "sha256": "81d4eb57667789972408c58bf9db6c34e56fae3c192bce00f945cc845716468d"
   },
   "pipeline/test_fixer.py": {
    "sha256": "46371750f0cab614766abbd34197d4d1a6477c8cd2a882b51f99e14a92f4a9e8"
   },
   "pipeline/test_watchdog.py": {
-   "sha256": "81431f98c6638c0f63d1242b42b584285129ffa9b269b2d676778a018b30bd6b"
+   "sha256": "1384e1a9d370ed8fecba4255953e672a12d39ba9ba118257146526eccd1dc85c"
   },
   "pipeline/watchdog.py": {
-   "sha256": "d8335cea019a8854b082ec75710599fb42aaebcbf7f768be034b726d249b6cf5"
+   "sha256": "7529b04ae733fff48cae844338e1fc9cd9a6ab9f305d117a8ba941ec75cd2d0d"
   },
   "pricing/index.html": {
    "sha256": "df94badb969ee4d626e1fe9e4165f0dca24694fae4f8bb28ebe9127f93da6623"
   },
   "privacy/index.html": {
-   "sha256": "52a1998676975d64bab36297f8b25df9bc9f55978e873ebc2893afb84a62a130"
+   "sha256": "adc28c6314ebf2c9097278128b6df43b9df667cf7188530cc9a7ef7d19b18469"
   },
   "refunds/index.html": {
    "sha256": "13401997af8bb321ca37935991782c9007680300e495cc72870ac6ddf73d2dd1"
@@ -662,22 +662,13 @@
    "sha256": "ba9c9f93c26157cac4eb4aa13f545c6baa2b9e3477d59afcdd82e5f97889fe3f"
   },
   "supabase/account_limits.sql": {
-   "sha256": "4f7f9680040103691ea294ccd9784023e4c4781dcb8a0b3983866ebe739fd21f"
+   "sha256": "014f0793c961c70f00c39f55f283faefac466cc2f5a09178854c6db9fb9bcce2"
   },
   "supabase/billing.sql": {
    "sha256": "c1961911f292cdb223ccf25bf51f9c039c386b8021d78d126f067d1a78a07eaa"
   },
-  "supabase/blocked_email_domains.sql": {
-   "sha256": "d19c0f309ed8d6e3fff8efeef1e2de08c95e804db4d1d26bffedd8caa7e65679"
-  },
-  "supabase/functions/phone-check/index.ts": {
-   "sha256": "1863f27b6dd8568c30b3cb046c3b5940582393899bac93eaea726a014c6a8806"
-  },
-  "supabase/functions/test_edge_phone_check.mjs": {
-   "sha256": "f4fbcec2652484e04b461b69750bf4c2e5f1c642cf80053723755ed2d0b4141d"
-  },
   "terms/index.html": {
-   "sha256": "63e70d8167f601d107465bb00b0a838cfccb6c799b337f2cc6037740c940c600"
+   "sha256": "ced55badaae08c65d1bb8bef8d86ae7c0e3a1f85efc6afc8b1005720891572bb"
   },
   "turn-a-video-into-a-script/index.html": {
    "sha256": "5383e7e1992a9959fa735b208b4ce9af51f1539c4509658534f5a25304e218ea"
