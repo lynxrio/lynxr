@@ -953,7 +953,7 @@ CREATOR_NOTES = {
     "cap_generic":  ("This account has used its scripts for now. See Plan in the "
                      "menu — nothing you've written is gone.", "cap"),
     "hold_paused":  ("This account is paused, so lynxr can't write new scripts for it. "
-                     "Email support@lynxr.io. Nothing you've written is gone.", "cap"),
+                     "Email hello@lynxr.io. Nothing you've written is gone.", "cap"),
     "hold_phone":   ("Free scripts are set up in the lynxr iPhone app. Update it to "
                      "the latest version and sign in there once, then try this again.", "cap"),
     "hold_used":    ("Your free scripts were already used on this phone or with this "
