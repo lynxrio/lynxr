@@ -264,7 +264,7 @@ final class StudioRetouch {
     let off = parted(soft(source, w * 0.012)).applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: parted(tone)])
     let match = soft(sum(off, [-3.24, -5.76, -5.76], add: 2.1), w * 0.008)
     // Thin dark things are lost in that soft color: the rims of glasses, single hairs, nostrils. They are darker than what is right beside them, which a shaded cheek is not.
-    let light = sum(source, y), near = grow(grow(light, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03)
+    let light = soft(sum(source, y), w * 0.005), near = grow(grow(light, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03)
     let share = scaled(soft(near, w * 0.01), 1, add: 0.01).applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: light])
     let lit = clamp(plus(soft(grow(scaled(share, 6, add: -2.52), "CIMorphologyMinimum", 2), w * 0.005), folds))
     let open = times(times(whole, free), lit), under = times(soft(sum(second, [1, 0, 0]), w * 0.02), open)
@@ -289,7 +289,7 @@ final class StudioRetouch {
     now = toward(now, shaped, scaled(times(whole, lit), p))
 
     // Eyes a little clearer, teeth a little less yellow.
-    let clear = scaled(now.clampedToExtent().applyingFilter("CIUnsharpMask", parameters: [kCIInputRadiusKey: w * 0.03, kCIInputIntensityKey: 0.18]).cropped(to: box), 1.07)
+    let clear = scaled(now.clampedToExtent().applyingFilter("CIUnsharpMask", parameters: [kCIInputRadiusKey: w * 0.03, kCIInputIntensityKey: 0.18]).cropped(to: box), 1.04)
     now = toward(now, clear, scaled(eyes, p))
     let teeth = times(sum(now, [-4.9, 7, 0]), sum(now, y.map { $0 * 5 }, add: -1.25))
     now = toward(now, sum(now, y.map { $0 * 1.05 }, add: 0.02), scaled(times(mouth, teeth), 0.30 * p))
