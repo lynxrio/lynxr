@@ -17,6 +17,7 @@ import {readProfile,type VoiceSummary} from '../../../shared/creator-profile';
 import {useLibrary} from '../library';
 import {studioService} from './service';
 import {prompterPixelsPerSecond} from './prompter-pace';
+import { keepRetouch, natural, retouchOn } from './retouch';
 
 // Capture is a full-screen native viewfinder; controls and words never enter the video.
 const onCamera = desktop.onCamera, shade = (alpha: number) => `rgba(20, 20, 18, ${alpha})`;
@@ -58,6 +59,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
   const [playing, setPlaying] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [useCountdown, setUseCountdown] = useState(true);
+  const [retouch, setRetouch] = useState(retouchOn);
   const [message, setMessage] = useState('');
   const [shows, setPrompt] = useState(true), prompt = shows && !bare;
   const [settings, setSettings] = useState(false);
@@ -187,7 +189,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
     : listening ? (playing ? (matchedWords ? 'Following your voice' : 'Listening') : 'Paused. Tap play to follow your voice.') : 'Only you see these words.';
   return <View style={s.screen} {...touches}>
     {live && <Lens zoom={zoom} style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id} maxSeconds={roll ? 600 : 180}
-      facing={facing} recording={recording} voiceFollow={state === 'recording' && prompt} onState={(e) => {
+      retouch={retouch ? natural : 0} facing={facing} recording={recording} voiceFollow={state === 'recording' && prompt} onState={(e) => {
         const { state: value, message: detail } = e.nativeEvent;
         setState(value); setMessage(detail || '');
         if (value === 'recording') { setElapsed(0); setPlaying(prompt); setVoiceState(prompt ? 'listening' : 'idle'); }
@@ -235,7 +237,12 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
         </View>}
       </View>}
       {editing ? <View style={[s.header, { justifyContent: 'center' }]}><Control label="Done" onPress={() => void keep()}><Pixels size={20} tint={onCamera}>Done</Pixels></Control></View> : <View style={s.header}>
-        {close ? <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control> : <View/>}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {close && <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control>}
+          <Control label="Natural filter" disabled={busy} selected={retouch} onPress={() => { haptic('tick'); setRetouch(!retouch); keepRetouch(!retouch); }}>
+            <Sign name="sparkle" tint={onCamera}/>
+          </Control>
+        </View>
         <View style={s.badge} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${bare ? 'Camera' : roll ? 'Your script' : `Shot ${position} of ${total}`}, ${state === 'recording' ? `recording, ${time}` : state === 'error' ? 'camera unavailable' : state}`}>
           {state === 'recording' && <View style={s.dot} />}
           <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : roll || bare ? '' : `${position} of ${total}`}</Text>

@@ -8,7 +8,7 @@ export const transitions=['black','white','blur','zoom','slide','spin'] as const
 export const fonts=['classic','bold','serif','type','hand','loud'] as const;
 export const entrances=['none','fade','pop','slide'] as const;
 export type Font=(typeof fonts)[number];
-export const adjustments=['brightness','contrast','saturation','warmth','sharpen','vignette'] as const;
+export const adjustments=['retouch','brightness','contrast','saturation','warmth','sharpen','vignette'] as const;
 export type Adjust=Partial<Record<(typeof adjustments)[number],number>>;
 export type Clip={id:string;takeId:string;start:number;end:number;speed:number;volume:number;framing:'fill'|'fit';zoom:number;x:number;y:number;rotation:0|90|180|270;flip:boolean;filter:string|null;amount:number;adjust:Adjust;quiet:boolean;transition:{kind:string;seconds:number}|null;
  /** Played backwards: a file of its own, made from what the clip was. */
@@ -33,7 +33,7 @@ export function clipAt(edit:Edit,time:number){const all=place(edit);return all.f
 export const takeOf=(p:Project,c:Clip)=>p.takes.find(t=>t.id===c.takeId);
 export const fileOf=(p:Project,c:Clip)=>c.reversed?.file??takeOf(p,c)?.file??null;
 export const sourceLength=(p:Project,c:Clip)=>c.reversed?.duration??takeOf(p,c)?.duration??c.end;
-const fresh=(id:string,take:Take,start:number,end:number):Clip=>({id,takeId:take.id,start:round(start),end:round(end),speed:1,volume:1,framing:'fill',zoom:1,x:0,y:0,rotation:0,flip:false,filter:null,amount:1,adjust:{},quiet:false,transition:null});
+const fresh=(id:string,take:Take,start:number,end:number):Clip=>({id,takeId:take.id,start:round(start),end:round(end),speed:1,volume:1,framing:'fill',zoom:1,x:0,y:0,rotation:0,flip:false,filter:null,amount:1,adjust:take.retouch?{retouch:clamp(take.retouch,0,1)}:{},quiet:false,transition:null});
 /** A line's picked take as clips, keeping the cuts already made to it: its trim, what was taken out, and its pauses. */
 function clipsFor(p:Project,shotId:string,uuid:()=>string):Clip[]{
  const shot=p.shots.find(s=>s.id===shotId)!,take=selected(p,shot);

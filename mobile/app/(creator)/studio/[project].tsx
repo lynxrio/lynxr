@@ -332,8 +332,8 @@ export function Studio({ id, read, film, edit, away, arrow = true, corner, reste
       throw e;
     } finally { if (current()) setSorting(false); }
   }
-  /** What they cut in the editor is what gets made. Until they have cut anything, the lines go in as filmed. */
-  const make = (text: boolean) => p?.edit && engine() ? api.exportTimeline(id, plan(p, openEdit(p, randomUUID), text)) : api.export(id, text);
+  /** What they cut in the editor is what gets made. Until they have cut anything, the lines go in as filmed, with the natural filter if it was on. */
+  const make = (text: boolean) => p && (p.edit || p.takes.some(t => t.retouch)) && engine() ? api.exportTimeline(id, plan(p, openEdit(p, randomUUID), text)) : api.export(id, text);
   async function render() {
     cancelledRender.current = false; setRenderPaused(false); setExporting(true);
     try {

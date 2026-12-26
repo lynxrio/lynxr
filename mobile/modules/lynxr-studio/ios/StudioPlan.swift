@@ -4,7 +4,7 @@ import CoreGraphics
 /// One edit, read strictly: a bad number stops with a plain message, an unknown filter, effect or transition is skipped.
 struct StudioPlan: Equatable {
   struct Adjust: Equatable {
-    var brightness = 0.0, contrast = 0.0, saturation = 0.0, warmth = 0.0, sharpen = 0.0, vignette = 0.0
+    var brightness = 0.0, contrast = 0.0, saturation = 0.0, warmth = 0.0, sharpen = 0.0, vignette = 0.0, retouch = 0.0
   }
   struct Clip: Equatable {
     let file: String, start: Double, end: Double, speed: Double, volume: Double
@@ -51,7 +51,8 @@ struct StudioPlan: Equatable {
         guard let a = a as? StudioJSON else { throw Self.wrong("adjust") }
         adjust = Adjust(brightness: try Self.number(a["brightness"], -1...1, 0, "brightness"), contrast: try Self.number(a["contrast"], -1...1, 0, "contrast"),
                         saturation: try Self.number(a["saturation"], -1...1, 0, "saturation"), warmth: try Self.number(a["warmth"], -1...1, 0, "warmth"),
-                        sharpen: try Self.number(a["sharpen"], 0...1, 0, "sharpen"), vignette: try Self.number(a["vignette"], 0...1, 0, "vignette"))
+                        sharpen: try Self.number(a["sharpen"], 0...1, 0, "sharpen"), vignette: try Self.number(a["vignette"], 0...1, 0, "vignette"),
+                        retouch: try Self.number(a["retouch"], 0...1, 0, "retouch"))
       }
       let next = r["transition"] as? StudioJSON, kind = next?["kind"] as? String, filter = r["filter"] as? String
       let clip = Clip(file: try Self.file(r), start: start, end: end, speed: try Self.number(r["speed"], 0.1...10, 1, "speed"),

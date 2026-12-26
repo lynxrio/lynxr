@@ -13,6 +13,8 @@ export const StudioCamera: ComponentType<
     facing: string;
     /** 1 is the lens as it is; the phone stops it where its camera does. */
     zoom?: number;
+    /** The natural filter: 0 is off, 1 the most. The take remembers it; the file stays as filmed. */
+    retouch?: number;
     recording: boolean;
     voiceFollow: boolean;
     /** Longest recording in seconds; 180 unless this is a continuous roll (600). */
