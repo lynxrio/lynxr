@@ -205,6 +205,9 @@ final class StudioRetouch {
   private static func soft(_ image: CIImage, _ radius: CGFloat) -> CIImage {
     radius < 0.2 ? image : image.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: radius]).cropped(to: image.extent)
   }
+  private static func grow(_ image: CIImage, _ way: String, _ radius: CGFloat) -> CIImage {
+    image.clampedToExtent().applyingFilter(way, parameters: [kCIInputRadiusKey: radius]).cropped(to: image.extent)
+  }
   private static func times(_ a: CIImage, _ b: CIImage) -> CIImage { a.applyingFilter("CIMultiplyCompositing", parameters: [kCIInputBackgroundImageKey: b]) }
   private static func plus(_ a: CIImage, _ b: CIImage) -> CIImage { a.applyingFilter("CILinearDodgeBlendMode", parameters: [kCIInputBackgroundImageKey: b]) }
   /// How far `a` is above `b`, up to `most`.
@@ -250,9 +253,10 @@ final class StudioRetouch {
     func parted(_ image: CIImage) -> CIImage { matrix(image, y, [-y[0], -y[1], 1 - y[2]], [1 - y[0], -y[1], -y[2]], add: [0, 0.5, 0.5]) }
     let off = parted(soft(source, w * 0.012)).applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: parted(tone)])
     let match = soft(sum(off, [-3.24, -5.76, -5.76], add: 2.1), w * 0.008)
-    // Thin dark things are lost in that soft color: the rims of glasses, single hairs, nostrils.
-    let bright = max(0.05, zip(y, t).reduce(0) { $0 + $1.0 * $1.1 })
-    let lit = soft(sum(source, y.map { $0 * 6 / bright }, add: -3.3).clampedToExtent().applyingFilter("CIMorphologyMinimum", parameters: [kCIInputRadiusKey: 2]).cropped(to: box), w * 0.005)
+    // Thin dark things are lost in that soft color: the rims of glasses, single hairs, nostrils. They are darker than what is right beside them, which a shaded cheek is not.
+    let light = sum(source, y), near = grow(grow(light, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03)
+    let share = scaled(soft(near, w * 0.01), 1, add: 0.01).applyingFilter("CIDivideBlendMode", parameters: [kCIInputBackgroundImageKey: light])
+    let lit = clamp(plus(soft(grow(scaled(share, 6, add: -2.52), "CIMorphologyMinimum", 2), w * 0.005), folds))
     let open = times(times(whole, free), lit), under = times(soft(sum(second, [1, 0, 0]), w * 0.02), open)
     let skin = times(open, match), p = CGFloat(max(0, power))
 
