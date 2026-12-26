@@ -10,7 +10,7 @@ export function holdOf(allowance:unknown):Hold|null{
  return typeof hold==='string'&&known.includes(hold)?hold as Hold:null;
 }
 export const holdMessage:Record<Hold,string>={
- paused:'Your account is paused. Email support@lynxr.io.',
+ paused:'Your account is paused. Email hello@lynxr.io.',
  phone_unchecked:'Couldn’t check this phone. Check your connection and try again.',
  phone_used:'Your free scripts were already used on this phone or with this email.',
  free_used:'Your free scripts were already used on this phone or with this email.',
