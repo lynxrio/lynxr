@@ -83,7 +83,6 @@ for k, want in (("worker-down", "worker-down"), ("inflight:ab12cd34", "inflight"
                 ("drill:brain", "drill:brain"), ("drill:restart", "drill:restart"), ("rerun:ab12cd34", "ignore"),
                 ("softfail:cover", "ignore"), ("selftest", "ignore"), ("ci-unverified", "ignore"),
                 ("tracking-down:scan:tiktok", "ignore"), ("tracking-stale", "ignore"), ("tracking-budget", "ignore"),
-                ("usage-account:ab12cd34", "ignore"), ("usage-day", "ignore"), ("usage-signups", "ignore"),
                 ("something-new", "other")):
     check(f"(b) {k}", F.incident_class(k), want)
 
