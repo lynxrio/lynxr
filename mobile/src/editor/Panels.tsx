@@ -34,9 +34,9 @@ export function Filters({clip,frames,change,edit,rest}:{edit:Edit;clip:Clip;fram
    <Text style={{fontSize:12,color:on?ink:dim,fontWeight:on?'700':'500'}}>{f??'none'}</Text></Press>;})}</Row>
   {!!clip.filter&&<Fill label="How strong" said="Strength" value={clip.amount} show={pct} onChange={v=>change(setClip(edit,clip.id,{amount:Math.round(v*100)/100}),'amount')} onEnd={rest}/>}</Pad>;
 }
-const adjustIcons:Record<(typeof adjustments)[number],Glyph>={brightness:'sun.max',contrast:'circle.lefthalf.filled',saturation:'drop',warmth:'thermometer.medium',sharpen:'triangle',vignette:'circle.dashed'};
+const adjustIcons:Record<(typeof adjustments)[number],Glyph>={retouch:'face.smiling',brightness:'sun.max',contrast:'circle.lefthalf.filled',saturation:'drop',warmth:'thermometer.medium',sharpen:'triangle',vignette:'circle.dashed'};
 export function Adjusting({clip,edit,change,rest}:{edit:Edit;clip:Clip;change:Change;rest:()=>void}){
- const [on,setOn]=useState<(typeof adjustments)[number]>('brightness'),one=on==='sharpen'||on==='vignette',value=clip.adjust[on]??0;
+ const [on,setOn]=useState<(typeof adjustments)[number]>('brightness'),one=on==='sharpen'||on==='vignette'||on==='retouch',value=clip.adjust[on]??0;
  return <Pad gap={16}><Row>{adjustments.map(a=><Press key={a} accessibilityRole="button" accessibilityLabel={a} accessibilityState={{selected:on===a}} onPress={()=>{haptic('tick');setOn(a);}} style={{width:78,height:62,borderRadius:14,backgroundColor:tile,borderWidth:2,borderColor:on===a?ink:'transparent',alignItems:'center',justifyContent:'center',gap:5}}>
    <Icon name={adjustIcons[a]} fallback="" size={19} tint={clip.adjust[a]?pink:ink}/><Text maxFontSizeMultiplier={1.1} style={{fontSize:12}}>{a}</Text></Press>)}</Row>
   <Fill label={on} min={one?0:-1} max={1} value={value} show={v=>String(Math.round(v*100))} onChange={v=>{const r=Math.abs(v)<0.03?0:Math.round(v*100)/100;if(r===0&&value!==0)haptic('tick');change(setClip(edit,clip.id,{adjust:{...clip.adjust,[on]:r}}),on);}} onEnd={rest}/></Pad>;

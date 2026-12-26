@@ -158,6 +158,8 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   }
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
   var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
+  /// How strong the natural filter is, from 0 (off) to 1. The recording stays as filmed; the take remembers it for the edit.
+  var retouch = 0.0 { didSet { if oldValue != retouch { retouched.amount = retouch } } }
   /// 180 seconds for one shot; up to 600 for a continuous recording.
   var maxSeconds = 180.0
   private let session = AVCaptureSession()
@@ -170,6 +172,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   private let healthQueue = DispatchQueue(label: "io.lynxr.studio.camera.health")
   private let voiceQueue = DispatchQueue(label: "io.lynxr.studio.camera.voice")
   private let previewView = StudioPreviewView()
+  private let retouched = StudioRetouchView(frame: .zero)
   private var preview: AVCaptureVideoPreviewLayer!
   private var record: StudioJSON?
   private var recordOwner = ""
@@ -192,6 +195,9 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     previewView.frame = bounds
     previewView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     addSubview(previewView)
+    retouched.frame = bounds
+    retouched.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(retouched)
     preview = previewView.videoLayer
     preview.session = session
     preview.videoGravity = .resizeAspectFill
@@ -233,6 +239,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   override func layoutSubviews() {
     super.layoutSubviews()
     previewView.frame = bounds
+    retouched.frame = bounds
     updatePreviewConnection()
   }
   override func didMoveToWindow() {
@@ -241,6 +248,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     else { stop(interrupted: true); queue.async { [weak self] in self?.session.stopRunning() } }
   }
   private func emit(_ state: String, _ message: String? = nil) {
+    if state == "error" { retouched.hide() }
     DispatchQueue.main.async { [weak self] in self?.onState(["state": state, "message": message ?? ""]) }
   }
   /// Ready, and how far this camera can zoom either way.
@@ -297,6 +305,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       emitReady(); return
     }
     do { try StudioStore.shared.check(ownerId) } catch { emit("error", "Your account changed. Reopen recording from your project."); return }
+    retouched.hide()
     session.beginConfiguration()
     var committed = false
     do {
@@ -336,6 +345,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
         health.setSampleBufferDelegate(monitor, queue: healthQueue)
         session.addOutput(health)
       }
+      retouched.join(session, front: facing == "front")
       monitor.reset()
       session.commitConfiguration(); committed = true
       applyZoom()
@@ -462,13 +472,13 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     DispatchQueue.main.async { [weak self] in self?.onVoice(["transcript": text, "final": final, "error": error]) }
   }
   private func start() {
-    let owner = ownerId, project = projectId, shot = shotId, limit = maxSeconds
+    let owner = ownerId, project = projectId, shot = shotId, limit = maxSeconds, retouch = retouch
     queue.async { [weak self] in
       guard let self = self else { return }
       do {
         try StudioStore.shared.check(owner)
         guard self.session.isRunning, !self.session.isInterrupted, !self.output.isRecording, self.record == nil else { throw StudioError("Camera is not ready. Allow camera and microphone access, then reopen recording.") }
-        let record = try StudioStore.shared.beginCapture(owner, project, shot)
+        let record = try StudioStore.shared.beginCapture(owner, project, shot, retouch: retouch)
         self.record = record; self.recordOwner = owner; self.recordProject = project; self.interrupted = false
         if let connection = self.output.connection(with: .video) {
           if connection.isVideoOrientationSupported { connection.videoOrientation = .portrait }
@@ -497,6 +507,7 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
       guard let self = self, !self.output.isRecording else { return }
       self.configuredFacing = nil
       self.session.stopRunning()
+      self.retouched.hide()
     }
     DispatchQueue.main.async { [weak self] in self?.onState(["state": "loading", "message": "Camera paused while Lynxr is in the background."]) }
   }

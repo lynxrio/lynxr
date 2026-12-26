@@ -44,6 +44,8 @@ export type Take = {
   speech?: {engine:string;locale:string;cues:SpeechCue[]};
   state: 'ready' | 'damaged' | 'missing' | 'archived';
   createdAt: string;
+  /** How strong the natural filter was while filming. The file itself is as it was. */
+  retouch?: number;
   interrupted: boolean;
 };
 export type Export = {

@@ -290,14 +290,15 @@ final class StudioStore {
     return (attrs?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
   }
   func space(_ required: Int64) throws { guard availableBytes() > required else { throw StudioError("Your iPhone is almost full. Free up some space, then try again. Your clips are safe.") } }
-  func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera", fileExtension: String = "mov") throws -> StudioJSON {
+  func beginCapture(_ owner: String, _ id: String, _ shot: String, kind: String = "camera", fileExtension: String = "mov", retouch: Double = 0) throws -> StudioJSON {
     lock.lock(); defer { lock.unlock() }; try space(128 * 1024 * 1024)
     var p = try load(owner, id)
     guard (p["shots"] as? [StudioJSON])?.contains(where: { $0["id"] as? String == shot }) == true,
           p["recording"] == nil || p["recording"] is NSNull else { throw StudioError("Your last recording got cut off. Sort that one out before you film again.") }
     guard ["mov", "mp4"].contains(fileExtension) else { throw StudioError("Choose a MOV or MP4 video.") }
     let takeID = UUID().uuidString
-    let record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).\(fileExtension)", "startedAt": ISO8601DateFormatter().string(from: Date())]
+    var record: StudioJSON = ["takeId": takeID, "shotId": shot, "kind": kind, "file": "media/\(takeID).\(fileExtension)", "startedAt": ISO8601DateFormatter().string(from: Date())]
+    if retouch > 0 { record["retouch"] = retouch }
     let url = try mediaURL(owner, id, record["file"] as! String); try prepare(url.deletingLastPathComponent())
     p["recording"] = record; _ = try save(owner, p, expected: p["revision"] as! Int); liveCaptures.insert(takeID)
     return record
@@ -353,9 +354,12 @@ final class StudioStore {
     let exists = FileManager.default.fileExists(atPath: try mediaURL(owner, id, record["file"] as! String).path)
     let good = info != nil
     var takes = p["takes"] as? [StudioJSON] ?? []
-    takes.append(["id": takeID, "shotId": record["shotId"]!, "file": record["file"]!, "duration": info?["duration"] ?? NSNull(), "width": info?["width"] ?? 0, "height": info?["height"] ?? 0,
+    var take: StudioJSON = ["id": takeID, "shotId": record["shotId"]!, "file": record["file"]!, "duration": info?["duration"] ?? NSNull(), "width": info?["width"] ?? 0, "height": info?["height"] ?? 0,
                   "hasAudio": info?["hasAudio"] ?? false, "state": good ? "ready" : exists ? "damaged" : "missing", "kind": kind,
-                  "createdAt": record["startedAt"]!, "interrupted": interrupted])
+                  "createdAt": record["startedAt"]!, "interrupted": interrupted]
+    // Filmed with the natural filter on: the file is as it was, so the edit puts it on.
+    if let retouch = record["retouch"] { take["retouch"] = retouch }
+    takes.append(take)
     p["takes"] = takes; p["recording"] = NSNull()
     if good && !interrupted, var shots = p["shots"] as? [StudioJSON], let index = shots.firstIndex(where: { $0["id"] as? String == record["shotId"] as? String }) {
       shots[index]["selectedTakeId"] = takeID; shots[index]["trimStart"] = 0; shots[index]["trimEnd"] = info!["duration"]; p["shots"] = shots

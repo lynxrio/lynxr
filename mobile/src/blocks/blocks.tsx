@@ -59,13 +59,14 @@ const signs={
  down:['1111111','.11111.','..111..','...1...'],up:['...1...','..111..','.11111.','1111111'],
  plus:['..1..','..1..','11111','..1..','..1..'],minus:['11111'],play:['1....','111..','11111','111..','1....'],pause:['11.11','11.11','11.11','11.11','11.11'],
  flip:['..11111.1','.1.....11','1.....111','1........','.........','........1','111.....1','11.....1.','1.11111..'],
+ sparkle:['....1....','....1....','...111...','.1111111.','...111...','....1....','....1..1.','......111','.......1.'],
  words:['.11.......','1..1......','1..1...11.','1111..1..1','1..1..1111','1..1..1..1','1..1..1..1'],
 } as const;
 export type SignName=keyof typeof signs;
-const symbols={right:['chevron.right','›'],left:['chevron.left','‹'],down:['chevron.down','⌄'],up:['chevron.up','⌃'],plus:['plus','+'],minus:['minus','−'],play:['play.fill','▶'],pause:['pause.fill','⏸'],flip:['arrow.triangle.2.circlepath','↻'],words:['textformat.size','Aa']} as const;
+const symbols={right:['chevron.right','›'],left:['chevron.left','‹'],down:['chevron.down','⌄'],up:['chevron.up','⌃'],plus:['plus','+'],minus:['minus','−'],play:['play.fill','▶'],pause:['pause.fill','⏸'],flip:['arrow.triangle.2.circlepath','↻'],words:['textformat.size','Aa'],sparkle:['sparkles','✦']} as const;
 /** Small signs in the same squares, for inside a control that has its own label. */
 export function Sign({name,px=3,tint=desktop.text}:{name:SignName;px?:number;tint?:string}){
- if(!inBlocks)return <Icon name={symbols[name][0]} fallback={symbols[name][1]} size={name==='flip'||name==='words'?21:17} tint={tint}/>;
+ if(!inBlocks)return <Icon name={symbols[name][0]} fallback={symbols[name][1]} size={name==='flip'||name==='words'||name==='sparkle'?21:17} tint={tint}/>;
  const rows=signs[name];
  return <View {...quiet} style={{width:rows[0].length*px,height:rows.length*px}}>{rows.flatMap((row,y)=>[...row.matchAll(/1+/g)].map(run=><View key={y+'-'+run.index} style={{position:'absolute',left:run.index*px,top:y*px,width:run[0].length*px,height:px,backgroundColor:tint}}/>))}</View>;
 }
