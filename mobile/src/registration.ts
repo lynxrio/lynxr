@@ -1,7 +1,8 @@
 import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/auth';
 
-// Existing web consent versions; these are acknowledgements, never authorization.
-export const registrationPolicy={privacy:'2026-12-08',terms:'2026-11-20'} as const;
+// The "last updated" dates of lynxr.io's privacy and terms pages, saved with each new account. When either page gets a new date, change it here;
+// they are PRIVACY_VERSION and TERMS_VERSION in creator.js on main. They are acknowledgements, never authorization.
+export const registrationPolicy={privacy:'2026-12-25',terms:'2026-12-25'} as const;
 export const confirmationNotice='We sent a 6-digit code to your email. Enter it below to confirm your account. If you already have an account, sign in instead.';
 // The only two things the sign-up check says for itself. Anything else it might send is never shown as it came.
 const turnedAway=[

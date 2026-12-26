@@ -434,7 +434,7 @@
    "sha256": "acf34c863eae3a10ba1f23b2fd3f532019c0b0f0f83bc67c130812bc515bf631"
   },
   "mobile/src/registration.ts": {
-   "sha256": "3be8736ea31de0bfdd170475fe45525b3dbca321e8b0b9e501023357d107eb17"
+   "sha256": "32a3b18f93fb3bfee17232b60c5ab53c13430100c4e413aa32a9658be424e397"
   },
   "mobile/src/writing.ts": {
    "sha256": "00c969ed1e6ca6f2fdb2e0692f14a2c1a8d033eebe9e81f1e71a60b0b17d660b"
@@ -483,6 +483,9 @@
   },
   "mobile/tests/design-preview.test.ts": {
    "sha256": "641264e9efc3f2f93b0b2e38316de41ce9afa7db8c3aa50c0b25325b9df7e268"
+  },
+  "mobile/tests/registration.test.ts": {
+   "sha256": "7bea230e9f282b51407db83c5d9a8ba68d386ccad6b600d3b7887c4e47db3288"
   }
  }
 }
