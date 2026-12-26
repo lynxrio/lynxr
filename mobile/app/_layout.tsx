@@ -12,6 +12,7 @@ import { cheer } from '../src/cheer';
 import { setPage } from '../src/redesign/pages';
 import { useClock } from '../src/clock';
 import { startLook } from '../src/LookSetting';
+import { startErrorTracking } from '../src/error-tracking';
 
 import { useFonts } from 'expo-font';
 import { AuthProvider, useSession } from '../src/auth';
@@ -19,6 +20,7 @@ import { client } from '../src/native-client';
 import { color, Loading, Screen, styles } from '../src/ui';
 
 startLook();
+startErrorTracking();
 
 function Routes() {
   const session = useSession();

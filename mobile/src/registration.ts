@@ -6,10 +6,10 @@ export const confirmationNotice='We sent a 6-digit code to your email. Enter it 
 export function registrationError(status:number,code:string,message:string){
  const text=code+' '+message;
  if(status===429||/rate|too many|for security purposes/i.test(text))return 'Too many attempts. Wait a minute before trying again.';
- if(/error sending .*e-?mail|email_send|smtp/i.test(text))return 'We couldn’t send the confirmation email. Try again later or contact support@lynxr.io.';
+ if(/error sending .*e-?mail|email_send|smtp/i.test(text))return 'We couldn’t send the confirmation email. Try again later or contact hello@lynxr.io.';
  if(/weak_password|password.*(?:short|least|weak|characters)/i.test(text))return 'Choose a stronger password with at least 8 characters.';
  if(/email_address_invalid|valid email|invalid.*email/i.test(text))return 'Enter a valid email address.';
- if(/signup_disabled|signups? (?:are closed|not allowed)|seats are taken|no invite|invite code|database error saving new user/i.test(text))return 'Account creation is unavailable for this address right now. Contact support@lynxr.io for help.';
+ if(/signup_disabled|signups? (?:are closed|not allowed)|seats are taken|no invite|invite code|database error saving new user/i.test(text))return 'Account creation is unavailable for this address right now. Contact hello@lynxr.io for help.';
  return 'Couldn’t complete account creation. Check your connection and try again.';
 }
 type Options={origin:string;key:string;email:string;request:typeof fetch};
