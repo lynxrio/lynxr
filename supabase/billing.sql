@@ -8,8 +8,6 @@
 -- 1. supabase/allowance_ledger.sql   (already applied live)
 -- 2. supabase/billing.sql            (this file)
 -- 3. re-run supabase/delete_account.sql  (adds the live-subscription guard)
--- 4. re-run supabase/account_limits.sql  (it adds to entitlement_for() and
---    allowance_state(), so running this file again takes those additions out)
 --
 -- APPLYING THIS FILE CHANGES NOBODY'S ALLOWANCE. The seeds are `do nothing`,
 -- so a live row is never overwritten, and the free row is seeded with the live

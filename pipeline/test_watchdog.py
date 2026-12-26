@@ -794,40 +794,6 @@ check("digest: one tracking line with counts and the paused tier", (len(_tl), "2
 check("digest: track=None -> no tracking line", "tracking:" in W.digest([], 0, NOW, NOW), False)
 check("digest: track={} -> no report yet", "tracking: no report yet" in W.digest([], 0, NOW, NOW, track={}), True)
 
-# ---- usage-*: what the database says is over its limits -----------------------
-def usage_alarms(usage):
-    return [a for a in W.check_all([], 1, NOW, NOW, usage=usage) if a["key"].startswith("usage-")]
-
-
-check("no usage answer -> no usage alarm", usage_alarms(None), [])
-check("nothing over a limit -> no usage alarm", usage_alarms({"accounts": []}), [])
-_ua = usage_alarms({"accounts": [{"id8": "ab12cd34", "n": 41}], "day": {"n": 90, "usual": 12.5},
-                    "signups": {"n": 30, "blocked": 4}})
-check("one alarm each", [a["key"] for a in _ua], ["usage-account:ab12cd34", "usage-day", "usage-signups"])
-check("they page", all(a["page"] for a in _ua), True)
-
-_orig = {n: getattr(W, n) for n in ("_usage_alerts", "_list_open_alarms", "clear_alarm", "raise_alarm", "ops_get", "ops_put",
-                                    "_sources_count", "_worker_seen_at", "_charges_count", "_fallback_seen_at", "_fixer_hook",
-                                    "_apify_spend", "_prune_thumb_meter", "_maybe_digest")}
-_rows, _cleared = W.LR.fetch_rows, []
-try:
-    for _n in _orig:
-        setattr(W, _n, lambda *a, **k: None)
-    W.LR.fetch_rows = lambda key: []
-    W._sources_count = W._charges_count = lambda *a, **k: 1
-    W._list_open_alarms = lambda key: ["usage-day", "canary"]
-    W.clear_alarm = lambda key, ak, note: _cleared.append(ak)
-    W.run_once("k")
-    check("no answer leaves an open usage alarm open", _cleared, ["canary"])
-    W._usage_alerts = lambda key: {"accounts": []}
-    _cleared.clear()
-    W.run_once("k")
-    check("an all-clear closes it", _cleared, ["usage-day", "canary"])
-finally:
-    W.LR.fetch_rows = _rows
-    for _n, _f in _orig.items():
-        setattr(W, _n, _f)
-
 # ---- the fixer hook never raises into a tick ---------------------------------
 import fixer_dispatch as _FD  # noqa: E402
 _orig_maybe = _FD.maybe_dispatch
