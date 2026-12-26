@@ -9,6 +9,7 @@ import { mobileApi } from './jobs';
 import { libraryReader } from './library-read';
 import { client } from './native-client';
 import { haptic } from './haptics';
+import { looking } from './writing';
 
 type Library = LibraryState & { refresh: () => Promise<void> };
 const LibraryContext = createContext<Library | null>(null);
@@ -34,7 +35,7 @@ export function LibraryProvider({ userId, children }: { userId: string; children
   const waiting = useRef(new Set<string>());
   useEffect(() => {
     const jobs = entries(state.data);
-    if (foreground && jobs.some(job => job.status === 'done' && waiting.current.has(job.id))) haptic('reward');
+    if (foreground && jobs.some(job => job.status === 'done' && waiting.current.has(job.id) && !looking.has(job.id))) haptic('reward');
     waiting.current = new Set(jobs.filter(hasWork).map(job => job.id));
   }, [foreground, state.data]);
   useEffect(() => {

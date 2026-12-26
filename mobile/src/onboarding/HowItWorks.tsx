@@ -60,7 +60,7 @@ function Length({width,done,reduced}:{width:number;done:number;reduced:boolean})
  </View>;
 }
 /** Bits of our two colors, once. */
-function Burst({x,y,bits,far}:{x:number;y:number;bits:number;far:number}){
+export function Burst({x,y,bits,far}:{x:number;y:number;bits:number;far:number}){
  const v=useRef(new Animated.Value(0)).current;
  useEffect(()=>{const a=Animated.timing(v,{toValue:1,duration:900,easing:Easing.out(Easing.cubic),...quick});a.start();return()=>a.stop();},[v]);
  return <View pointerEvents="none" style={{position:'absolute',left:x,top:y}}>{Array.from({length:bits},(_,i)=>{

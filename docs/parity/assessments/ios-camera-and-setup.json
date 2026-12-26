@@ -1,6 +1,6 @@
 {
  "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat. Waiting for a script is now a scene on the script page: lynxr eats the video, chews for as long as the job runs, and prints the real script once it is done. The page looks again by itself; same jobs, reads and owner checks.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release. Auto edit was run in the iOS Simulator with word times supplied by hand, since the simulator has no speech model; listening itself needs a check on a real iPhone.",
@@ -401,7 +401,7 @@
    "sha256": "deleted"
   },
   "mobile/src/onboarding/HowItWorks.tsx": {
-   "sha256": "c0a8d79c6a9414694ac5a32051f607219399554f2c8d511931027cf11f5d6413"
+   "sha256": "a3ead4fd99f44f5dac1055d407ac03605f133d5c58df2e0ab8645d2ec19a073f"
   },
   "mobile/src/onboarding/MorphGuy.tsx": {
    "sha256": "deleted"
@@ -411,6 +411,39 @@
   },
   "mobile/tests/how.test.ts": {
    "sha256": "32c29bb1683923bf1cd43a1605acbd92d6eccefdd5b407e294cfc18b5b7ae02f"
+  },
+  "mobile/app/(creator)/plan.tsx": {
+   "sha256": "634a60627e2e9fe7309ebdfe9e88888778ea1f5808fa311d75f12d1bf9763bac"
+  },
+  "mobile/app/(creator)/scripts/[id].tsx": {
+   "sha256": "08aee52463dcdac405ca67e32a181b1227dc63de8cce92f6c5a0f04e2525eac4"
+  },
+  "mobile/app/_layout.tsx": {
+   "sha256": "93d261b4f028787d108f5ea1625cd44e1fc07d395060fdc3361da3607717add7"
+  },
+  "mobile/src/WritingScript.tsx": {
+   "sha256": "04dbb16f124af5f24f26184b3ce054289a490d5c2ea5c3c71fde17493e5a452e"
+  },
+  "mobile/src/analytics/policy.ts": {
+   "sha256": "cc214f86312f86c4dfbe50cea7b634657fd7bce488a50e1816e9b9184698f624"
+  },
+  "mobile/src/error-tracking.ts": {
+   "sha256": "deleted"
+  },
+  "mobile/src/library.tsx": {
+   "sha256": "acf34c863eae3a10ba1f23b2fd3f532019c0b0f0f83bc67c130812bc515bf631"
+  },
+  "mobile/src/registration.ts": {
+   "sha256": "cab256fe6b41858df47db76b6bfb1ae9bc7a250cb687eb74e510219016e2a590"
+  },
+  "mobile/src/writing.ts": {
+   "sha256": "00c969ed1e6ca6f2fdb2e0692f14a2c1a8d033eebe9e81f1e71a60b0b17d660b"
+  },
+  "mobile/tests/error-tracking.test.ts": {
+   "sha256": "deleted"
+  },
+  "mobile/tests/writing.test.ts": {
+   "sha256": "a89d8bf41d6bb6dd75e19f93c0e67234efd7b5f4de9edb4022763b4e6905998c"
   }
  }
 }
