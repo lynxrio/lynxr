@@ -1,0 +1,18 @@
+{
+ "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
+ "summary": "Two SQL source files that the local backend check on main loads were left behind when the app moved to main, so the check stopped at the first one. Both are copied unchanged from junsa and app/next. They are source files only and nothing applies them.",
+ "mobileImpact": "None. The native app, web pages, workers and functions on main do not call anything these files define. Only the disposable local database in the parity check loads them; the hosted database is unchanged.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "The parity check must pass with both files present. Applying either file to the hosted database needs its own approval together with the matching worker and function updates.",
+ "features": [
+  "entitlements"
+ ],
+ "files": {
+  "supabase/billing_checkout_attempts.sql": {
+   "sha256": "2604eff2ecbc38514c98dd920ef6ba4de3d9e33be8ce9752871c4c5ae3379b95"
+  },
+  "supabase/social_insight_writes.sql": {
+   "sha256": "688bc20c3cb2d5a3135e633470f758ca041b6f37e67076348541f7c03620bbb8"
+  }
+ }
+}
