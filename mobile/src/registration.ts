@@ -1,7 +1,7 @@
 import {emailValid,passwordMinLength,webRecoveryRedirect} from '../../shared/auth';
 
 // Existing web consent versions; these are acknowledgements, never authorization.
-export const registrationPolicy={privacy:'2026-12-25',terms:'2026-12-25'} as const;
+export const registrationPolicy={privacy:'2026-12-25',terms:'2026-12-29'} as const;
 export const confirmationNotice='Check your email for a confirmation link. Open it to confirm, then return here and sign in. If you already have an account, sign in instead.';
 export function registrationError(status:number,code:string,message:string){
  const text=code+' '+message;
