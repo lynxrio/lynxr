@@ -1,5 +1,5 @@
 {
- "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
+ "base": "da58bf3c1c37ca2e4802b1d305764410b6552ebe",
  "summary": "The UGC article renderer finds the site footer by its id, so a class on the footer no longer stops the daily run.",
  "mobileImpact": "None. The renderer writes public web articles only; the app does not use it.",
  "owner": "Lynxr engineering",
