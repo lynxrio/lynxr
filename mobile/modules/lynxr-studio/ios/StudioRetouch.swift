@@ -223,6 +223,8 @@ final class StudioRetouch {
     let kx = CGFloat(wide) / area.width, ky = CGFloat(tall) / area.height, box = CGRect(x: 0, y: 0, width: wide, height: tall)
     let source = image.cropped(to: area).clampedToExtent()
       .transformed(by: CGAffineTransform(translationX: -area.minX, y: -area.minY).concatenating(CGAffineTransform(scaleX: kx, y: ky)), highQualityDownsample: kx < 0.6).cropped(to: box)
+      // Drawn once at this size: left to itself, Core Image samples it differently each time it is used, and the difference shows as faint edges.
+      .insertingIntermediate(cache: true)
     func here(_ p: CGPoint) -> CGPoint { CGPoint(x: (p.x - area.minX) * kx, y: (p.y - area.minY) * ky) }
     func path(_ points: [CGPoint]) -> CGPath { let p = CGMutablePath(); p.addLines(between: points.map(here)); p.closeSubpath(); return p }
     guard let first = paint(wide, tall, { canvas, part in
@@ -239,7 +241,6 @@ final class StudioRetouch {
     let whole = scaled(soft(sum(first, [1, 0, 0]), w * 0.03), 2, add: -1)
     let free = scaled(scaled(soft(sum(first, [0, 1, 0]), w * 0.014), 1.6), -1, add: 1)
     let folds = soft(sum(first, [0, 0, 1]), w * 0.02)
-    let under = times(times(soft(sum(second, [1, 0, 0]), w * 0.02), free), whole)
     let eyes = soft(sum(second, [0, 1, 0]), w * 0.006), mouth = soft(sum(second, [0, 0, 1]), w * 0.008)
 
     // Only what has the color of their skin: not hair, a beard, glasses or a hand holding something up.
@@ -249,7 +250,11 @@ final class StudioRetouch {
     func parted(_ image: CIImage) -> CIImage { matrix(image, y, [-y[0], -y[1], 1 - y[2]], [1 - y[0], -y[1], -y[2]], add: [0, 0.5, 0.5]) }
     let off = parted(soft(source, w * 0.012)).applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: parted(tone)])
     let match = soft(sum(off, [-3.24, -5.76, -5.76], add: 2.1), w * 0.008)
-    let skin = times(times(whole, free), match), p = CGFloat(max(0, power))
+    // Thin dark things are lost in that soft color: the rims of glasses, single hairs, nostrils.
+    let bright = max(0.05, zip(y, t).reduce(0) { $0 + $1.0 * $1.1 })
+    let lit = soft(sum(source, y.map { $0 * 6 / bright }, add: -3.3).clampedToExtent().applyingFilter("CIMorphologyMinimum", parameters: [kCIInputRadiusKey: 2]).cropped(to: box), w * 0.005)
+    let open = times(times(whole, free), lit), under = times(soft(sum(second, [1, 0, 0]), w * 0.02), open)
+    let skin = times(open, match), p = CGFloat(max(0, power))
 
     // Even out the skin, keeping every edge (a guided filter).
     let reach = w * 0.035, mean = soft(source, reach)
