@@ -1,5 +1,5 @@
 {
- "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
+ "base": "e2706295cf3a45ac6af13fc126f985af241bdb13",
  "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink. After the greeting, setup shows how lynxr works: they tap an um out of a short made-up video, and lynxr cuts the rest and adds the captions. It reads and saves nothing, the button under it goes on at any time, with Reduce Motion nothing moves, and without its clip it uses a drawn cat. Waiting for a script is now a scene on the script page: lynxr eats the video, chews for as long as the job runs, and prints the real script once it is done. The page looks again by itself; same jobs, reads and owner checks. Free scripts can be counted per phone: after sign-in the app gives the phone-check function a one-time DeviceCheck token, never kept or logged, and my_allowance() may carry an optional hold with its own wording. Without the function or the hold, everything works as before. Two sign-up refusals from the server are shown as written. The privacy manifest now lists Device ID (app functionality, linked, not tracking) for the phone and sign-up checks.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
@@ -482,7 +482,7 @@
    "sha256": "a13e006751eee250df5127558087e478c017e76611ed887bd5ecbf110d57faf7"
   },
   "mobile/tests/design-preview.test.ts": {
-   "sha256": "0ea21025eb6d6ddd4d30503de85f42759a4dac3e43ed1f020d58214c551104d8"
+   "sha256": "641264e9efc3f2f93b0b2e38316de41ce9afa7db8c3aa50c0b25325b9df7e268"
   }
  }
 }

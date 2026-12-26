@@ -44,10 +44,7 @@ test('distribution configuration requires functional production identity and an 
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
  assert.deepEqual(read().ios.infoPlist.NSAppTransportSecurity,{NSAllowsArbitraryLoads:false,NSAllowsLocalNetworking:false});
  assert.equal(read().ios.privacyManifests.NSPrivacyTracking,false);
- const collected=read().ios.privacyManifests.NSPrivacyCollectedDataTypes as {NSPrivacyCollectedDataType:string;NSPrivacyCollectedDataTypeTracking:boolean}[];
- assert.equal(collected.length,8);assert.ok(collected.every(x=>!x.NSPrivacyCollectedDataTypeTracking));
- // The build reads one of these and the project keeps the other, so they have to say the same.
- assert.deepEqual([...readFileSync('PrivacyInfo.xcprivacy','utf8').matchAll(/NSPrivacyCollectedDataType[A-Z]\w+(?=<\/string>)/g)].map(x=>x[0]),collected.map(x=>x.NSPrivacyCollectedDataType));
+ assert.equal(read().ios.privacyManifests.NSPrivacyCollectedDataTypes.length,8);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='1';
  assert.throws(read,/EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW/);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='0';
@@ -55,4 +52,12 @@ test('distribution configuration requires functional production identity and an 
  assert.throws(read,/EXPO_PUBLIC_LOCAL_TEST/);
  `;
  execFileSync(process.execPath,['-e',program],{cwd:new URL('../',import.meta.url),env:{NODE_ENV:'test',PATH:process.env.PATH}});
+});
+
+test('the two privacy lists say the same, and nothing in them is for tracking', () => {
+  const listed = JSON.parse(readFileSync('app.json', 'utf8')).expo.ios.privacyManifests.NSPrivacyCollectedDataTypes as { NSPrivacyCollectedDataType: string; NSPrivacyCollectedDataTypeTracking: boolean }[];
+  const names = [...readFileSync('PrivacyInfo.xcprivacy', 'utf8').matchAll(/<string>(NSPrivacyCollectedDataType\w+)<\/string>/g)].map((x) => x[1]);
+  assert.deepEqual(names, listed.map((x) => x.NSPrivacyCollectedDataType));
+  assert.ok(names.includes('NSPrivacyCollectedDataTypeDeviceID'));
+  assert.ok(listed.every((x) => x.NSPrivacyCollectedDataTypeTracking === false));
 });
