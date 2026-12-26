@@ -75,6 +75,10 @@ def state(uid, key):
     return sql(f"select public.allowance_state('{uid}')->>'{key}'")
 
 
+def phone(uid, count=None, done=False):
+    return sql(f"select concat_ws(' ', r->>'state', r->>'mark') from public.phone_check('{uid}', {'null' if count is None else count}, {done}) r")
+
+
 def signup(email, ip="203.0.113.7"):
     return sql("select coalesce(public.check_signup(jsonb_build_object('user', jsonb_build_object('email', '%s'), "
                "'metadata', jsonb_build_object('ip_address', '%s')))->'error'->>'http_code', 'ok')" % (email, ip))
@@ -152,11 +156,19 @@ try:
     sql("update public.lynxr_limits set phone_from = now() - interval '1 day'")
     p = account("phone1@example.com")
     check("phone not checked yet", (state(p, "granted"), state(p, "hold")), ("0", "phone_unchecked"))
-    check("pending, then fresh", sql(f"select public.phone_check('{p}','pending'), public.phone_check('{p}','fresh')"), "pending|fresh")
+    check("an empty phone: write 1, then fresh", (phone(p, 0), phone(p, done=True)), ("pending 1", "fresh 1"))
     check("a checked phone writes 3", charge(p, "p1", "p2", "p3", "p4"), ["p1", "p2", "p3"])
-    check("a final answer stays", sql(f"select public.phone_check('{p}','used')"), "fresh")
+    check("a final answer stays", (phone(p, 3), phone(p)), ("fresh 1", "fresh 1"))
+    p3 = account("phone1c@example.com")
+    check("two accounts already: this is the third", (phone(p3, 2), state(p3, "granted")), ("pending 3", "0"))
+    check("asked again, Apple still at 2: same count, not one more", phone(p3, 2), "pending 3")
+    check("asked again, Apple has it: done", (phone(p3, 3), state(p3, "granted")), ("fresh 3", "3"))
+    p5 = account("phone1e@example.com")
+    sql("update public.lynxr_limits set phone_accounts = 1")
+    check("a lower limit is followed", phone(p5, 1), "used")
+    sql("update public.lynxr_limits set phone_accounts = null")
     q = account("phone2@example.com")
-    sql(f"select public.phone_check('{q}','used')")
+    check("three accounts already: used", phone(q, 3), "used")
     check("a used phone gets none", (state(q, "hold"), charge(q, "q1")), ("phone_used", []))
     sql(f"insert into public.lynxr_allowance (id, granted, note) values ('{q}', 5, 'by hand')")
     check("a hand grant wins", (state(q, "granted"), state(q, "hold")), ("5", ""))
@@ -211,7 +223,7 @@ try:
     # ---- closed to the browser -------------------------------------------
     for t in ("lynxr_limits", "lynxr_free_uses", "lynxr_phone_checks", "lynxr_account_pauses", "lynxr_signup_checks"):
         check(f"{t} is unreadable", "permission denied" in as_user(p, f"select * from public.{t}", False), True)
-    for f in (f"phone_check('{p}','fresh')", "usage_alerts()", "check_signup('{}')", "email_key('a@b.co')", f"is_paused('{p}')",
+    for f in (f"phone_check('{p}', 0)", "usage_alerts()", "check_signup('{}')", "email_key('a@b.co')", f"is_paused('{p}')",
               f"allowance_numbers('{p}')"):
         check(f"{f.split('(')[0]} is uncallable", "permission denied" in as_user(p, f"select public.{f}", False), True)
     check("the app still reads its own numbers", as_user(p, "select public.my_allowance()->>'used'"), "3")

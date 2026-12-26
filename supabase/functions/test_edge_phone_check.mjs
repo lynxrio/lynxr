@@ -10,7 +10,8 @@ let handler;
 globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (h) => { handler = h; } };
 console.error = () => {};
 
-let db, marks, calls, failOn;           // account → state, phone → bit0
+let db, marks, calls, failOn;           // account → {state, mark}, phone → {bit0, bit1}
+const MAX = 3;
 const reset = () => { db = {}; marks = {}; calls = []; failOn = null; };
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url), body = init.body ? JSON.parse(init.body) : null;
@@ -21,9 +22,16 @@ globalThis.fetch = async (url, init = {}) => {
     return who.startsWith("user-") ? Response.json({ id: who }) : new Response("{}", { status: 401 });
   }
   if (u === "https://sb.test/rest/v1/rpc/phone_check") {
-    const old = db[body.p_creator];
-    if (body.p_state && (!old || old === "pending")) db[body.p_creator] = body.p_state;
-    return Response.json(db[body.p_creator] ?? null);
+    // The same rules as phone_check() in account_limits.sql, which test_account_limits.py tests for real.
+    const c = db[body.p_creator] ?? { state: null, mark: null };
+    if (body.p_done) { if (c.state === "pending") c.state = "fresh"; }
+    else if (body.p_count !== undefined && (c.state ?? "pending") === "pending") {
+      if (c.state === "pending" && body.p_count >= c.mark) c.state = "fresh";
+      else if (body.p_count >= MAX) c.state = "used";
+      else { c.state = "pending"; c.mark = body.p_count + 1; }
+    }
+    if (c.state) db[body.p_creator] = c;
+    return Response.json(c);
   }
   if (u.startsWith("https://api.devicecheck.apple.com/v1/")) {
     const [h, p, s] = init.headers.Authorization.slice(7).split(".");
@@ -32,9 +40,9 @@ globalThis.fetch = async (url, init = {}) => {
     if (!body.transaction_id || !(body.timestamp > 1e12)) return new Response("Bad Payload", { status: 400 });
     const phone = body.device_token.slice(0, 6);
     if (phone === "BADBAD") return new Response("Missing or badly formatted device token payload", { status: 400 });
-    if (u.endsWith("update_two_bits")) { marks[phone] = body.bit0; return new Response("", { status: 200 }); }
-    return phone in marks ? Response.json({ bit0: marks[phone], bit1: false, last_update_time: "2026-12" })
-      : new Response("Failed to find bit state", { status: 200 });
+    if (u.endsWith("update_two_bits")) { marks[phone] = { bit0: body.bit0, bit1: body.bit1 }; return new Response("", { status: 200 }); }
+    return phone in marks ? Response.json({ ...marks[phone], last_update_time: "2026-12" })
+      : new Response("Failed to find bit state", { status: phone === "PHONE9" ? 404 : 200 });
   }
   throw new Error("unexpected fetch " + u);
 };
@@ -63,17 +71,24 @@ calls = [];
 check("the same account again", await ask("user-a", phone(1)), "200 fresh");
 check("and on a second phone", await ask("user-a", phone(2)), "200 fresh");
 check("which stays unused", String("PHONE2" in marks) + String(calls.includes("query_two_bits")), "falsefalse");
-check("a second account on the first phone", await ask("user-b", phone(1)), "200 used");
-check("and it can't move to another phone", await ask("user-b", phone(3)), "200 used");
-check("apple refuses the token", await ask("user-c", { token: "BADBAD" + "A".repeat(40) }), "400 bad_token");
+check("a second account on the first phone", await ask("user-b", phone(1)), "200 fresh");
+check("a third", await ask("user-c", phone(1)), "200 fresh");
+check("a fourth gets none", await ask("user-d", phone(1)), "200 used");
+check("and it can't move to another phone", await ask("user-d", phone(3)), "200 used");
+check("an unmarked phone with an error status", await ask("user-e", phone(9)), "200 fresh");
+check("apple refuses the token", await ask("user-f", { token: "BADBAD" + "A".repeat(40) }), "400 bad_token");
 
 reset(); failOn = (u) => u.endsWith("query_two_bits");
 check("apple is down", await ask("user-a", phone(1)), "503 try_later");
 check("nothing was decided", String(db["user-a"]), "undefined");
 check("next try works", await ask("user-a", phone(1)), "200 fresh");
-reset(); failOn = (u, b) => u.endsWith("phone_check") && b.p_state === "fresh";
+reset(); failOn = (u, b) => u.endsWith("phone_check") && b.p_done;
 check("marked, then our database failed", await ask("user-a", phone(1)), "503 try_later");
 check("the next try isn't punished", await ask("user-a", phone(1)), "200 fresh");
+check("or counted twice", JSON.stringify(marks.PHONE1), '{"bit0":true,"bit1":false}');
+reset(); await ask("user-a", phone(1)); failOn = (u) => u.endsWith("update_two_bits");
+check("apple failed to save the count", await ask("user-b", phone(1)), "503 try_later");
+check("the next try saves it", await ask("user-b", phone(1)) + JSON.stringify(marks.PHONE1), '200 fresh{"bit0":false,"bit1":true}');
 reset(); const k = ENV.DEVICECHECK_KEY_ID; delete ENV.DEVICECHECK_KEY_ID;
 check("secrets missing", await ask("user-a", phone(1)), "503 try_later");
 ENV.DEVICECHECK_KEY_ID = k;

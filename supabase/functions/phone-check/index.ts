@@ -1,9 +1,13 @@
-// phone-check — has this iPhone already had its free scripts? Apple DeviceCheck keeps two yes/no marks per
-// phone for our developer team; lynxr uses the first one (bit0) for "free scripts taken". Apple never tells
-// us which phone it is, and the mark survives deleting the app and erasing the phone.
+// phone-check — how many accounts have had free scripts on this iPhone? Apple DeviceCheck keeps two yes/no
+// marks per phone for our developer team. Read as one number (bit1 bit0) they count 0 to 3. Apple never
+// tells us which phone it is, and the marks survive deleting the app and erasing the phone. Both marks are
+// taken: no other lynxr app may use them for something else.
 //
-// The answer is stored for the account (phone_check() in supabase/account_limits.sql), and the database
-// decides what it means: nothing at all until lynxr_limits.phone_from is set.
+// The database decides (phone_check() in supabase/account_limits.sql): how many accounts a phone may have, and
+// what the answer means, which is nothing at all until lynxr_limits.phone_from is set.
+//
+// Apple offers no "add one", so two accounts checked in the same second can be counted as one. The sign-up
+// check and the usage alerts cover someone doing that on purpose.
 //
 // DEPLOY: Supabase dashboard → Edge Functions → Deploy a new function → Via Editor → name `phone-check` →
 //         paste this whole file → Deploy. Then Details → "Enforce JWT verification" OFF: this code does its
@@ -47,12 +51,12 @@ async function callerId(token: string): Promise<string | null> {
   return u?.id && !u.is_anonymous ? u.id as string : null;
 }
 
-/** The account's stored answer, after storing `state` when one is given. */
-async function stored(creator: string, state: string | null): Promise<string | null> {
+/** phone_check(): reads with no arguments, decides from Apple's count, or records that Apple has the new one. */
+async function decide(creator: string, args: { p_count?: number; p_done?: boolean } = {}): Promise<{ state: string | null; mark: number | null }> {
   const res = await fetch(`${SB_URL}/rest/v1/rpc/phone_check`, {
     method: "POST", signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: { apikey: SB_SERVICE, Authorization: `Bearer ${SB_SERVICE}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_creator: creator, p_state: state }),
+    body: JSON.stringify({ p_creator: creator, ...args }),
   });
   if (!res.ok) throw new Error(`phone_check ${res.status}`);
   return await res.json();
@@ -84,16 +88,17 @@ async function apple(path: string, jwt: string, token: string, extra: object = {
   });
   const text = await res.text();
   if (res.status === 400 && /device token/i.test(text)) throw new BadToken();
+  if (/bit state/i.test(text)) return text;   // a phone with no marks yet; the status has been seen to vary
   if (!res.ok) throw new Error(`apple ${path} ${res.status} ${text.slice(0, 80)}`);
   return text;
 }
 
-/** bit0. A phone nobody has marked answers 200 with a sentence instead of JSON. */
-function isMarked(text: string): boolean {
-  if (/bit state/i.test(text)) return false;
-  const bit0 = JSON.parse(text).bit0;
-  if (typeof bit0 !== "boolean") throw new Error("apple sent no bit0");
-  return bit0;
+/** The two marks as a number, 0 to 3. A phone nobody has marked answers with a sentence instead of JSON. */
+function countOf(text: string): number {
+  if (/bit state/i.test(text)) return 0;
+  const { bit0, bit1 } = JSON.parse(text);
+  if (typeof bit0 !== "boolean" || typeof bit1 !== "boolean") throw new Error("apple sent no marks");
+  return (bit1 ? 2 : 0) + (bit0 ? 1 : 0);
 }
 
 Deno.serve(async (req: Request) => {
@@ -110,18 +115,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: "bad_request" }, 400);
 
     // One answer per account, for good: signing in on a second phone doesn't use that phone up.
-    const before = await stored(creator, null);
-    if (before === "fresh" || before === "used") return json({ state: before });
+    const before = await decide(creator);
+    if (before.state === "fresh" || before.state === "used") return json({ state: before.state });
     if (token === undefined) return json({ state: "needed" });
 
     const jwt = await appleJwt();
-    if (isMarked(await apple("query_two_bits", jwt, token as string))) {
-      // Marked while this account was "pending" means our own last try marked it and then lost the answer.
-      return json({ state: await stored(creator, before === "pending" ? "fresh" : "used") });
-    }
-    await stored(creator, "pending");
-    await apple("update_two_bits", jwt, token as string, { bit0: true });
-    return json({ state: await stored(creator, "fresh") });
+    const count = countOf(await apple("query_two_bits", jwt, token as string));
+    const next = await decide(creator, { p_count: count });
+    if (next.state !== "pending") return json({ state: next.state });
+    const mark = next.mark as number;
+    await apple("update_two_bits", jwt, token as string, { bit0: (mark & 1) === 1, bit1: (mark & 2) === 2 });
+    return json({ state: (await decide(creator, { p_done: true })).state });
   } catch (e) {
     if (e instanceof BadToken) return json({ error: "bad_token" }, 400);
     console.error("phone-check:", e instanceof Error ? e.message : "failed");

@@ -1,6 +1,6 @@
 {
  "base": "0125df56ac88b42fd6a001a207dfac1989b63c6f",
- "summary": "Free scripts are counted per person and per phone, sign-ups are checked, unusual usage alerts the owner, and staff can pause an account. Every limit is off until it is set in the database.",
+ "summary": "Free scripts are counted per email address and one phone can use them on a limited number of accounts. Sign-ups are checked, unusual usage alerts the owner, and staff can pause an account. Every limit is off until it is set in the database.",
  "mobileImpact": "Applying the database file changes nothing for the app by itself. my_allowance() gains one key, hold (paused, phone_unchecked, phone_used, free_used or null), which older builds ignore. The app needs a build that sends a DeviceCheck token to the phone-check function before the per-phone rule is turned on.",
  "owner": "Lynxr engineering",
  "releaseGate": "The local Postgres, Edge Function, watchdog and allowance checks, the version stamp check and the parity checker must pass. The per-phone rule stays off until an app build with the phone check is out.",
@@ -629,7 +629,7 @@
    "sha256": "2b680644a44ae29de831c40a65a1e49bc7bfcc27956e4b4fe126d4455022b5b0"
   },
   "pipeline/test_account_limits.py": {
-   "sha256": "372e991a47c28484af154bd6473aaf278caa65f0def0ce8a6242fd0d6334971f"
+   "sha256": "bf97c9a8d1d73a7245752aef924b217096e1cad20318e51bd0fee19d4f50ad14"
   },
   "pipeline/test_allowance.py": {
    "sha256": "5e5e6fbf84c06ae2386de57beec803f8ac5e4a927dcc5471401937e186b6b844"
@@ -647,7 +647,7 @@
    "sha256": "df94badb969ee4d626e1fe9e4165f0dca24694fae4f8bb28ebe9127f93da6623"
   },
   "privacy/index.html": {
-   "sha256": "52a1998676975d64bab36297f8b25df9bc9f55978e873ebc2893afb84a62a130"
+   "sha256": "ef0f88dbb393f8fafbe4ada6a63818c996e8a371c7c14d6aea177b71862c4cca"
   },
   "refunds/index.html": {
    "sha256": "13401997af8bb321ca37935991782c9007680300e495cc72870ac6ddf73d2dd1"
@@ -662,7 +662,7 @@
    "sha256": "ba9c9f93c26157cac4eb4aa13f545c6baa2b9e3477d59afcdd82e5f97889fe3f"
   },
   "supabase/account_limits.sql": {
-   "sha256": "4f7f9680040103691ea294ccd9784023e4c4781dcb8a0b3983866ebe739fd21f"
+   "sha256": "0a003eeaca2882c100cf129a12dd5af7337fcef234b38c4c02dac0e556e48d06"
   },
   "supabase/billing.sql": {
    "sha256": "c1961911f292cdb223ccf25bf51f9c039c386b8021d78d126f067d1a78a07eaa"
@@ -671,13 +671,13 @@
    "sha256": "d19c0f309ed8d6e3fff8efeef1e2de08c95e804db4d1d26bffedd8caa7e65679"
   },
   "supabase/functions/phone-check/index.ts": {
-   "sha256": "1863f27b6dd8568c30b3cb046c3b5940582393899bac93eaea726a014c6a8806"
+   "sha256": "2a527cde73ab718f2a0b80e87f5eb114bc36acd19a4210a3e6041475e9662255"
   },
   "supabase/functions/test_edge_phone_check.mjs": {
-   "sha256": "f4fbcec2652484e04b461b69750bf4c2e5f1c642cf80053723755ed2d0b4141d"
+   "sha256": "7d813f67eebff0efed53283d722367bdc5c4fd61959562a1ec34154762947f8e"
   },
   "terms/index.html": {
-   "sha256": "63e70d8167f601d107465bb00b0a838cfccb6c799b337f2cc6037740c940c600"
+   "sha256": "a196c11eb48465bc1b70acd041f1e36dbb0f58903e2de7eb8392771377fdcf99"
   },
   "turn-a-video-into-a-script/index.html": {
    "sha256": "5383e7e1992a9959fa735b208b4ce9af51f1539c4509658534f5a25304e218ea"

@@ -20,6 +20,7 @@ create table if not exists public.lynxr_limits (
   id                 int primary key default 1 check (id = 1),
   person_from        timestamptz,                         -- accounts created from here share free scripts per email address
   phone_from         timestamptz,                         -- accounts created from here need a checked phone for free scripts
+  phone_accounts     int check (phone_accounts between 1 and 3), -- accounts with free scripts per phone; null is 3, the most Apple's two marks can count
   signup_ip_max      int check (signup_ip_max > 0),       -- new accounts per network inside signup_ip_hours
   signup_ip_hours    int check (signup_ip_hours between 1 and 48),
   alert_account_24h  int check (alert_account_24h > 0),   -- one account's scripts in 24 hours
@@ -40,10 +41,12 @@ create table if not exists public.lynxr_free_uses (
 );
 create index if not exists lynxr_free_uses_key_idx on public.lynxr_free_uses (email_key, used_at);
 
--- What Apple said about the phone. No phone identifier: Apple never gives one.
+-- What Apple said about the phone. No phone identifier: Apple never gives one. `mark` is
+-- the count this account is writing to Apple while it is 'pending'.
 create table if not exists public.lynxr_phone_checks (
   creator_id uuid primary key references auth.users(id) on delete cascade,
   state      text not null check (state in ('pending', 'fresh', 'used')),
+  mark       int,
   checked_at timestamptz not null default now()
 );
 
@@ -250,19 +253,36 @@ on conflict (adaptation_id) do nothing;
 -- ---------------------------------------------------------------------------
 -- (e) THE PHONE CHECK. Called only by the phone-check Edge Function.
 -- ---------------------------------------------------------------------------
--- Null reads. A final answer ('fresh' or 'used') is never overwritten.
-create or replace function public.phone_check(p_creator uuid, p_state text default null)
-returns text language plpgsql volatile security definer set search_path = ''
+-- With no count it reads. With p_count (how many accounts already had free scripts on this
+-- phone, from Apple) it decides: 'used' when the phone is full, else 'pending' with the
+-- new count to write. p_done says Apple has it. 'fresh' and 'used' are never changed.
+create or replace function public.phone_check(p_creator uuid, p_count int default null, p_done boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = ''
 as $$
+declare
+  c     public.lynxr_phone_checks%rowtype;
+  v_max int := coalesce((select l.phone_accounts from public.lynxr_limits l where l.id = 1), 3);
 begin
-  if p_state is not null then
-    insert into public.lynxr_phone_checks as c (creator_id, state) values (p_creator, p_state)
-    on conflict (creator_id) do update set state = excluded.state, checked_at = now() where c.state = 'pending';
+  select * into c from public.lynxr_phone_checks where creator_id = p_creator for update;
+  if p_done then
+    update public.lynxr_phone_checks set state = 'fresh', checked_at = now()
+     where creator_id = p_creator and state = 'pending' returning * into c;
+    if not found then select * into c from public.lynxr_phone_checks where creator_id = p_creator; end if;
+  elsif p_count is not null and coalesce(c.state, 'pending') = 'pending' then
+    -- Apple already holds the count this account was writing: the last try got there and
+    -- only its answer was lost.
+    if c.state = 'pending' and p_count >= c.mark then c.state := 'fresh';
+    elsif p_count >= v_max then c.state := 'used';
+    else c.state := 'pending'; c.mark := p_count + 1; end if;
+    insert into public.lynxr_phone_checks as t (creator_id, state, mark) values (p_creator, c.state, c.mark)
+    on conflict (creator_id) do update set state = excluded.state, mark = excluded.mark, checked_at = now()
+      where t.state = 'pending'
+    returning * into c;
   end if;
-  return (select state from public.lynxr_phone_checks where creator_id = p_creator);
+  return jsonb_build_object('state', c.state, 'mark', c.mark);
 end $$;
-revoke all on function public.phone_check(uuid, text) from public, anon, authenticated;
-grant execute on function public.phone_check(uuid, text) to service_role;
+revoke all on function public.phone_check(uuid, int, boolean) from public, anon, authenticated;
+grant execute on function public.phone_check(uuid, int, boolean) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- (f) THE SIGN-UP CHECK
