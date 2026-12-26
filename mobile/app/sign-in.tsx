@@ -3,6 +3,7 @@ import {Welcome} from '../src/onboarding/Welcome';
 import {EmailPage,PinkButton,PinkField} from '../src/onboarding/EmailPage';
 import {cheer} from '../src/cheer';
 import {useSession} from '../src/auth';
+import {whySignedOut} from '../src/signed-out';
 import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice,verifySignupCode } from '../src/registration';
@@ -23,7 +24,7 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice,setNotice]=useState<string|null>(null);
+  const [notice,setNotice]=useState<string|null>(whySignedOut);
   const [action,setAction]=useState<'password'|'google'|'apple'|'reset'|'resend'|'verify'|null>(null);
   const [mode,setMode]=useState<'in'|'up'|'confirm'>('in');
   const [agreed,setAgreed]=useState(false);
@@ -80,7 +81,7 @@ export default function SignIn() {
   async function alternate(kind:'google'|'apple'|'reset'|'resend') {
     if(lock.current)return;
     if(kind!=='google'&&kind!=='apple'&&!emailValid(email.trim())){setError('Enter a valid email address first.');return;}
-    if(kind==='resend'&&Date.now()<resendAfter){setError('Wait a minute before asking for another code.');return;}
+    if(kind==='resend'&&Date.now()<resendAfter){if(mode!=='confirm'){askForCode();setError(null);setNotice('Enter the 6-digit code from your email.');}else setError('Wait a minute before asking for another code.');return;}
     lock.current=true;Keyboard.dismiss();setBusy(true);setAction(kind);setError(null);setNotice(null);
     try {
       if(kind==='apple'){const signedIn=await appleSignIn();if(!signedIn)setNotice('Apple sign-in cancelled.');}

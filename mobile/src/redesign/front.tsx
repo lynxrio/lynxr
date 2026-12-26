@@ -22,5 +22,5 @@ export function useLanded(){
 export function Clock({light=false,still=false}:{light?:boolean;/** No swiping back out of it. */still?:boolean}){
  const paged=useContext(Here)!==null,front=useFront(),clock=useClock();
  if(paged&&!front)return null;
- return <Stack.Screen options={{statusBarStyle:light?'light':clock,orientation:'portrait',...(still&&!paged?{gestureEnabled:false}:{})}}/>;
+ return <Stack.Screen options={{statusBarStyle:light?'light':clock,orientation:'portrait',...(paged?{}:{gestureEnabled:!still})}}/>;
 }

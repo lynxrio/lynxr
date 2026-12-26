@@ -4,7 +4,8 @@ import {randomUUID} from 'node:crypto';
 import {newProject,selected,type Project,type RollWord,type Take} from '../src/studio/model';
 import {clipTimeline,shotDraft,applyShotDraft} from '../src/studio/editing';
 import {validateCues} from '../src/studio/speech';
-import {pendingRoll,pickAttempt,reword,rollLines,sortRoll,splitLines,startRoll} from '../src/studio/roll';
+import {openEdit} from '../src/studio/timeline';
+import {covered,cutOff,filmed,isWhole,keepWhole,pendingRoll,pickAttempt,reword,rollLines,sortRoll,splitLines,startRoll,turnedDown} from '../src/studio/roll';
 
 const now='2026-12-22T10:00:00.400Z';
 const make=(...say:string[])=>newProject(randomUUID(),{id:'s',status:'done',adaptation:{beats:say.map(s=>({say:s}))}} as any,'Fixture',randomUUID,now);
@@ -185,4 +186,36 @@ test('a filmed line taken out of the words keeps its footage, and a retake of on
  assert.deepEqual(gone.takes,again.takes);for(const t of gone.takes)assert.ok(gone.shots.some(s=>s.id===t.shotId));assert.equal(gone.roll!.shotIds.length,1);
  const only=startRoll(filmed,randomUUID,now,filmed.shots[1]!.id),said=reword(only,'Second line but better.',randomUUID);
  assert.deepEqual(said.roll!.shotIds,only.roll!.shotIds);assert.equal(said.shots.length,only.shots.length);assert.equal(said.shots[0]!.spoken,only.shots[0]!.spoken);
+});
+
+const stop=(p:Project,said:string,only?:string)=>{const [recorded,take,heard]=record(startRoll(p,randomUUID,now,only),said);return {take,next:filmed(recorded,take,heard,randomUUID)};};
+test('a finished recording always has something to edit, whatever was said in it',()=>{
+ const one='User made videos are any text, photo or review created by everyday people rather than by a brand itself.';
+ for(const [script,said] of [[[one],'user made videos are any text photo or review maybe make it move like a teeny bit faster created by everyday people rather than by a brand itself'],[three,`${three[0]} | my phone kept | ${three[2]}`],[three,'something else entirely'],[three,'']] as const){
+  const {take,next}=stop(make(...script),said),first=next.shots[0]!;
+  assert.deepEqual([first.selectedTakeId,first.trimStart,first.trimEnd],[take.id,0,take.duration]);
+  assert.ok(isWhole(next)&&next.shots.every(s=>covered(next,s)));assert.equal(pendingRoll(next),null);assert.ok(next.shots.slice(1).every(s=>!s.selectedTakeId));
+  let n=0;const cut=openEdit(next,()=>`c${++n}`);assert.deepEqual(cut.clips.map(c=>[c.takeId,c.start,c.end]),[[take.id,0,Math.round(take.duration!*1000)/1000]]);
+ }
+});
+test('when every line came out whole the best tries are what gets edited',()=>{
+ const {next}=stop(make(...three),`${three[0]} | ${three.join(' | ')}`);
+ assert.ok(!isWhole(next)&&next.shots.every(s=>selected(next,s)?.attempt?.complete));
+});
+test('filming one line again uses what was just filmed, even said differently',()=>{
+ const start=film(make(...three),`${three[0]} | my phone kept | ${three[2]}`),line=rollLines(start)[1]!.shot,{take,next}=stop(start,'totally other words',line.id);
+ assert.equal(next.shots[1]!.selectedTakeId,take.id);assert.deepEqual([next.shots[0],next.shots[2]],[start.shots[0],start.shots[2]]);
+});
+test('a recording that was turned down before is brought back',()=>{
+ const p=film(make('This is the only camera app that keeps up with me.'),'This is the only camera app that keeps camera app that keeps up with me');
+ assert.ok(turnedDown(p));const back=keepWhole(p);assert.ok(isWhole(back)&&!turnedDown(back));assert.ok(!turnedDown(film(make(...three),three.join(' | '))));
+});
+test('backing out of filming it again never makes filmed lines go missing',()=>{
+ const {next}=stop(make(...three),'something else entirely'),again=startRoll(next,randomUUID,now);
+ assert.ok(isWhole(again)&&again.shots.every(s=>covered(again,s)));
+});
+test('a take that got cut off is used when there is nothing else, and never over a chosen one',()=>{
+ const p=make('Say this.'),shot=p.shots[0]!,take={...stop(p,'say this').take,shotId:shot.id,interrupted:true},cut={...p,takes:[take]} as Project;
+ assert.deepEqual([cutOff(cut).shots[0]!.selectedTakeId,cutOff(cut).shots[0]!.trimEnd],[take.id,take.duration]);
+ const chosen={...cut,takes:[{...take,id:'kept',interrupted:false},take],shots:[{...shot,selectedTakeId:'kept'}]} as Project;assert.equal(cutOff(chosen),chosen);
 });

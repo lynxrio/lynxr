@@ -427,6 +427,14 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     let started = voice.start(locale: "en-US") { [weak self] text, final, error in
       guard let self = self else { return }
       guard error.isEmpty else {
+        // A long quiet moment can end the listening with an error. It picks up again while the take is running.
+        if ProcessInfo.processInfo.systemUptime - startedAt > 5 {
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            guard let self = self, self.voiceFollow, self.wantsRecording else { return }
+            self.beginVoice()
+          }
+          return
+        }
         DispatchQueue.main.async { self.voiceFollow = false }
         self.emitVoice("", true, error)
         return
@@ -492,8 +500,18 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
     }
     DispatchQueue.main.async { [weak self] in self?.onState(["state": "loading", "message": "Camera paused while Lynxr is in the background."]) }
   }
-  func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) { emit("recording") }
+  func fileOutput(_ output: AVCaptureFileOutput, didStartRecordingTo fileURL: URL, from connections: [AVCaptureConnection]) {
+    emit("recording")
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      // Reading a script means not touching the screen, so the phone must not lock itself mid-take.
+      UIApplication.shared.isIdleTimerDisabled = true
+      // Stop was pressed before the first frame was written.
+      if !self.wantsRecording { self.stop(interrupted: false) }
+    }
+  }
   func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo fileURL: URL, from connections: [AVCaptureConnection], error: Error?) {
+    DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = false }
     guard let record = record else { return }
     let owner = recordOwner, project = recordProject
     // Reaching the time limit ends a take normally; it is not an interruption.

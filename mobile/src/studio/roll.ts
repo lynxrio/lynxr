@@ -257,6 +257,38 @@ export function sortRoll(p:Project,take:Take,words:RollWord[],uuid:()=>string):P
   return next;
 }
 
+const lastRaw=(p:Project):Take|undefined=>{
+  if(!p.roll)return undefined;
+  const {startedAt,shotIds}=p.roll,since=Math.floor(Date.parse(startedAt)/1000)*1000;
+  return p.takes.filter(t=>t.state==='ready'&&!t.attempt&&!!t.duration&&t.shotId===shotIds[0]&&Date.parse(t.createdAt)>=since).at(-1);
+};
+/** The recording as it was filmed, standing in for all of its lines. Nothing they said is left out. */
+export function keepWhole(p:Project,take=lastRaw(p)):Project{
+  if(!p.roll||!take?.duration)return p;
+  const ids=p.roll.shotIds,takes=p.takes.map(t=>t.id===take.id?{...t,covers:ids}:t);
+  return ids.reduce<Project>((next,id)=>editShot(next,id,id===take.shotId?{selectedTakeId:take.id,trimStart:0,trimEnd:take.duration}:cleared),{...p,takes,roll:{...p.roll,state:'sorted' as const}});
+}
+/** What a finished recording becomes. The best try of each line when every line was heard whole, and otherwise all of it: they stopped filming, so there is always something to edit. */
+export function filmed(p:Project,take:Take,words:RollWord[],uuid:()=>string):Project{
+  const next=sortRoll(p,take,words,uuid),roll=next.roll;
+  if(!roll)return next;
+  return roll.shotIds.every(id=>next.shots.some(s=>s.id===id&&selected(next,s)?.attempt?.rollId===roll.id))?next:keepWhole(next,take);
+}
+/** A recording from before that was turned down, with nothing picked from it. */
+export const turnedDown=(p:Project)=>p.roll?.state==='sorted'&&!!lastRaw(p)&&p.roll.shotIds.every(id=>!p.shots.some(s=>s.id===id&&s.selectedTakeId));
+/** One recording stands in for every line that was filmed in it. */
+export const isWhole=(p:Project)=>p.shots.some(s=>!!selected(p,s)?.covers);
+/** There is footage for this line, on its own or inside the whole recording. */
+export const covered=(p:Project,shot:Shot)=>!!selected(p,shot)||p.shots.some(s=>selected(p,s)?.covers?.includes(shot.id));
+/** A take that got cut off is kept but never chosen. Where there is nothing else, it is what they have, so it is used. */
+export function cutOff(p:Project):Project{
+  return p.shots.reduce((next,shot)=>{
+    if(p.recording||covered(p,shot))return next;
+    const take=p.takes.filter(t=>t.shotId===shot.id&&t.state==='ready'&&t.interrupted&&!!t.duration&&!t.attempt&&!isRaw(p,t)&&t.id!==pendingRoll(p)?.id).at(-1);
+    return take?editShot(next,shot.id,{selectedTakeId:take.id,trimStart:0,trimEnd:take.duration}):next;
+  },p);
+}
+
 /** Speaking lines in order, with their attempts (best first). */
 export function rollLines(p:Project):RollLine[]{
   return p.shots.filter(speaks).map((shot,i)=>{

@@ -29,6 +29,8 @@ export type Attempt={rollId:string;start:number;end:number;text:string;score:num
 export type Roll={version:1;id:string;startedAt:string;shotIds:string[];state:'recording'|'sorted'};
 export type Take = {
   attempt?:Attempt;
+  /** Every line this one recording stands in for. */
+  covers?:string[];
   rollWords?:{version:1;engine:string;locale:string;words:RollWord[]};
   id: string;
   shotId: string;

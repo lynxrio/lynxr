@@ -44,3 +44,21 @@ test('trims, speed and their own caption fixes are kept',()=>{
  const own=[{start:2,end:3,text:'My Fix'}],got=autoEdit(edit([clip('a',9,{start:2,speed:2})],{captions:{on:true,y:.74,scale:1,cues:{a:own}}}),{a:say([0,'cut this off'],[2,'keep the rest of it'],[7,'yes'])},uuid)!;
  assert.ok(got.edit.clips.every(c=>c.start>=2&&c.speed===2));assert.deepEqual(got.edit.captions.cues.a,own);
 });
+test('captions already written with the script’s words are the ones that go on',()=>{
+ const own=[{start:1,end:2,text:'UGC is easy'}],got=autoEdit(edit([clip('a',4)]),{a:say([1,'you gc is easy'])},uuid,{a:own})!;
+ assert.ok(got.edit.captions.on);assert.deepEqual(got.edit.captions.cues.a,own);
+});
+test('lines that only sound alike all stay',()=>{
+ for(const [a,b] of [['step one is to wash','step two is to wash'],['i love this one','i love that one'],['it costs five dollars','it costs ten dollars']] as const){
+  const got=autoEdit(edit([clip('a',12)]),{a:say([0,a],[5,b])},uuid)!;assert.equal(spoken(got.edit),`${a} ${b}`);
+ }
+});
+test('a clip with hardly any talking keeps its whole length, and still gets its captions',()=>{
+ const got=autoEdit(edit([clip('a',30),clip('b',8),clip('c',6)]),{a:say([3,'yeah']),b:say([2,'mm']),c:say([1,'and that is how it works'])},uuid)!;
+ assert.deepEqual(got.edit.clips.slice(0,2).map(c=>[c.takeId,c.start,c.end]),[['a',0,30],['b',0,8]]);assert.ok(spoken(got.edit).startsWith('yeah'));
+});
+test('a clip added later gets captions too, and the ones already there stay as they are',()=>{
+ const own=[{start:1,end:2,text:'My Fix'}],heard={a:say([1,'this was the first one']),b:say([1,'and this one is new'])},e=edit([clip('a',4),clip('b',4)],{captions:{on:true,y:.74,scale:1,cues:{a:own}}});
+ const got=autoEdit(e,heard,uuid)!;assert.ok(got.captioned&&got.changed);assert.deepEqual(got.edit.captions.cues.a,own);assert.equal(got.edit.captions.cues.b![0]!.text,'and this one is new');
+ assert.equal(autoEdit(got.edit,heard,uuid)!.captioned,false);
+});

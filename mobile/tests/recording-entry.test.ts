@@ -181,3 +181,30 @@ test("a silent original carries visual and on-screen cues into its recording sho
   assert.equal(result.shots[0]?.onScreen, "A visual-only cue.");
   assert.deepEqual(result.shots[0]?.sourceRefs, ["source.shots[0]"]);
 });
+test("words edited since are the ones they read, until something is filmed", async () => {
+  const input = args(),
+    old = newProject(owner, job, "Saved", input.id, now),
+    newer = { ...job, editedAt: "2026-12-13T12:00:00Z", adaptation: { ...job.adaptation, hook: "Edited words." } };
+  const saved: { id: string; create: boolean; text: string }[] = [];
+  const open = (existing: typeof old) =>
+    openRecordingProject({
+      ...input,
+      job: newer,
+      api: {
+        list: async () => [existing],
+        save: async (p, create) => {
+          saved.push({ id: p.id, create, text: JSON.stringify(p.shots) });
+          return p;
+        },
+      },
+    });
+  const got = await open(old);
+  assert.equal(got.id, old.id);
+  assert.equal(got.createdAt, old.createdAt);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0]!.create, false);
+  assert.match(saved[0]!.text, /Edited words/);
+  const filmed = { ...old, takes: [{ id: "t" }] } as unknown as typeof old;
+  assert.equal(await open(filmed), filmed);
+  assert.equal(saved.length, 1);
+});

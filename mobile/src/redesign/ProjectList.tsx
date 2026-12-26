@@ -9,6 +9,8 @@ import { useSession } from '../auth';
 import { studioService } from '../studio/service';
 import { Sign, Slab, useBlocks } from '../blocks/blocks';
 import { selected } from '../studio/model';
+import { covered } from '../studio/roll';
+import { Still } from './ClipGrid';
 import { TakeCover } from '../studio/TakeCover';
 import type { Project } from '../studio/model';
 import { useFront, useShown } from './front';
@@ -56,23 +58,24 @@ export function ProjectList({attempt,again,empty,among,note,tail}:{/** Only thes
       )}
       {projects.length > 0 && <Group>
       {projects.map((p, projectIndex) => {
-        const display = scriptDisplay(p.script?.snapshot, p.script.title);
-        const complete = p.shots?.filter(s => selected(p, s)).length ?? 0;
+        const display = scriptDisplay(p.script?.snapshot, p.script?.title ?? '');
+        const complete = p.damaged ? 0 : p.shots?.filter(s => covered(p, s)).length ?? 0;
         const firstShot = p.shots?.find(s => selected(p, s));
         const firstTake = firstShot && selected(p, firstShot);
         const imported = p.shots?.filter(s => selected(p, s)?.kind === 'imported').length ?? 0;
         const finished = p.exports?.filter(e=>e.status==='done').length ?? 0;
         const all = p.shots?.length ?? 0;
-        const detail = p.damaged ? 'Your recordings are safe. Open it to fix it.' : [
+        const detail = p.damaged ? 'Your recordings are still on this phone. Tap get help on your profile.' : [
           finished ? finished===1 ? 'Finished' : `${finished} finished versions` : complete===all ? 'Ready to edit' : `${complete} of ${all} filmed`,
-          imported ? `${imported} imported` : '', display.example ? 'Example script' : '', p.takes.some(t=>t.kind==='synthetic_fixture')?'Example video':''].filter(Boolean).join(' · ');
-        const row = <Pressable key={p.id} testID={`project-${p.script.id}`} accessibilityRole="button"
+          imported ? `${imported} imported` : '', display.example ? 'Example script' : '', p.takes?.some(t=>t.kind==='synthetic_fixture')?'Example video':''].filter(Boolean).join(' · ');
+        const row = <Pressable key={p.id} testID={`project-${p.script?.id ?? p.id}`} disabled={p.damaged} accessibilityRole="button"
           accessibilityLabel={p.damaged ? 'This project needs fixing. Your recordings are safe.' : `${display.title}. ${detail}`}
           style={({ pressed }) => ({ flexDirection:'row',gap:14,alignItems:'center',flex:tail?1:undefined,paddingVertical:14,borderBottomWidth:blocks||tail?0:1,borderBottomColor:color.edge, opacity: pressed ? 0.55 : 1, ...(blocks?{paddingHorizontal:14,paddingBottom:17,marginBottom:10}:{}) })}
           onPress={() => router.push({ pathname: '/studio/[project]', params: { project: p.id } })}
         >
           {blocks && <Slab kind="plain"/>}
           {focused && projectIndex<4 && <TakeCover key={owner+p.id} owner={owner} project={p.id} file={firstTake?.file} start={firstShot?.trimStart}/>}
+          {focused && projectIndex>=4 && <View style={{ width: 52, height: 76, borderRadius: 14, overflow: 'hidden' }}>{firstTake ? <Still owner={owner} project={p.id} file={firstTake.file} length={firstTake.duration ?? 1}/> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.softInk }}><Icon name="video" fallback="▷" tint={color.dim}/></View>}</View>}
           <View style={{flex:1,gap:4}}>
             <Text own={!p.damaged} numberOfLines={2} style={[styles.body,{fontWeight:'600'}]}>{p.damaged ? 'this project needs fixing' : display.title}</Text>
             <Text own={!!note} style={styles.mono}>{note ? detail.toLowerCase()+note(p) : detail}</Text>

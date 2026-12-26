@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { creatorApi } from './creator-api';
 import { entries, hasWork } from './contracts';
+import type { CreatorData } from './contracts';
 import { libraryStore } from './library-store';
 import type { LibraryState } from './library-store';
 import { mobileApi } from './jobs';
@@ -11,7 +12,7 @@ import { client } from './native-client';
 import { haptic } from './haptics';
 import { looking } from './writing';
 
-type Library = LibraryState & { refresh: () => Promise<void> };
+type Library = LibraryState & { refresh: () => Promise<void>; patch: (data: Partial<CreatorData>) => void };
 const LibraryContext = createContext<Library | null>(null);
 
 export function LibraryProvider({ userId, children }: { userId: string; children: ReactNode }) {
@@ -46,7 +47,7 @@ export function LibraryProvider({ userId, children }: { userId: string; children
     return () => clearInterval(timer);
   }, [active, foreground, store]);
 
-  return <LibraryContext.Provider value={{ ...state, refresh: store.refresh }}>
+  return <LibraryContext.Provider value={{ ...state, refresh: store.refresh, patch: store.patch }}>
     {children}
   </LibraryContext.Provider>;
 }

@@ -6,6 +6,7 @@ import {useRouter,useLocalSearchParams} from 'expo-router';
 import {readProfile,type CreatorProfile,type OnboardingStep} from '../../../shared/creator-profile';
 import {useSession} from '../../src/auth';
 import {client} from '../../src/native-client';
+import {leaving} from '../../src/signed-out';
 import {useLibrary} from '../../src/library';
 import type {CreatorRow} from '../../src/contracts';
 import {productApi,ProductConflict} from '../../src/product-api';
@@ -39,7 +40,9 @@ export default function Onboarding(){
   if(!profile||lock.current)return false;lock.current=true;setBusy(true);setError(null);
   try{
    const r=await api.profileSave({name,niches:profile.niches,consistency:profile.consistency,...(adult?{adult:true as const}:{}),step},row?.updated_at??null);
-   if(!alive.current)return false;setRow(r);setProfile(readProfile(r.data));setPage(nextPage);await library.refresh();return alive.current;
+   if(!alive.current)return false;setRow(r);setProfile(readProfile(r.data));setPage(nextPage);
+   // Saved is saved: home must see it even when the next load doesn't get through, or it would send them back here.
+   library.patch({name:r.data.name,creatorProfile:r.data.creatorProfile});await library.refresh();return alive.current;
   }catch(e){if(alive.current){setError(e instanceof Error?e.message:'That didn’t save. Your answers are still here, so try again.');setConflict(e instanceof ProductConflict);}return false;}
   finally{lock.current=false;if(alive.current)setBusy(false);}
  }
@@ -59,10 +62,11 @@ export default function Onboarding(){
  // Going forward is always the same button in the same place. Whatever else there is to press goes under it, and its room is kept when there is nothing.
  const actions=()=>{
   if(loading)return null;
-  if(!profile)return <Actions main={<Button label="Try again" onPress={()=>void load()}/>}/>;
+  const other=<Button quiet label="Use a different account" disabled={busy} onPress={()=>{leaving(true);void client!.auth.signOut({scope:'local'});}}/>;
+  if(!profile)return <Actions main={<Button label="Try again" onPress={()=>void load()}/>} under={other}/>;
   const skip=()=><Button quiet label="Skip for now" disabled={blocked} onPress={next}/>;
   if(page===25)return <Actions main={<Next label="Keep going" disabled={blocked||!linked} onPress={next}/>} under={!linked&&skip()}/>;
-  return <Actions main={<Next label={verb} busy={busy} disabled={blocked||page===14&&(!name.trim()||!adult)} onPress={next}/>}/>;
+  return <Actions main={<Next label={verb} busy={busy} disabled={blocked||page===14&&(!name.trim()||!adult)} onPress={next}/>} under={page===14&&other}/>;
  };
  const step=profile&&!loading?steps[page]??order.length:undefined;
  return <Scene back={!loading&&!!profile&&page>14} onBack={back} progress={step&&order.length>1?{at:step,of:order.length}:undefined} footer={<>

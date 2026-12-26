@@ -31,7 +31,7 @@ export function SavedVideos({all,mark}:{all:Ref[];mark:Mark}){
    <View style={{position:'absolute',right:8,top:8}}><Round icon={r.liked?'heart.fill':'heart'} label={`Like ${name(r)}`} on={r.liked} press={()=>heart(r)}/></View>
    {!!r.title&&<Text own numberOfLines={2} style={[styles.dim,{paddingTop:6,paddingHorizontal:2}]}>{r.title}</Text>}
   </View>)}</View>
-  {open&&<Feed all={open.flatMap(u=>all.find(r=>r.url===u)??[])} mark={mark} close={()=>setOpen(null)}/>}
+  {open&&<Feed all={open.flatMap(u=>all.find(r=>r.url===u)??[])} mark={(of,how)=>mark(of,how).catch(e=>{if(how==='remove')setError('That didn’t come out. Try again.');throw e;})} close={()=>setOpen(null)}/>}
  </View>;
 }
 /** One at a time, up for the next, starting with the one they pressed. */

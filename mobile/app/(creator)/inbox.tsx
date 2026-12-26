@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Alert,AppState,Pressable,View} from 'react-native';
-import {useRouter} from 'expo-router';
+import {useLocalSearchParams,useRouter} from 'expo-router';
 import {randomUUID} from 'expo-crypto';
 import {generationConsentText} from '../../../shared/product';
 import {shareInbox,type SharedLink} from '../../modules/lynxr-share-inbox';
@@ -86,6 +86,9 @@ export default function InboxScreen(){
   return()=>{alive.current=false;seq.current++;sub.remove();};
  },[owner]);
 
+ // Pasted on the script page and brought here.
+ const {paste}=useLocalSearchParams<{paste?:string}>();
+ useEffect(()=>{if(paste)addPastedLinks(paste);},[paste]);
  function addPastedLinks(text:string){
   const parsed=extractBatchVideoUrls(text,MAX_BATCH_LINKS);
   if(!parsed.urls.length)return false;

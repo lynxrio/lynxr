@@ -35,7 +35,7 @@ function Said({w,api,width,height,on,head,edit,change,done,onPick,onOpen,onHold,
   let x=base.current.x+p.dx/width,y=base.current.y+p.dy/height,turn=base.current.rotation+p.turn;const mid={x:Math.abs(x-0.5)<0.014,y:Math.abs(y-0.5)<0.01};
   if(mid.x)x=0.5;if(mid.y)y=0.5;if(Math.abs(turn%90)<4)turn=Math.round(turn/90)*90;
   if((mid.x&&!snap.current.x)||(mid.y&&!snap.current.y))haptic('tick');snap.current=mid;guide(mid.x,mid.y);
-  change(setLayer(edit,'words',w.id,{x:Math.min(1.1,Math.max(-0.1,x)),y:Math.min(1.05,Math.max(-0.05,y)),scale:Math.min(6,Math.max(0.2,base.current.scale*p.scale)),rotation:turn}),'move');
+  change(setLayer(edit,'words',w.id,{x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),scale:Math.min(6,Math.max(0.2,base.current.scale*p.scale)),rotation:turn}),'move');
  },()=>{onHold(false);guide(false,false);done();},()=>{haptic('tick');if(on&&w.kind==='text')onOpen();else onPick();});
  if(!drawn||(!seen&&!on))return null;
  const k=width/1080*w.scale,dw=drawn.width*k,dh=drawn.height*k,start=on&&!seen?1:come;
@@ -64,7 +64,7 @@ export const Stage=forwardRef<StageHandle,{owner:string;project:Project;edit:Edi
  const frame=usePull(()=>{base.current=clip?{x:clip.x,y:clip.y,zoom:clip.zoom,scale:1,rotation:0}:over?{...over,zoom:1}:base.current;onHold(true);},p=>{
   const b=base.current,x=b.x+p.dx/width,y=b.y+p.dy/height;
   if(clip)change(setClip(edit,clip.id,{x:Math.min(1,Math.max(-1,x)),y:Math.min(1,Math.max(-1,y)),zoom:Math.min(4,Math.max(1,b.zoom*p.scale))}),'move');
-  else if(over)change(setLayer(edit,'overlays',over.id,{x:Math.min(1.1,Math.max(-0.1,x)),y:Math.min(1.1,Math.max(-0.1,y)),scale:Math.min(3,Math.max(0.1,b.scale*p.scale)),rotation:b.rotation+p.turn}),'move');
+  else if(over)change(setLayer(edit,'overlays',over.id,{x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),scale:Math.min(3,Math.max(0.1,b.scale*p.scale)),rotation:b.rotation+p.turn}),'move');
  },()=>{onHold(false);done();},()=>onPick(null));
  const take=over&&project.takes.find(t=>t.id===over.takeId),fit=take?Math.min(1080/take.width,1920/take.height)*width/1080*over.scale:0;
  return <View style={{width,height,borderRadius:12,overflow:'hidden',backgroundColor:'#0c0c0b'}}>

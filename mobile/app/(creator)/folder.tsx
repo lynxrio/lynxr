@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { File, Paths } from 'expo-file-system';
@@ -10,6 +10,7 @@ import { none, scriptBrand, videoBrand } from '../../src/redesign/brand-of';
 import { ClipGrid } from '../../src/redesign/ClipGrid';
 import { EmptyTile } from '../../src/redesign/EmptyTab';
 import { putWith } from '../../src/redesign/filing';
+import { useShown } from '../../src/redesign/front';
 import { howMany, isKind, nameIn, type Kind } from '../../src/redesign/folder-choice';
 import { MoveButton, MoveSheet } from '../../src/redesign/MoveSheet';
 import { filmFor, openPage } from '../../src/redesign/pages';
@@ -25,7 +26,7 @@ import { blankProject } from '../../src/studio/blank-project';
 import { importPickedVideo } from '../../src/studio/import';
 import type { Project } from '../../src/studio/model';
 import { RecordScriptButton } from '../../src/studio/RecordScriptButton';
-import { addClips, addSounds } from '../../src/studio/shelf';
+import { addClips, addSounds, each } from '../../src/studio/shelf';
 import { Button, color, ErrorText, Field, Group, Icon, LoadingCard, Moment, Screen, styles, Text } from '../../src/ui';
 import type { Adaptation } from '../../src/contracts';
 
@@ -59,6 +60,8 @@ function Opened({ kind, brand }: { kind: Kind; brand?: string }) {
   }
   // A brand made for one of these takes it as soon as it is saved.
   const making = useRef<{ known: ReadonlySet<string>; item: Moving } | null>(null);
+  // Back without one: a brand made some other day has nothing to do with it.
+  useShown(useCallback(()=>{const t=setTimeout(()=>{making.current=null;},1500);return()=>clearTimeout(t);},[]));
   const addBrand = (item: Moving) => { making.current = { known, item }; setMoving(null); router.push({ pathname: '/brands', params: { edit: 'new' } }); };
   useEffect(() => {
     const m = making.current, fresh = m && brands.find(b => !m.known.has(b.id));
@@ -70,11 +73,12 @@ function Opened({ kind, brand }: { kind: Kind; brand?: string }) {
   const [pasting, setPasting] = useState(false), [adding, setAdding] = useState(false), [addError, setAddError] = useState<string | null>(null), lock = useRef(false);
   const put = (run: () => Promise<unknown>) => { if (lock.current) return; lock.current = true; setAdding(true); setAddError(null); void run().catch(e => setAddError(e instanceof Error && e.message ? e.message : 'That didn’t work. Try another one.')).finally(() => { lock.current = false; setAdding(false); again(); }); };
   const addVideos = async () => {
-    for (const uri of await studio.pickVideos(10)) {
+    // Every one that works is kept, also when another one doesn't.
+    await each(await studio.pickVideos(10), async uri => {
       const p = await blankProject(owner, studio, data);
-      if (here) await putWith(owner, p.id, here);
       await importPickedVideo(uri, Paths.cache.uri, { saveDraft: async () => {}, importMedia: source => studio.importMedia(p.id, p.shots[0]!.id, source), removeTemporary: async u => { const f = new File(u); if (f.exists) f.delete(); } });
-    }
+      if (here) await putWith(owner, p.id, here);
+    });
   };
   const puts: Partial<Record<Kind, Tile>> = {
     saved: { empty: 'No inspo videos yet', label: 'Add a video', hint: 'Paste a tiktok or reel link', onPress: () => { setAddError(null); setPasting(true); } },

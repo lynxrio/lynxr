@@ -361,3 +361,24 @@ test('mobile allowlist permits the real Supabase JS password flow and session st
   assert.equal((await api.read()).name,'Fixture one');
   assert.ifError((await client.auth.signOut({scope:'local'})).error);
 });
+
+test('without internet a saved session still lets them in, and a session that has ended does not', async () => {
+  const session = { access_token: 'synthetic', user: { id: creatorA } } as never;
+  const offline = { getSession: async () => ({ data: { session: null }, error: Object.assign(new Error('offline'), { name: 'AuthRetryableFetchError' }) }) as never,
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) as never };
+  const states: AuthState[] = [];
+  observeSession(offline, s => states.push(s), undefined, async () => session)(); await tick();
+  assert.equal(states.length, 0, 'nothing after cleanup');
+  const stop = observeSession(offline, s => states.push(s), undefined, async () => session); await tick(); await tick();
+  assert.equal(states.at(-1)?.session?.user.id, creatorA); assert.equal(states.at(-1)?.error, null); stop();
+  const none: AuthState[] = [], end = observeSession(offline, s => none.push(s)); await tick(); await tick();
+  assert.equal(none.at(-1)?.session, null); assert.match(none.at(-1)?.error ?? '', /connection/); end();
+  // Waiting on a slow connection is the same as none.
+  const slow: AuthState[] = [], over = observeSession({ ...offline, getSession: () => new Promise(() => {}) }, s => slow.push(s), undefined, async () => session, 5);
+  await new Promise(done => setTimeout(done, 30)); assert.equal(slow.at(-1)?.session?.user.id, creatorA); over();
+});
+test('what was just saved is there at once, and a slower answer from before does not undo it', async () => {
+  const waiting: ((d: never) => void)[] = [], store = libraryStore(() => new Promise(done => waiting.push(done as never)));
+  const old = store.refresh(); store.patch({ name: 'Sam' }); waiting[0]!({ name: 'Old' } as never); await old;
+  assert.equal(store.getSnapshot().data?.name, 'Sam'); assert.equal(store.getSnapshot().loading, false);
+});

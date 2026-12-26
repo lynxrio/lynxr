@@ -36,10 +36,10 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
   previous?: () => void; next?: () => void; position: number; total: number;
 }) {
   const spoken = roll ? roll.map(line => line.text).join('\n') : shot.spoken;
-  const bare = !!words && !roll;
+  const bare = !!words && !roll, longest = roll || bare ? 600 : 180;
   const [facing, setFacing] = useState('front');
   const [recording, setRecording] = useState(false);
-  const [state, setState] = useState('loading');
+  const [state, setState] = useState('loading'), [attempt, setAttempt] = useState(0);
   const [font, setFont] = useState(roll ? 30 : 27);
   const [speed, setSpeed] = useState(24);
   const [localPace,setLocalPace]=useState<VoiceSummary|null>(null);
@@ -167,6 +167,8 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
   const live = useLanded() && on;
   useEffect(() => { if (live) return; setState('loading'); setMessage(''); setCountdown(null); setPlaying(false); setRecording(false); }, [live]);
   const ready = state === 'ready' || state === 'saved';
+  // A stop pressed before the camera has really started would be missed, and it would keep filming.
+  const stuck = state === 'finishing' || !ready && !busy || recording && state !== 'recording';
   const zoom = useZoom();
   // Not while it films: switching cameras would end the take.
   const flip = () => { if (busy || !live || editing) return; haptic('tap'); zoom.set(1); setState('loading'); setFacing(facing === 'front' ? 'back' : 'front'); };
@@ -186,7 +188,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
   const hint = voiceState === 'error' ? 'We can’t hear you right now. Drag to scroll, it’s still recording.'
     : listening ? (playing ? (matchedWords ? 'Following your voice' : 'Listening') : 'Paused. Tap play to follow your voice.') : 'Only you see these words.';
   return <View style={s.screen} {...touches}>
-    {live && <Lens zoom={zoom} style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id} maxSeconds={roll ? 600 : 180}
+    {live && <Lens key={attempt} zoom={zoom} style={StyleSheet.absoluteFill} ownerId={owner} projectId={project} shotId={shot.id} maxSeconds={longest}
       facing={facing} recording={recording} voiceFollow={state === 'recording' && prompt} onState={(e) => {
         const { state: value, message: detail } = e.nativeEvent;
         setState(value); setMessage(detail || '');
@@ -238,7 +240,7 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
         {close ? <Control label={words ? 'Back' : 'Back to shots'} disabled={busy} onPress={close}><Icon name="chevron.left" fallback="‹" size={20} tint={onCamera}/></Control> : <View/>}
         <View style={s.badge} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${bare ? 'Camera' : roll ? 'Your script' : `Shot ${position} of ${total}`}, ${state === 'recording' ? `recording, ${time}` : state === 'error' ? 'camera unavailable' : state}`}>
           {state === 'recording' && <View style={s.dot} />}
-          <Text style={s.clock}>{state === 'recording' ? time : state === 'saved' ? 'Saved' : roll || bare ? '' : `${position} of ${total}`}</Text>
+          <Text style={s.clock}>{state === 'recording' ? longest - elapsed <= 15 ? `${Math.max(0, longest - elapsed)}s left` : time : state === 'saved' ? 'Saved' : roll || bare ? '' : `${position} of ${total}`}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Control label={facing === 'front' ? 'Use rear camera' : 'Use front camera'} disabled={busy} onPress={flip}>
@@ -267,14 +269,16 @@ export function Recorder({ owner, project, shot, roll, words, edit, close, saved
           <ActivityIndicator color={onCamera}/><Text style={s.message}>{state==='loading'?'Opening your camera':'Saving your video'}</Text>
         </View>}
         {!!message && <View style={s.notice}><Text accessibilityRole={state === 'error' ? 'alert' : undefined} style={s.message}>{message}</Text></View>}
-        {state === 'error' && <Control label="Open permission settings" onPress={() => void Linking.openSettings()}><Pixels size={20} tint={onCamera}>Open iPhone settings</Pixels></Control>}
+        {state === 'error' && (/in settings/i.test(message)
+          ? <Control label="Open permission settings" onPress={() => void Linking.openSettings()}><Pixels size={20} tint={onCamera}>Open iPhone settings</Pixels></Control>
+          : <Control label="Try the camera again" onPress={() => { setMessage(''); setState('loading'); setAttempt(n => n + 1); }}><Pixels size={20} tint={onCamera}>Try again</Pixels></Control>)}
         {!busy && !roll && !!shot.visual && <View style={s.notice}><Text own numberOfLines={3} style={s.message}>{shot.visual}</Text></View>}
         <View style={s.captureRow}>
           {!roll && total > 1 && !busy && <Control label="Previous beat" disabled={!previous} onPress={() => previous?.()}><Sign name="left" tint={onCamera}/></Control>}
           <Press {...ownTouch} accessibilityRole="button" accessibilityLabel={recordLabel}
             accessibilityHint={recording ? 'Stops and keeps this recording.' : 'Starts recording video and sound.'}
-            accessibilityState={{ disabled: state === 'finishing' || (!ready && !busy) }}
-            disabled={state === 'finishing' || (!ready && !busy)} onPress={toggleRecording}
+            accessibilityState={{ disabled: stuck }}
+            disabled={stuck} onPress={toggleRecording}
             style={[roll && recording ? s.done : s.recordRing, live && (!ready && !busy || state === 'finishing') && s.dimmed]}>
             {roll && recording ? <><Slab kind="plain"/><Pixels size={30} tint={desktop.text}>Done</Pixels></> : <View style={[s.recordCore, recording && s.stopCore]}>{inBlocks && <><Ground fill="red"/><View style={s.coreTop}/><View style={s.coreFoot}/></>}</View>}
           </Press>

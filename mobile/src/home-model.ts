@@ -1,5 +1,5 @@
 import {practiceScript} from './onboarding/practice';
-import type {Adaptation,CreatorData} from './contracts';
+import {hasWork,type Adaptation,type CreatorData} from './contracts';
 import {readProfile} from '../../shared/creator-profile';
 import {sourceState} from '../../shared/creator-sources';
 import {canRecordScript,generationVideoUrl} from '../../shared/product';
@@ -90,7 +90,7 @@ export function momentLine(m:Moment){
 }
 
 /** The one thing to do next, for the card on home. */
-export type Next={kind:'edit'|'post'|'film';project:Project}|{kind:'script';job:Adaptation}|{kind:'new'};
+export type Next={kind:'edit'|'post'|'film';project:Project}|{kind:'script';job:Adaptation}|{kind:'writing';job:Adaptation}|{kind:'new';/** Nothing made yet. */first:boolean};
 /**
  * The last video they touched that still has something left to do, then the newest script nobody has filmed yet. A video that is already posted
  * is finished with, and the practice clip from sign-up is never something to pick up again. `projects` and `scripts` come newest first.
@@ -102,7 +102,8 @@ export function nextUp(projects:Project[],scripts:Adaptation[]):Next{
   if(done.length){if(done.some(e=>posted.has(e.id)))continue;return {kind:'post',project:p};}
   return {kind:p.takes.some(t=>t.state==='ready')?'edit':'film',project:p};
  }
+ const writing=scripts.find(hasWork);if(writing)return {kind:'writing',job:writing};
  const started=new Set(projects.map(p=>p.script.id));
  const job=scripts.find(j=>canRecordScript(j)&&!started.has(j.id)&&!started.has('original:'+j.id));
- return job?{kind:'script',job}:{kind:'new'};
+ return job?{kind:'script',job}:{kind:'new',first:!projects.some(p=>p.script.id!==practiceScript.id)&&!scripts.length};
 }

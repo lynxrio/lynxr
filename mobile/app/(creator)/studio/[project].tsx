@@ -30,7 +30,7 @@ import { Recorder } from '../../../src/studio/Recorder';
 import { LocalPreview, Preview } from '../../../src/studio/Preview';
 import { scriptDisplay } from '../../../src/script-display';
 import { FinishedVideo, LineList, missingTitle, shotText, Working } from '../../../src/studio/RollResult';
-import { pendingRoll, pickAttempt, rollLines, reword, startRoll, sortRoll } from '../../../src/studio/roll';
+import { covered, cutOff, filmed, isWhole, keepWhole, pendingRoll, pickAttempt, rollLines, reword, startRoll, turnedDown } from '../../../src/studio/roll';
 import { blank } from '../../../src/redesign/waiting';
 import { PlusTile } from '../../../src/redesign/EmptyTab';
 import { InBlocks, Sign, Slab } from '../../../src/blocks/blocks';
@@ -49,11 +49,11 @@ import { Back, Button, color, Disclosure, ErrorText, LoadingCard, Moment, Toggle
 const changed = (p: Project): Project => ({ ...p, workflow: { version: 1, stage: 'edit', updatedAt: new Date().toISOString() } });
 
 export default function StudioPage() {
-  const { project, read, film, edit } = useLocalSearchParams<{ project: string; read?: string; film?: string; edit?: string }>();
-  return <Studio id={project} read={read} film={film} edit={edit}/>;
+  const { project, read, film, edit, from } = useLocalSearchParams<{ project: string; read?: string; film?: string; edit?: string; from?: string }>();
+  return <Studio id={project} read={read} film={film} edit={edit} from={from}/>;
 }
 /** `away`: opened by the editor page itself, so back leaves it. */
-export function Studio({ id, read, film, edit, away, rested }: { /** They swiped away and what they changed is saved. */ rested?: () => void; id: string; read?: string; /** Straight to the camera with these words, and back to where they were if they change their mind. */ film?: string; edit?: string; away?: () => void; }) {
+export function Studio({ id, read, film, edit, from, away, rested }: { /** Where back leads, when it isn’t the library. */ from?: string; /** They swiped away and what they changed is saved. */ rested?: () => void; id: string; read?: string; /** Straight to the camera with these words, and back to where they were if they change their mind. */ film?: string; edit?: string; away?: () => void; }) {
   const owner = useSession()!.user.id;
   const {height: screenHeight} = useWindowDimensions();
   const api = useMemo(() => studioService(owner), [owner]);
@@ -85,12 +85,14 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
   const [view, setView] = useState<'flow' | 'editor'>('flow');
   const [editing, setEditing] = useState(false);
   const [sorting, setSorting] = useState(false);
+  // Between stopping the camera and what comes next.
+  const [landing, setLanding] = useState(false);
   const [sortFailed, setSortFailed] = useState(false);
   const [renderPaused, setRenderPaused] = useState(false);
   const [openLine, setOpenLine] = useState<string | null>(null);
   const cancelledRender = useRef(false);
   const [preview, setPreview] = useState<string | null>(null);
-  const fromFolder = useFromFolder(), toLibrary = () => fromFolder() ? router.back() : openPage(router,'library',(p&&unfilmed(p)?'scripts':'projects')+(p?'#'+p.id:''));
+  const fromFolder = useFromFolder(), toLibrary = () => from === 'home' ? openPage(router,'home') : fromFolder() ? router.back() : openPage(router,'library',(p&&unfilmed(p)?'scripts':'projects')+(p?'#'+p.id:''));
   const [playbackRequest, setPlaybackRequest] = useState(0);
   const [publishing, setPublishing] = useState<string | null>(null);
   const [free, setFree] = useState<number | null>(null);
@@ -124,18 +126,21 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
   const previewTake=p?.takes.find(t=>preview?.endsWith('#'+t.id));
   const pending = useMemo(() => p ? pendingRoll(p) : null, [p]);
   const lines = useMemo(() => p ? rollLines(p) : [], [p]);
-  const missing = p?.shots.filter(s => !selected(p, s)) ?? [];
+  const missing = p?.shots.filter(s => !covered(p, s)) ?? [];
   const nothingFilmed = !!p && !p.takes.some(t => t.state === 'ready');
   const lastRender = p?.exports.at(-1);
   const upToDate = lastRender?.status === 'done' && p?.workflow?.stage === 'export';
   const previewSelected=!!previewTake&&previewTake.id===shot?.selectedTakeId;
   const wantsEdit = useRef(edit === '1');
+  const [opening, setOpening] = useState(film === '1'), came = useRef(film === '1'), started = useRef(false);
   const load = useCallback(async () => {
     const flushed=await journal.flush().then(()=>true,()=>false);
     const [project,saved]=await Promise.allSettled([api.load(id),api.readEditorDraft(id)]);
     if(!alive.current||context.current.owner!==owner||context.current.id!==id)return;
     if(project.status==='rejected')throw project.reason;
-    const data=project.value;
+    // A recording an earlier version turned down is still a recording.
+    const got=project.value,unsorted=away?pendingRoll(got):null,whole=unsorted||turnedDown(got)?keepWhole(got,unsorted??undefined):got,kept=cutOff(whole),data=kept===got?got:await api.save(kept);
+    if(!current())return;
     if(saved.status==='rejected') {
       setMode('edit');setView('editor');
       setDraftIssue(saved.reason instanceof Error?saved.reason.message:'Couldn’t open your last edits. Your video is safe.');
@@ -157,7 +162,9 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
       } else {
         setDraftIssue(null);
         // Picked in the editor: straight to the edits, once. Going back from there is the video itself.
-        if(wantsEdit.current&&(away||data.takes.some(t=>t.state==='ready'))){wantsEdit.current=false;setMode('edit');setView('editor');}
+        if(wantsEdit.current&&!pendingRoll(data)&&(away||data.takes.some(t=>t.state==='ready'))){wantsEdit.current=false;setMode('edit');setView('editor');}
+        // Filmed and not finished: the next thing is editing it, so that is what opens.
+        else if(!away&&!came.current&&engine()&&!pendingRoll(data)&&data.takes.some(t=>t.state==='ready')&&(!!data.edit||data.shots.every(s=>covered(data,s)))&&!data.exports.some(e=>e.status==='done')){setMode('edit');setView('editor');}
       }
     }
     setProject(data);
@@ -168,10 +175,11 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
     alive.current = true;
     activeOperation.current=null;lock.current=false;setBusy(false);setError(null);setPreview(null);setCamera(null);setPublishing(null);
     draftRef.current=null;setProject(null);setIndex(0);setDraftIssue(null);setDraftStatus('idle');setRecoveredDraft(false);setRetainedDrafts([]);
-    setView(away?'editor':'flow');setEditing(false);setSorting(false);setSortFailed(false);setRenderPaused(false);setOpenLine(null);
+    setView(away?'editor':'flow');setEditing(false);setSorting(false);setLanding(false);setSortFailed(false);setRenderPaused(false);setOpenLine(null);
     void load().catch((e) => {if(current())setError(e.message);});
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') {void journal.flush().catch(()=>{});void api.cancel();}
+      // iPhone's own questions and Control Center only cover the app for a moment, so what is being made carries on.
+      if (s !== 'active') {void journal.flush().catch(()=>{});if(s==='background')void api.cancel();}
       else {setSortFailed(false);if(!cancelledRender.current)setRenderPaused(false);if(!lock.current)void load().catch((e) => {if(current())setError(e.message);});}
     });
     return () => {alive.current=false;sub.remove();void api.cancel();};
@@ -291,22 +299,19 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
   }
   async function openCamera() {
     await saveDraft();
-    if (!(await api.permissions()))
-      throw new Error(
-        'lynxr needs your camera and microphone to film. Turn them on in iPhone Settings.',
-      );
-    // Ask before the viewfinder mounts so the permission sheet cannot interrupt a take.
+    // Ask before the viewfinder mounts so the permission sheet cannot interrupt a take. After a no, the camera page says what to do.
+    await api.permissions().catch(() => false);
     await api.speech().catch(() => undefined);
     setPreview(null);
     setCamera('shot');
   }
   async function openRoll(onlyShotId?: string) {
     const saved = await saveDraft();
-    if (!(await api.permissions())) throw new Error('lynxr needs your camera and microphone to film. Turn them on in iPhone Settings.');
+    await api.permissions().catch(() => false);
     await api.speech().catch(() => undefined);
     await save(startRoll(saved, randomUUID, new Date().toISOString(), onlyShotId));
     if (!current()) return;
-    setIndex(0); setEditing(false); setOpenLine(null); setSortFailed(false); setRenderPaused(false); setPreview(null); setCamera('roll');
+    setIndex(0); setView('flow'); setEditing(false); setOpenLine(null); setSortFailed(false); setRenderPaused(false); setPreview(null); setCamera('roll');
   }
   function filmMissing(target: Shot) {
     if (!p) return;
@@ -314,6 +319,9 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
     setIndex(p.shots.findIndex(s => s.id === target.id));
     void perform(openCamera);
   }
+  /** Done filming: straight into the editor, with the first cut being made for them. */
+  const justFilmed = useRef(false);
+  const toEditor = () => { if (!engine()) return; justFilmed.current = true; setPreview(null); setEditing(false); setMode('edit'); setView('editor'); };
   async function sort() {
     if (!p || !pending) return;
     setSorting(true); setSortFailed(false);
@@ -325,9 +333,14 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
       }
       // Leaving mid-way keeps the recording unsorted, so reopening picks up here.
       if (!current()) return;
-      const saved = await api.save(changed(sortRoll(heard, take, take.rollWords?.words ?? [], randomUUID)));
-      if (current()) { setProject(saved); haptic('success'); }
+      const saved = await api.save(changed(filmed(heard, take, take.rollWords?.words ?? [], randomUUID)));
+      if (current()) { setProject(saved); haptic('success'); toEditor(); }
     } catch (e) {
+      // It couldn't be listened to, but it was filmed. All of it opens in the editor, which can try listening again.
+      if (current() && AppState.currentState === 'active') try {
+        const latest = await api.load(id), raw = pendingRoll(latest);
+        if (raw) { const saved = await api.save(changed(keepWhole(latest, raw))); if (current()) { setProject(saved); toEditor(); } return; }
+      } catch { /* The page below says it is safe and offers another go. */ }
       if (current()) { setSortFailed(true); const latest = await api.load(id).catch(() => null); if (latest && current()) setProject(latest); }
       throw e;
     } finally { if (current()) setSorting(false); }
@@ -360,8 +373,8 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
     if (pending && view === 'flow' && !camera && !busy && !sortFailed) void perform(sort);
   }, [pending, view, camera, busy, sortFailed]);
   // One render per set of changes: it waits until no line is open, so several swaps share it.
-  const shouldRender = !!p?.roll && view === 'flow' && !camera && !busy && !pending && !publishing && !draftIssue && !renderPaused
-    && openLine === null && missing.length === 0 && !upToDate;
+  const shouldRender = !!p?.roll && view === 'flow' && !opening && !camera && !busy && !pending && !publishing && !draftIssue && !renderPaused
+    && openLine === null && (missing.length === 0 || !!p.edit && !!latestExport) && !upToDate;
   useEffect(() => {
     if (!shouldRender) return;
     const timer = setTimeout(() => void perform(render), latestExport ? 1500 : 0);
@@ -369,10 +382,12 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
   }, [shouldRender, p?.revision]);
   async function afterCapture() {
     await load();
-    const latest = await api.load(id);
-    if (latest.workflow?.stage !== 'export') return;
-    const saved = await api.save(changed(latest));
-    if (current()) setProject(saved);
+    let latest = await api.load(id);
+    if (latest.workflow?.stage === 'export') latest = await api.save(changed(latest));
+    if (!current()) return;
+    setProject(latest);
+    // With a script it is matched to the lines first, and goes on from there.
+    if (view === 'flow' && !pendingRoll(latest) && latest.takes.some(t => t.state === 'ready')) toEditor();
   }
   // Came here to read: the teleprompter opens by itself, once. Closing it leaves them on the script.
   const wantsRead = useRef(read === '1');
@@ -383,7 +398,6 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
     if (Platform.OS === 'ios' && !draftIssue && !recoveredDraft && !pending && nothingFilmed && lines.length) void perform(() => openRoll());
   }, [p, shot, draft, busy, camera, draftIssue, recoveredDraft, pending, nothingFilmed, lines]);
   // Pressed "film it": the camera is the next thing they see, never this page first.
-  const [opening, setOpening] = useState(film === '1'), came = useRef(film === '1'), started = useRef(false);
   const shoot = async () => {
     const target = nothingFilmed ? undefined : missing.find(s => s.spoken?.trim()) ?? missing[0];
     if (target) { if (target.spoken?.trim()) await openRoll(target.id); else { setIndex(p!.shots.findIndex(s => s.id === target.id)); await openCamera(); } return; }
@@ -414,7 +428,7 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
   if (camera && p && shot) {
     const rolling = camera === 'roll' ? p.roll?.shotIds.flatMap(shotId => p.shots.filter(s => s.id === shotId)) : undefined;
     return (<>
-      <Clock light/>
+      <Clock light still/>
       <Recorder
         owner={owner}
         project={id}
@@ -430,8 +444,8 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
         }}
         saved={() => {
           came.current = false; setPreview(null);
-          if (camera === 'roll' || view === 'flow') setCamera(null);
-          void perform(afterCapture);
+          if (camera === 'roll' || view === 'flow') { setCamera(null); setLanding(true); }
+          void perform(afterCapture).finally(() => { if (alive.current) setLanding(false); });
         }}
         previous={index > 0 ? () => setIndex(index - 1) : undefined}
         next={
@@ -440,11 +454,11 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
       />
     </>);
   }
-  if (opening) return <View style={{ flex: 1, backgroundColor: desktop.camera }}><Clock light/></View>;
+  if (opening) return <View style={{ flex: 1, backgroundColor: desktop.camera }}><Clock light still/></View>;
   if (view === 'flow') return flow();
   // Edits left half done in the old editor still open there, so nothing typed is lost.
-  if (p && engine() && !draftIssue && !recoveredDraft) return <VideoEditor key={owner + id} owner={owner} first={p} leaving={leaving} changed={setProject}
-    away={away ?? (() => { if (edit === '1') { if (router.canGoBack()) router.back(); else openPage(router, 'library', 'projects#' + id); } else { setView('flow'); void perform(load); } })}/>;
+  if (p && engine() && !draftIssue && !recoveredDraft) return <VideoEditor key={owner + id} owner={owner} first={p} auto={justFilmed.current || !p.edit && !latestExport && p.takes.some(t => t.kind === 'camera' && t.state === 'ready')} leaving={leaving} changed={setProject}
+    away={away ?? (() => { if (edit === '1') { if (router.canGoBack()) router.back(); else openPage(router, 'library', 'projects#' + id); } else if (missing.length && !p.edit || latestExport) { justFilmed.current = false; setView('flow'); void perform(load); } else toLibrary(); })}/>;
   function flow() {
     const title = p ? scriptDisplay(p.script.snapshot, p.script.title) : null;
     const leave = () => {
@@ -463,19 +477,18 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
     </Screen></InBlocks>;
     const samples = p?.takes.some(t => t.kind === 'synthetic_fixture') && <Text accessibilityRole="alert" style={styles.error}>Sample clip, not filmed with your camera</Text>;
     if (!p) return frame(<><ErrorText message={error}/>{error ? <Button secondary label="Try again" disabled={busy} onPress={() => void perform(load)}/> : <LoadingCard label="Opening your video"/>}</>);
-    if (pending || sorting) return frame(sortFailed && !sorting
-      ? <Moment mood="tired" title="We didn’t find your takes yet" detail="Your recording is safe on this iPhone."><ErrorText message={error}/></Moment>
-      : <Working title="Finding your best takes" detail="Keep lynxr open. Your recording is already saved."/>,
-      sortFailed && !sorting ? <><Button label="Try again" disabled={busy} onPress={() => void perform(sort)}/><Button quiet label="Film it again" disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(() => openRoll(p.roll?.shotIds.length === 1 ? p.roll.shotIds[0] : undefined))}/></> : undefined, 'sorting');
+    if (pending || sorting || landing) return frame(sortFailed && !sorting && !landing
+      ? <Moment mood="tired" title="We couldn’t edit it yet" detail="Your recording is safe on this iPhone."><ErrorText message={error}/></Moment>
+      : <Working title="Editing your video" detail="Keep lynxr open. Your recording is already saved."/>,
+      sortFailed && !sorting && !landing ? <><Button label="Try again" disabled={busy} onPress={() => void perform(sort)}/><Button quiet label="Film it again" disabled={busy || Platform.OS !== 'ios'} onPress={() => void perform(() => openRoll(p.roll?.shotIds.length === 1 ? p.roll.shotIds[0] : undefined))}/></> : undefined, 'sorting');
     const spoken = p.shots.filter(s => s.spoken?.trim());
-    if (nothingFilmed || (p.roll && missing.length === p.shots.length)) {
-      const heard = !nothingFilmed;
+    if (nothingFilmed) {
       return frame(<>
         <View style={{ gap: 6 }}>
           <Text own accessibilityRole="header" style={styles.h1}>{title!.title}</Text>
-          <Text style={styles.dim}>{heard ? 'No line came out whole that time. Give it another go.' : spoken.length ? 'Say it all in one go. If you mess up, just say the line again.' : 'Just film, or write what you want to say first.'}</Text>
+          <Text style={styles.dim}>{spoken.length ? 'Say it all in one go. If you mess up, just say the line again.' : 'Just film, or write what you want to say first.'}</Text>
         </View>
-        <ErrorText message={error}/>{samples}
+        <ErrorText message={error ?? (p.takes.some(t => t.state === 'damaged' || t.state === 'missing') ? 'That recording didn’t save. Film it again.' : null)}/>{samples}
         {title!.example && <View style={[styles.pill, { borderRadius: 0 }]}><Text style={styles.pillText}>Example script, not written by AI</Text></View>}
         <View style={{ gap: 18 }}>{p.shots.map((s, i) => editing && i === index || p.shots.length === 1 && !s.spoken?.trim()
           ? <View key={s.id} style={{ gap: 6 }}><TextInput autoFocus={editing} multiline editable={!busy && !draftIssue} accessibilityLabel={`Words for line ${i + 1}`} style={{ fontSize: 20, lineHeight: 28 }} value={i === index ? draft.spoken : s.spoken ?? ''} placeholder="What do you want to say?" onChangeText={v => updateDraft({ spoken: v })}/>
@@ -490,7 +503,7 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
         {Platform.OS !== 'ios' && <Text style={styles.dim}>Filming only works on an iPhone for now.</Text>}
       </>, <><Button label="Film it" testID="record-shot" busy={busy} disabled={busy || !!draftIssue || Platform.OS !== 'ios'} onPress={() => void perform(shoot)}/>{edits('Other ways to film')}</>, 'script');
     }
-    if (missing.length) {
+    if (missing.length && !latestExport) {
       const needed = missing.flatMap(s => { const line = lines.find(l => l.shot.id === s.id); return line ? [line.number] : []; });
       const target = missing.find(s => lines.some(l => l.shot.id === s.id)) ?? missing[0]!;
       const number = lines.find(l => l.shot.id === target.id)?.number;
@@ -513,8 +526,8 @@ export function Studio({ id, read, film, edit, away, rested }: { /** They swiped
         <Text accessibilityLiveRegion="polite" style={[styles.dim, { textAlign: 'center' }]}>{exporting ? 'Updating your video with the new takes' : upToDate ? 'Give it a watch.' : openLine ? 'We’ll update the video when you close this line.' : renderPaused || !p.roll ? 'You changed something since this one.' : 'Updating in a second'}</Text>
       </FinishedVideo>
       <ErrorText message={error}/>{samples}
-      <View><Text style={styles.h2}>Your lines</Text><Text style={styles.dim}>Tap one to swap in another take.</Text>
-        <LineList owner={owner} project={p} lines={lines} open={openLine} onOpen={setOpenLine} busy={busy} pick={pick}/></View>
+      {!isWhole(p) && <View><Text style={styles.h2}>Your lines</Text><Text style={styles.dim}>Tap one to swap in another take.</Text>
+        <LineList owner={owner} project={p} lines={lines} open={openLine} onOpen={setOpenLine} busy={busy} pick={pick}/></View>}
     </>, exporting ? <Button secondary label="Cancel update" onPress={cancelRender}/>
       : <>{upToDate ? <Button label="Post it" disabled={busy} onPress={() => setPublishing(latestExport.id)}/> : <Button label="Update my video" disabled={busy} onPress={() => { setOpenLine(null); void perform(render); }}/>}{edits()}</>, 'video');
   }

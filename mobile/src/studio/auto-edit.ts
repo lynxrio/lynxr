@@ -1,4 +1,4 @@
-import {normalizeWord} from './follow';
+import {near,normalizeWord} from './follow';
 import {clipLength,place,shortest,type Clip,type Edit} from './timeline';
 import type {RollWord} from './model';
 import type {SpeechCue} from './speech';
@@ -18,7 +18,9 @@ function again(a:Word[],b:Word[]):number{
  while(i<a.length&&j<b.length){
   if(a[i]!.key===b[j]!.key){same++;i++;j++;continue;}
   if(++off>1)break;
-  if(a[i+1]?.key===b[j]!.key)i++;else if(a[i]!.key===b[j+1]?.key)j++;else{i++;j++;}
+  if(a[i+1]?.key===b[j]!.key)i++;else if(a[i]!.key===b[j+1]?.key)j++;
+  // A word heard slightly wrong is the same word. A different one, as in "step one" and "step two", is another line.
+  else if(near(a[i]!.key,b[j]!.key)){i++;j++;}else break;
  }
  return same;
 }
@@ -38,15 +40,18 @@ function dropped(words:Word[]):Set<Word>{
  });
  return out;
 }
-export type AutoEdit={edit:Edit;/** Seconds taken out. */saved:number;changed:boolean};
+export type AutoEdit={edit:Edit;/** Seconds taken out. */saved:number;/** Whether captions went on. */captioned:boolean;changed:boolean};
+const spoken=(ws:Word[])=>ws.reduce((n,w)=>n+w.end-w.start,0);
 /** Null when no one says anything in any of it. Videos without talking in them are left whole. */
-export function autoEdit(e:Edit,heard:Record<string,RollWord[]>,uuid:()=>string):AutoEdit|null{
+export function autoEdit(e:Edit,heard:Record<string,RollWord[]>,uuid:()=>string,/** Captions already written with the script's own words. */scripted:Record<string,SpeechCue[]>={}):AutoEdit|null{
  const words:Word[]=e.clips.flatMap((c,clip)=>c.reversed?[]:(heard[c.takeId]??[]).filter(w=>w.end>c.start+0.02&&w.start<c.end-0.02&&normalizeWord(w.text)).sort((a,b)=>a.start-b.start)
   .map((w,n)=>({...w,start:Math.max(w.start,c.start),end:Math.min(w.end,c.end),key:normalizeWord(w.text),clip,n})));
  if(!words.length)return null;
  const out=dropped(words),cues:Record<string,SpeechCue[]>={},pieces:Clip[][]=e.clips.map((c,i)=>{
   const mine=words.filter(w=>w.clip===i);if(!mine.length)return [c];
-  const runs:Word[][]=[];
+  const kept=mine.filter(w=>!out.has(w)),runs:Word[][]=[];
+  // Hardly any talking: the clip is there for what it shows, so its length is left alone.
+  const showing=mine.every(w=>!out.has(w)||FILLERS.has(w.key))&&(kept.length<3||spoken(kept)<(c.end-c.start)*0.15);
   for(const w of mine){if(out.has(w))continue;const last=runs.at(-1),prev=last?.at(-1);if(prev&&w.n===prev.n+1&&w.start-prev.end<breath)last!.push(w);else runs.push([w]);}
   const made=runs.map((run,k)=>{
    const first=run[0]!,last=run.at(-1)!,was=mine[first.n-1],next=mine[last.n+1];
@@ -55,7 +60,7 @@ export function autoEdit(e:Edit,heard:Record<string,RollWord[]>,uuid:()=>string)
    const said=cues[c.takeId]??=[];said.push(...group(run).filter(x=>!said.some(y=>y.start===x.start)));
    return {...c,id:k?uuid():c.id,start:round(start),end:round(end),transition:k===runs.length-1?c.transition:null};
   });
-  return made.filter(p=>clipLength(p)>=shortest);
+  return showing?[c]:made.filter(p=>clipLength(p)>=shortest);
  });
  const clips=pieces.flat();if(!clips.length)return null;
  // Whatever was laid over the video stays with the moment it was put on.
@@ -68,6 +73,7 @@ export function autoEdit(e:Edit,heard:Record<string,RollWord[]>,uuid:()=>string)
  const span=<T extends {start:number;end:number}>(x:T):T=>{const start=move(x.start);return {...x,start,end:round(Math.max(start+0.3,move(x.end)))};};
  const length=(cs:Clip[])=>cs.reduce((n,c)=>n+clipLength(c),0),saved=round(length(e.clips)-length(clips));
  // Captions they already have are theirs, with their own fixes in them.
- const captions=e.captions.on?e.captions:{...e.captions,on:true,cues:{...e.captions.cues,...cues}};
- return {saved,changed:saved>0.05||!e.captions.on,edit:{...e,clips,words:e.words.map(span),effects:e.effects.map(span),sounds:e.sounds.map(s=>({...s,at:move(s.at)})),overlays:e.overlays.map(o=>({...o,at:move(o.at)})),captions}};
+ const all={...cues,...scripted},theirs=Object.fromEntries(Object.entries(e.captions.cues).filter(([,c])=>c.length)),added=Object.keys(all).some(id=>all[id]!.length&&!theirs[id]);
+ const captions={...e.captions,on:true,cues:{...all,...theirs}},captioned=added||!e.captions.on;
+ return {saved,captioned,changed:saved>0.05||captioned,edit:{...e,clips,words:e.words.map(span),effects:e.effects.map(span),sounds:e.sounds.map(s=>({...s,at:move(s.at)})),overlays:e.overlays.map(o=>({...o,at:move(o.at)})),captions}};
 }

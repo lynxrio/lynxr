@@ -146,10 +146,10 @@ export function plan(p:Project,e:Edit,withWords=true){
  return {version:1,
   clips:e.clips.flatMap(({takeId:_,reversed:__,...c})=>{const clip=e.clips.find(x=>x.id===c.id)!,file=fileOf(p,clip);return file?[{...c,file}]:[];}),
   sounds:e.sounds.filter(s=>s.at<all-0.03).map(({id,file,at,start,end,volume,fadeIn,fadeOut})=>({id,file,at,start,end:Math.min(end,start+all-at),volume,fadeIn,fadeOut})),
-  overlays:e.overlays.flatMap(({takeId,...o})=>{const file=p.takes.find(t=>t.id===takeId&&t.state==='ready')?.file;return file&&o.at<all-0.03?[{...o,file,end:Math.min(o.end,o.start+all-o.at)}]:[];}),
+  overlays:e.overlays.flatMap(({takeId,...o})=>{const file=p.takes.find(t=>t.id===takeId&&t.state==='ready')?.file;return file&&o.at<all-0.03?[{...o,x:clamp(o.x,0,1),y:clamp(o.y,0,1),file,end:Math.min(o.end,o.start+all-o.at)}]:[];}),
   effects:inside(e.effects).map(({kind,start,end})=>({kind,start,end})),
   words:!withWords?[]:[
-   ...inside(e.words).filter(w=>w.text.trim()).map(w=>({id:w.id,start:w.start,end:w.end,x:w.x,y:w.y,scale:w.scale,rotation:w.rotation,opacity:w.opacity,in:w.in,draw:drawing(w)})),
+   ...inside(e.words).filter(w=>w.text.trim()).map(w=>({id:w.id,start:w.start,end:w.end,x:clamp(w.x,0,1),y:clamp(w.y,0,1),scale:w.scale,rotation:w.rotation,opacity:w.opacity,in:w.in,draw:drawing(w)})),
    ...(e.captions.on?inside(captionLines(e)).map(l=>({id:l.key,start:l.start,end:l.end,x:0.5,y:e.captions.y,scale:e.captions.scale,rotation:0,opacity:1,in:'none',draw:drawing({...e.captions,text:l.text})})):[]),
   ]};
 }

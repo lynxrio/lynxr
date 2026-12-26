@@ -26,7 +26,8 @@ function BrandWorkspace({owner}:{owner:string}) {
   const change=(b:{id:string}&BrandFields)=>start({id:b.id,create:false,expected:cloud.row?.updated_at??null,fields:Object.fromEntries(['name','site','description','objective','niche'].map(k=>[k,b[k as keyof BrandFields]??'']))});
   const leave=()=>router.canGoBack()?router.back():openPage(router,'library');
   // Opened from library for one brand: straight to its form, and straight back after.
-  const opened=useRef(false);
+  const opened=useRef(false),alive=useRef(true);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   useEffect(()=>{
     if(!asked||opened.current||cloud.loading||!cloud.row&&asked!=='new')return;
     opened.current=true;
@@ -37,15 +38,15 @@ function BrandWorkspace({owner}:{owner:string}) {
     footer={cloud.loading&&!edit?undefined:<View style={{paddingHorizontal:22,paddingTop:10,paddingBottom:8,gap:4}}>
       {edit?<>
         <Button busy={cloud.busy} label="Save brand" disabled={cloud.busy||!edit.fields.name?.trim()||!!cloud.error}
-          onPress={()=>void cloud.save({kind:'brand',id:edit.id,create:edit.create,fields:edit.fields},edit.expected).then(async ok=>{if(ok){if(!asked){setEdit(null);setSaved(true);}await library.refresh();if(asked)leave();}})}/>
-        {cloud.error&&<Button quiet label="Get the latest, keep my edits" disabled={cloud.busy} onPress={()=>void cloud.reload()}/>}
+          onPress={()=>void cloud.save({kind:'brand',id:edit.id,create:edit.create,fields:edit.fields},edit.expected).then(async ok=>{if(ok){if(!asked){setEdit(null);setSaved(true);}await library.refresh();if(asked&&alive.current)leave();}})}/>
+        {cloud.error&&<Button quiet label="Get the latest, keep my edits" disabled={cloud.busy} onPress={()=>void cloud.reload().then(row=>{if(row)setEdit(e=>e&&{...e,expected:row.updated_at??null});})}/>}
       </>:<Button label="Add a brand" disabled={cloud.busy||!!cloud.error}
         onPress={add}/>}
     </View>}>
     <Text accessibilityRole="header" style={styles.h1}>{edit?edit.create?'New brand':'Edit brand':'Brands'}</Text>
     <ErrorText message={cloud.error}/>
     {edit?<>
-      {cloud.error&&<Text style={styles.dim}>What you typed is still here. After you get the latest, open the brand again and check it before you save.</Text>}
+      {cloud.error&&<Text style={styles.dim}>What you typed is still here. Get the latest, then save again.</Text>}
       {fields.map(([field,label,hint])=><View key={field} style={{gap:7}}>
         <Text style={styles.kicker}>{label}</Text>
         <Field accessibilityLabel={'Brand '+label} placeholder={hint} value={edit.fields[field]??''} maxLength={field==='name'?120:4000}

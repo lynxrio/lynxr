@@ -68,7 +68,9 @@ test('the card on home names one real thing to do next',()=>{
  const video=(id:string,part:object={})=>({id,script:{id:'s-'+id},takes:[],exports:[],publications:[],...part}) as never;
  const script=(id:string,hook='Hi')=>({id,status:'done',brandId:'b',adaptation:{hook,beats:[]}}) as never;
  const take=[{state:'ready'}],done=[{id:'e',status:'done'}];
- assert.deepEqual(nextUp([],[]),{kind:'new'});
+ assert.deepEqual(nextUp([],[]),{kind:'new',first:true});
+ // One being written is not nothing.
+ const busy={id:'w',status:'running'} as never,going=nextUp([],[busy,script('x')]);assert.ok(going.kind==='writing'&&going.job===busy);
  // The last one touched wins, whatever is left to do on it.
  assert.equal(nextUp([video('a',{takes:take}),video('b',{takes:take,exports:done})],[script('x')]).kind,'edit');
  assert.equal(nextUp([video('a',{takes:take,exports:done})],[script('x')]).kind,'post');
@@ -78,5 +80,5 @@ test('the card on home names one real thing to do next',()=>{
  const next=nextUp([posted,practice],[script('a-empty',''),script('x')]);
  assert.ok(next.kind==='script'&&next.job.id==='x');
  // A script that has been opened to film, as itself or as the original, is not new.
- assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new'});
+ assert.deepEqual(nextUp([video('q',{script:{id:'original:x'},takes:take,exports:done,publications:[{exportId:'e'}]})],[script('x')]),{kind:'new',first:false});
 });

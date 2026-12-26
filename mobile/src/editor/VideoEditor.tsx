@@ -29,7 +29,7 @@ const controls=46,tools=70;
 const said=(e:unknown,or:string)=>e instanceof Error&&e.message?e.message:or;
 const Clocks=({head,all}:{head:Playhead;all:number})=>{const now=useAt(head,t=>clock(t));return <Text accessibilityLabel={`${now} of ${clock(all)}`} maxFontSizeMultiplier={1.2} style={{fontSize:13,fontWeight:'600',fontVariant:['tabular-nums'],color:ink}}>{now}<Text style={{color:dim,fontWeight:'500'}}>/{clock(all)}</Text></Text>;};
 /** Laid out like the editors people already know: the video, the timeline with the playhead in the middle, and the tools for whatever is picked. */
-export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;first:Project;away:()=>void;/** Saves what is left to save, before they go. */leaving:MutableRefObject<(()=>Promise<void>)|null>;changed:(p:Project)=>void}){
+export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{owner:string;first:Project;/** Just filmed, or never edited yet: the first cut is made for them. */auto?:boolean;away:()=>void;/** Saves what is left to save, before they go. */leaving:MutableRefObject<(()=>Promise<void>)|null>;changed:(p:Project)=>void}){
  const api=useMemo(()=>studioService(owner),[owner]),{width:screen,height:tall}=useWindowDimensions(),inset=useSafeAreaInsets(),keyboard=useKeyboard(),front=useFront(),shelf=useShelf(owner);
  const [project,setProject]=useState(first),pRef=useRef(first),[h,setH]=useState<History>(()=>begin(openEdit(first,randomUUID))),hRef=useRef(h),saved=useRef(h.now);
  const edit=h.now,all=total(edit),head=useRef<Playhead>(null as never);head.current??=new Playhead();
@@ -47,16 +47,19 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
   let p:Project;try{p=await put(pRef.current);}catch{p=await put(await api.load(first.id));}
   saved.current=now;keep(p);
  }),[api,write,keep,first.id]);
+ // Leaving the app stops the listening, so it picks up again once they are back.
+ const went=useRef(false),resume=useRef(()=>{});
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  useEffect(()=>{if(edit===saved.current)return;if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void save().catch(e=>{if(alive.current)setError(said(e,'Your last change didn’t save. Your video is safe.'));}),600);},[edit,save]);
- useEffect(()=>{alive.current=true;leaving.current=save;const sub=AppState.addEventListener('change',s=>{if(s!=='active'){setPlaying(false);void save().catch(()=>{});}});
+ useEffect(()=>{alive.current=true;leaving.current=save;const sub=AppState.addEventListener('change',s=>{if(s==='background')went.current=true;if(s==='active')resume.current();else{setPlaying(false);void save().catch(()=>{});}});
   return()=>{alive.current=false;leaving.current=null;sub.remove();if(timer.current)clearTimeout(timer.current);void save().catch(()=>{});api.cancelVoice();};},[save,api,leaving]);
  useEffect(()=>{if(!front)setPlaying(false);},[front]);
  // One drag, one stay in a panel, one undo.
  const key=useRef<string|null>(null);
- const change=useCallback((next:Edit,k?:string)=>{const was=hRef.current,now=step(was,next,!!k&&k===key.current);key.current=k??null;hRef.current=now;setH(now);if(k)setDragging(true);const end=total(next);if(head.current.time>end){head.current.set(end);}},[]);
+ const change=useCallback((next:Edit,k?:string)=>{setDid(null);const was=hRef.current,now=step(was,next,!!k&&k===key.current);key.current=k??null;hRef.current=now;setH(now);if(k)setDragging(true);const end=total(next);if(head.current.time>end){head.current.set(end);}},[]);
  const rest=useCallback(()=>{key.current=null;setDragging(false);},[]);
- const travel=(to:History)=>{haptic('tick');setDid(null);key.current=null;setDragging(false);hRef.current=to;setH(to);const e=to.now;setPick(p=>p&&(p.kind==='captions'?e.captions.on:p.kind==='clip'?e.clips.some(c=>c.id===p.id):e[p.kind].some((x:{id:string})=>x.id===p.id))?p:null);setOpen(null);seek(Math.min(head.current.time,total(e)));};
+ // Undoing never forgets which recordings were already put in, or they would come back on their own the next time this opens.
+ const travel=(back:History)=>{const to={...back,now:{...back.now,from:{...hRef.current.now.from,...back.now.from}}};haptic('tick');setDid(null);key.current=null;setDragging(false);hRef.current=to;setH(to);const e=to.now;setPick(p=>p&&(p.kind==='captions'?e.captions.on:p.kind==='clip'?e.clips.some(c=>c.id===p.id):e[p.kind].some((x:{id:string})=>x.id===p.id))?p:null);setOpen(null);seek(Math.min(head.current.time,total(e)));};
  const quiet=talking!==null,planText=useMemo(()=>JSON.stringify(planOf(project,quiet?{...edit,clips:edit.clips.map(c=>({...c,volume:0})),sounds:[]}:edit,false)),[project,edit,quiet]),shown=useLater(planText,140,!dragging);
  const seek=(t:number,exact=true)=>{const to=Math.min(Math.max(0,t),total(hRef.current.now));head.current.set(to);track.current?.go(to);stage.current?.seek(to,exact);};
  const show=(t:number)=>stage.current?.seek(t,false);
@@ -98,9 +101,15 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
   for(const uri of picked){
    const copy=(source:string)=>write(async()=>{
     // An empty line of theirs is used up first; otherwise it gets a place of its own.
-    let p=pRef.current,shot=p.takes.length?undefined:p.shots[0];
+    let p=pRef.current,shot=p.takes.length?undefined:p.shots[0];const mine=!shot;
     if(!shot){p=await api.save(addRecordingSlot(p,randomUUID));keep(p);shot=p.shots.at(-1)!;}
-    const had=new Set(p.takes.map(t=>t.id)),next=keep(await api.importMedia(p.id,shot.id,source));
+    const had=new Set(p.takes.map(t=>t.id)),id=shot.id;let next:Project;
+    try{next=keep(await api.importMedia(p.id,id,source));}
+    catch(e){
+     // Its place goes too, or it would be asked for as one more thing to film.
+     if(mine){const now=await api.load(p.id).catch(()=>null);if(now&&!now.takes.some(t=>t.shotId===id))await api.save({...now,shots:now.shots.filter(s=>s.id!==id)}).then(keep,()=>{});}
+     throw e;
+    }
     return {take:next.takes.find(t=>!had.has(t.id))!,shot:shot.id};
    });
    if(ready)await save();
@@ -143,7 +152,8 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
    if(hRef.current.now.captions.cues[id]?.length)continue;const take=pRef.current.takes.find(t=>t.id===id);if(!take?.hasAudio)continue;
    try{
     if(take.attempt)continue;
-    const p=await write(async()=>keep((take.duration??0)<=60?await api.transcribe(first.id,take.shotId,id).catch(()=>api.transcribeRoll(first.id,id)):await api.transcribeRoll(first.id,id))),now=p.takes.find(t=>t.id===id);
+    if((take.duration??0)<=60)await api.transcribe(first.id,take.shotId,id).catch(()=>api.transcribeRoll(first.id,id));else await api.transcribeRoll(first.id,id);
+    const p=await write(async()=>keep(await api.load(first.id))),now=p.takes.find(t=>t.id===id);
     const cues=now?.speech?.cues.length?now.speech.cues:group(now?.rollWords?.words??[]);if(cues.length)heard[id]=cues;
    }catch(e){failed=said(e,'We couldn’t hear any words.');}
   }
@@ -152,20 +162,39 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
   change({...e,captions:{...e.captions,cues,on:true}});setPick({kind:'captions',id:'captions'});haptic('success');if(failed)setError(failed);
  },'We couldn’t hear any words in this video.');
  /** The cut made for them, on the phone: what was said decides what stays. One undo takes all of it back. */
- const auto=()=>void task('auto',async()=>{
+ const auto=(alone=false)=>void task('auto',async()=>{
+  // iPhone's own question comes first, so it can't land in the middle of the listening.
+  await api.speech().catch(()=>{});went.current=false;
   setDid(null);setPick(null);await save();const heard:Record<string,RollWord[]>={};let failed='';
+  // What they had already cut themselves stays how they left it: only what is new is cut for them.
+  const done=new Set(alone?first.edit?.clips.map(c=>c.takeId):[]);
+  if(alone&&hRef.current.now.clips.every(c=>done.has(c.takeId)))return;
   const wordsIn=(id:string)=>{const file=pRef.current.takes.find(t=>t.id===id)?.file;return pRef.current.takes.find(t=>t.file===file&&t.rollWords)?.rollWords?.words;};
   for(const id of new Set(hRef.current.now.clips.map(c=>c.takeId))){
-   if(!pRef.current.takes.find(t=>t.id===id)?.hasAudio)continue;
-   if(!wordsIn(id))try{await write(async()=>keep(await api.transcribeRoll(first.id,id)));}catch(e){failed=said(e,'We couldn’t hear all of it. Try again.');}
+   if(stopped.current)break;if(done.has(id)||!pRef.current.takes.find(t=>t.id===id)?.hasAudio)continue;
+   // It saves what it heard itself, so leaving or editing never waits for it.
+   if(!wordsIn(id))try{await api.transcribeRoll(first.id,id);await write(async()=>keep(await api.load(first.id)));}catch(e){failed=said(e,'We couldn’t hear all of it. Try again.');}
    if(!alive.current)return;heard[id]=wordsIn(id)??[];
   }
-  const made=autoEdit(hRef.current.now,heard,randomUUID);
+  if(failed&&went.current&&!stopped.current){again.current=alone;return;}
+  if(stopped.current){if(alone)await write(async()=>keep(await api.save({...pRef.current,edit:hRef.current.now})));return;}
+  // A line picked from a script already has its captions, spelled the way it was written.
+  const scripted=Object.fromEntries(pRef.current.takes.flatMap(t=>t.attempt&&t.id in heard&&t.speech?.cues.length?[[t.id,t.speech.cues]]:[]));
+  const made=autoEdit(hRef.current.now,heard,randomUUID,scripted);
+  // They didn't ask for this one, so it isn't done to them again the next time they open it.
+  if(alone&&!failed&&!made?.changed)await write(async()=>keep(await api.save({...pRef.current,edit:hRef.current.now})));
+  if(!made&&alone&&!failed){setDid('nobody talks in this one, so it’s all still here. tap next to post it.');return;}
+  if(!made&&alone)throw Error(`${failed} You can still edit it yourself, or tap next.`);
   if(!made)throw Error(failed||'Nobody talks in this one, so there’s nothing to cut. Your video hasn’t changed.');
   if(made.changed)change(made.edit);seek(0);haptic('success');if(failed)setError(failed);
-  const how=made.saved>=0.5?`cut ${Math.round(made.saved)||1}s, added captions. undo to go back.`:made.changed?'added captions. there was nothing to cut.':'it’s already tight. nothing to cut.';
+  const cut=pRef.current.takes.some(t=>t.id in heard&&t.interrupted)&&alone?'filming got cut off, so this is what we kept. ':'';
+  const how=cut+(made.saved>=0.5?`cut ${Math.round(made.saved)||1}s${made.captioned?' and added captions':''}. undo to go back, or tap next to post it.`:made.captioned?'added captions. there was nothing to cut. tap next to post it.':'it’s already tight, so nothing was cut. tap next to post it.');
   setDid(how);AccessibilityInfo.announceForAccessibility(how);
- },'That didn’t finish. Your video hasn’t changed.');
+ },'That didn’t finish. Your video hasn’t changed.').then(()=>resume.current());
+ const again=useRef<boolean|null>(null);
+ resume.current=()=>{const how=again.current;if(how===null||lock.current||AppState.currentState!=='active')return;again.current=null;auto(how);};
+ const begun=useRef(!arrived);
+ useEffect(()=>{if(begun.current||!front||!hRef.current.now.clips.length)return;begun.current=true;auto(true);},[front]);
  const next=()=>void task('make',async()=>{
   close();setPick(null);await save();const last=pRef.current.exports.at(-1);
   // Nothing changed since the last one was made, so that one is it.
@@ -180,13 +209,13 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
   const back=<Press key="back" accessibilityRole="button" accessibilityLabel="Back to all tools" onPress={()=>{haptic('tick');setPick(null);}} style={{width:44,height:58,borderRadius:14,backgroundColor:tile,alignItems:'center',justifyContent:'center'}}><Icon name="chevron.down" fallback="v" size={17} tint={ink}/></Press>;
   const del=pick&&<Tool key="delete" icon="trash" label="Delete" onPress={()=>remove(pick)}/>;
   const row=(kids:ReactNode)=><View style={{flexDirection:'row',gap:7,paddingLeft:12}}>{pick&&back}<ScrollView key={pick?.kind??'all'} horizontal alwaysBounceHorizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7,paddingRight:12}}>{kids}</ScrollView></View>;
-  if(clip)return row(<><Tool icon="scissors" label="Split" onPress={split}/><Tool icon="arrow.triangle.2.circlepath" label="Replace" onPress={()=>swap(clip.id)}/>{del}<Tool icon="speedometer" label="Speed" onPress={()=>show_('speed')}/><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="crop" label="Crop" onPress={()=>show_('crop')}/><Tool icon="rotate.right" label="Rotate" onPress={()=>change(setClip(edit,clip.id,{rotation:((clip.rotation+90)%360) as 0}))}/><Tool icon="camera.filters" label="Filters" onPress={()=>show_('filters')}/><Tool icon="slider.horizontal.3" label="Adjust" onPress={()=>show_('adjust')}/><Tool icon="waveform.badge.minus" label="Less noise" on={clip.quiet} onPress={()=>change(setClip(edit,clip.id,{quiet:!clip.quiet}))}/><Tool icon="backward" label="Reverse" on={!!clip.reversed} disabled={!!busy} onPress={backwards}/><Tool icon="plus.square.on.square" label="Copy" onPress={()=>change(copyClip(edit,clip.id,randomUUID))}/></>);
+  if(clip)return row(<><Tool icon="scissors" label="Split" onPress={split}/><Tool icon="arrow.triangle.2.circlepath" label="Replace" disabled={!!busy} onPress={()=>swap(clip.id)}/>{del}<Tool icon="speedometer" label="Speed" onPress={()=>show_('speed')}/><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="crop" label="Crop" onPress={()=>show_('crop')}/><Tool icon="rotate.right" label="Rotate" onPress={()=>change(setClip(edit,clip.id,{rotation:((clip.rotation+90)%360) as 0}))}/><Tool icon="camera.filters" label="Filters" onPress={()=>show_('filters')}/><Tool icon="slider.horizontal.3" label="Adjust" onPress={()=>show_('adjust')}/><Tool icon="waveform.badge.minus" label="Less noise" on={clip.quiet} onPress={()=>change(setClip(edit,clip.id,{quiet:!clip.quiet}))}/><Tool icon="backward" label="Reverse" on={!!clip.reversed} disabled={!!busy} onPress={backwards}/><Tool icon="plus.square.on.square" label="Copy" onPress={()=>change(copyClip(edit,clip.id,randomUUID))}/></>);
   if(word)return row(<>{word.kind==='text'&&<Tool icon="pencil" label="Edit" onPress={()=>{setTyping(true);show_('words');}}/>}{word.kind==='text'&&<Tool icon="paintpalette" label="Style" onPress={()=>{setTyping(false);show_('words');}}/>}<Tool icon="plus.square.on.square" label="Copy" onPress={()=>{const id=randomUUID();change({...edit,words:[...edit.words,{...word,id,y:Math.min(0.95,word.y+0.08)}]});setPick({kind:'words',id});}}/>{del}<Tool icon="circle.lefthalf.filled" label="Opacity" onPress={()=>show_('opacity')}/></>);
-  if(sound)return row(<><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="scissors" label="Split" onPress={split}/><Tool icon="chart.line.uptrend.xyaxis" label="Fade" onPress={()=>show_('fades')}/>{del}<Tool icon="plus" label="Add sound" onPress={()=>show_('sound')}/></>);
+  if(sound)return row(<><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="scissors" label="Split" onPress={split}/><Tool icon="chart.line.uptrend.xyaxis" label="Fade" onPress={()=>show_('fades')}/>{del}<Tool icon="plus" label="Add sound" disabled={!!busy} onPress={()=>show_('sound')}/></>);
   if(over)return row(<><Tool icon="speaker.wave.2" label="Volume" onPress={()=>show_('volume')}/><Tool icon="circle.lefthalf.filled" label="Opacity" onPress={()=>show_('opacity')}/>{del}</>);
   if(effect)return row(<><Tool icon="sparkles" label="Change" onPress={()=>show_('effects')}/>{del}</>);
   if(pick?.kind==='captions')return row(<><Tool icon="pencil" label="Edit" onPress={()=>show_('captions')}/>{del}</>);
-  return row(<><Tool icon="scissors" label="Edit" disabled={empty} onPress={()=>onClip(()=>{})}/><Tool icon="music.note" label="Sound" disabled={empty} onPress={()=>show_('sound')}/><Tool icon="textformat" label="Text" disabled={empty} onPress={()=>{show_('words');setTyping(true);write_('text','');}}/><Tool icon="sparkles" label="Effects" disabled={empty} onPress={()=>show_('effects')}/><Tool icon="captions.bubble" label="Captions" disabled={empty} onPress={()=>{if(edit.captions.on)setPick({kind:'captions',id:'captions'});else if(edit.clips.some(c=>edit.captions.cues[c.takeId]?.length)){change({...edit,captions:{...edit.captions,on:true}});setPick({kind:'captions',id:'captions'});}show_('captions');}}/><Tool icon="square.on.square" label="Overlay" disabled={empty||!!busy} onPress={()=>{if(shelfTakes(shelf).length)show_('ontop');else layer();}}/><Tool icon="face.smiling" label="Stickers" disabled={empty} onPress={()=>show_('stickers')}/><Tool icon="camera.filters" label="Filters" disabled={empty} onPress={()=>onClip(()=>show_('filters'))}/><Tool icon="slider.horizontal.3" label="Adjust" disabled={empty} onPress={()=>onClip(()=>show_('adjust'))}/></>);
+  return row(<><Tool icon="scissors" label="Edit" disabled={empty} onPress={()=>onClip(()=>{})}/><Tool icon="music.note" label="Sound" disabled={empty||!!busy} onPress={()=>show_('sound')}/><Tool icon="textformat" label="Text" disabled={empty} onPress={()=>{show_('words');setTyping(true);write_('text','');}}/><Tool icon="sparkles" label="Effects" disabled={empty} onPress={()=>show_('effects')}/><Tool icon="captions.bubble" label="Captions" disabled={empty||!!busy} onPress={()=>{if(edit.captions.on)setPick({kind:'captions',id:'captions'});else if(edit.clips.some(c=>edit.captions.cues[c.takeId]?.length)){change({...edit,captions:{...edit.captions,on:true}});setPick({kind:'captions',id:'captions'});}show_('captions');}}/><Tool icon="square.on.square" label="Overlay" disabled={empty||!!busy} onPress={()=>{if(shelfTakes(shelf).length)show_('ontop');else layer();}}/><Tool icon="face.smiling" label="Stickers" disabled={empty} onPress={()=>show_('stickers')}/><Tool icon="camera.filters" label="Filters" disabled={empty} onPress={()=>onClip(()=>show_('filters'))}/><Tool icon="slider.horizontal.3" label="Adjust" disabled={empty} onPress={()=>onClip(()=>show_('adjust'))}/></>);
  };
  const forAll=(patch:(c:typeof edit.clips[number])=>Partial<typeof edit.clips[number]>)=><ForAll onPress={()=>change({...edit,clips:edit.clips.map(c=>({...c,...patch(c)}))})}/>;
  const replay=()=>{const at=place(edit).find(p=>p.clip.id===pick?.id);if(at){seek(Math.max(0,at.at+at.length-0.9));setPlaying(true);setTimeout(()=>{if(alive.current)setPlaying(false);},1800);}};
@@ -237,7 +266,7 @@ export function VideoEditor({owner,first,away,leaving,changed}:{owner:string;fir
     onAdd={add} onSound={()=>show_('sound')} onTransition={id=>{setPick({kind:'clip',id});show_('transition');}} onOpen={p=>{setPick(p);if(p.kind==='words'){if(edit.words.find(w=>w.id===p.id)?.kind==='text'){setTyping(true);show_('words');}}else show_(p.kind==='sounds'||p.kind==='overlays'?'volume':p.kind==='effects'?'effects':'captions');}}/>
    <View style={{height:tools,justifyContent:'flex-start',paddingTop:4}}>{list()}</View>
    {!!note&&<Press accessibilityRole="alert" onPress={()=>{setError(null);setProblem(null);}} style={{position:'absolute',left:16,right:16,bottom:tools+6,paddingVertical:12,paddingHorizontal:16,borderRadius:16,backgroundColor:adapt('#fbe6e0','#3a2320')}}><ErrorText message={note}/></Press>}
-   {(busy==='reverse'||busy==='auto'||busy==='add'&&!empty)&&<View pointerEvents="none" style={{position:'absolute',alignSelf:'center',bottom:tools+10,flexDirection:'row',gap:10,alignItems:'center',paddingVertical:11,paddingHorizontal:16,borderRadius:22,backgroundColor:tile}}><ActivityIndicator color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:14,fontWeight:'600'}}>{busy==='reverse'?'Reversing it':busy==='auto'?'Listening to your video':'Adding it'}</Text></View>}
+   {(busy==='reverse'||busy==='auto'||busy==='add'&&!empty)&&<View pointerEvents={busy==='auto'?'box-none':'none'} style={{position:'absolute',alignSelf:'center',bottom:tools+10,flexDirection:'row',gap:10,alignItems:'center',paddingVertical:11,paddingHorizontal:16,borderRadius:22,backgroundColor:tile}}><ActivityIndicator color={ink}/><Text accessibilityLiveRegion="polite" style={{fontSize:14,fontWeight:'600'}}>{busy==='reverse'?'Reversing it':busy==='auto'?'Listening to your video':'Adding it'}</Text>{busy==='auto'&&<Press accessibilityRole="button" accessibilityLabel="Stop auto edit" hitSlop={14} onPress={()=>{haptic('tick');stopped.current=true;void api.cancel();}}><Text style={{fontSize:14,fontWeight:'700',textDecorationLine:'underline'}}>Stop</Text></Press>}</View>}
    {!!did&&!note&&!open&&!busy&&<Press accessibilityRole="button" accessibilityLabel={did} accessibilityHint="Closes this" onPress={()=>setDid(null)} style={{position:'absolute',left:16,right:16,bottom:tools+6,paddingVertical:12,paddingHorizontal:16,borderRadius:16,backgroundColor:tile}}><Text style={{fontSize:14,fontWeight:'600',textAlign:'center'}}>{did}</Text></Press>}
   </View>}
   <View style={{height:floor,backgroundColor:open&&!full?sheet:undefined}}/>

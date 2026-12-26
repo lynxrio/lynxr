@@ -19,7 +19,7 @@ export function CloudProfile({owner}:{owner:string}) {
           onPress={()=>void cloud.save({kind:'profile',name:draft??''},expected).then(ok=>{if(ok){setDraft(null);setSaved(true);}})}/>
         <Button quiet compact label="Undo" accessibilityLabel="Undo name change" disabled={cloud.busy} onPress={()=>{setDraft(null);setSaved(false);void cloud.reload();}}/>
       </View>}
-      {draft===null&&!!cloud.error&&<View style={{alignItems:'flex-start'}}><Button secondary compact label="Try again" disabled={cloud.busy} onPress={()=>void cloud.reload()}/></View>}
+      {!!cloud.error&&<View style={{alignItems:'flex-start'}}><Button secondary compact label="Try again" disabled={cloud.busy} onPress={()=>void cloud.reload().then(row=>{if(row)setExpected(row.updated_at??null);})}/></View>}
       {saved && <Text accessibilityLiveRegion="polite" style={styles.dim}>Saved. It’s on the website too.</Text>}
     </>}
   </View>;

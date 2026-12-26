@@ -44,7 +44,10 @@ export function Film({leave}:{leave?:()=>void}){
   })().catch(e=>{if(here)failed(e);});
   return()=>{here=false;};
  },[api,landed,attempt]);
- async function use(p:Project){
+ async function use(was:Project){
+  // Opening it first gets back whatever was being filmed if the app closed in the middle.
+  const p=await api.load(was.id);
+  if(p.takes.some(t=>t.state==='ready')&&!was.takes.some(t=>t.state==='ready')){if(leave)router.replace({pathname:'/studio/[project]',params:{project:p.id}});else router.push({pathname:'/studio/[project]',params:{project:p.id}});return;}
   // Only the teleprompter listens, so only now does iPhone ask about that.
   await api.speech().catch(()=>undefined);
   const project=await api.save(startRoll(p,randomUUID,new Date().toISOString()));
