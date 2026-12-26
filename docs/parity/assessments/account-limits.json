@@ -619,6 +619,9 @@
   "lmg/index.html": {
    "sha256": "25e683123d7164e02e84db9b20723aa6c10e027affb30622747d889f06339840"
   },
+  "mobile/src/registration.ts": {
+   "sha256": "04370e250bb7fe082ac5341cebf0548ae59ef159a52bd4a819b6ec161b74bb49"
+  },
   "pipeline/fixer_dispatch.py": {
    "sha256": "b45536c990a107272cea6a545420a848d2ac79a9aed769e9a9da2a56134ae91f"
   },
