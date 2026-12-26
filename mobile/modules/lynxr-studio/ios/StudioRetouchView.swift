@@ -27,7 +27,9 @@ final class StudioRetouchView: UIView, AVCaptureVideoDataOutputSampleBufferDeleg
   override init(frame: CGRect) {
     super.init(frame: frame)
     isUserInteractionEnabled = false; isHidden = true
-    metal.device = device; metal.pixelFormat = .bgra8Unorm; metal.framebufferOnly = false; metal.isOpaque = true; metal.colorspace = Self.space
+    metal.device = device; metal.pixelFormat = .bgra8Unorm; metal.framebufferOnly = false; metal.isOpaque = true
+    // The plain viewfinder shows the camera's values as they are. Calling them video here would lift every shadow.
+    metal.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
     // A late frame is skipped, never waited for.
     metal.allowsNextDrawableTimeout = true
     target = metal
