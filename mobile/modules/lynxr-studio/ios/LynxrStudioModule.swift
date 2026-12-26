@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import AVFoundation
+import DeviceCheck
 import Speech
 import UIKit
 
@@ -92,6 +93,11 @@ public final class LynxrStudioModule: Module {
     AsyncFunction("thud") { (strength: Double, kind: String) in await MainActor.run { StudioHaptics.thud(strength, kind) } }
     AsyncFunction("haptic") { (kind: String) in await MainActor.run { StudioHaptics.play(kind) } }
     AsyncFunction("cancelExport") { StudioMedia.cancelAll() }
+    // Apple's one-time token for this phone, which says nothing about whose it is. For one request only: never kept or logged.
+    AsyncFunction("phoneToken") { () async -> String? in
+      guard DCDevice.current.isSupported else { return nil }
+      return try? await DCDevice.current.generateToken().base64EncodedString()
+    }
     AsyncFunction("freeBytes") { StudioStore.shared.availableBytes() }
     AsyncFunction("permissions") { () async -> Bool in
       let video = await AVCaptureDevice.requestAccess(for: .video)

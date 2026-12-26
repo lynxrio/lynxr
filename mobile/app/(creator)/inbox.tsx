@@ -12,6 +12,8 @@ import {ownedBrands,type Snapshot} from '../../src/jobs';
 import {backendUrl,client} from '../../src/native-client';
 import {creatorQueueAvailable} from '../../src/environment';
 import {productApi} from '../../src/product-api';
+import {phone} from '../../src/phone';
+import {HeldError,proHelps} from '../../src/phone-check';
 import {brandDisplay} from '../../src/script-display';
 import {analytics} from '../../src/analytics';
 import {Agree,Choice,FlowButton,FlowError,FlowScreen,FlowText,flowStyles} from '../../src/redesign/ui';
@@ -45,7 +47,7 @@ export default function InboxScreen(){
  const [results,setResults]=useState<Record<string,ItemResult>>({});
  const [brand,setBrand]=useState('');
  const [consent,setConsent]=useState(false);
- const [error,setError]=useState<string|null>(null);
+ const [error,setError]=useState<string|null>(null),[pro,setPro]=useState(false);
  const [notice,setNotice]=useState<string|null>(null);
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState(false);
@@ -109,7 +111,7 @@ export default function InboxScreen(){
 
  async function saveLibraryOnly(targets:QueueItem[]){
   if(lock.current||!targets.length)return;
-  lock.current=true;setBusy(true);setError(null);setNotice(null);
+  lock.current=true;setBusy(true);setError(null);setNotice(null);setPro(false);
   let savedCount=0;
   try{
    for(const item of targets){
@@ -140,9 +142,11 @@ export default function InboxScreen(){
   if(brand&&!selectedBrand){setError('We can’t find that brand. Pick another one.');return;}
   if(snapshot?.deletionPending){setError('Your account is being deleted, so new scripts are off.');return;}
 
-  lock.current=true;setBusy(true);setError(null);setNotice(null);
+  lock.current=true;setBusy(true);setError(null);setNotice(null);setPro(false);
   let queued=0,failed=0;
   try{
+   try{await phone.clear(owner);}catch(e){if(isCurrent()){setError(e instanceof Error?e.message:'That didn’t work. Try again.');setPro(e instanceof HeldError&&proHelps(e.hold));}return;}
+   if(!isCurrent())return;
    for(const item of selectedItems){
     if(!isCurrent())return;
     setResults(prev=>({...prev,[item.key]:{status:'submitting'}}));
@@ -202,7 +206,7 @@ export default function InboxScreen(){
    <FlowButton label={busy?'Sending them over':count===1?'Write 1 script':`Write ${count} scripts`} busy={busy} disabled={loading||busy||!count||!consent||generationUnavailable||!!snapshot?.deletionPending} onPress={()=>void analyzeBatch()}/>
    <FlowButton quiet label="Just save them" disabled={loading||busy||!count} onPress={()=>void saveLibraryOnly(selectedItems)}/>
   </>:undefined}>
-  <FlowError message={error}/>{notice&&<Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text>}
+  <FlowError message={error}/>{pro&&<FlowButton label="See lynxr pro" onPress={()=>router.push('/plan')}/>}{notice&&<Text accessibilityLiveRegion="polite" style={styles.body}>{notice}</Text>}
   {!shareInbox.available&&<FlowText quiet>Sharing straight from tiktok or instagram isn’t on in this version. Pasting works.</FlowText>}
   {generationUnavailable&&<FlowText quiet>Script writing isn’t on in this version yet. You can still save links.</FlowText>}
 

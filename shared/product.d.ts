@@ -42,7 +42,7 @@ export type CreatorData = {
 export type CreatorRow = { id: string; updated_at: string; data: CreatorData };
 
 export const flags: Readonly<Record<'BILLING_LIVE' | 'PORTAL_LIVE' | 'ONBOARD_LIVE' | 'TRACKING_LIVE' | 'SHOWCASE_APP_LIVE' | 'INSIGHTS_APP_LIVE' | 'COACH_APP_LIVE' | 'HOOK_CHECK_APP_LIVE' | 'ONBOARD_V2_LIVE' | 'LINKWALL_LIVE' | 'TOUR_LIVE' | 'TP_ENABLED', boolean>>;
-export type Allowance = { used: number; granted: number; period_days: number; used_24h: number; daily_max: number; plan: string; features: string[]; next_room_at: string | null };
+export type Allowance = { used: number; granted: number; period_days: number; used_24h: number; daily_max: number; plan: string; features: string[]; next_room_at: string | null; /** Why there is no room when it isn't their own use. Older servers don't send it. */ hold?: string | null };
 export type Plan = { status: string; plan_code: string | null; has_customer: boolean; features: string[]; plans: Record<string, { label: string; granted: number; period_days: number; daily_max: number; for_sale: boolean; features: string[] }>; current_period_end?: string | null; cancel_at?: string | null };
 export type BrandFields = { name?: string; site?: string; description?: string; objective?: string; niche?: string };
 export type ScriptEdit = { hook?: string; cta?: string; caption?: string; beats?: { say?: string; do?: string; show?: string }[] };

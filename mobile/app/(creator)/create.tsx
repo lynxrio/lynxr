@@ -15,6 +15,8 @@ import type { Snapshot, Submission } from '../../src/jobs';
 import { backendUrl, client, storage } from '../../src/native-client';
 import { creatorQueueAvailable } from '../../src/environment';
 import { productApi } from '../../src/product-api';
+import { phone } from '../../src/phone';
+import { HeldError, proHelps } from '../../src/phone-check';
 import { videoUrl } from '../../src/video-url';
 import { brandDisplay } from '../../src/script-display';
 import { keepBrand, lastBrand, pastedVideo } from '../../src/pasted';
@@ -56,6 +58,7 @@ function CreatorRequest({owner}:{owner:string}) {
   const [shared, setShared] = useState<SharedLink[]>([]);
   const [selectedShare, setSelectedShare] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pro, setPro] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [restoring,setRestoring] = useState(true);
@@ -90,8 +93,8 @@ function CreatorRequest({owner}:{owner:string}) {
   }, [owner, outbox,draftStore]);
   async function perform(action: () => Promise<void>) {
     if (lock.current) return;
-    lock.current = true; setBusy(true); setError(null);
-    try { await action(); } catch (e) { if(isCurrent())setError(e instanceof Error ? e.message : 'That didn’t work. Try again.'); }
+    lock.current = true; setBusy(true); setError(null); setPro(false);
+    try { await action(); } catch (e) { if(isCurrent())setPro(e instanceof HeldError && proHelps(e.hold)); if(isCurrent())setError(e instanceof Error ? e.message : 'That didn’t work. Try again.'); }
     finally { lock.current = false; if(isCurrent())setBusy(false); }
   }
   // Filled in from last time, unless they came here for a brand or have already picked one.
@@ -100,13 +103,15 @@ function CreatorRequest({owner}:{owner:string}) {
   /** One video at a time. It is kept as a draft until it is sent, so stopping never loses it. */
   function pick(next: string, share: string | null = null) {
     if (lock.current || pending) return;
-    setUrl(next); setSelectedShare(share); setConfirmed(next); setError(null); setConsent(false); setLeft(null);
+    setUrl(next); setSelectedShare(share); setConfirmed(next); setError(null); setPro(false); setConsent(false); setLeft(null);
   }
   useEffect(() => { if (confirmed && !pending) void draftStore.save(confirmed, brand).catch(() => {}); }, [confirmed, brand, pending, draftStore]);
   async function send(seen: Promise<unknown>) {
     if (!confirmed || !consent) return;
     const s = pending ?? { id: randomUUID(), userId: owner, url: confirmed, brand, consent: true as const, contract:'creator-v1' as const };
     if(generationUnavailable)throw new Error('Script writing isn’t on in this version yet.');
+    await phone.clear(owner);
+    if(!isCurrent())return;
     await outbox.save(s);
     if(!isCurrent())return;
     setPending(s);
@@ -129,7 +134,7 @@ function CreatorRequest({owner}:{owner:string}) {
   const blocked = generationUnavailable || loading || restoring || !data || !!libraryError || busy || !!brand && !selectedBrand || !!snapshot?.deletionPending || oldPending;
   // Choosing who it's for takes longer than three seconds, so it stops counting and waits.
   const pickBrand = (id: string) => { chose.current = true; setBrand(id); setLeft(null); };
-  const stop = () => { setLeft(null); setConsent(false); setConfirmed(null); setError(null); };
+  const stop = () => { setLeft(null); setConsent(false); setConfirmed(null); setError(null); setPro(false); };
   // Ticking the box is the go. Unticking it stops.
   const tick = (yes: boolean) => { setConsent(yes); setLeft(yes ? count : null); };
   // It stays on lynxr taking the video in until the script page opens, and never flashes past.
@@ -159,6 +164,7 @@ function CreatorRequest({owner}:{owner:string}) {
     </View>}>
     <Text accessibilityRole="header" style={styles.h1}>{pending ? 'Let’s pick this back up' : had ? 'You already have this one' : confirmed ? 'Got it' : 'Copy a video you like'}</Text>
     <ErrorText message={error || libraryError} />
+    {pro && <Button secondary label="See lynxr pro" onPress={() => router.push('/plan')}/>}
     {(loading && !data || restoring) && <LoadingCard label="Getting your brands and links…"/>}
     {generationUnavailable && <Text style={styles.dim}>Script writing isn’t on in this version yet. Your saved scripts and videos still work.</Text>}
     {snapshot?.deletionPending && <Text style={styles.dim}>Your account is being deleted, so new scripts are off.</Text>}
