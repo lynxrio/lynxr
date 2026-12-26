@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { screens, isCamera, isPink, delayFor, toggle, stopTake } from '../src/preview/flow';
 import { light, dark, fixed } from '../src/preview/theme';
 
@@ -43,7 +44,10 @@ test('distribution configuration requires functional production identity and an 
  assert.equal(read().ios.bundleIdentifier,'io.lynxr.mobile');
  assert.deepEqual(read().ios.infoPlist.NSAppTransportSecurity,{NSAllowsArbitraryLoads:false,NSAllowsLocalNetworking:false});
  assert.equal(read().ios.privacyManifests.NSPrivacyTracking,false);
- assert.equal(read().ios.privacyManifests.NSPrivacyCollectedDataTypes.length,7);
+ const collected=read().ios.privacyManifests.NSPrivacyCollectedDataTypes as {NSPrivacyCollectedDataType:string;NSPrivacyCollectedDataTypeTracking:boolean}[];
+ assert.equal(collected.length,8);assert.ok(collected.every(x=>!x.NSPrivacyCollectedDataTypeTracking));
+ // The build reads one of these and the project keeps the other, so they have to say the same.
+ assert.deepEqual([...readFileSync('PrivacyInfo.xcprivacy','utf8').matchAll(/NSPrivacyCollectedDataType[A-Z]\w+(?=<\/string>)/g)].map(x=>x[0]),collected.map(x=>x.NSPrivacyCollectedDataType));
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='1';
  assert.throws(read,/EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW/);
  process.env.EXPO_PUBLIC_LYNXR_DESIGN_PREVIEW='0';
