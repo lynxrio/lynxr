@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useReducedMotion} from '../motion';
 import {Button,ErrorText,Paper,Text,paper as color,styles} from '../ui';
 import {haptic} from '../haptics';
-import {CutFrame,Ready,Song,Stack,bone,isDark,night,pink} from './Cuts';
+import {CutFrame,Ready,Song,Stack,bone,isDark,night} from './Cuts';
 import {scene} from './Scene';
 import {cue,finale,last,story} from './story';
 const seenKey='lynxr.onboarding.intro.v2';
@@ -30,7 +30,7 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
  function remember(){if(start===undefined)skipIntro();}
  function next(){setAt(n=>n===null?n:Math.min(n+1,last));}
  useEffect(()=>{if(at===finale)remember();},[at]);
- const clock=frame&&!ending&&isDark(frame)?'light':'dark';
+ const clock=frame&&!ending&&(isDark(frame)||leaving)?'light':'dark';
  useEffect(()=>{bar?.(clock);},[clock,bar]);
  useEffect(()=>{
   if(at===null||at===0||at===last||busy)return;
@@ -53,8 +53,8 @@ export function Welcome({email,google,apple,busy,error,notice,policy,start,bar}:
   {at===0?<Ready frame={frame} leaving={leaving}/>:<Song.Provider key={at} value={music}><CutFrame frame={frame}/></Song.Provider>}
  </Pressable>;
  const promise=frame.kind==='stack'?frame:story[last]!;
- return <Paper><View style={{flex:1,backgroundColor:bone,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
-  <View accessible accessibilityLabel={promise.words.replace(/\n/g,' ')} style={{flex:1,alignItems:'center',paddingHorizontal:16}} onLayout={e=>setRoom(e.nativeEvent.layout.height)}>{room>0&&<Song.Provider key={at} value={music}><Stack frame={promise} width={Math.min(width,650)-32} height={room-40} last={promise===story[last]?pink:undefined}/></Song.Provider>}</View>
+ return <Paper><View style={{flex:1,backgroundColor:promise===story[last]?color.accent:bone,paddingTop:top+10,paddingBottom:bottom+6}}><StatusBar style="dark"/>
+  <View accessible accessibilityLabel={promise.words.replace(/\n/g,' ')} style={{flex:1,alignItems:'center',paddingHorizontal:16}} onLayout={e=>setRoom(e.nativeEvent.layout.height)}>{room>0&&<Song.Provider key={at} value={music}><Stack frame={promise} width={Math.min(width,650)-32} height={room-40}/></Song.Provider>}</View>
   <View style={{paddingHorizontal:22,gap:8,width:'100%',maxWidth:650,alignSelf:'center'}}>
    {!!error&&<View style={{borderRadius:20,padding:14,backgroundColor:color.bg}}><ErrorText message={error}/></View>}{notice&&<Text accessibilityLiveRegion="polite" style={[scene.quiet,{textAlign:'center',color:color.ink}]}>{notice}</Text>}
    <Button label={busy?'Signing in…':'Continue with Google'} busy={busy} onPress={()=>{remember();google();}}/>

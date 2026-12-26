@@ -1,6 +1,6 @@
 {
  "base": "77d7cd3bf86bed53982ffdfd05e95dc3a9dfe9ea",
- "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white, one word at a time in the brand pink or orange, and no glow or glitch. The sign-in and email pages after it are white too.",
+ "summary": "The camera records at the best quality each iPhone has and zooms across all of its lenses. Tapping the teleprompter changes the words before a take. The posts-a-week, picture and niche questions left setup, and the drag-a-video step went with them, so it is two steps and a greeting. The posts-a-week row and the picture left settings, the bottom bar shows a plain person icon, and home no longer celebrates that number. Lynxr's eyes stay sharp while he pops in. The bundled sounds, now 42 with one repeat removed, are numbered 01 to 42 in the order they were listed, with no number used twice. Someone who signs in before confirming their email is taken to the screen that takes the 6-digit code, with a new code sent. The sfx pack starts with a row that adds their own sounds, listed above the bundled ones, and only one sound plays at a time. Once a video is in the editor, auto edit listens on the phone, takes out pauses, ums and earlier tries of the same line, and turns captions on, as one step that undo takes back. The opening trailer has new words about retakes and the app's own look: black type on warm white with the brand orange or pink on single words, and no glow or glitch. It opens with the screen closing like a camera and ends on just create, on pink.",
  "mobileImpact": "Native iOS camera and shared JavaScript. The back camera uses every lens as one; 4K is recorded as HEVC when the longest recording fits on the phone and 1080p H.264 otherwise. Finished videos stay 1080 by 1920. A saved weekly goal, picture and niches are kept but no longer asked for or shown. No new network use, permissions, packages, shared contracts, database or production configuration changes.",
  "owner": "Lynxr engineering",
  "releaseGate": "Mobile typecheck and tests and the parity checker must pass. The camera compiled for a real iPhone; its lenses, zoom and 4K recording still need a check on a real iPhone. Editing and exporting a 4K clip was run in the iOS Simulator. No TestFlight result is claimed. The 6-digit code was run in the iOS Simulator against a stand-in for the sign-in service; the live confirmation email must contain the code before release. Auto edit was run in the iOS Simulator with word times supplied by hand, since the simulator has no speech model; listening itself needs a check on a real iPhone.",
@@ -239,7 +239,7 @@
    "sha256": "1ab63e82d861041d5a5e9966526ec405bceec830a8a6c2460270ef62640a4d03"
   },
   "mobile/src/onboarding/Cuts.tsx": {
-   "sha256": "0dacd8df208211e6d83c2125e5a83ff940d423896bc40c95e323d2b867cc4baf"
+   "sha256": "5d8a3f9d0c2acf14b65fff0cdb335342beb426c910467681a86067977b81b1d6"
   },
   "mobile/src/onboarding/story.json": {
    "sha256": "cf3a85dd706c026bdcc934362b7c0a229a3af8372ef4459affc89084ec58c660"
@@ -248,7 +248,157 @@
    "sha256": "3c216b4f15e4d45e09ff107a3c2d9d6dbc0d7d71fc26283dadb9ad5bdf4fef3e"
   },
   "mobile/src/onboarding/Welcome.tsx": {
-   "sha256": "f19545a0e68c4d96099deacf793c5410ca819b92f7a134f5e66d3f1011220906"
+   "sha256": "8ec3e6b1b539ecebfa0a2c4b18bce0e3ba07785e6ba674a05f95a6394e9c0b1b"
+  },
+  "mobile/assets/reactions/ready-still.png": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/reactions/ready.gif": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/desk.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/glow.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/samples/matcha.jpg": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fahh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-fail.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/01-gear.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-fahhh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-roblox.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-shocked.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/02-swish-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-glitter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-punch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/03-quack.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-cha-ching-money.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-pop.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/04-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-correct-answer.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-glitch.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-rizz.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/05-shocking.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-dun-dun.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-metallic-riser.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/06-rizz.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-core.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-keyboard-typing.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-magic-reveal.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/07-slap.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-faah.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-mouse-click.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/08-vine-boom.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-airy-whoosh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-bruh.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-ding.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/09-metal-gear.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-among-us-imposter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-cash-register.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/10-ding.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-camera-shutter.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-outro-voice-chant-unlabelled.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/11-riser.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/assets/sfx/12-explosion.mp3": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/Gather.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/onboarding/Goal.tsx": {
+   "sha256": "deleted"
+  },
+  "mobile/src/redesign/Avatar.tsx": {
+   "sha256": "deleted"
   }
  }
 }

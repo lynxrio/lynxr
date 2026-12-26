@@ -5,9 +5,9 @@ import {haptic,type Haptic} from '../haptics';
 import {settle,spring,useReducedMotion} from '../motion';
 import {LynxrGuy} from '../preview/LynxrGuy';
 import {advance,beatsAfter,cap,cue,lineBox,linesOf,type Frame} from './story';
-/** The app's own look: black type on warm white, with the brand pink or orange on one word at a time. Dark is only for the quiet part, until he switches on. */
+/** The app's own look: black type on warm white, with the brand pink or orange on one word at a time. Dark is for the clips, whose pale parts would fade into white, and for the quiet part, until he switches on. */
 export const bone='#fffdfb',night='#141412',ink=night,pink='#f0569b',orange='#ff5b3a';
-const dark=['drop','logo'];
+const dark=['film','drop','logo'];
 export const isDark=(frame:Frame)=>dark.includes(frame.kind);
 const middle={flex:1,alignItems:'center',justifyContent:'center'} as const,fill={position:'absolute',inset:0} as const;
 
@@ -53,20 +53,19 @@ function Say({children,tint=ink,size=28,style}:{children:ReactNode;tint?:string;
  return <NativeText maxFontSizeMultiplier={1.3} accessible={false} style={[{color:tint,fontSize:size,fontWeight:'700',letterSpacing:-0.6,textAlign:'center',textTransform:'lowercase'},style]}>{children}</NativeText>;
 }
 const Page=({tint=bone,children}:{tint?:string;children?:ReactNode})=><View style={{...fill,backgroundColor:tint}}>{children}</View>;
-/** The words, one at a time, on white: all of it up within 1.2 seconds. The last lands on a soft pink pill. On the tap they step back and the trailer starts. */
+/** The words, one at a time, on white: all of it up within 1.2 seconds. On the tap the screen closes like a camera and the trailer starts. */
 export function Ready({frame,leaving}:{frame:Frame;leaving:boolean}){
- const words=frame.words.split(/\s+/).filter(Boolean),{bottom}=useSafeAreaInsets(),last=words.length-1,reduced=useReducedMotion();
- const step=useSteps([...every(words.length,1200/(words.length||1),30),1200],s=>s<words.length?'tap':s===words.length?'hit':null),landed=step>last;
- const pop=useRef(new Animated.Value(0)).current,away=useRef(new Animated.Value(0)).current;
- useEffect(()=>{if(!landed)return;const a=Animated.timing(pop,{toValue:1,duration:reduced?0:420,easing:spring,useNativeDriver:true});a.start();return()=>a.stop();},[landed,reduced,pop]);
- useEffect(()=>{if(!leaving)return;const a=Animated.timing(away,{toValue:1,duration:Math.min(320,cue(1)*1000-40),easing:settle,useNativeDriver:true});a.start();return()=>a.stop();},[leaving,away]);
+ const words=frame.words.split(/\s+/).filter(Boolean),{width,height}=useWindowDimensions(),{bottom}=useSafeAreaInsets();
+ const step=useSteps([...every(words.length,1200/(words.length||1),30),1200],s=>s<words.length?'tap':s===words.length?'hit':null);
+ const ring=useRef(new Animated.Value(0)).current,big=height*1.5;
+ useEffect(()=>{if(!leaving)return;const a=Animated.timing(ring,{toValue:1,duration:cue(1)*1000-40,easing:rolling,useNativeDriver:true});a.start();return()=>a.stop();},[leaving,ring]);
  return <Page>
-  <Animated.View style={{...middle,flexDirection:'row',gap:8,paddingHorizontal:16,opacity:at(away,1,0),transform:[{scale:at(away,1,.94)}]}}>{words.map((w,i)=>i===last
-   ?<Animated.View key={i} style={{borderRadius:999,paddingHorizontal:18,paddingVertical:7,backgroundColor:pink,opacity:landed?1:0,transform:[{scale:at(pop,.8,1)}]}}><Say size={30} tint={ink}>{w}</Say></Animated.View>
-   :<Say key={i} size={30} style={{opacity:step>i?1:0}}>{w}</Say>)}</Animated.View>
-  <Animated.View style={{position:'absolute',left:0,right:0,bottom:bottom+44,alignItems:'center',opacity:at(away,1,0)}}>
-   <View style={{minHeight:50,borderRadius:25,paddingHorizontal:26,justifyContent:'center',backgroundColor:'#efeeea',opacity:step>words.length?1:0}}><NativeText maxFontSizeMultiplier={1.4} style={{color:ink,fontSize:16,fontWeight:'600'}}>tap to continue</NativeText></View>
-  </Animated.View>
+  <View style={{...middle,flexDirection:'row',gap:8,paddingHorizontal:16}}>{words.map((w,i)=><Say key={i} size={30} style={{opacity:step>i?1:0}}>{w}</Say>)}</View>
+  <View style={{position:'absolute',left:0,right:0,bottom:bottom+44,alignItems:'center',opacity:step>words.length&&!leaving?1:0}}>
+   <View style={{minHeight:50,borderRadius:25,paddingHorizontal:26,justifyContent:'center',backgroundColor:'#efeeea'}}><NativeText maxFontSizeMultiplier={1.4} style={{color:ink,fontSize:16,fontWeight:'600'}}>tap to continue</NativeText></View>
+  </View>
+  {leaving&&<><Animated.View pointerEvents="none" style={{position:'absolute',left:(width-big)/2,top:(height-big)/2,width:big,height:big,transform:[{scale:at(ring,6,1)}],backgroundImage:'radial-gradient(circle at 50% 50%, rgba(20,20,18,0) 0%, rgba(20,20,18,0) 11%, #141412 17%, #141412 100%)'}}/>
+   <Animated.View pointerEvents="none" style={{...fill,backgroundColor:night,opacity:ring.interpolate({inputRange:[0,0.72,1],outputRange:[0,0,1]})}}/></>}
  </Page>;
 }
 /** A quiet page: one sentence, a line at a time, that the next frame finishes. */
@@ -87,17 +86,15 @@ function Swap({frame}:{frame:Frame}){
 }
 // The owner's four, one per letter: Toy Story, Homer, Forrest Gump, Iron Man. Each file is one clip repeated down a strip of film, a third of a loop apart.
 const strips=[require('../../assets/reactions/film-f.gif'),require('../../assets/reactions/film-i.gif'),require('../../assets/reactions/film-l.gif'),require('../../assets/reactions/film-m.gif')];
-/** Small words, then one enormous word whose letters are windows onto movies and memes, in black and white. Black type screened over the clips: black lets them through, the rest stays white. */
+/** Small words, then one enormous word whose letters are windows onto movies and memes. White type multiplied over the clips: white lets them through, the rest stays dark. */
 function Film({frame}:{frame:Frame}){
  const {width,height}=useWindowDimensions(),{top,bottom}=useSafeAreaInsets(),lines=linesOf(frame),big=lines.at(-1)??'',lead=lines.slice(0,-1).join(' ').split(' ').filter(Boolean),letters=[...big],total=Math.max(.01,advance(big));
  const step=useSteps(useBeats([...lead.map((_,i)=>Math.min(i,3)/4),1]),s=>s>lead.length?'hit':'tap'),shown=step>lead.length,w=width-20,h=(height-top-bottom)*0.62,size=Math.min(58,width*0.145);
- return <Page><View style={{flex:1,paddingTop:top+12,paddingBottom:bottom+8,alignItems:'center'}}>
-  <View style={{flex:1,justifyContent:'center',paddingHorizontal:16}}><NativeText allowFontScaling={false} accessible={false} adjustsFontSizeToFit numberOfLines={3} style={{textAlign:'center'}}>{lead.map((l,i)=><Say key={i} size={size} tint={step>i?ink:'transparent'}>{l+(i<lead.length-1?' ':'')}</Say>)}</NativeText></View>
+ return <Page tint={night}><View style={{flex:1,paddingTop:top+12,paddingBottom:bottom+8,alignItems:'center'}}>
+  <View style={{flex:1,justifyContent:'center',paddingHorizontal:16}}><NativeText allowFontScaling={false} accessible={false} adjustsFontSizeToFit numberOfLines={3} style={{textAlign:'center'}}>{lead.map((l,i)=><Say key={i} size={size} tint={step>i?bone:'transparent'}>{l+(i<lead.length-1?' ':'')}</Say>)}</NativeText></View>
   <View style={{width:w,height:h,overflow:'hidden',isolation:'isolate',opacity:shown?1:0}}>
    <View style={{...fill,flexDirection:'row'}}>{letters.map((l,i)=><Image key={i} source={strips[i%strips.length]} accessible={false} fadeDuration={0} resizeMode="cover" style={{width:w*advance(l)/total,height:h}}/>)}</View>
-   <View style={{...fill,backgroundColor:'#808080',mixBlendMode:'saturation'}}/>
-   <View style={{...fill,backgroundColor:'#a8a8a8',mixBlendMode:'multiply'}}/>
-   <View style={{...fill,backgroundColor:bone,mixBlendMode:'screen'}}><Cut text={big} width={w} height={h} tint="#000"/></View>
+   <View style={{...fill,backgroundColor:night,mixBlendMode:'multiply'}}><Cut text={big} width={w} height={h} tint={bone}/></View>
   </View>
  </View></Page>;
 }
@@ -110,7 +107,7 @@ function Build({frame,by}:{frame:Frame;by:'word'|'line'}){
 function Wall({frame}:{frame:Frame}){
  const {width,height}=useWindowDimensions(),word=frame.words.trim()||'.',n=word.length,times=useBeats([...every(n,0.85/n),1]),step=useSteps(times,s=>s===n+1?'hit':'tick');
  const shown=word.slice(0,Math.max(1,Math.min(n,step))),rows=step<2?1:step<4?3:8,h=rows===1?height*0.4:height/rows-8,run=useRun(1100,times[n],rolling);
- return <Page><Animated.View style={{...middle,gap:8,transform:[{translateY:at(run,0,-height/8*1.5)}]}}>{Array.from({length:rows===8?12:rows},(_,i)=><Cut key={i} text={shown} width={width-16} height={h} tint={step>n&&i===5?pink:ink}/>)}</Animated.View></Page>;
+ return <Page><Animated.View style={{...middle,gap:8,transform:[{translateY:at(run,0,-height/8*1.5)}]}}>{Array.from({length:rows===8?12:rows},(_,i)=><Cut key={i} text={shown} width={width-16} height={h} tint={orange}/>)}</Animated.View></Page>;
 }
 const faces=['Snell Roundhand','American Typewriter','Didot','Futura','Zapfino','Copperplate'];
 /** The middle line keeps changing its mind about who it is. */
@@ -168,9 +165,9 @@ function Seen({frame}:{frame:Frame}){
  return <Page><View style={middle}>{shown?<Cut text={word} width={width-36} height={190} tint={ink}/>:<Say>{lead}</Say>}</View></Page>;
 }
 /** The promise, built one line at a time to fill whatever height it is given. */
-export function Stack({frame,width,height,last}:{frame:Frame;width:number;height:number;/** The last line's color. */last?:string}){
+export function Stack({frame,width,height}:{frame:Frame;width:number;height:number}){
  const lines=linesOf(frame),n=lines.length,reduced=useReducedMotion(),step=useSteps(useBeats(every(n,n>2?0.5:1)),()=>'tap'),gap=10,weights=lines.map((_,i)=>n===3&&i===1?1.9:1),sum=weights.reduce((a,b)=>a+b,0);
- return <View style={{width,height,alignItems:'center',gap}}>{lines.map((l,i)=>(reduced||i===0||step>i)&&<Cut key={i} text={l} width={width*Math.min(1,0.44+0.09*l.length)} height={(height-gap*(n-1))*weights[i]!/sum} tint={last&&i===n-1?last:ink}/>)}</View>;
+ return <View style={{width,height,alignItems:'center',gap}}>{lines.map((l,i)=>(reduced||i===0||step>i)&&<Cut key={i} text={l} width={width*Math.min(1,0.44+0.09*l.length)} height={(height-gap*(n-1))*weights[i]!/sum} tint={ink}/>)}</View>;
 }
 export function CutFrame({frame}:{frame:Frame}){
  switch(frame.kind){

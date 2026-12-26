@@ -12,11 +12,11 @@ const side=22,gap=10,tallest=190,biggest=128,least=112;
 const native={useNativeDriver:true,isInteraction:false} as const;
 /** What the guy is doing: his eyes follow the email, shut for the password, and peek when it is shown. */
 export type Watching={kind:'email';typed:number}|{kind:'secret'}|{kind:'peek'}|null;
-/** White, like "just create", which it opens from. The big words take whatever room the keyboard leaves. */
+/** Raspberry, like "just create", which it opens from. The big words take whatever room the keyboard leaves. */
 export function EmailPage({words,watching,ready,won,wrong,onBack,busy,says,action,children,more,switcher}:{words:[string,string];watching:Watching;ready:boolean;won:boolean;wrong:number;onBack:()=>void;busy:boolean;says:{text:string;bad:boolean}|null;action:ReactNode;children:ReactNode;more?:ReactNode;switcher?:ReactNode}){
  const [room,setRoom]=useState(0),[typing,setTyping]=useState(false),{width}=useWindowDimensions(),w=Math.min(width,650)-side*2;
  useEffect(()=>{const up=Keyboard.addListener('keyboardWillShow',()=>setTyping(true)),down=Keyboard.addListener('keyboardWillHide',()=>setTyping(false));return()=>{up.remove();down.remove();};},[]);
- return <Paper><View style={{flex:1,backgroundColor:color.bg}}><StatusBar style="dark"/><SafeAreaView style={{flex:1}}>
+ return <Paper><View style={{flex:1,backgroundColor:color.accent}}><StatusBar style="dark"/><SafeAreaView style={{flex:1}}>
   <Pressable accessibilityRole="button" accessibilityLabel="Back" accessibilityState={{disabled:busy}} disabled={busy} onPress={onBack} hitSlop={8} style={({pressed})=>({width:44,height:44,marginLeft:side-12,alignItems:'center',justifyContent:'center',opacity:pressed?0.5:1})}><Icon name="chevron.left" fallback="‹" size={20}/></Pressable>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow:1,paddingHorizontal:side,paddingBottom:12,gap:14,width:'100%',maxWidth:650,alignSelf:'center'}}>
@@ -24,7 +24,7 @@ export function EmailPage({words,watching,ready,won,wrong,onBack,busy,says,actio
      {room>0&&<Lettering words={words} width={w} height={room} watching={watching} ready={ready} won={won} wrong={wrong}/>}
     </View>
     {says&&<Bubble key={says.text} bad={says.bad}>
-     <View style={{position:'absolute',right:44,top:-6,width:16,height:16,borderRadius:3,backgroundColor:color.softInk,transform:[{rotate:'45deg'}]}}/>
+     <View style={{position:'absolute',right:44,top:-6,width:16,height:16,borderRadius:3,backgroundColor:color.bg,transform:[{rotate:'45deg'}]}}/>
      <Text style={says.bad?[styles.error,{color:color.bad}]:[styles.dim,{color:color.ink}]}>{says.text}</Text>
     </Bubble>}
     <View style={{gap:10}}>{children}</View>
@@ -37,7 +37,7 @@ export function EmailPage({words,watching,ready,won,wrong,onBack,busy,says,actio
 function Bubble({bad,children}:{bad:boolean;children:ReactNode}){
  const reduced=useReducedMotion(),show=useRef(new Animated.Value(0)).current;
  useEffect(()=>{if(reduced){show.setValue(1);return;}const a=Animated.timing(show,{toValue:1,duration:180,delay:200,easing:settle,...native});a.start();return()=>a.stop();},[reduced,show]);
- return <Animated.View accessibilityRole={bad?'alert':undefined} accessibilityLiveRegion="polite" style={{borderRadius:18,paddingHorizontal:16,paddingVertical:12,backgroundColor:color.softInk,opacity:show,transformOrigin:'right top',transform:[{scale:show.interpolate({inputRange:[0,1],outputRange:[0.94,1]})}]}}>{children}</Animated.View>;
+ return <Animated.View accessibilityRole={bad?'alert':undefined} accessibilityLiveRegion="polite" style={{borderRadius:18,paddingHorizontal:16,paddingVertical:12,backgroundColor:color.bg,opacity:show,transformOrigin:'right top',transform:[{scale:show.interpolate({inputRange:[0,1],outputRange:[0.94,1]})}]}}>{children}</Animated.View>;
 }
 /** Two lines cut to fill the room, the guy standing at the end of the second. They stretch and squash with the keyboard. */
 function Lettering({words,width,height,watching,ready,won,wrong}:{words:[string,string];width:number;height:number;watching:Watching;ready:boolean;won:boolean;wrong:number}){
@@ -79,7 +79,7 @@ function Friend({size,watching,ready,won,wrong}:{size:number;watching:Watching;r
 /** A light field with its name inside it, so two of them and the button fit above the keyboard. `shown` adds the eye. */
 export function PinkField({label,hint,met,shown,onShow,onFocus,onBlur,...props}:TextInputProps&{label:string;hint?:string;met?:boolean;shown?:boolean;onShow?:()=>void;ref?:Ref<ComponentRef<typeof TextInput>>}){
  const [focused,setFocused]=useState(false);
- return <View style={{minHeight:64,borderRadius:20,borderWidth:2,borderColor:focused?color.ink:color.softInk,backgroundColor:color.softInk,flexDirection:'row',alignItems:'center'}}>
+ return <View style={{minHeight:64,borderRadius:20,borderWidth:2,borderColor:focused?color.ink:color.bg,backgroundColor:color.bg,flexDirection:'row',alignItems:'center'}}>
   <View style={{flex:1}}>
    <View accessible={false} pointerEvents="none" style={{position:'absolute',top:8,left:16,right:onShow?0:16,flexDirection:'row',alignItems:'center',gap:6}}>
     <Text maxFontSizeMultiplier={1.2} style={{fontSize:13,fontWeight:'600',color:color.text2}}>{label}</Text>
