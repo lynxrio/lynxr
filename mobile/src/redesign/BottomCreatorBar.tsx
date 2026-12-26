@@ -132,7 +132,7 @@ export function BottomCreatorBar({ owner }: { owner: string }) {
   const press = () => {
     if (win) { endReaction(); return; }
     if (using) { haptic('tick'); rise(); leaveTool(() => openPage(router, 'home')); return; }
-    if (page !== 'home') { haptic('tick'); rise(); slideTo('home'); return; }
+    if (page !== 'home') { haptic('tick'); rise(); jumpTo('home'); return; }
     // Poked: he has something to say about it.
     haptic('tap'); meme.poke();
   };

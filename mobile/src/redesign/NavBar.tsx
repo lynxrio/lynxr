@@ -6,14 +6,14 @@ import { desktop } from '../theme';
 import { Icon } from '../ui';
 import { bar, Emerge, slots } from './Arrive';
 import { Door } from './Door';
-import { across, ask, openPage, pages, slideTo, usePage, type Page } from './pages';
+import { across, ask, jumpTo, openPage, pages, usePage, type Page } from './pages';
 import { leaveTool, pages_, tool, filmThis, useTool, type Tool } from './stay';
 import { rise } from './tuck';
 
 type Spot = Page | Tool;
 const spots: readonly Spot[] = ['home', 'library', 'teleprompter', 'editor', 'profile'];
 const names: Record<Spot, string> = { home: 'Home', library: 'Library', teleprompter: 'Teleprompter', editor: 'Editor', profile: 'You, profile and settings' };
-/** Home, library, teleprompter, editor and you, one page each. A soft bubble sits on the one you are on and follows the pages when they are swiped. Away from home, lynxr himself sits in front of his door. */
+/** Home, library, teleprompter, editor and you, one page each. A soft bubble sits on the one you are on and follows the pages when they are swiped. A tap shows its page at once, with no slide. Away from home, lynxr himself sits in front of his door. */
 export function NavBar() {
   const page = usePage(), using = useTool(), now: Spot = using ?? page, { width } = useWindowDimensions(), { tall } = bar(0);
   const { wide, edge, each } = slots(width), bubble = Math.min(60, each - 4), router = useRouter(), opened = useRef(0);
@@ -29,7 +29,7 @@ export function NavBar() {
     // Two quick taps leave once.
     if (using && Date.now() - opened.current < 800) return;
     haptic('tick');
-    if (using) { opened.current = Date.now(); leaveTool(() => openPage(router, to)); } else slideTo(to);
+    if (using) { opened.current = Date.now(); leaveTool(() => openPage(router, to)); } else jumpTo(to);
   };
   // Every picture is drawn about 23 points tall, whatever its own shape, so none of them stands out by its size. Lynxr is a little bigger than they are.
   const picture = (name: Spot, on: boolean) => {
