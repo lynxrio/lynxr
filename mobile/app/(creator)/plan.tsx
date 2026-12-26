@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { openPage } from '../../src/redesign/pages';
+import { analytics } from '../../src/analytics';
 import { allowanceState } from '../../../shared/product';
 import { useSession } from '../../src/auth';
 import { brand } from '../../src/branding';
@@ -94,6 +95,7 @@ export default function Plan() {
       if (outcome === 'cancelled') {
         setNotice('Cancelled. Your scripts and plan didn’t change.');
       } else {
+        analytics.capture(owner, { event: 'mobile_subscription_purchased' });
         setNotice('Got it — updating your plan…');
         setAttempt((n) => n + 1);
       }
@@ -111,6 +113,7 @@ export default function Plan() {
     setNotice(null);
     try {
       await restoreUnlimited(owner);
+      analytics.capture(owner, { event: 'mobile_subscription_restored' });
       setNotice('Restored — updating your plan…');
       setAttempt((n) => n + 1);
     } catch (e) {

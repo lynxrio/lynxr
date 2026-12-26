@@ -5,7 +5,10 @@ export type UsageEvent =
   | { event: 'mobile_generation_acknowledged'; kind: 'original' | 'brand' }
   | { event: 'mobile_recording_saved' }
   | { event: 'mobile_export_completed' }
-  | { event: 'mobile_handoff_result'; destination: 'instagram' | 'tiktok' | 'other'; method: 'system_share' | 'photos'; outcome: 'saved' | 'shared' | 'cancelled' | 'failed' };
+  | { event: 'mobile_handoff_result'; destination: 'instagram' | 'tiktok' | 'other'; method: 'system_share' | 'photos'; outcome: 'saved' | 'shared' | 'cancelled' | 'failed' }
+  | { event: 'mobile_sign_up_completed'; method: 'email_otp' | 'email_direct' | 'apple' | 'google' }
+  | { event: 'mobile_subscription_purchased' }
+  | { event: 'mobile_subscription_restored' };
 export type AnalyticsConfig = { key: string; host: string };
 export function analyticsConfig(input: { enabled?: string; key?: string; host?: string; localTest?: string; development: boolean }): AnalyticsConfig | null {
   if (input.enabled !== '1' || input.localTest === '1' || input.development) return null;
@@ -29,7 +32,8 @@ export function safeEvent(raw: unknown): UsageEvent | null {
     case 'mobile_screen_viewed': return oneOf(e.screen, ['library', 'create', 'formats', 'projects', 'script', 'studio', 'settings']) ? { event: e.event, screen: e.screen as ScreenName } : null;
     case 'mobile_studio_stage_viewed': return oneOf(e.stage, ['shots', 'edit', 'export']) ? { event: e.event, stage: e.stage as 'shots' | 'edit' | 'export' } : null;
     case 'mobile_generation_acknowledged': return oneOf(e.kind, ['original', 'brand']) ? { event: e.event, kind: e.kind as 'original' | 'brand' } : null;
-    case 'mobile_recording_saved': case 'mobile_export_completed': return { event: e.event };
+    case 'mobile_recording_saved': case 'mobile_export_completed': case 'mobile_subscription_purchased': case 'mobile_subscription_restored': return { event: e.event };
+    case 'mobile_sign_up_completed': return oneOf(e.method, ['email_otp', 'email_direct', 'apple', 'google']) ? { event: e.event, method: e.method as 'email_otp' | 'email_direct' | 'apple' | 'google' } : null;
     case 'mobile_handoff_result': return oneOf(e.destination, ['instagram', 'tiktok', 'other']) && oneOf(e.method, ['system_share', 'photos']) && oneOf(e.outcome, ['saved', 'shared', 'cancelled', 'failed'])
       ? { event: e.event, destination: e.destination as 'instagram' | 'tiktok' | 'other', method: e.method as 'system_share' | 'photos', outcome: e.outcome as 'saved' | 'shared' | 'cancelled' | 'failed' } : null;
     default: return null;

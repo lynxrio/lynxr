@@ -7,6 +7,7 @@ import { googleSignIn,sendPasswordReset } from '../src/native-auth';
 import { emailValid,passwordMinLength } from '../../shared/auth';
 import { registerAccount,resendConfirmation,confirmationNotice,verifySignupCode } from '../src/registration';
 import { mobileTransport } from '../src/client';
+import { analytics } from '../src/analytics';
 import {Agree,FlowButton,More} from '../src/redesign/ui';
 import {paper} from '../src/ui';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
@@ -105,8 +106,9 @@ export default function SignIn() {
         code: digits,
         request: mobileTransport(backendUrl, fetch),
         adopt: async tokens => {
-          const { error } = await client!.auth.setSession(tokens);
+          const { error, data } = await client!.auth.setSession(tokens);
           if (error || storage.hasIssue()) throw Error('Session unavailable');
+          if (data.session?.user.id) analytics.capture(data.session.user.id, { event: 'mobile_sign_up_completed', method: 'email_otp' });
         },
       });
       setCode('');

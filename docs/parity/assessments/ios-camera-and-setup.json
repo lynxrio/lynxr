@@ -17,13 +17,13 @@
    "sha256": "9b9ac22858d191dd923e5c48a0d96fc7d762b8c2fbec5ae9f88ed5eb1f5fc61a"
   },
   "mobile/app/(creator)/settings.tsx": {
-   "sha256": "a35f77f996b35c0daffb8a0b3795713d07c5e7ee6844961ed5c530705e280295"
+   "sha256": "30eeb39210805f1de914107fa06b0581d0ce1993a084c159b0b43c6fdbce883b"
   },
   "mobile/app/(creator)/studio/[project].tsx": {
    "sha256": "72aec098ddd14dc7b2495374f254744c60cb5853e8380b7e4d57ba31b8f9bfd2"
   },
   "mobile/app/sign-in.tsx": {
-   "sha256": "80de50d6acc82b3e03a6544937d422fe55f57d043b6a8eae4b941d7aff2622de"
+   "sha256": "2e6e25e14ee5c6b500573df0c99080ff0b66c36c35f2cacb62f319fe1e67a0f1"
   },
   "mobile/assets/sfx/02-fahh.mp3": {
    "sha256": "457763b838790be18d0c9269b93d37a0e876649fa306fcaf0761a4746f340764"
@@ -413,7 +413,7 @@
    "sha256": "32c29bb1683923bf1cd43a1605acbd92d6eccefdd5b407e294cfc18b5b7ae02f"
   },
   "mobile/app/(creator)/plan.tsx": {
-   "sha256": "33d237edd1df2ff4dc6922105fdbfaae97bb9ca63626429016468688194c2e09"
+   "sha256": "2d9126be5cc51756aafeea878f181acd09fe223041ea1c5fe69565bd3cfea1a1"
   },
   "mobile/app/(creator)/scripts/[id].tsx": {
    "sha256": "08aee52463dcdac405ca67e32a181b1227dc63de8cce92f6c5a0f04e2525eac4"
@@ -434,7 +434,7 @@
    "sha256": "acf34c863eae3a10ba1f23b2fd3f532019c0b0f0f83bc67c130812bc515bf631"
   },
   "mobile/src/registration.ts": {
-   "sha256": "270368a65a4e116e7629a2690161413726c0262f2ec3b216729379aecde9bf7f"
+   "sha256": "3be8736ea31de0bfdd170475fe45525b3dbca321e8b0b9e501023357d107eb17"
   },
   "mobile/src/writing.ts": {
    "sha256": "00c969ed1e6ca6f2fdb2e0692f14a2c1a8d033eebe9e81f1e71a60b0b17d660b"
@@ -464,7 +464,7 @@
    "sha256": "7b8cc351df3974b6fad6a30739617a65ba1fa5a6120963cb053b910487fddf9c"
   },
   "mobile/src/phone-check.ts": {
-   "sha256": "f25fe35a6f6af3ca922b43c35a415962d9eca0301c087d2112b8ea5369c8c11e"
+   "sha256": "789e3ae008f9cf43b5ef9ca582a5b33dbe906c5c591749f787941c8a6057e7b8"
   },
   "mobile/src/phone.ts": {
    "sha256": "0819d4e61ad00f61c0a44b4c6a1187ceb5155029f3a4cfc67da9c6f200b97d8f"

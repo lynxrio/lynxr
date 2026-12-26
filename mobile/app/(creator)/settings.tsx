@@ -78,6 +78,7 @@ export function Settings() {
     <Group>
       <NavigationRow label="Get help" icon="questionmark.circle" onPress={()=>void getHelp()}/>
       <NavigationRow label="Privacy policy" icon="hand.raised" onPress={()=>void openLink(brand.privacy)}/>
+      <NavigationRow label="Terms of service" icon="doc.text" onPress={()=>void openLink('https://lynxr.io/terms/')}/>
       <NavigationRow label="About this app" icon="info.circle" onPress={()=>setInfo(!info)}/>
       <Reveal on={info}>{info && <View style={{gap:4,paddingVertical:14}}>
         <Text style={styles.body}>Version {Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? 'unknown'} ({Constants.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? 'unknown'})</Text>
