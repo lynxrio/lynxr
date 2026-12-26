@@ -1,0 +1,13 @@
+{
+ "base": "da58bf3c1c37ca2e4802b1d305764410b6552ebe",
+ "summary": "The UGC article renderer finds the site footer by its id, so a class on the footer no longer stops the daily run.",
+ "mobileImpact": "None. The renderer writes public web articles only; the app does not use it.",
+ "owner": "Lynxr engineering",
+ "releaseGate": "The UGC agent tests and the site gate must pass.",
+ "features": [],
+ "files": {
+  "tools/ugc_agent/render.py": {
+   "sha256": "fca9074afe8ec6384ff4e4fe631096bfd84695bba9c60df52cfcb6ca1046f876"
+  }
+ }
+}
