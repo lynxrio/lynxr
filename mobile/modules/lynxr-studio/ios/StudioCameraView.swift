@@ -159,7 +159,14 @@ final class StudioCameraView: ExpoView, AVCaptureFileOutputRecordingDelegate {
   var wantsRecording = false { didSet { wantsRecording ? start() : stop(interrupted: false) } }
   var voiceFollow = false { didSet { if oldValue != voiceFollow { if voiceFollow { beginVoice() } else { voice.stop() } } } }
   /// How strong the natural filter is, from 0 (off) to 1. The recording stays as filmed; the take remembers it for the edit.
-  var retouch = 0.0 { didSet { if oldValue != retouch { retouched.amount = retouch } } }
+  var retouch = 0.0 {
+    didSet {
+      guard oldValue != retouch else { return }
+      retouched.amount = retouch
+      // Off takes its feed out of the camera altogether, so a phone that struggles with it is really rid of it.
+      if (oldValue > 0) != (retouch > 0) { scheduleConfigure(force: true) }
+    }
+  }
   /// 180 seconds for one shot; up to 600 for a continuous recording.
   var maxSeconds = 180.0
   private let session = AVCaptureSession()

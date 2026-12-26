@@ -47,7 +47,7 @@ final class StudioRetouchView: UIView, AVCaptureVideoDataOutputSampleBufferDeleg
   /// Joins the camera. If this iPhone can't run it next to the recording, the plain viewfinder stays and the filter still goes on the finished video.
   func join(_ session: AVCaptureSession, front: Bool) {
     if session.outputs.contains(output) { session.removeOutput(output) }
-    guard device != nil, session.canAddOutput(output) else { return }
+    guard amount > 0, device != nil, session.canAddOutput(output) else { return }
     session.addOutput(output)
     // Frames the size of the screen, whatever the recording is.
     output.automaticallyConfiguresOutputBufferDimensions = false
@@ -55,6 +55,8 @@ final class StudioRetouchView: UIView, AVCaptureVideoDataOutputSampleBufferDeleg
     guard let connection = output.connection(with: .video) else { return }
     if connection.isVideoOrientationSupported { connection.videoOrientation = .portrait }
     if connection.isVideoMirroringSupported { connection.automaticallyAdjustsVideoMirroring = false; connection.isVideoMirrored = front }
+    // Too much for this phone's camera next to the recording: the recording comes first.
+    if session.hardwareCost > 1 { session.removeOutput(output); return }
     queue.async { [weak self] in self?.retouch = StudioRetouch() }
   }
   func hide() {
