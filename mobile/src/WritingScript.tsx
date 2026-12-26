@@ -10,16 +10,16 @@ import {LynxrGuy} from './preview/LynxrGuy';
 import {Poster} from './redesign/Poster';
 import type {Ref} from './saved-videos';
 import {Icon,Text,styles} from './ui';
-import {back,bite,eat,hop,kick,paper,print,says,track,video,type Row} from './writing';
+import {back,bite,eat,hop,kick,paper,print,says,sizes,tallest,tighter,track,video,type Fit,type Row} from './writing';
 
 const quick={useNativeDriver:true,isInteraction:false} as const,linear=Easing.linear,io=Easing.inOut(Easing.cubic);
 // He is drawn on a space this big, and all of it gets smaller together on a small phone. His feet stay on `floor`.
-const room={wide:390,tall:480},floor=446,ball=120,sheet={wide:252,tall:276};
+const room={wide:390,tall:480},floor=446,ball=120,sheet={wide:296,least:150};
 const words=['hook','problem','demo','cta'],flies=[[-118,-165],[112,-178],[-140,-84],[6,-215]] as const;
 // Everything he moves by, worked out once.
 const V={y:track(t=>video(t).y,eat.full),wide:track(t=>video(t).wide,eat.full),tall:track(t=>video(t).tall,eat.full),turn:track(t=>video(t).turn,eat.full),seen:track(t=>video(t).seen,eat.full,1/60)};
 const B={own:{wide:track(t=>bite(t,false).wide,eat.full,1/60),tall:track(t=>bite(t,false).tall,eat.full,1/60)},clip:{wide:track(t=>bite(t,true).wide,eat.full,1/60),tall:track(t=>bite(t,true).tall,eat.full,1/60)}};
-const P={y:track(q=>paper(q).y,print.ends),turn:track(q=>paper(q).turn,print.ends),slot:track(q=>paper(q).slot,print.ends),seen:track(q=>paper(q).seen,print.ends,1/60),hop:track(hop,print.ends),wide:track(q=>1+0.055*kick(q),print.ends,1/60),tall:track(q=>1-0.075*kick(q),print.ends,1/60)};
+const P={turn:track(q=>paper(q).turn,print.ends),slot:track(q=>paper(q).slot,print.ends),seen:track(q=>paper(q).seen,print.ends,1/60),hop:track(hop,print.ends),wide:track(q=>1+0.055*kick(q),print.ends,1/60),tall:track(q=>1-0.075*kick(q),print.ends,1/60)};
 
 function Pill({text,at,size=14}:{text:string;at:number;size?:number}){
  return <View style={{alignSelf:'flex-start',height:size*1.75,borderRadius:size,paddingHorizontal:size*0.68,justifyContent:'center',backgroundColor:at%2?orange:pink}}><NativeText allowFontScaling={false} numberOfLines={1} style={{color:ink,fontSize:size,lineHeight:size*1.3,fontWeight:'700'}}>{text}</NativeText></View>;
@@ -49,7 +49,7 @@ function Becomes({name,wide,tall,on,mix}:{name:string;wide:number;tall:number;on
  * `rows` is that script, or null while it is being written. After that a tap anywhere goes straight to it.
  */
 export function WritingScript({of,rows,trouble,onDone}:{/** The video it is written from. */of:Ref|null;rows:readonly Row[]|null;/** The last look at how it is going did not work. */trouble:boolean;onDone:()=>void}){
- const reduced=useReducedMotion(),[tall,setTall]=useState(0),[act,setAct]=useState<'eat'|'chew'|'print'>('eat'),[said,setSaid]=useState(0),[ready,setReady]=useState(false),[meme,setMeme]=useState<'chew'|'kiss'|null>(null),[extra,setExtra]=useState(-1);
+ const reduced=useReducedMotion(),[tall,setTall]=useState(0),[act,setAct]=useState<'eat'|'chew'|'print'>('eat'),[said,setSaid]=useState(0),[ready,setReady]=useState(false),[meme,setMeme]=useState<'chew'|'kiss'|null>(null),[extra,setExtra]=useState(-1),[fit,setFit]=useState<Fit>({size:0,rows:4}),[long,setLong]=useState(276);
  const t=useRef(new Animated.Value(0)).current,q=useRef(new Animated.Value(0)).current,jaw=useRef(new Animated.Value(0)).current,mix=useRef(new Animated.Value(0)).current,gone=useRef(new Animated.Value(1)).current,still=useRef(new Animated.Value(0.025/0.07)).current;
  const done=useRef(onDone),over=useRef(false);done.current=onDone;
  const leave=useRef(()=>{if(over.current)return;over.current=true;Animated.timing(gone,{toValue:0,duration:220,easing:io,...quick}).start(()=>done.current());}).current;
@@ -84,6 +84,7 @@ export function WritingScript({of,rows,trouble,onDone}:{/** The video it is writ
  // With Reduce Motion he keeps still and only the words change.
  useEffect(()=>{if(!reduced||!has)return;setReady(true);haptic('success');const timer=setTimeout(leave,1600);return()=>clearTimeout(timer);},[reduced,has,leave]);
 
+ const size=sizes[fit.size]!,rise=useMemo(()=>q.interpolate(track(s=>paper(s,long).y,print.ends)),[q,long]);
  const b=B[chews?'clip':'own'],eyes={opacity:mix.interpolate({inputRange:[0,0.5,0.95,1],outputRange:[1,1,0,0],extrapolate:'clamp'})},body={opacity:mix.interpolate({inputRange:[0,0.08,1],outputRange:[1,0,0],extrapolate:'clamp'})};
  const parts={lift:still,eyes,body},say=ready?'your script is ready':says[said]!.say;
  const wide=Animated.multiply(Animated.multiply(t.interpolate(b.wide),q.interpolate(P.wide)),jaw.interpolate({inputRange:[-1,1],outputRange:[0.965,1.035]})),high=Animated.multiply(Animated.multiply(t.interpolate(b.tall),q.interpolate(P.tall)),jaw.interpolate({inputRange:[-1,1],outputRange:[1.035,0.965]}));
@@ -93,11 +94,14 @@ export function WritingScript({of,rows,trouble,onDone}:{/** The video it is writ
    {tall>0&&<View pointerEvents="none" style={{position:'absolute',top:0,width:room.wide,height:room.tall,transformOrigin:'top',transform:[{scale:k}]}}>
     {ready&&!reduced&&<Burst x={room.wide/2} y={164} bits={20} far={190}/>}
     {act==='print'&&!reduced&&<View style={{position:'absolute',left:0,right:0,top:-60,height:60+406,overflow:'hidden'}}>
-     <Animated.View style={{position:'absolute',left:(room.wide-sheet.wide)/2,top:60,width:sheet.wide,height:sheet.tall,borderRadius:14,backgroundColor:bone,boxShadow:'0px 12px 34px rgba(30, 27, 24, .14)',paddingHorizontal:20,paddingTop:19,gap:9,opacity:q.interpolate(P.seen),transform:[{translateY:q.interpolate(P.y)},{rotate:q.interpolate(rad(P.turn))}]}}>
-      {rows?.map((r,i)=><View key={i} style={{height:54,gap:6}}>{r.label!==null&&<Pill text={r.label} at={i} size={12}/>}<NativeText allowFontScaling={false} numberOfLines={r.label===null?2:1} style={{color:ink,fontSize:17,lineHeight:23,fontWeight:'700',letterSpacing:-0.34}}>{r.line}</NativeText></View>)}
+     <Animated.View style={{position:'absolute',left:(room.wide-sheet.wide)/2,top:60,width:sheet.wide,height:long,borderRadius:14,backgroundColor:bone,boxShadow:'0px 12px 34px rgba(30, 27, 24, .14)',paddingHorizontal:20,opacity:q.interpolate(P.seen),transform:[{translateY:rise},{rotate:q.interpolate(rad(P.turn))}]}}>
+      {/* Laid out in full before any of it shows, and made smaller until every line on it is whole. */}
+      <View style={{position:'absolute',left:20,right:20,top:0,paddingVertical:19,gap:size*0.7}} onLayout={e=>{const h=e.nativeEvent.layout.height,next=tighter(fit,h);if(next)setFit(next);else setLong(Math.max(sheet.least,Math.min(tallest,Math.ceil(h))));}}>
+       {rows?.slice(0,fit.rows).map((r,i)=><View key={i} style={{gap:size*0.32}}>{r.label!==null&&<Pill text={r.label} at={i} size={Math.min(12,size*0.8)}/>}<NativeText allowFontScaling={false} numberOfLines={16} style={{color:ink,fontSize:size,lineHeight:size*1.32,fontWeight:'700',letterSpacing:size*-0.02}}>{r.line}</NativeText></View>)}
+      </View>
      </Animated.View>
     </View>}
-    {act==='print'&&!reduced&&<Animated.View style={{position:'absolute',left:51,top:400,width:288,height:15,borderRadius:8,backgroundColor:adapt('#dedbd4','#35332f'),transform:[{scaleX:q.interpolate(P.slot)}]}}/>}
+    {act==='print'&&!reduced&&<Animated.View style={{position:'absolute',left:37,top:400,width:316,height:15,borderRadius:8,backgroundColor:adapt('#dedbd4','#35332f'),transform:[{scaleX:q.interpolate(P.slot)}]}}/>}
     {act==='eat'&&!reduced&&words.map((_,i)=><Crumb key={i} at={i} wait={3250+i*450}/>)}
     {act==='chew'&&extra>=0&&!reduced&&<Crumb key={extra} at={extra}/>}
     {act==='eat'&&!reduced&&<Animated.View style={{position:'absolute',left:(room.wide-108)/2,top:-86.5,width:108,height:173,borderRadius:16,boxShadow:'0px 10px 26px rgba(30, 27, 24, .16)',opacity:t.interpolate(V.seen),transform:[{translateY:t.interpolate(V.y)},{rotate:t.interpolate(rad(V.turn))},{scaleX:t.interpolate(V.wide)},{scaleY:t.interpolate(V.tall)}]}}>

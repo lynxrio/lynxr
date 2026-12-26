@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bite,eat,follow,hop,kick,paper,print,rowsOf,says,track,video} from '../src/writing';
+import {bite,eat,follow,hop,kick,paper,print,rowsOf,says,sizes,tallest,tighter,track,video} from '../src/writing';
 const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<0.02,`${a} is not ${b}`);
 test('it only prints a script they watched being written',()=>{
  assert.equal(follow('new','done',false,4),'over');
@@ -21,6 +21,19 @@ test('the paper has the first four parts, without the notes to film by',()=>{
   [{label:'they say',line:'a'},{label:null,line:'b'},{label:null,line:'c'},{label:'on screen',line:'f'}]);
  assert.deepEqual(rowsOf([s('Hook','only')]),[{label:'hook',line:'only'}]);assert.deepEqual(rowsOf([s('Hook',' ')]),[]);
 });
+test('a block of words is printed as whole sentences, word for word',()=>{
+ const block='I spent a whole day filming this one thing. Then I found out you can just read it! It took me ten minutes, start to finish, and nobody could tell.';
+ const got=rowsOf([{title:'What they say',lines:[block]}]);
+ assert.equal(got.length,3);assert.equal(got.map(r=>r.line).join(' '),block);
+ const none='a '.repeat(80).trim();assert.deepEqual(rowsOf([{title:'Hook',lines:[none]}]),[{label:'hook',line:none}]);
+ const price=('It was $7.50 a cup and I bought one '.repeat(4)).trim()+'.';assert.equal(rowsOf([{title:'Hook',lines:[price]}])[0]!.line,price);
+});
+test('words that do not fit get smaller, then fewer, and it always stops',()=>{
+ assert.equal(tighter({size:0,rows:4},tallest),null);
+ let fit:{size:number;rows:number}|null={size:0,rows:4},last=fit,steps=0;while(fit){last=fit;fit=tighter(fit,tallest+1);steps++;}
+ assert.deepEqual(last,{size:sizes.length-1,rows:1});assert.equal(steps,sizes.length+3);
+});
+test('a paper of any height starts hidden in him and stops in the same place above him',()=>{for(const tall of [150,276,tallest]){near(paper(0,tall).y,404);near(paper(print.ends,tall).y+tall,282);}});
 test('the video is there, then eaten',()=>{
  assert.equal(video(0).seen,0);near(video(1).y,116);near(video(1).wide,1);
  near(video(eat.bite-1e-5).y,376);near(video(eat.bite-1e-5).wide,0.2);assert.equal(video(eat.bite).seen,0);

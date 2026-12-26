@@ -6,6 +6,8 @@ import {generationConsentText} from '../../../shared/product';
 import {shareInbox,type SharedLink} from '../../modules/lynxr-share-inbox';
 import {extractBatchVideoUrls,MAX_BATCH_LINKS} from '../../src/batch-links';
 import {useSession} from '../../src/auth';
+import {linkName} from '../../src/pasted';
+import {Poster} from '../../src/redesign/Poster';
 import {PasteButton} from '../../src/redesign/PasteButton';
 import {useLibrary} from '../../src/library';
 import {ownedBrands,type Snapshot} from '../../src/jobs';
@@ -218,6 +220,7 @@ export default function InboxScreen(){
     return <View key={item.key} style={{paddingVertical:10,gap:2,borderBottomWidth:1,borderBottomColor:color.edge}}>
      <Pressable accessibilityRole="checkbox" accessibilityLabel={item.url} accessibilityState={{checked:on,disabled:busy||sent}} disabled={busy||sent} onPress={()=>setSelected(prev=>({...prev,[item.key]:!on}))} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:12}}>
       <Icon name={sent?'checkmark':on?'checkmark.circle.fill':'circle'} fallback={on||sent?'✓':'○'} size={24} tint={on||sent?color.ink:color.dim}/>
+      <View style={{width:40,height:56,borderRadius:9,overflow:'hidden'}}><Poster of={{url:item.url,cover:null,...linkName(item.url)}} small/></View>
       <View style={{flex:1,gap:2}}><Text own numberOfLines={2} style={styles.body}>{item.url.replace(/^https?:\/\/(www\.)?/,'')}</Text>
        {(item.shareId||res)&&<Text accessibilityLiveRegion="polite" style={styles.dim}>{res?.status==='submitting'?'Sending':sent?'Writing your script':`Shared${item.createdAt?` ${new Date(item.createdAt).toLocaleDateString()}`:''}`}</Text>}</View>
      </Pressable>
