@@ -1,4 +1,4 @@
-import {MorphGuy} from '../../src/onboarding/MorphGuy';
+import {HowItWorks} from '../../src/onboarding/HowItWorks';
 import {haptic} from '../../src/haptics';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {View} from 'react-native';
@@ -13,7 +13,7 @@ import {Agree,FlowError} from '../../src/redesign/ui';
 import {Button,Text} from '../../src/ui';
 import {Scene,Heading,SceneField,Next,LynxrGuy,scene} from '../../src/onboarding/Scene';
 import {canLink,useAccounts} from '../../src/redesign/Accounts';
-// The greeting at the end is not a step: every bar is full by then.
+// The greeting at the end, and how lynxr works after it, is not a step: every bar is full by then.
 const order=[14,...(canLink?[25]:[])],steps:Record<number,number>=Object.fromEntries(order.map((p,i)=>[p,i+1]));
 /** The same accounts page that lives in their profile, cut down to adding one. */
 function LinkAccounts({onAdded}:{onAdded:(added:boolean)=>void}){const {view,added}=useAccounts({setup:true});useEffect(()=>onAdded(added),[added,onAdded]);return <View style={{gap:18}}>{view}</View>;}
@@ -51,7 +51,7 @@ export default function Onboarding(){
   if(!profile)return <View style={scene.center}><LynxrGuy size={112} mood="tired"/></View>;
   if(page===14)return <><Heading hint="this is what you’ll see in the app.">what should we call you?</Heading><SceneField label="Your name" value={name} onChangeText={setName} placeholder="first name is fine" maxLength={120} editable={!busy} autoCapitalize="words" autoComplete="given-name" returnKeyType="done"/><Agree label="I am 18 or older" value={adult} onChange={setAdult} disabled={busy}>I am 18 or older.</Agree></>;
   if(page===25)return <><Heading hint="link where you post. only accounts you own.">your accounts</Heading><LinkAccounts onAdded={setLinked}/></>;
-  return <View style={scene.center}><View style={{marginBottom:20}}><MorphGuy size={148} from="awake"/></View><Text accessibilityRole="header" style={[scene.title,{textAlign:'center'}]}>hola <Text style={scene.title}>{name.trim()}</Text> 🖖</Text></View>;
+  return <HowItWorks name={name.trim()}/>;
  };
  function next(){if(page===14)void save('connections',canLink?25:15);else if(page===25)setPage(15);else void finish();}
  function back(){if(busy)return;setError(null);setPage(page!==25&&canLink?25:14);}
