@@ -155,6 +155,59 @@ function align(heard:Heard[],script:Token[]):number[]{
   for(let k=N-1;k>=0&&at>=0;k--){const previous=from[k]![at]!;if(previous===-2)continue;path[k]=at;at=previous;}
   return path;
 }
+const PAUSE=0.45;
+/**
+ * Which of the words said in one recording aren't the script: side comments, chatter, and tries that were said again.
+ * A line said a little differently still counts as the script. Null when they weren't really reading it.
+ */
+export function offScript(shots:Shot[],words:RollWord[]):Set<number>|null{
+  const script=tokens(shots),heard=words.map((w):Heard=>{const k=key(w.text);return {text:w.text,key:k,start:w.start,end:w.end,filler:FILLERS.has(k)};});
+  const said=heard.flatMap((w,i)=>w.filler&&!script.some(t=>t.key===w.key)?[]:[i]),out=new Set(heard.flatMap((_,i)=>said.includes(i)?[]:[i]));
+  const at=align(said.map(i=>heard[i]!),script),word=(k:number)=>heard[said[k]!]!,joined=(k:number)=>k>0&&k<said.length&&word(k).start-word(k-1).end<PAUSE;
+  const stretches=():[number,number][]=>{const all:[number,number][]=[];at.forEach((p,k)=>{const last=all.at(-1);if(last&&(at[k-1]!<0)===(p<0))last[1]=k;else all.push([k,k]);});return all;};
+  // A little word that happens to be in the script, in the middle of a side comment, belongs to the comment.
+  const parts=stretches(),long=([a,b]:[number,number])=>b-a+1;
+  parts.forEach((p,i)=>{
+    const before=parts[i-1],after=parts[i+1];if(at[p[0]]!<0||!before||!after||long(before)+long(after)<4)return;
+    if(long(p)===1||long(p)===2&&said.slice(p[0],p[1]+1).every(k=>COMMON.has(heard[k]!.key)))for(let k=p[0];k<=p[1];k++)at[k]=-1;
+  });
+  for(const [a,b] of stretches()){
+    if(at[a]!>=0)continue;
+    const p=a?at[a-1]!:-1,q=b+1<at.length?at[b+1]!:-1,from=script[p],to=script[q],size=b-a+1;
+    // Inside one line: their own words for it, or one or two extra.
+    if(from&&to&&from.line===to.line&&q>p&&joined(a)&&joined(b+1)&&size<=(q-p-1)*1.5+2)continue;
+    const runs:[number,number][]=[];for(let k=a;k<=b;k++)if(k>a&&joined(k))runs.at(-1)![1]=k;else runs.push([k,k]);
+    // A short line that was heard as something else.
+    const missed=from&&to&&to.line>from.line+1?script.filter(t=>t.line>from.line&&t.line<to.line).length:0;
+    const on=from&&to&&from.line===to.line&&q>p?q-p-1:null;
+    runs.forEach(([x,y],i)=>{
+      const n=y-x+1,tail=from&&i===0&&joined(a)?on??from.size-1-from.index:0,lead=to&&i===runs.length-1&&joined(b+1)?on??to.index:0,room=tail+lead;
+      if(room&&n<=room+1||missed&&n<=4&&n<=missed+1&&n>=missed/2)return;
+      for(let k=x;k<=y;k++)out.add(said[k]!);
+    });
+  }
+  // The last good try of each line stays. Picking a line up again partway keeps what came before that.
+  type Try={line:number;ks:number[];first:number;last:number};const tries:Try[]=[];
+  at.forEach((p,k)=>{
+    if(p<0)return;const t=script[p]!,now=tries.at(-1);
+    if(now&&now.line===t.line&&t.index>now.last){now.ks.push(k);now.last=t.index;}
+    else if(now&&now.line===t.line&&t.index===now.last)now.ks.push(k);
+    else tries.push({line:t.line,ks:[k],first:t.index,last:t.index});
+  });
+  const good=(t:Try)=>new Set(t.ks.map(k=>at[k])).size,sizeOf=(line:number)=>script.find(t=>t.line===line)!.size;
+  if(!tries.some(t=>good(t)>=Math.max(Math.min(3,sizeOf(t.line)),sizeOf(t.line)*0.5)))return null;
+  // What was said in the middle of a try goes with it.
+  const drop=(ks:number[])=>{if(ks.length)for(let k=ks[0]!;k<=ks.at(-1)!;k++)if(at[k]!<0||ks.includes(k))out.add(said[k]!);};
+  const kept=new Map<number,Try>();
+  for(const t of tries){
+    const was=kept.get(t.line);if(!was){kept.set(t.line,t);continue;}
+    if(t.first<=1){if(good(t)>=good(was)-1){drop(was.ks);kept.set(t.line,t);}else drop(t.ks);}
+    else if(t.last>=was.last){drop(was.ks.filter(k=>script[at[k]!]!.index>=t.first));kept.set(t.line,{...t,ks:[...was.ks.filter(k=>script[at[k]!]!.index<t.first),...t.ks],first:was.first});}
+    else drop(t.ks);
+  }
+  const stays=heard.length-out.size,covered=new Set(at.filter((p,k)=>p>=0&&!out.has(said[k]!))).size;
+  return stays<heard.length*0.25&&covered<script.length*0.25?null:out;
+}
 type Found={line:number;start:number;end:number;text:string;score:number;complete:boolean;cues:SpeechCue[]};
 type Said={start:number;end:number;text:string};
 /** Up to four words at a time, never leaving one word stranded when it can share. */

@@ -62,3 +62,39 @@ test('a clip added later gets captions too, and the ones already there stay as t
  const got=autoEdit(e,heard,uuid)!;assert.ok(got.captioned&&got.changed);assert.deepEqual(got.edit.captions.cues.a,own);assert.equal(got.edit.captions.cues.b![0]!.text,'and this one is new');
  assert.equal(autoEdit(got.edit,heard,uuid)!.captioned,false);
 });
+const lines=(...spoken:string[])=>({a:spoken.map((s,i)=>({id:`s${i}`,spoken:s}))}) as unknown as Parameters<typeof autoEdit>[4];
+const read=(heard:ReturnType<typeof say>,script:Parameters<typeof autoEdit>[4])=>autoEdit(edit([clip('a',60)]),{a:heard},uuid,{},script)!;
+const routine=lines('I never skip this night routine.','Start with a gentle cleanser.','Then add your serum while the skin is damp.','Save this for tonight.');
+test('with a script, what they said besides it comes out, before, between, inside and after the lines',()=>{
+ const got=read(say([0,'okay is this thing on'],[4,'I never skip this night routine'],[7,'wait the light looks weird can you move it a bit'],[12,'start with a gentle cleanser'],[15,'then add your serum'],[17,'hold on let me fix my hair it is everywhere'],[21,'while the skin is damp'],[24,'save this for tonight'],[27,'alright cool did that get everything']),routine);
+ assert.equal(spoken(got.edit),'I never skip this night routine start with a gentle cleanser then add your serum while the skin is damp save this for tonight');assert.ok(got.off&&got.saved>40);
+ for(let i=1;i<got.edit.clips.length;i++)assert.ok(got.edit.clips[i]!.start>=got.edit.clips[i-1]!.end);
+});
+test('a comment said without a pause comes out too',()=>{
+ const got=read(say([0,'I never skip this night routine maybe we should do that one with more energy start with a gentle cleanser']),routine);
+ assert.equal(spoken(got.edit),'I never skip this night routine start with a gentle cleanser');
+});
+test('a line worded a little differently is still the script',()=>{
+ for(const [heard,off] of [['I really never skip this whole night routine',false],['I never miss my night routine',false]] as const){
+  const got=read(say([0,heard],[5,'start with a gentle cleanse'],[8,'then add serum while your skin is still damp'],[12,'save this one for tonight']),routine);
+  assert.equal(spoken(got.edit),`${heard} start with a gentle cleanse then add serum while your skin is still damp save this one for tonight`);assert.equal(got.off,off);
+ }
+});
+test('only the last good try of a line stays, and picking it up partway keeps its start',()=>{
+ const again=read(say([0,'I never skip'],[3,'I never skip this night routine'],[7,'ugh again'],[9,'I never skip this night routine'],[13,'start with a gentle cleanser']),routine);
+ assert.equal(spoken(again.edit),'I never skip this night routine start with a gentle cleanser');assert.ok(again.edit.clips[0]!.start>8);
+ const part=read(say([0,'then add your serum while the'],[4,'sorry'],[6,'while the skin is damp']),routine);assert.equal(spoken(part.edit),'then add your serum while the skin is damp');
+ const gave=read(say([0,'I never skip this night routine'],[4,'I never'],[7,'start with a gentle cleanser']),routine);assert.equal(spoken(gave.edit),'I never skip this night routine start with a gentle cleanser');
+});
+test('script lines that sound alike all stay',()=>{
+ const got=read(say([0,'stop buying new cameras'],[3,'stop buying new lenses'],[6,'stop buying new lights']),lines('Stop buying new cameras.','Stop buying new lenses.','Stop buying new lights.'));
+ assert.equal(spoken(got.edit),'stop buying new cameras stop buying new lenses stop buying new lights');assert.equal(got.off,false);
+});
+test('someone who isn’t reading the script keeps what they said, and so does a video without one',()=>{
+ const heard=say([0,'so today I went to the market and bought way too many plants'],[8,'and my cat already knocked one over']);
+ for(const script of [routine,{},{a:[]}]){const got=read(heard,script);assert.equal(spoken(got.edit),'so today I went to the market and bought way too many plants and my cat already knocked one over');assert.equal(got.off,false);}
+});
+test('cutting off-script talk twice changes nothing more',()=>{
+ const heard=say([0,'I never skip this night routine'],[4,'what time is it anyway'],[8,'start with a gentle cleanser']),got=read(heard,routine);
+ assert.equal(autoEdit(got.edit,{a:heard},uuid,{},routine)!.changed,false);
+});

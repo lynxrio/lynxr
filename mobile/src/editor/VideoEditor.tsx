@@ -13,6 +13,7 @@ import {room,useHold,useKeyboard,useNoBar,useOwnSwipe} from '../redesign/stay';
 import {importPickedAudio,importPickedVideo} from '../studio/import';
 import {addRecordingSlot,type Project,type RollWord,type Shot} from '../studio/model';
 import {Recorder} from '../studio/Recorder';
+import {speaks} from '../studio/roll';
 import {studioService} from '../studio/service';
 import {autoEdit,group} from '../studio/auto-edit';
 import {useShelf} from '../studio/shelf';
@@ -207,7 +208,9 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
   if(stopped.current){if(alone)await write(async()=>keep(await api.save({...pRef.current,edit:hRef.current.now})));return;}
   // A line picked from a script already has its captions, spelled the way it was written.
   const scripted=Object.fromEntries(pRef.current.takes.flatMap(t=>t.attempt&&t.id in heard&&t.speech?.cues.length?[[t.id,t.speech.cues]]:[]));
-  const made=autoEdit(hRef.current.now,heard,randomUUID,scripted);
+  // With a script, only what is in it stays. A line picked out of a recording answers to that line alone.
+  const read=pRef.current.shots.filter(speaks),lines=Object.fromEntries(pRef.current.takes.filter(t=>t.id in heard).map(t=>[t.id,t.attempt?read.filter(s=>s.id===t.shotId):read]));
+  const made=autoEdit(hRef.current.now,heard,randomUUID,scripted,lines);
   // They didn't ask for this one, so it isn't done to them again the next time they open it.
   if(alone&&!failed&&!made?.changed)await write(async()=>keep(await api.save({...pRef.current,edit:hRef.current.now})));
   if(!made&&alone&&!failed){setDid('nobody talks in this one, so it’s all still here. tap next to post it.');return;}
@@ -215,7 +218,7 @@ export function VideoEditor({owner,first,auto:arrived,away,leaving,changed}:{own
   if(!made)throw Error(failed||'Nobody talks in this one, so there’s nothing to cut. Your video hasn’t changed.');
   if(made.changed)change(made.edit);seek(0);haptic('success');if(failed)setError(failed);
   const cut=pRef.current.takes.some(t=>t.id in heard&&t.interrupted)&&alone?'filming got cut off, so this is what we kept. ':'';
-  const how=cut+(made.saved>=0.5?`cut ${Math.round(made.saved)||1}s${made.captioned?' and added captions':''}. undo to go back, or tap next to post it.`:made.captioned?'added captions. there was nothing to cut. tap next to post it.':'it’s already tight, so nothing was cut. tap next to post it.');
+  const how=cut+(made.saved>=0.5?`cut ${Math.round(made.saved)||1}s${made.off?', and what wasn’t in your script':''}${made.captioned?made.off?', and added captions':' and added captions':''}. undo to go back, or tap next to post it.`:made.captioned?'added captions. there was nothing to cut. tap next to post it.':'it’s already tight, so nothing was cut. tap next to post it.');
   setDid(how);AccessibilityInfo.announceForAccessibility(how);
  },'That didn’t finish. Your video hasn’t changed.').then(()=>resume.current());
  const again=useRef<boolean|null>(null);
