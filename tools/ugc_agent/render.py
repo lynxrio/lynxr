@@ -152,7 +152,7 @@ def chrome(root, cfg):
         raise ValueError("chrome marker missing: no comment right after </head>")
     start = t.index(rest[:40], h)
     body_open = t[start:need("</header>") + len("</header>")]
-    foot = t[need('<footer id="site-footer">'):t.rindex("</html>") + len("</html>")]
+    foot = t[need('<footer id="site-footer"'):t.rindex("</html>") + len("</html>")]
     return {"HEAD_TOP": head_top, "CHROME_HEAD": chrome_head, "BODY_OPEN": body_open, "FOOTER": foot}
 
 
