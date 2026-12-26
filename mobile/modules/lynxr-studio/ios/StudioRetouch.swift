@@ -275,7 +275,7 @@ final class StudioRetouch {
 
     // Small dark spots fade; they don't vanish. A spot is what is darker than everything right around it.
     let seen = soft(now, w * 0.004), clean = soft(grow(grow(seen, "CIMorphologyMaximum", w * 0.03), "CIMorphologyMinimum", w * 0.03), w * 0.01)
-    now = toward(now, plus(now, scaled(above(clean, seen, 0.26), 1, add: -0.012)), scaled(skin, 0.75 * p))
+    now = toward(now, plus(now, scaled(above(clean, seen, 0.16), 1, add: -0.012)), scaled(skin, 0.75 * p))
 
     // Fill in what is darker than the skin around it: smile lines and under the eyes, nowhere else, so the nose keeps its shape.
     let fold = above(soft(now, w * 0.05), soft(now, w * 0.008), 0.16)
